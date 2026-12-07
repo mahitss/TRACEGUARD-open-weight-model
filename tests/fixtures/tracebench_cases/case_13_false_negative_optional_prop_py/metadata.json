@@ -1,0 +1,19 @@
+{
+  "record_id": "case_13_false_negative_optional_prop_py",
+  "api_family_id": "rates_api_v1",
+  "provider_id": "traceguard_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "fixture-consumer-case_13_false_negative_optional_prop_py",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "CONFIRMED_REFERENCE",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "GET /v1/rates",
+    "rates_client.py"
+  ],
+  "notes": "False-negative fixture: oasdiff marks response-optional-property-removed as INFO (non-breaking), yet consumer indexes data['carrier_code'] unconditionally."
+}

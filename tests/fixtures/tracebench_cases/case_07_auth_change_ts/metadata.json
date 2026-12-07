@@ -1,0 +1,19 @@
+{
+  "record_id": "case_07_auth_change_ts",
+  "api_family_id": "auth_gateway_v1",
+  "provider_id": "traceguard_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "fixture-consumer-case_07_auth_change_ts",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "CONFIRMED_REFERENCE",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "GET /v1/audit-logs",
+    "src/audit.ts"
+  ],
+  "notes": "Endpoint removed anonymous access and requires BearerAuth."
+}

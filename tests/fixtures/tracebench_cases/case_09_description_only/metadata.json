@@ -1,0 +1,18 @@
+{
+  "record_id": "case_09_description_only",
+  "api_family_id": "catalog_api_v1",
+  "provider_id": "traceguard_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": null,
+  "consumer_repo_id": "none",
+  "expected_breaking": false,
+  "expected_change_category": "DESCRIPTION_ONLY",
+  "expected_consumer_impact": "NO_REFERENCE_FOUND",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "$.paths./v1/catalog.get.description"
+  ],
+  "notes": "Only operation description edited; zero structural oasdiff delta."
+}

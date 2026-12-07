@@ -1,0 +1,19 @@
+{
+  "record_id": "case_01_removed_endpoint_py",
+  "api_family_id": "payments_api_v1",
+  "provider_id": "traceguard_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "fixture-consumer-case_01_removed_endpoint_py",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "CONFIRMED_REFERENCE",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "POST /v1/charges",
+    "src/payments.py"
+  ],
+  "notes": "Endpoint POST /v1/charges removed without deprecation; Python client calls requests.post."
+}

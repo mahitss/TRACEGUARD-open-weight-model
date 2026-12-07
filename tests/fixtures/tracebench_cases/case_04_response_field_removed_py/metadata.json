@@ -1,0 +1,19 @@
+{
+  "record_id": "case_04_response_field_removed_py",
+  "api_family_id": "invoices_api_v1",
+  "provider_id": "traceguard_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "fixture-consumer-case_04_response_field_removed_py",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "CONFIRMED_REFERENCE",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "GET /v1/invoices/{invoice_id}",
+    "billing/invoices.py"
+  ],
+  "notes": "Required response property currency removed; Python accesses data['currency']."
+}
