@@ -4,6 +4,16 @@
   "dev_train_count": 10,
   "dev_val_count": 3,
   "test_quarantined_count": 4,
+  "splits_checked": [
+    "dev_train",
+    "dev_val",
+    "test_quarantined"
+  ],
+  "pairs_checked": [
+    "dev_train_vs_dev_val",
+    "dev_train_vs_test_quarantined",
+    "dev_val_vs_test_quarantined"
+  ],
   "dev_families": [
     "catalog_api_v1",
     "health_api_v1",
@@ -19,6 +29,23 @@
     "users_api_v1",
     "webhooks_api_v1"
   ],
+  "dev_train_families": [
+    "catalog_api_v1",
+    "health_api_v1",
+    "invoices_api_v1",
+    "payments_api_v1",
+    "profiles_api_v1",
+    "rates_api_v1",
+    "shipping_api_v1",
+    "twilio_accounts_v1",
+    "twilio_lookups_v2",
+    "webhooks_api_v1"
+  ],
+  "dev_val_families": [
+    "inventory_ts_v1",
+    "twilio_events_v1",
+    "users_api_v1"
+  ],
   "test_families": [
     "auth_gateway_v1",
     "billing_sdk_v1",
@@ -27,5 +54,23 @@
   ],
   "api_family_overlap": [],
   "spec_pair_overlap_count": 0,
-  "consumer_overlap": []
+  "spec_pair_overlap": [],
+  "consumer_overlap": [],
+  "pairwise_overlap": {
+    "dev_train_vs_dev_val": {
+      "api_family_overlap": [],
+      "spec_pair_overlap": [],
+      "consumer_overlap": []
+    },
+    "dev_train_vs_test_quarantined": {
+      "api_family_overlap": [],
+      "spec_pair_overlap": [],
+      "consumer_overlap": []
+    },
+    "dev_val_vs_test_quarantined": {
+      "api_family_overlap": [],
+      "spec_pair_overlap": [],
+      "consumer_overlap": []
+    }
+  }
 }

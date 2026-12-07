@@ -1,13 +1,32 @@
-"""Deduplication, group-stratified splitting by API family, and leakage auditing."""
+"""Deduplication, group-stratified splitting by API family, and pairwise leakage auditing."""
 
 from __future__ import annotations
 
 import hashlib
 from collections import defaultdict
+from itertools import combinations
 from typing import Literal
 
 from packages.domain.errors import LeakageDetectedError
 from packages.domain.models import TraceBenchRecord
+
+SPLIT_ORDER: tuple[Literal["dev_train", "dev_val", "test_quarantined"], ...] = (
+    "dev_train",
+    "dev_val",
+    "test_quarantined",
+)
+
+PLACEHOLDER_CONSUMER_IDS: frozenset[str] = frozenset(
+    {"", "none", "null", "na", "n/a", "unknown", "unspecified", "-"}
+)
+
+
+def normalize_consumer_repo_id(consumer_repo_id: str | None) -> str | None:
+    """Normalize consumer repo identifier, returning None for missing or placeholder values."""
+    cleaned = (consumer_repo_id or "").strip().lower()
+    if cleaned in PLACEHOLDER_CONSUMER_IDS:
+        return None
+    return cleaned
 
 
 def deduplicate_records(records: list[TraceBenchRecord]) -> tuple[list[TraceBenchRecord], int]:
@@ -17,11 +36,12 @@ def deduplicate_records(records: list[TraceBenchRecord]) -> tuple[list[TraceBenc
     dropped = 0
 
     for rec in records:
+        norm_consumer = normalize_consumer_repo_id(rec.consumer_repo_id) or "<placeholder>"
         key_str = "|".join(
             [
                 rec.old_spec_sha256,
                 rec.new_spec_sha256,
-                rec.consumer_repo_id,
+                norm_consumer,
                 ",".join(sorted(rec.required_evidence_pointers)),
                 rec.expected_change_category.value,
             ]
@@ -46,7 +66,6 @@ def split_by_api_family(
     quarantined = quarantined_families or set()
     validation = val_families or set()
 
-    # Deterministic fallback assignment by hash if explicit family sets leave unassigned families
     by_family: dict[str, list[TraceBenchRecord]] = defaultdict(list)
     for rec in records:
         by_family[rec.api_family_id].append(rec)
@@ -59,7 +78,6 @@ def split_by_api_family(
         elif family_id in validation:
             target_split = "dev_val"
         else:
-            # If user didn't assign explicit test/val sets, use deterministic hash bucket
             if not quarantined and not validation:
                 bucket = int(hashlib.sha256(family_id.encode("utf-8")).hexdigest()[:8], 16) % 10
                 if bucket < 2:
@@ -78,58 +96,72 @@ def split_by_api_family(
 
 
 def audit_no_leakage(records: list[TraceBenchRecord]) -> dict[str, object]:
-    """Verify zero API-family, spec-pair hash, or consumer-repo leakage across partitions.
+    """Verify zero pairwise family, spec-pair, or consumer leakage across all three partitions.
 
-    Raises LeakageDetectedError if any violation is detected.
+    Compares every pair of (dev_train, dev_val, test_quarantined) for:
+    - api_family_id overlap
+    - (old_spec_sha256, new_spec_sha256) hash-pair overlap
+    - normalized consumer_repo_id overlap (ignoring missing/placeholder IDs)
+
+    Raises LeakageDetectedError with exact overlapping identifiers on any violation.
     """
-    split_families: dict[str, set[str]] = defaultdict(set)
-    split_spec_pairs: dict[str, set[tuple[str, str]]] = defaultdict(set)
-    split_consumers: dict[str, set[str]] = defaultdict(set)
+    split_families: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_spec_pairs: dict[str, set[tuple[str, str]]] = {s: set() for s in SPLIT_ORDER}
+    split_consumers: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_counts: dict[str, int] = {s: 0 for s in SPLIT_ORDER}
 
     for rec in records:
-        split_families[rec.split].add(rec.api_family_id)
-        split_spec_pairs[rec.split].add((rec.old_spec_sha256, rec.new_spec_sha256))
-        if rec.consumer_repo_id and rec.consumer_repo_id != "none":
-            split_consumers[rec.split].add(rec.consumer_repo_id)
+        split = rec.split
+        split_counts[split] = split_counts.get(split, 0) + 1
+        split_families[split].add(rec.api_family_id)
+        split_spec_pairs[split].add((rec.old_spec_sha256, rec.new_spec_sha256))
+        norm_consumer = normalize_consumer_repo_id(rec.consumer_repo_id)
+        if norm_consumer is not None:
+            split_consumers[split].add(norm_consumer)
 
-    dev_families = split_families["dev_train"] | split_families["dev_val"]
-    test_families = split_families["test_quarantined"]
+    pairwise_overlap: dict[str, dict[str, list[str]]] = {}
+    violations: dict[str, dict[str, list[str]]] = {}
 
-    overlap_dev_test = sorted(dev_families & test_families)
-    overlap_train_val = sorted(split_families["dev_train"] & split_families["dev_val"])
-    if overlap_dev_test or overlap_train_val:
+    for left, right in combinations(SPLIT_ORDER, 2):
+        pair_key = f"{left}_vs_{right}"
+        fam_overlap = sorted(split_families[left] & split_families[right])
+        pair_overlap = sorted(
+            f"{old_h}:{new_h}"
+            for old_h, new_h in (split_spec_pairs[left] & split_spec_pairs[right])
+        )
+        cons_overlap = sorted(split_consumers[left] & split_consumers[right])
+
+        pair_result = {
+            "api_family_overlap": fam_overlap,
+            "spec_pair_overlap": pair_overlap,
+            "consumer_overlap": cons_overlap,
+        }
+        pairwise_overlap[pair_key] = pair_result
+        if fam_overlap or pair_overlap or cons_overlap:
+            violations[pair_key] = pair_result
+
+    if violations:
         raise LeakageDetectedError(
-            "API-family leakage detected across dataset partitions",
-            details={"dev_vs_test": overlap_dev_test, "train_vs_val": overlap_train_val},
+            "Dataset split leakage detected across partitions",
+            details={"pairwise_overlaps": violations},
         )
 
-    dev_pairs = split_spec_pairs["dev_train"] | split_spec_pairs["dev_val"]
-    test_pairs = split_spec_pairs["test_quarantined"]
-    pair_overlap = dev_pairs & test_pairs
-    if pair_overlap:
-        raise LeakageDetectedError(
-            "Identical (old_spec_sha256, new_spec_sha256) pair leaked between Dev and Test",
-            details={"overlapping_pairs": len(pair_overlap)},
-        )
-
-    dev_consumers = split_consumers["dev_train"] | split_consumers["dev_val"]
-    test_consumers = split_consumers["test_quarantined"]
-    consumer_overlap = sorted(dev_consumers & test_consumers)
-    if consumer_overlap:
-        raise LeakageDetectedError(
-            "Consumer repository leakage detected between TraceBench-Dev and TraceBench-Test",
-            details={"overlapping_consumers": consumer_overlap},
-        )
-
+    dev_families = sorted(split_families["dev_train"] | split_families["dev_val"])
     return {
         "status": "PASS",
         "total_records": len(records),
-        "dev_train_count": sum(1 for r in records if r.split == "dev_train"),
-        "dev_val_count": sum(1 for r in records if r.split == "dev_val"),
-        "test_quarantined_count": sum(1 for r in records if r.split == "test_quarantined"),
-        "dev_families": sorted(dev_families),
-        "test_families": sorted(test_families),
+        "dev_train_count": split_counts["dev_train"],
+        "dev_val_count": split_counts["dev_val"],
+        "test_quarantined_count": split_counts["test_quarantined"],
+        "splits_checked": list(SPLIT_ORDER),
+        "pairs_checked": list(pairwise_overlap.keys()),
+        "dev_families": dev_families,
+        "dev_train_families": sorted(split_families["dev_train"]),
+        "dev_val_families": sorted(split_families["dev_val"]),
+        "test_families": sorted(split_families["test_quarantined"]),
         "api_family_overlap": [],
         "spec_pair_overlap_count": 0,
+        "spec_pair_overlap": [],
         "consumer_overlap": [],
+        "pairwise_overlap": pairwise_overlap,
     }
