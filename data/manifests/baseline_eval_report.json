@@ -1,22 +1,377 @@
 {
-  "generated_at": "2026-12-07T17:46:31.377657Z",
+  "generated_at": "2026-12-07T18:32:58.836729Z",
   "split_evaluated": "all",
   "total_records": 13,
+  "skipped_unpaired_records": 4,
+  "evaluated_provenance_counts": {
+    "human_reviewed_execution_verified": 13
+  },
   "structural_rules_metrics": {
     "breaking_precision": 0.8889,
     "breaking_recall": 0.8889,
     "breaking_f1": 0.8889
+  },
+  "structural_metric_counts": {
+    "breaking_precision": {
+      "numerator": 8,
+      "denominator": 9,
+      "value": 0.8889,
+      "status": "DEFINED"
+    },
+    "breaking_recall": {
+      "numerator": 8,
+      "denominator": 9,
+      "value": 0.8889,
+      "status": "DEFINED"
+    },
+    "breaking_f1": {
+      "numerator": 16,
+      "denominator": 18,
+      "value": 0.8889,
+      "status": "DEFINED"
+    }
   },
   "static_consumer_metrics": {
     "consumer_impact_precision": 1.0,
     "consumer_impact_recall": 1.0,
     "abstention_accuracy": 0.9231
   },
+  "static_consumer_metric_counts": {
+    "consumer_impact_precision": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1.0,
+      "status": "DEFINED"
+    },
+    "consumer_impact_recall": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1.0,
+      "status": "DEFINED"
+    },
+    "abstention_accuracy": {
+      "numerator": 12,
+      "denominator": 13,
+      "value": 0.9231,
+      "status": "DEFINED"
+    }
+  },
   "evidence_metrics": {
     "evidence_precision": 1.0,
     "evidence_recall": 1.0,
     "json_validity": 1.0
   },
+  "evidence_metric_counts": {
+    "evidence_precision": {
+      "numerator": 54,
+      "denominator": 54,
+      "value": 1.0,
+      "status": "DEFINED"
+    },
+    "evidence_recall": {
+      "numerator": 23,
+      "denominator": 23,
+      "value": 1.0,
+      "status": "DEFINED"
+    },
+    "json_validity": {
+      "numerator": 13,
+      "denominator": 13,
+      "value": 1.0,
+      "status": "DEFINED"
+    }
+  },
+  "case_diagnostics": [
+    {
+      "record_id": "case_09_description_only",
+      "api_family_id": "catalog_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "$.paths./v1/catalog.get.description"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_10_exact_noop",
+      "api_family_id": "health_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "$"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_05_type_change_ts",
+      "api_family_id": "inventory_ts_v1",
+      "split": "dev_val",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/items/{id}",
+        "web/inventory.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_04_response_field_removed_py",
+      "api_family_id": "invoices_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 6,
+      "citations_verified": 6,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/invoices/{invoice_id}",
+        "billing/invoices.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_01_removed_endpoint_py",
+      "api_family_id": "payments_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/charges",
+        "src/payments.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_08_schema_ref_change_py",
+      "api_family_id": "profiles_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 6,
+      "citations_verified": 6,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/profile",
+        "profile_client.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_13_false_negative_optional_prop_py",
+      "api_family_id": "rates_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": true,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/rates",
+        "rates_client.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_06_enum_narrowing_py",
+      "api_family_id": "shipping_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/shipments",
+        "shipper.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_02_removed_required_param_py",
+      "api_family_id": "users_api_v1",
+      "split": "dev_val",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": true,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/users",
+        "client.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_12_ambiguous_dynamic_abstention",
+      "api_family_id": "webhooks_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": false,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "POSSIBLE_REFERENCE",
+      "predicted_consumer_impact": false,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 6,
+      "citations_verified": 6,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/webhooks",
+        "hooks.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_07_auth_change_ts",
+      "api_family_id": "auth_gateway_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/audit-logs",
+        "src/audit.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_11_false_positive_unused_endpoint",
+      "api_family_id": "billing_sdk_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "DELETE /v1/admin/purge"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_03_optional_to_required_ts",
+      "api_family_id": "orders_api_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/orders",
+        "src/orders.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    }
+  ],
+  "benchmark_limitations": [
+    "Quantitative metrics cover 13 local fixtures with ground-truth consumer pairings.",
+    "4 record(s) without local fixture consumer pairings were excluded from accuracy totals.",
+    "Human-reviewed fixture provenance and rule-generated upstream pairs are tracked separately via provenance fields.",
+    "Pretrained open-weight LLM reasoning (Qwen/Qwen3.5-4B) was not executed due to zero-GPU CPU constraints."
+  ],
   "pretrained_model_status": "UNAVAILABLE_IN_ZERO_COST_CPU_ENV (deterministic_only: Deterministic-only mode active (zero LLM/GPU required)); deterministic baseline completed without paid GPU or Adaption credits",
   "pretrained_model_metrics": null
 }
