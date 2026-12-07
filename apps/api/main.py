@@ -16,12 +16,21 @@ from packages.diff_engine.oasdiff_runner import OasdiffRunner
 from packages.domain.config import TraceGuardSettings, get_settings
 from packages.domain.errors import NotFoundError, TraceGuardError
 from packages.domain.logging import configure_logging, get_logger
-from packages.domain.models import AnalysisReport, ConsumerScanResult, Finding
+from packages.domain.models import (
+    AnalysisReport,
+    ConsumerScanResult,
+    Finding,
+    SpecEvidenceSource,
+)
 from packages.evidence.builder import build_findings
-from packages.evidence.validator import validate_report_citations
+from packages.evidence.validator import (
+    spec_evidence_from_document,
+    validate_report_citations,
+)
 from packages.inference.providers import create_inference_provider
 from packages.security.archive import safe_extract_zip
-from pydantic import BaseModel
+from packages.security.limits import read_bounded_async_upload
+from pydantic import BaseModel, Field
 
 from apps.api.storage import RunRepository
 
@@ -29,10 +38,12 @@ logger = get_logger(__name__)
 
 
 class CitationValidationRequest(BaseModel):
-    """Payload for validating citations against provided source files."""
+    """Payload for validating citations against consumer and spec evidence sources."""
 
     findings: list[Finding]
-    consumer_files: dict[str, str]
+    consumer_files: dict[str, str] = Field(default_factory=dict)
+    old_spec: SpecEvidenceSource | None = None
+    new_spec: SpecEvidenceSource | None = None
     strict: bool = False
 
 
@@ -89,39 +100,67 @@ def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
         consumer_repo_id: Annotated[str, Form()] = "uploaded_consumer",
         consumer_zip: Annotated[UploadFile | None, File()] = None,
     ) -> AnalysisReport:
-        old_bytes = await old_spec.read()
-        new_bytes = await new_spec.read()
+        try:
+            old_bytes = await read_bounded_async_upload(
+                old_spec,
+                max_bytes=cfg.max_spec_bytes,
+                label="old_spec",
+            )
+            old_doc = parse_openapi_bytes(
+                old_bytes, spec_id=old_spec.filename or "old_spec", settings=cfg
+            )
+            del old_bytes
 
-        old_doc = parse_openapi_bytes(
-            old_bytes, spec_id=old_spec.filename or "old_spec", settings=cfg
-        )
-        new_doc = parse_openapi_bytes(
-            new_bytes, spec_id=new_spec.filename or "new_spec", settings=cfg
-        )
-        diff_res = diff_specs(old_doc, new_doc, settings=cfg)
+            new_bytes = await read_bounded_async_upload(
+                new_spec,
+                max_bytes=cfg.max_spec_bytes,
+                label="new_spec",
+            )
+            new_doc = parse_openapi_bytes(
+                new_bytes, spec_id=new_spec.filename or "new_spec", settings=cfg
+            )
+            del new_bytes
 
-        files_map: dict[str, str] = {}
-        if consumer_zip is not None:
-            zip_bytes = await consumer_zip.read()
-            with tempfile.TemporaryDirectory(prefix="traceguard_consumer_") as tmpdir:
-                extract_dir = Path(tmpdir) / "repo"
-                safe_extract_zip(
-                    zip_bytes,
-                    extract_dir,
-                    max_files=cfg.max_archive_files,
-                    max_uncompressed_bytes=cfg.max_archive_bytes,
+            diff_res = diff_specs(old_doc, new_doc, settings=cfg)
+
+            files_map: dict[str, str] = {}
+            if consumer_zip is not None:
+                zip_bytes = await read_bounded_async_upload(
+                    consumer_zip,
+                    max_bytes=cfg.max_archive_bytes,
+                    label="consumer_zip",
                 )
-                scan_res, files_map = analyze_consumer_workspace(
-                    extract_dir,
-                    consumer_repo_id=consumer_repo_id,
-                    settings=cfg,
-                )
-        else:
-            scan_res = ConsumerScanResult(consumer_repo_id=consumer_repo_id)
+                try:
+                    with tempfile.TemporaryDirectory(prefix="traceguard_consumer_") as tmpdir:
+                        extract_dir = Path(tmpdir) / "repo"
+                        safe_extract_zip(
+                            zip_bytes,
+                            extract_dir,
+                            max_files=cfg.max_archive_files,
+                            max_uncompressed_bytes=cfg.max_archive_bytes,
+                        )
+                        del zip_bytes
+                        scan_res, files_map = analyze_consumer_workspace(
+                            extract_dir,
+                            consumer_repo_id=consumer_repo_id,
+                            settings=cfg,
+                        )
+                except Exception:
+                    zip_bytes = b""
+                    raise
+            else:
+                scan_res = ConsumerScanResult(consumer_repo_id=consumer_repo_id)
+        finally:
+            await old_spec.close()
+            await new_spec.close()
+            if consumer_zip is not None:
+                await consumer_zip.close()
 
         findings = validate_report_citations(
-            build_findings(diff_res, scan_res, files_map),
+            build_findings(diff_res, scan_res, files_map, old_spec=old_doc, new_spec=new_doc),
             files_map,
+            old_spec=spec_evidence_from_document(old_doc),
+            new_spec=spec_evidence_from_document(new_doc),
             strict=False,
         )
         provider = create_inference_provider(cfg)
@@ -153,6 +192,8 @@ def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
         return validate_report_citations(
             payload.findings,
             payload.consumer_files,
+            old_spec=payload.old_spec,
+            new_spec=payload.new_spec,
             strict=payload.strict,
         )
 

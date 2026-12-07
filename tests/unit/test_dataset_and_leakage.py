@@ -6,7 +6,12 @@ from pathlib import Path
 
 import httpx
 import pytest
-from packages.dataset.leakage import audit_no_leakage, deduplicate_records, split_by_api_family
+from packages.dataset.leakage import (
+    audit_no_leakage,
+    deduplicate_records,
+    normalize_consumer_repo_id,
+    split_by_api_family,
+)
 from packages.dataset.pipeline import build_tracebench_corpus
 from packages.dataset.registry import (
     CANDIDATE_SOURCES,
@@ -92,3 +97,96 @@ def test_offline_tracebench_build_reproducible(tmp_path: Path) -> None:
     assert (tmp_path / "tracebench" / "tracebench_dev.jsonl").exists()
     assert (tmp_path / "tracebench" / "tracebench_test_quarantined.jsonl").exists()
     assert (tmp_path / "manifests" / "leakage_audit.json").exists()
+
+
+def test_h003_complete_pairwise_leakage_checks_and_placeholders() -> None:
+    # Clean 3-way split with mixed placeholder consumer IDs passes cleanly
+    clean_records = [
+        _make_record("r_tr_1", "fam_train", "h1", "h2", "repo_train", split="dev_train"),
+        _make_record("r_tr_p", "fam_train", "h3", "h4", "NONE", split="dev_train"),
+        _make_record("r_val_1", "fam_val", "h5", "h6", "repo_val", split="dev_val"),
+        _make_record("r_val_p", "fam_val", "h7", "h8", " null ", split="dev_val"),
+        _make_record("r_tst_1", "fam_test", "h9", "h10", "repo_test", split="test_quarantined"),
+        _make_record("r_tst_p", "fam_test", "h11", "h12", "n/a", split="test_quarantined"),
+    ]
+    assert normalize_consumer_repo_id("") is None
+    assert normalize_consumer_repo_id("NONE") is None
+    assert normalize_consumer_repo_id(" Unknown ") is None
+    assert normalize_consumer_repo_id(" Client-App ") == "client-app"
+
+    clean_audit = audit_no_leakage(clean_records)
+    assert clean_audit["status"] == "PASS"
+    assert clean_audit["pairs_checked"] == [
+        "dev_train_vs_dev_val",
+        "dev_train_vs_test_quarantined",
+        "dev_val_vs_test_quarantined",
+    ]
+
+    # 1. Train/val consumer overlap (case/whitespace variant)
+    tv_consumer = [
+        clean_records[0],
+        clean_records[2].model_copy(update={"consumer_repo_id": " Repo_Train "}),
+        clean_records[4],
+    ]
+    with pytest.raises(LeakageDetectedError) as exc_tvc:
+        audit_no_leakage(tv_consumer)
+    assert exc_tvc.value.details["pairwise_overlaps"]["dev_train_vs_dev_val"][
+        "consumer_overlap"
+    ] == ["repo_train"]
+
+    # 2. Train/val spec-pair overlap
+    tv_pair = [
+        clean_records[0],
+        clean_records[2].model_copy(update={"old_spec_sha256": "h1", "new_spec_sha256": "h2"}),
+        clean_records[4],
+    ]
+    with pytest.raises(LeakageDetectedError) as exc_tvp:
+        audit_no_leakage(tv_pair)
+    assert exc_tvp.value.details["pairwise_overlaps"]["dev_train_vs_dev_val"][
+        "spec_pair_overlap"
+    ] == ["h1:h2"]
+
+    # 3. Dev(train)/test overlap
+    dt_overlap = [
+        clean_records[0],
+        clean_records[2],
+        clean_records[4].model_copy(update={"consumer_repo_id": "repo_train"}),
+    ]
+    with pytest.raises(LeakageDetectedError) as exc_dt:
+        audit_no_leakage(dt_overlap)
+    assert exc_dt.value.details["pairwise_overlaps"]["dev_train_vs_test_quarantined"][
+        "consumer_overlap"
+    ] == ["repo_train"]
+
+    # 4. Validation/test consumer and spec-pair overlap
+    vt_overlap = [
+        clean_records[0],
+        clean_records[2],
+        clean_records[4].model_copy(
+            update={
+                "old_spec_sha256": "h5",
+                "new_spec_sha256": "h6",
+                "consumer_repo_id": "repo_val",
+            }
+        ),
+    ]
+    with pytest.raises(LeakageDetectedError) as exc_vt:
+        audit_no_leakage(vt_overlap)
+    vt_details = exc_vt.value.details["pairwise_overlaps"]["dev_val_vs_test_quarantined"]
+    assert vt_details["spec_pair_overlap"] == ["h5:h6"]
+    assert vt_details["consumer_overlap"] == ["repo_val"]
+
+    # 5. Same family across splits (dev_train vs dev_val AND dev_val vs test)
+    fam_split = [
+        clean_records[0],
+        clean_records[2].model_copy(update={"api_family_id": "fam_train"}),
+        clean_records[4].model_copy(update={"api_family_id": "fam_train"}),
+    ]
+    with pytest.raises(LeakageDetectedError) as exc_fam:
+        audit_no_leakage(fam_split)
+    assert exc_fam.value.details["pairwise_overlaps"]["dev_train_vs_dev_val"][
+        "api_family_overlap"
+    ] == ["fam_train"]
+    assert exc_fam.value.details["pairwise_overlaps"]["dev_val_vs_test_quarantined"][
+        "api_family_overlap"
+    ] == ["fam_train"]

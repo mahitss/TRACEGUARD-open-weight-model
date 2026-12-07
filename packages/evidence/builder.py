@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import json
+from typing import Literal
 
 from packages.consumer_analyzer.analyzer import match_change_to_references
 from packages.domain.models import (
@@ -11,13 +13,55 @@ from packages.domain.models import (
     EvidenceCitation,
     Finding,
     ReferenceStatus,
+    SpecDocument,
 )
+from packages.evidence.validator import resolve_spec_pointer
+
+
+def _build_spec_citation(
+    *,
+    source_type: str,
+    spec_doc: SpecDocument | None,
+    change_id: str,
+    json_path: str,
+) -> EvidenceCitation | None:
+    if spec_doc is None or not json_path:
+        return None
+    found, node = resolve_spec_pointer(spec_doc.canonical_spec, json_path)
+    if not found:
+        found, node = resolve_spec_pointer(spec_doc.normalized_openapi3_spec, json_path)
+    if not found:
+        return None
+    if isinstance(node, str) and node.strip():
+        excerpt = node.strip()[:240]
+    else:
+        excerpt = json.dumps(node, sort_keys=True, separators=(",", ":"), ensure_ascii=True)[:240]
+    if not excerpt.strip():
+        return None
+    cid = hashlib.sha256(f"{change_id}:{source_type}:{json_path}".encode()).hexdigest()[:12]
+    stype: Literal["spec_old", "spec_new"] = (
+        "spec_old" if source_type == "spec_old" else "spec_new"
+    )
+    return EvidenceCitation(
+        citation_id=f"cit-{cid}",
+        source_type=stype,
+        file_path=spec_doc.spec_id,
+        json_path=json_path,
+        start_line=1,
+        end_line=1,
+        excerpt=excerpt,
+        content_sha256=spec_doc.canonical_sha256,
+        verified=False,
+    )
 
 
 def build_findings(
     diff_result: DiffResult,
     consumer_scan: ConsumerScanResult,
     consumer_files_map: dict[str, str],
+    *,
+    old_spec: SpecDocument | None = None,
+    new_spec: SpecDocument | None = None,
 ) -> list[Finding]:
     """Create evidence-backed Finding records linking diff changes to consumer citations."""
     source_doc_hash = f"{diff_result.old_spec_sha256}:{diff_result.new_spec_sha256}"
@@ -61,6 +105,26 @@ def build_findings(
         if change.category.value == "UNCERTAIN":
             uncertain_reasons.append(f"oasdiff rule '{change.rule_id}' has WARN severity")
 
+        spec_citations: list[EvidenceCitation] = []
+        if change.old_ref:
+            c_old = _build_spec_citation(
+                source_type="spec_old",
+                spec_doc=old_spec,
+                change_id=change.change_id,
+                json_path=change.json_path,
+            )
+            if c_old is not None:
+                spec_citations.append(c_old)
+        if change.new_ref:
+            c_new = _build_spec_citation(
+                source_type="spec_new",
+                spec_doc=new_spec,
+                change_id=change.change_id,
+                json_path=change.json_path,
+            )
+            if c_new is not None:
+                spec_citations.append(c_new)
+
         findings.append(
             Finding(
                 finding_id=f"fnd-{idx:04d}-{change.change_id}",
@@ -72,6 +136,7 @@ def build_findings(
                 evidence_location=ev_loc,
                 consumer_repo_id=consumer_scan.consumer_repo_id,
                 consumer_citations=citations,
+                spec_citations=spec_citations,
                 analysis_method=f"{change.analysis_method}+tree_sitter_ast",
                 confidence_status=status,
                 summary=change.message,

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T17:46:25.855917+00:00",
-  "license_verification_mode": "cached_registry_fallback",
+  "generated_at": "2026-12-07T18:32:54.017272+00:00",
+  "license_verification_mode": "live_github_api_verified",
   "total_records": 17,
   "duplicates_removed": 0,
   "upstream_pairs_fetched": 4,

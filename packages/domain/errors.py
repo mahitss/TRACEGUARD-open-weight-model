@@ -81,7 +81,7 @@ class CitationValidationError(TraceGuardError):
     """Raised when evidence citations fail deterministic source verification."""
 
     code = "CITATION_VALIDATION_ERROR"
-    status_code = 500
+    status_code = 422
 
 
 class LeakageDetectedError(TraceGuardError):
