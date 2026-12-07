@@ -9,6 +9,7 @@
 
 | Threat | Control Implemented | Default Bound / Behavior |
 | --- | --- | --- |
+| Unbounded HTTP multipart buffering | `read_bounded_async_upload` (`apps/api/main.py`, `packages/security/limits.py`) | Streams `old_spec` / `new_spec` (`max_spec_bytes`) and `consumer_zip` (`max_archive_bytes`) in 65 KiB chunks, ignores spoofed `Content-Length`, aborts immediately above limit (`HTTP 413`), clears buffers, and always closes upload streams |
 | Oversized / empty payloads | `validate_spec_bytes` | Rejects empty bytes (`MalformedSpecError`), null bytes (`NULL_BYTE_FORBIDDEN`), invalid UTF-8, and payloads `> 26_214_400` bytes (`ResourceLimitError`, HTTP `413`) |
 | YAML Billion Laughs / alias bombs | `_NoAliasSafeLoader(yaml.SafeLoader)` | Overrides `compose_node` to reject `yaml.AliasEvent` (`SecurityViolationError`, code `YAML_ALIAS_FORBIDDEN`) |
 | Deep nesting / node-count DoS | `enforce_tree_limits` | Iterative traversal capping nesting at `max_depth=64` and total nodes at `max_nodes=500_000` plus scalar mapping key checks |
@@ -42,3 +43,11 @@ Both OpenAPI spec string leaves (in `parser.py`) and extracted consumer source f
 - Enforces `timeout_seconds` (`30s` default) and `max_output_bytes` (`10 MiB` default).
 - Verifies SHA-256 integrity (`verify_file_sha256`) of `oasdiff v1.42.0` prior to every invocation.
 - **Zero Execution Guarantee:** Uploaded consumer repositories (tested with top-level `open(..., "w")` file-creation side effects in `test_python_ast_extraction_and_no_execution`) are parsed purely statically via Tree-sitter.
+
+---
+
+## 5. Post-M002 Evidence Verification Hardening (`packages/evidence/validator.py`)
+
+- `validate_citation` ignores client-supplied `verified=True` and recomputes verification from backing sources for every `source_type` (`consumer_code`, `spec_old`, `spec_new`).
+- `spec_old` and `spec_new` citations require explicit `SpecEvidenceSource` payloads (`old_spec` / `new_spec`), matching SHA-256 digest (`content_sha256`), resolving RFC 6901 JSON Pointer (`#/...`) or TRACEGUARD JSONPath (`$....`), and verifying non-empty excerpts against either source lines or resolved node serialization.
+- `CitationValidationError` returns HTTP `422` in strict validation mode (`POST /v1/evidence/validate`); non-strict validation removes unverified citations and downgrades `CONFIRMED_REFERENCE` to `POSSIBLE_REFERENCE` when no valid `consumer_code` citations remain.

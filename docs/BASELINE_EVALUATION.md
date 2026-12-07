@@ -19,20 +19,28 @@ Evaluated on the `13` `human_reviewed_execution_verified` fixture cases (`tests/
 
 ---
 
-## 2. Observed Metrics (`2026-12-07T17:46:31Z`)
+## 2. Observed Metrics (`2026-12-07T18:30:56Z`)
 
-| Layer | Metric | Observed Value |
-| --- | --- | --- |
-| **Structural Rules (`oasdiff v1.42.0`)** | `breaking_precision` | `0.8889` (`8 / 9`) |
-| **Structural Rules (`oasdiff v1.42.0`)** | `breaking_recall` | `0.8889` (`8 / 9`) |
-| **Structural Rules (`oasdiff v1.42.0`)** | `breaking_f1` | `0.8889` |
-| **Static Consumer Analyzer** | `consumer_impact_precision` | `1.0` |
-| **Static Consumer Analyzer** | `consumer_impact_recall` | `1.0` |
-| **Static Consumer Analyzer** | `abstention_accuracy` | `0.9231` (`12 / 13`) |
-| **Evidence Engine** | `evidence_precision` | `1.0` |
-| **Evidence Engine** | `evidence_recall` | `1.0` |
-| **Evidence Engine** | `json_validity` | `1.0` |
-| **Pretrained Model (`Qwen3.5-4B`)** | Status | `UNAVAILABLE_IN_ZERO_COST_CPU_ENV (deterministic_only: Deterministic-only mode active (zero LLM/GPU required)); deterministic baseline completed without paid GPU or Adaption credits` |
+Evaluated across `13` `human_reviewed_execution_verified` local fixture cases; `4` `rule_generated` upstream Twilio spec pairs (`twilio_accounts_v1`, `twilio_lookups_v2`, `twilio_events_v1`, `twilio_monitor_v1`) without local consumer pairings were explicitly tracked in `skipped_unpaired_records: 4` and excluded from accuracy denominators.
+
+| Layer | Metric | Numerator / Denominator | Observed Value | Status |
+| --- | --- | --- | --- | --- |
+| **Structural Rules (`oasdiff v1.42.0`)** | `breaking_precision` | `8 / 9` | `0.8889` | `DEFINED` |
+| **Structural Rules (`oasdiff v1.42.0`)** | `breaking_recall` | `8 / 9` | `0.8889` | `DEFINED` |
+| **Structural Rules (`oasdiff v1.42.0`)** | `breaking_f1` | `16 / 18` | `0.8889` | `DEFINED` |
+| **Static Consumer Analyzer** | `consumer_impact_precision` | `9 / 9` | `1.0` | `DEFINED` |
+| **Static Consumer Analyzer** | `consumer_impact_recall` | `9 / 9` | `1.0` | `DEFINED` |
+| **Static Consumer Analyzer** | `abstention_accuracy` | `12 / 13` | `0.9231` | `DEFINED` |
+| **Evidence Engine** | `evidence_precision` | `54 / 54` | `1.0` | `DEFINED` |
+| **Evidence Engine** | `evidence_recall` | `23 / 23` | `1.0` | `DEFINED` |
+| **Evidence Engine** | `json_validity` | `13 / 13` | `1.0` | `DEFINED` |
+| **Pretrained Model (`Qwen3.5-4B`)** | Status | `—` | `UNAVAILABLE_IN_ZERO_COST_CPU_ENV` (`deterministic_only`; zero credits spent) | `UNAVAILABLE` |
+
+### Evidence Metric Integrity Rules (Post-M002 Hardening)
+
+- **Exact Normalized Pointer Contract:** `match_evidence_pointers` normalizes HTTP method verbs/trailing paths (`GET /v1/users`), workspace POSIX paths (`src/payments.py`), and JSONPath/JSON Pointer strings (`$.paths...`, `$`) and requires exact equality (`req in found_set`). Partial-string containment matching was removed.
+- **Explicit Zero-Denominator Semantics:** `metric_count(numerator, denominator)` emits `value: null` (`None`) and `status: "UNDEFINED_ZERO_DENOMINATOR"` whenever `denominator == 0` (e.g., empty citation sets or empty required-pointer sets) instead of reporting `1.0`.
+- **Per-Case Diagnostics:** `EvalMetricsReport.case_diagnostics` emits per-record predictions, citation counts, matched/missing pointers, and JSON serialization validity across all `13` evaluated cases.
 
 ---
 
