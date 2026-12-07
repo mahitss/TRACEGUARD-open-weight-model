@@ -96,11 +96,14 @@ Every factual claim, empirical statistic, platform capability, license status, a
 64. `meta-llama/Llama-3.2-3B-Instruct` (`llama3.2` license, gated, 3.21B params): https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct
 65. `mistralai/Mistral-7B-Instruct-v0.2` (`Apache-2.0`, ungated, 7.24B params): https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.2
 66. `microsoft/Phi-4-mini-instruct` (`MIT`, ungated, 3.84B params): https://huggingface.co/microsoft/Phi-4-mini-instruct
+67. `unsloth/Qwen3.5-4B-GGUF` (`Apache-2.0`; `Q4_K_M` 2.55 GiB / `IQ4_XS` 2.31 GiB): https://huggingface.co/unsloth/Qwen3.5-4B-GGUF
+68. `ggml-org/llama.cpp` Releases (`llama-b13046-bin-win-cpu-x64.zip` / `win-vulkan-x64`): https://github.com/ggml-org/llama.cpp/releases
 
 ---
 
-## 6. Security Standards & Challenge Context
+## 6. Security Standards, Challenge Context & Project Repository
 
-67. OWASP API Security Top 10 (2023): https://api-security.owasp.org/editions/2023/en/0x11-t10/
-68. OWASP Top 10 for LLM Applications — LLM01:2025 Prompt Injection: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
-69. Hackyard (Adaption Dataset Challenge Announcement): https://hackyard.org/
+69. OWASP API Security Top 10 (2023): https://api-security.owasp.org/editions/2023/en/0x11-t10/
+70. OWASP Top 10 for LLM Applications — LLM01:2025 Prompt Injection: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+71. Hackyard (Adaption Dataset Challenge Announcement): https://hackyard.org/
+72. TRACEGUARD Official GitHub Repository: https://github.com/mahitss/TRACEGUARD-open-weight-model

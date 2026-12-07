@@ -1,64 +1,87 @@
-# TRACEGUARD — Initial System Architecture & Stack Assessment (M001)
+# TRACEGUARD — Initial System Architecture & Stack Assessment (M001.1 Revised)
 
-**Document ID:** TG-M001-09  
-**Status:** M001 Architecture Proposal (Pending PO & Principal Architect Approval)  
+**Document ID:** TG-M001-09 (Rev M001.1)  
+**Status:** M001.1 Revised Architecture (Pending M002 Approval)  
 **Date:** 2026-12-07  
+**Revision Reason:** Removed mandatory local `vLLM` assumption; aligned runtime design to Windows 11 (AMD Ryzen 5 7000, 16 GB RAM, integrated AMD Radeon graphics, no confirmed dedicated GPU, zero-cost infra) with deterministic-first execution, optional quantized CPU inference, and optional free external GPU inference.
 
 ---
 
-## 1. Architectural Philosophy: Modular Monolith + Strict Grounding Boundary
+## 1. Architectural Philosophy: Deterministic-First Modular Monolith + Pluggable Inference
 
-- **`[Engineering recommendation]`** Adopt a **single-repo modular monolith** over premature microservices. Separate deterministic verification (`oasdiff` + Tree-sitter AST + citation checker) from probabilistic AI inference (`vLLM`-served `Qwen/Qwen3.5-4B` LoRA) and isolate any untrusted execution inside an explicit opt-in ephemeral sandbox container.
+- **`[Engineering recommendation]`** **Core Principle:** TRACEGUARD MUST operate end-to-end as a deterministic API evolution and static consumer-impact auditor on a **16 GB RAM Windows 11 CPU laptop at zero infrastructure cost**, treating open-weight AI inference as a strictly decoupled, pluggable layer (`InferenceProvider`) that degrades gracefully to deterministic-only mode whenever no local quantized or external free GPU endpoint is active.
 
 ```mermaid
 flowchart TD
-    UI["Next.js + TypeScript + Tailwind + shadcn/ui"] --> API["FastAPI Modular Monolith (Python + Pydantic v2)"]
-    API --> PG["PostgreSQL (Runs, Provenance, Reports, Job Queue)"]
-    API --> OBJ["Artifact Store (Local Filesystem / MinIO S3)"]
-    API --> WORKER["In-Repo Async Worker (SKIP LOCKED)"]
+    UI["Next.js + TypeScript + Tailwind + shadcn/ui (Optional Dev UI / Lightweight)"] --> API["FastAPI Modular Monolith (Python + Pydantic v2)"]
+    API --> PG["SQLite (Local Zero-Cost Dev) / PostgreSQL (Prod Profile)"]
+    API --> OBJ["Local Filesystem Artifact Store (SHA-256 Versioned)"]
+    API --> WORKER["In-Process Async Background Worker"]
 
     WORKER --> ING["1. Safe Ingest & Secret Scanner"]
     ING --> NORM["2. Spec Normalizer (Local $ref Only)"]
-    NORM --> DIFF["3. Deterministic Diff Engine (oasdiff CLI)"]
-    ING --> AST["4. Static Consumer Scanner (Tree-sitter AST)"]
+    NORM --> DIFF["3. Deterministic Diff Engine (oasdiff Win64 CLI)"]
+    ING --> AST["4. Static Consumer Scanner (Tree-sitter AST, CPU)"]
 
     DIFF --> SLICE["5. Bounded Evidence Slicer"]
     AST --> SLICE
-    SLICE --> VLLM["6. Local vLLM Inference (Qwen3.5-4B LoRA)"]
-    VLLM --> CITE["7. Deterministic Citation Verifier & Abstention Gate"]
+    SLICE --> PROV{"6. Pluggable InferenceProvider"}
+
+    PROV -- "Default / Offline" --> DET["6a. Deterministic-Only Fallback (Zero GPU/RAM)"]
+    PROV -- "Optional Local (If Benchmarked)" --> GGUF["6b. llama.cpp Server (Q4_K_M GGUF ~2.55 GiB)"]
+    PROV -- "Optional Free Remote GPU" --> EXT["6c. Free External GPU Endpoint (Colab/Kaggle OpenAI-Compatible API)"]
+
+    DET --> CITE["7. Deterministic Citation Verifier & Abstention Gate"]
+    GGUF --> CITE
+    EXT --> CITE
     CITE --> PG
 
-    API -- "Explicit User Opt-In Only" --> SBX["8. Isolated Offline Sandbox Container (Network=None)"]
+    API -- "Explicit User Opt-In Only" --> SBX["8. Isolated Patch Verifier (AST/Typecheck + Optional --network=none Container)"]
     SBX --> PG
 
-    subgraph "Offline Training & Evaluation Pipeline (M002-M003)"
-        CORPUS["License-Audited OpenAPI + SDK Corpora"] --> ADP["Adaption SDK (Adaptive Data / Forge / Blueprint / Expand)"]
-        ADP --> AS["Adaption AutoScientist (SFT / DPO LoRA)"]
+    subgraph "Offline Training & Evaluation Pipeline (Adaption Cloud + Free External GPU)"
+        CORPUS["License-Audited OpenAPI + SDK Corpora"] --> ADP["Adaption SDK (Forge / Blueprint / Expand / raw)"]
+        ADP --> AS["Adaption AutoScientist (Qwen3.5-4B SFT, Budget-Gated)"]
         AS --> CHK["Exported .safetensors LoRA Adapter"]
-        CHK --> VLLM
+        CHK --> EXT
+        CHK --> GGUF
         CHK --> TB["TraceBench Evaluator (Baseline vs. Treatment)"]
     end
 ```
 
 ---
 
-## 2. Stack Assessment & Justified Deviations
+## 2. Target Hardware & Zero-Cost Constraints (M001.1)
 
-| Layer | Proposed Component | Verdict | Justification & Recommended Adjustments |
-|---|---|---|---|
-| **Frontend** | Next.js, TypeScript, Tailwind CSS, shadcn/ui | **Accept** | Clean developer UX for side-by-side OpenAPI diffs, clickable `file:line` consumer evidence badges, and unified-diff patch reviews. Restrict MVP to 4 core views to avoid UI over-engineering. |
-| **Backend Core** | Python, FastAPI, Pydantic (v2) | **Accept** | Strong typed contract validation (Pydantic), native integration with Python ML/data tooling and `adaption` SDK (`adaption >= 0.16.0`), and clean modular package layout inside one FastAPI repo. |
-| **Deterministic Diff (Deviation 1)** | Wrap **`oasdiff`** (`Apache-2.0` Go binary) inside `diff_engine` module | **Add** | Re-implementing `oasdiff`'s **796** OpenAPI 3.x checks ([oasdiff.com](https://www.oasdiff.com/docs/breaking-changes)) in pure Python would consume weeks and introduce parity bugs. Running `oasdiff` as a pinned-checksum local subprocess with strict timeout and `--format json` gives deterministic `ERR`/`WARN`/`INFO` facts on Day 1. |
-| **Consumer Scanner (Deviation 2)** | **Tree-sitter** (`tree-sitter-python`, `tree-sitter-typescript`) static AST | **Add** | Regex-only scanning breaks on multiline calls and aliases; executing consumer ASTs via `import`/runtime is unsafe. Tree-sitter parses untrusted Python/TS/JS code safely with zero execution. |
-| **Async Job Execution (Deviation 3)** | PostgreSQL `SKIP LOCKED` job worker (in-repo worker process) | **Adjust** | Diffing large specs, AST scanning consumer repos, LLM inference, and sandbox test runs will block FastAPI HTTP request handlers if run synchronously. A Postgres-backed worker inside the same codebase provides reliable async jobs without adding Celery/RabbitMQ/Kubernetes complexity. |
-| **ML Fine-Tuning** | `Qwen/Qwen3.5-4B` + Adaption SDK + LoRA | **Accept (with escalation)** | `Qwen/Qwen3.5-4B` (`Apache-2.0`) supports AutoScientist LoRA, `train_with_reasoning: true`, `131K` SFT context, and `warm_start` ([Supported Models](https://docs.adaptionlabs.ai/autoscientist/supported-models/)). Retain `Qwen/Qwen3.5-9B` as capacity escalation if 4B underperforms on multi-file patch synthesis. |
-| **ML Inference Serving (Deviation 4)** | Self-hosted **`vLLM >= 0.17.0`** (OpenAI-compatible API) | **Add** | Adaption's Inference Stacks currently document hosted frontier/open models and do **not** document uploading custom AutoScientist `.safetensors` LoRA checkpoints ([Inference Models](https://docs.adaptionlabs.ai/inference-stacks/models/)). `Qwen/Qwen3.5-4B` natively supports `vLLM >= 0.17.0` ([Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B)). |
-| **Data & Storage** | PostgreSQL + Versioned Dataset Artifacts + Object Storage | **Accept (Scoped)** | Use PostgreSQL for run state, citations, and audit logs; immutable Parquet/JSONL artifacts with SHA-256 manifests for `TraceBench`. For local/hackathon MVP object storage, use a filesystem-or-MinIO S3-compatible abstraction to avoid paid cloud storage dependencies until production deployment. |
-| **Testing & CI** | Pytest, Playwright, GitHub Actions | **Accept** | Pytest for parser, citation verifier, leakage checks, and API tests; Playwright for core UI E2E flows; GitHub Actions for lint (`ruff`/`mypy`), unit tests, and benchmark regression smoke tests. |
+- **`[Verified fact]`** **Development Machine:** Windows 11, AMD Ryzen 5 7000 series, **16 GB total system RAM** (shared with integrated AMD Radeon graphics), **no confirmed dedicated GPU**, **$0 external infrastructure budget**.
+- **`[Engineering recommendation]`** **Why `vLLM` Is Rejected for Local Execution:**
+  - `vLLM` targets Linux + dedicated NVIDIA/ROCm GPUs and cannot run reliably on Windows 11 with integrated graphics and 16 GB shared RAM.
+  - Even BF16 weights for `Qwen/Qwen3.5-4B` (~9.3 GB) leave inadequate OS/IDE/database/frontend memory on a 16 GB host.
+- **`[Engineering recommendation]`** **Memory Budget Policy on 16 GB Windows 11:**
+  - **Deterministic-only profile** (FastAPI + Python worker + `oasdiff.exe` + Tree-sitter + Next.js + SQLite/Postgres): typically `< 2.5–3.5 GB` total project footprint.
+  - **Optional `llama-server` quantized profile** (`unsloth/Qwen3.5-4B-GGUF` `Q4_K_M` = `2.55 GiB` or `IQ4_XS` = `2.31 GiB`): requires closing heavy apps and **must** pass M002/M003 latency and LoRA conversion checks before being enabled by default.
+  - **Heavy LoRA merging, full-precision evaluation, and batch `TraceBench` runs** should execute on **free external GPUs (Colab/Kaggle)** if used, keeping the Windows laptop fast and responsive.
 
 ---
 
-## 3. Modular Monolith Module Layout (Proposed for M002+)
+## 3. Stack Assessment & Justified Deviations (M001.1 Updated)
+
+| Layer | Proposed / Revised Component | Verdict | Justification & Hardware-Aligned Adjustments |
+|---|---|---|---|
+| **Frontend** | Next.js, TypeScript, Tailwind CSS, shadcn/ui | **Accept** | Clear separation of deterministic diff/AST evidence vs. `AI_INFERENCE` predictions and `UNVALIDATED_AI_PATCH` badges across 4 core MVP views. |
+| **Backend Core** | Python, FastAPI, Pydantic (v2) | **Accept** | Clean modular monolith; runs natively on Windows 11 CPU with minimal memory overhead. |
+| **Deterministic Diff** | **`oasdiff`** (`Apache-2.0` prebuilt Windows x64 binary, SHA-256 pinned) | **Add** | Native Windows execution, zero GPU, deterministic **796** OpenAPI checks ([oasdiff.com](https://www.oasdiff.com/docs/breaking-changes)). |
+| **Consumer Scanner** | **Tree-sitter** (`tree-sitter-python`, `tree-sitter-typescript`) static AST | **Add** | Pure CPU C-extension parsing, zero code execution, sub-second per repository slice. |
+| **Inference Gateway (REVISED)** | **`InferenceProvider` Interface**: (1) `DeterministicOnlyProvider` (default), (2) optional `LocalLlamaCppProvider` (`llama.cpp` `win-cpu-x64` GGUF), (3) optional `ExternalOpenAICompatibleProvider` (free Colab/Kaggle GPU) | **Revised (Drop mandatory `vLLM`)** | Eliminates Windows 11 / no-GPU / 16 GB RAM failure mode while supporting optional local quantized CPU inference (`2.31–2.55 GiB` GGUF) and optional free external GPU inference via one OpenAI-compatible adapter. |
+| **Database & Jobs (REVISED)** | **SQLite + AsyncIO/SQLite Queue (Local Dev Profile)** behind SQLAlchemy/SQLModel repository layer + **PostgreSQL** (`SKIP LOCKED`) compatibility | **Adjusted for 16 GB Dev** | Zero-setup zero-cost local dev without requiring an always-on Docker Postgres daemon on 16 GB Windows 11; clean SQLAlchemy abstraction preserves seamless PostgreSQL promotion when desired. |
+| **Artifact Storage** | Local versioned filesystem store (`./data/artifacts` + SHA-256 manifests); optional S3-compatible interface | **Accept (Zero-Cost)** | Zero paid cloud storage; immutable JSONL/Parquet `TraceBench` artifacts and exported `.tgz` adapters. |
+| **Patch Verifier** | **Tier 1 (Default, Native Windows):** Static diff safety checks + `ast.parse`/`tsc --noEmit` in temp dir (no execution). **Tier 2 (Opt-in):** Mocked unit tests inside `--network=none` container (if Docker/Podman available) or explicit restricted test runner. | **Adjusted for Windows 11** | Avoids forcing Docker Desktop (heavy WSL2 RAM overhead on 16 GB Windows) just to run static syntax/AST verification, while still forbidding automatic execution of untrusted code. |
+| **ML Fine-Tuning** | Adaption SDK + `Qwen/Qwen3.5-4B` (LoRA SFT) | **Accept (Budget-Gated)** | Trained remotely on Adaption infrastructure (`1,000` provisional credit budget); zero local GPU required for training. |
+| **Testing & CI** | Pytest, Playwright, GitHub Actions | **Accept** | Uses `MockInferenceProvider` + `DeterministicOnlyProvider` so CI runs cleanly on standard free GitHub Ubuntu runners with zero GPU. |
+
+---
+
+## 4. Modular Monolith Module Layout (Proposed for M002+)
 
 ```text
 traceguard/
@@ -68,21 +91,15 @@ traceguard/
 │   │   ├── diff_engine/       # Spec normalization + pinned oasdiff CLI wrapper
 │   │   ├── consumer_scan/     # Tree-sitter Python/TS AST call-site & field extractor
 │   │   ├── slicer/            # Token-budgeted context builder (no full-spec dumping)
-│   │   ├── llm_gateway/       # vLLM client + schema parser + citation/abstention verifier
-│   │   ├── patch_sandbox/     # Explicit opt-in network-disabled container verifier
+│   │   ├── inference/         # InferenceProvider (DeterministicOnly / LlamaCpp / ExternalOpenAI / Mock)
+│   │   ├── citation_gate/     # Deterministic JSONPath & file:line verifier + abstention gate
+│   │   ├── patch_verifier/    # Tier 1 static patch guard; Tier 2 opt-in isolated sandbox
 │   │   ├── reports/           # Deterministic + AI report merger (provenance-tagged)
-│   │   └── jobs/              # Postgres SKIP LOCKED async job queue & worker
-│   └── tests/                 # Pytest unit, security, and contract tests
+│   │   └── storage/           # SQLAlchemy (SQLite dev / Postgres prod) + local SHA-256 artifact store
+│   └── tests/                 # Pytest unit, security, and contract tests (CPU-only)
 ├── ml/
 │   ├── corpus/                # License-audited APIs.guru + OSS spec/SDK miners
 │   ├── adaption_pipeline/     # Adaptive Data / Forge / Blueprint / AutoScientist scripts
 │   └── tracebench/            # Dataset builder, leakage auditor, Baseline vs. Treatment eval
 └── frontend/                  # Next.js + TypeScript + Tailwind + shadcn/ui
 ```
-
----
-
-## 4. Hardware & Latency Assumptions
-
-- **`[Unverified assumption]`** Local/cloud GPU inference budget: Serving `Qwen/Qwen3.5-4B` (BF16 ~9.3 GB weights or FP8/AWQ ~4–5 GB + KV cache) with LoRA adapters smoothly requires a single `>=16 GB` VRAM GPU (e.g., RTX 4080/4090, L4, T4/A10G) for interactive latency; CPU-only quantized GGUF fallback is slow and must be benchmarked if no GPU is available during demo.
-- **`[Engineering recommendation]`** Backend inference gateway must gracefully support deterministic-only mode (`oasdiff` + AST report without AI) whenever the `vLLM` model endpoint is unavailable.
