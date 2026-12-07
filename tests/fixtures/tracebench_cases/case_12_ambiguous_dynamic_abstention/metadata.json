@@ -1,0 +1,19 @@
+{
+  "record_id": "case_12_ambiguous_dynamic_abstention",
+  "api_family_id": "webhooks_api_v1",
+  "provider_id": "traceguard_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "fixture-consumer-case_12_ambiguous_dynamic_abstention",
+  "expected_breaking": false,
+  "expected_change_category": "UNCERTAIN",
+  "expected_consumer_impact": "POSSIBLE_REFERENCE",
+  "expected_abstain": true,
+  "required_evidence_pointers": [
+    "POST /v1/webhooks",
+    "hooks.py"
+  ],
+  "notes": "Pattern/maxLength constraint narrowed (WARN) + dynamic URL expression in Python client."
+}

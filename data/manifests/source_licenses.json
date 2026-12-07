@@ -1,0 +1,86 @@
+[
+  {
+    "source_id": "stripe-openapi",
+    "repo_slug": "stripe/openapi",
+    "repo_url": "https://github.com/stripe/openapi",
+    "role": "spec_repo",
+    "api_family_id": "stripe_rest",
+    "license_spdx": "MIT",
+    "license_file_path": "LICENSE",
+    "redistributable": true,
+    "verified_at": "2026-12-07",
+    "notes": "Tagged OpenAPI 3.x releases (e.g. openapi/spec3.sdk.json, ~11.5 MB)."
+  },
+  {
+    "source_id": "stripe-python",
+    "repo_slug": "stripe/stripe-python",
+    "repo_url": "https://github.com/stripe/stripe-python",
+    "role": "consumer_sdk_repo",
+    "api_family_id": "stripe_rest",
+    "license_spdx": "MIT",
+    "license_file_path": "LICENSE",
+    "redistributable": true,
+    "verified_at": "2026-12-07",
+    "notes": "Official Python SDK paired with stripe/openapi."
+  },
+  {
+    "source_id": "github-rest-api-description",
+    "repo_slug": "github/rest-api-description",
+    "repo_url": "https://github.com/github/rest-api-description",
+    "role": "spec_repo",
+    "api_family_id": "github_rest",
+    "license_spdx": "MIT",
+    "license_file_path": "LICENSE.md",
+    "redistributable": true,
+    "verified_at": "2026-12-07",
+    "notes": "Calendar-versioned OpenAPI 3.0.3 specs (~14.5 MB)."
+  },
+  {
+    "source_id": "octokit-js",
+    "repo_slug": "octokit/octokit.js",
+    "repo_url": "https://github.com/octokit/octokit.js",
+    "role": "consumer_sdk_repo",
+    "api_family_id": "github_rest",
+    "license_spdx": "MIT",
+    "license_file_path": "LICENSE",
+    "redistributable": true,
+    "verified_at": "2026-12-07",
+    "notes": "Official TypeScript/JS SDK paired with GitHub REST API."
+  },
+  {
+    "source_id": "twilio-oai",
+    "repo_slug": "twilio/twilio-oai",
+    "repo_url": "https://github.com/twilio/twilio-oai",
+    "role": "spec_repo",
+    "api_family_id": "twilio_multi_service",
+    "license_spdx": "MIT",
+    "license_file_path": "LICENSE",
+    "redistributable": true,
+    "verified_at": "2026-12-07",
+    "notes": "60 per-service OpenAPI 3.x specs (spec/json/twilio_*.json) across 100+ tagged releases."
+  },
+  {
+    "source_id": "twilio-python",
+    "repo_slug": "twilio/twilio-python",
+    "repo_url": "https://github.com/twilio/twilio-python",
+    "role": "consumer_sdk_repo",
+    "api_family_id": "twilio_multi_service",
+    "license_spdx": "MIT",
+    "license_file_path": "LICENSE",
+    "redistributable": true,
+    "verified_at": "2026-12-07",
+    "notes": "Official Python SDK paired with twilio/twilio-oai."
+  },
+  {
+    "source_id": "digitalocean-openapi",
+    "repo_slug": "digitalocean/openapi",
+    "repo_url": "https://github.com/digitalocean/openapi",
+    "role": "spec_repo",
+    "api_family_id": "digitalocean_rest",
+    "license_spdx": "Apache-2.0",
+    "license_file_path": "LICENSE",
+    "redistributable": true,
+    "verified_at": "2026-12-07",
+    "notes": "Multi-file YAML with relative $refs (specification/DigitalOcean-public.v2.yaml); unbundled external refs quarantined by default."
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "record_id": "case_08_schema_ref_change_py",
+  "api_family_id": "profiles_api_v1",
+  "provider_id": "traceguard_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "fixture-consumer-case_08_schema_ref_change_py",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "CONFIRMED_REFERENCE",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "GET /v1/profile",
+    "profile_client.py"
+  ],
+  "notes": "Response schema $ref changed from ProfileV1 to ProfileV2 dropping required email field."
+}

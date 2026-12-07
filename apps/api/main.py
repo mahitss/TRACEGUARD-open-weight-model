@@ -1,0 +1,162 @@
+"""FastAPI modular monolith entrypoint for TRACEGUARD M002."""
+
+from __future__ import annotations
+
+import tempfile
+import uuid
+from pathlib import Path
+from typing import Annotated, Any
+
+from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.responses import JSONResponse
+from packages.consumer_analyzer.analyzer import analyze_consumer_workspace
+from packages.contracts.parser import parse_openapi_bytes
+from packages.diff_engine.engine import diff_specs
+from packages.diff_engine.oasdiff_runner import OasdiffRunner
+from packages.domain.config import TraceGuardSettings, get_settings
+from packages.domain.errors import NotFoundError, TraceGuardError
+from packages.domain.logging import configure_logging, get_logger
+from packages.domain.models import AnalysisReport, ConsumerScanResult, Finding
+from packages.evidence.builder import build_findings
+from packages.evidence.validator import validate_report_citations
+from packages.inference.providers import create_inference_provider
+from packages.security.archive import safe_extract_zip
+from pydantic import BaseModel
+
+from apps.api.storage import RunRepository
+
+logger = get_logger(__name__)
+
+
+class CitationValidationRequest(BaseModel):
+    """Payload for validating citations against provided source files."""
+
+    findings: list[Finding]
+    consumer_files: dict[str, str]
+    strict: bool = False
+
+
+def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
+    """Build configured FastAPI application instance."""
+    cfg = settings or get_settings()
+    configure_logging(cfg.log_level)
+
+    app = FastAPI(
+        title="TRACEGUARD API",
+        version="0.2.0",
+        description=(
+            "Deterministic OpenAPI evolution analysis, Tree-sitter AST "
+            "consumer grounding, and evidence validation."
+        ),
+    )
+    repo = RunRepository(cfg.sqlite_db_path)
+
+    @app.exception_handler(TraceGuardError)
+    async def traceguard_error_handler(_request: Request, exc: TraceGuardError) -> JSONResponse:
+        logger.warning(
+            "TraceGuard domain error",
+            extra={"error_code": exc.code, "status_code": exc.status_code, "details": exc.details},
+        )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"error": {"code": exc.code, "message": exc.message, "details": exc.details}},
+        )
+
+    @app.get("/health")
+    def health() -> dict[str, Any]:
+        provider = create_inference_provider(cfg)
+        inf_health = provider.check_health()
+        oasdiff_ok = False
+        oasdiff_ver = ""
+        try:
+            _, _, oasdiff_ver = OasdiffRunner(cfg).resolve_and_verify_binary()
+            oasdiff_ok = True
+        except TraceGuardError as exc:
+            oasdiff_ver = exc.message
+
+        return {
+            "status": "ok" if oasdiff_ok else "degraded",
+            "oasdiff_ready": oasdiff_ok,
+            "oasdiff_version": oasdiff_ver,
+            "inference_mode": inf_health.mode,
+            "inference_available": inf_health.available,
+        }
+
+    @app.post("/v1/analyze", response_model=AnalysisReport)
+    async def analyze_specs(
+        old_spec: Annotated[UploadFile, File(...)],
+        new_spec: Annotated[UploadFile, File(...)],
+        consumer_repo_id: Annotated[str, Form()] = "uploaded_consumer",
+        consumer_zip: Annotated[UploadFile | None, File()] = None,
+    ) -> AnalysisReport:
+        old_bytes = await old_spec.read()
+        new_bytes = await new_spec.read()
+
+        old_doc = parse_openapi_bytes(
+            old_bytes, spec_id=old_spec.filename or "old_spec", settings=cfg
+        )
+        new_doc = parse_openapi_bytes(
+            new_bytes, spec_id=new_spec.filename or "new_spec", settings=cfg
+        )
+        diff_res = diff_specs(old_doc, new_doc, settings=cfg)
+
+        files_map: dict[str, str] = {}
+        if consumer_zip is not None:
+            zip_bytes = await consumer_zip.read()
+            with tempfile.TemporaryDirectory(prefix="traceguard_consumer_") as tmpdir:
+                extract_dir = Path(tmpdir) / "repo"
+                safe_extract_zip(
+                    zip_bytes,
+                    extract_dir,
+                    max_files=cfg.max_archive_files,
+                    max_uncompressed_bytes=cfg.max_archive_bytes,
+                )
+                scan_res, files_map = analyze_consumer_workspace(
+                    extract_dir,
+                    consumer_repo_id=consumer_repo_id,
+                    settings=cfg,
+                )
+        else:
+            scan_res = ConsumerScanResult(consumer_repo_id=consumer_repo_id)
+
+        findings = validate_report_citations(
+            build_findings(diff_res, scan_res, files_map),
+            files_map,
+            strict=False,
+        )
+        provider = create_inference_provider(cfg)
+        run_id = f"run-{uuid.uuid4().hex[:12]}"
+        report = AnalysisReport(
+            run_id=run_id,
+            old_spec_sha256=old_doc.canonical_sha256,
+            new_spec_sha256=new_doc.canonical_sha256,
+            consumer_repo_id=consumer_repo_id,
+            oasdiff_version=diff_res.oasdiff_version,
+            inference_mode=provider.mode,
+            findings=findings,
+            unsupported_files=scan_res.unsupported_files,
+            warnings=old_doc.warnings + new_doc.warnings,
+        )
+        repo.save_report(report)
+        logger.info("Completed deterministic analysis run", extra={"run_id": run_id})
+        return report
+
+    @app.get("/v1/runs/{run_id}", response_model=AnalysisReport)
+    def get_run(run_id: str) -> AnalysisReport:
+        report = repo.get_report(run_id)
+        if report is None:
+            raise NotFoundError(f"Analysis run '{run_id}' not found")
+        return report
+
+    @app.post("/v1/evidence/validate", response_model=list[Finding])
+    def validate_evidence(payload: CitationValidationRequest) -> list[Finding]:
+        return validate_report_citations(
+            payload.findings,
+            payload.consumer_files,
+            strict=payload.strict,
+        )
+
+    return app
+
+
+app = create_app()

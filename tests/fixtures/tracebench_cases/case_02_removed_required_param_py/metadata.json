@@ -1,0 +1,19 @@
+{
+  "record_id": "case_02_removed_required_param_py",
+  "api_family_id": "users_api_v1",
+  "provider_id": "traceguard_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "fixture-consumer-case_02_removed_required_param_py",
+  "expected_breaking": false,
+  "expected_change_category": "NON_BREAKING",
+  "expected_consumer_impact": "CONFIRMED_REFERENCE",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "GET /v1/users",
+    "client.py"
+  ],
+  "notes": "Required query parameter tenant_id removed; Python client passes params={'tenant_id': tid}."
+}

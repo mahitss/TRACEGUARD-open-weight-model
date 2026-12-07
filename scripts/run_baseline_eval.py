@@ -1,0 +1,55 @@
+"""Reproducible baseline evaluation script for TraceBench v1."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from packages.dataset.eval_harness import evaluate_deterministic_pipeline
+from packages.domain.models import TraceBenchRecord
+
+
+def _load_jsonl(path: Path) -> list[TraceBenchRecord]:
+    if not path.exists():
+        return []
+    return [
+        TraceBenchRecord.model_validate_json(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run reproducible TraceBench baseline evaluation.")
+    parser.add_argument(
+        "--split",
+        choices=["all", "dev", "test"],
+        default="all",
+        help="Which TraceBench split to evaluate.",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path("data/manifests/baseline_eval_report.json"),
+        help="Output JSON report path.",
+    )
+    args = parser.parse_args()
+
+    dev_recs = _load_jsonl(Path("data/tracebench/tracebench_dev.jsonl"))
+    test_recs = _load_jsonl(Path("data/tracebench/tracebench_test_quarantined.jsonl"))
+
+    if args.split == "dev":
+        records = dev_recs
+    elif args.split == "test":
+        records = test_recs
+    else:
+        records = dev_recs + test_recs
+
+    report = evaluate_deterministic_pipeline(records, split_name=args.split)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    print(report.model_dump_json(indent=2))
+
+
+if __name__ == "__main__":
+    main()

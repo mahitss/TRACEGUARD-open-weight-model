@@ -1,0 +1,18 @@
+{
+  "record_id": "case_11_false_positive_unused_endpoint",
+  "api_family_id": "billing_sdk_v1",
+  "provider_id": "traceguard_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "fixture-consumer-case_11_false_positive_unused_endpoint",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "NO_REFERENCE_FOUND",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "DELETE /v1/admin/purge"
+  ],
+  "notes": "Spec deletes /v1/admin/purge (breaking at contract level), but JS consumer only calls /v1/invoices."
+}

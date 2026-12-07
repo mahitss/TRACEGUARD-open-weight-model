@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-12-07T17:46:31.377657Z",
+  "split_evaluated": "all",
+  "total_records": 13,
+  "structural_rules_metrics": {
+    "breaking_precision": 0.8889,
+    "breaking_recall": 0.8889,
+    "breaking_f1": 0.8889
+  },
+  "static_consumer_metrics": {
+    "consumer_impact_precision": 1.0,
+    "consumer_impact_recall": 1.0,
+    "abstention_accuracy": 0.9231
+  },
+  "evidence_metrics": {
+    "evidence_precision": 1.0,
+    "evidence_recall": 1.0,
+    "json_validity": 1.0
+  },
+  "pretrained_model_status": "UNAVAILABLE_IN_ZERO_COST_CPU_ENV (deterministic_only: Deterministic-only mode active (zero LLM/GPU required)); deterministic baseline completed without paid GPU or Adaption credits",
+  "pretrained_model_metrics": null
+}
