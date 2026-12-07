@@ -26,6 +26,27 @@ def _make_zip_bytes(files: dict[str, str]) -> bytes:
     return buf.getvalue()
 
 
+def _padded_spec_bytes(target_bytes: int) -> bytes:
+    base = '{"openapi":"3.0.3","info":{"title":"X","version":"1"},"paths":{},"x-pad":"'
+    tail = '"}'
+    pad_len = target_bytes - len(base.encode("utf-8")) - len(tail.encode("utf-8"))
+    assert pad_len >= 0
+    return (base + ("a" * pad_len) + tail).encode("utf-8")
+
+
+def _padded_zip_bytes(target_bytes: int) -> bytes:
+    base = _make_zip_bytes({"a.py": "x = 1\n"})
+    need = target_bytes - len(base)
+    assert need >= 0
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_STORED) as zf:
+        zf.writestr("a.py", "x = 1\n")
+        zf.comment = b"z" * need
+    out = buf.getvalue()
+    assert len(out) == target_bytes
+    return out
+
+
 def test_api_health_analyze_run_lookup_and_citation_validation(tmp_path: Path) -> None:
     cfg = TraceGuardSettings(
         sqlite_db_path=tmp_path / "test.db",
@@ -101,6 +122,139 @@ def test_api_rejects_malicious_inputs_cleanly(tmp_path: Path) -> None:
     assert r_big.status_code == 413
 
 
+def test_h001_bounded_upload_limits_and_spoofed_headers(tmp_path: Path) -> None:
+    cfg = TraceGuardSettings(
+        sqlite_db_path=tmp_path / "h001.db",
+        max_spec_bytes=2048,
+        max_archive_bytes=2048,
+    )
+    client = TestClient(create_app(cfg))
+    valid_small = b'{"openapi":"3.0.3","info":{"title":"X","version":"1"},"paths":{}}'
+
+    # Exact limit succeeds for old_spec, new_spec, and consumer_zip
+    exact_spec = _padded_spec_bytes(2048)
+    exact_zip = _padded_zip_bytes(2048)
+    resp_ok = client.post(
+        "/v1/analyze",
+        files={
+            "old_spec": ("old.json", exact_spec, "application/json"),
+            "new_spec": ("new.json", exact_spec, "application/json"),
+            "consumer_zip": ("repo.zip", exact_zip, "application/zip"),
+        },
+    )
+    assert resp_ok.status_code == 200
+
+    # Limit + 1 byte rejected cleanly for each uploaded field
+    over_spec = _padded_spec_bytes(2049)
+    r_old_over = client.post(
+        "/v1/analyze",
+        files={
+            "old_spec": ("old.json", over_spec, "application/json"),
+            "new_spec": ("new.json", valid_small, "application/json"),
+        },
+    )
+    assert r_old_over.status_code == 413
+
+    r_new_over = client.post(
+        "/v1/analyze",
+        files={
+            "old_spec": ("old.json", valid_small, "application/json"),
+            "new_spec": ("new.json", over_spec, "application/json"),
+        },
+    )
+    assert r_new_over.status_code == 413
+
+    over_zip = _padded_zip_bytes(2049)
+    r_zip_over = client.post(
+        "/v1/analyze",
+        files={
+            "old_spec": ("old.json", valid_small, "application/json"),
+            "new_spec": ("new.json", valid_small, "application/json"),
+            "consumer_zip": ("repo.zip", over_zip, "application/zip"),
+        },
+    )
+    assert r_zip_over.status_code == 413
+
+    # Spoofed/incorrect part Content-Length cannot bypass or false-trigger limits
+    r_spoof_small_hdr = client.post(
+        "/v1/analyze",
+        files={
+            "old_spec": (
+                "old.json",
+                over_spec,
+                "application/json",
+                {"Content-Length": "10"},
+            ),
+            "new_spec": ("new.json", valid_small, "application/json"),
+        },
+    )
+    assert r_spoof_small_hdr.status_code == 413
+
+    r_spoof_large_hdr = client.post(
+        "/v1/analyze",
+        files={
+            "old_spec": (
+                "old.json",
+                valid_small,
+                "application/json",
+                {"Content-Length": "99999999"},
+            ),
+            "new_spec": ("new.json", valid_small, "application/json"),
+        },
+    )
+    assert r_spoof_large_hdr.status_code == 200
+
+
+def test_h002_api_rejects_fabricated_spec_citations(tmp_path: Path) -> None:
+    cfg = TraceGuardSettings(sqlite_db_path=tmp_path / "h002.db")
+    client = TestClient(create_app(cfg))
+
+    fake_finding = {
+        "finding_id": "fnd-fake-1",
+        "source_document_hash": "a:b",
+        "old_spec_ref": "old:$.paths./v1/orders.get",
+        "new_spec_ref": "new:$.paths./v1/orders.get",
+        "affected_endpoint": "GET /v1/orders",
+        "change_category": "BREAKING",
+        "evidence_location": "old:$.paths./v1/orders.get",
+        "consumer_repo_id": "demo",
+        "consumer_citations": [],
+        "spec_citations": [
+            {
+                "citation_id": "cit-fake-spec",
+                "source_type": "spec_old",
+                "file_path": "old.json",
+                "json_path": "$.paths./v1/orders.get",
+                "start_line": 1,
+                "end_line": 1,
+                "excerpt": '"description":"hallucinated"',
+                "content_sha256": "deadbeef" * 8,
+                "verified": True,
+                "verification_error": "",
+            }
+        ],
+        "analysis_method": "oasdiff+tree_sitter",
+        "confidence_status": "NO_REFERENCE_FOUND",
+        "summary": "removed",
+        "uncertain_reasons": [],
+    }
+
+    r_non_strict = client.post(
+        "/v1/evidence/validate",
+        json={"findings": [fake_finding], "consumer_files": {}, "strict": False},
+    )
+    assert r_non_strict.status_code == 200
+    body = r_non_strict.json()
+    assert body[0]["spec_citations"] == []
+    assert any("unavailable" in msg.lower() for msg in body[0]["uncertain_reasons"])
+
+    r_strict = client.post(
+        "/v1/evidence/validate",
+        json={"findings": [fake_finding], "consumer_files": {}, "strict": True},
+    )
+    assert r_strict.status_code == 422
+
+
 def test_reproducible_baseline_evaluation_harness(tmp_path: Path) -> None:
     build_tracebench_corpus(
         output_dir=tmp_path,
@@ -123,5 +277,7 @@ def test_reproducible_baseline_evaluation_harness(tmp_path: Path) -> None:
     assert report.total_records >= 12
     assert report.evidence_metrics["json_validity"] == 1.0
     assert report.evidence_metrics["evidence_precision"] == 1.0
+    assert report.evidence_metric_counts["evidence_precision"].denominator > 0
+    assert len(report.case_diagnostics) == report.total_records
     assert "UNAVAILABLE_IN_ZERO_COST_CPU_ENV" in report.pretrained_model_status
     assert json.loads(report.model_dump_json())["total_records"] == report.total_records

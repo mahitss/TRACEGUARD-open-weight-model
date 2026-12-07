@@ -27,7 +27,7 @@ from packages.domain.models import (
     TraceBenchRecord,
 )
 from packages.evidence.builder import build_findings
-from packages.evidence.validator import validate_report_citations
+from packages.evidence.validator import spec_evidence_from_document, validate_report_citations
 
 
 @dataclass(frozen=True)
@@ -381,6 +381,12 @@ def run_end_to_end_case(
         scan_res = ConsumerScanResult(consumer_repo_id=consumer_repo_id)
         files_map = {}
 
-    findings = build_findings(diff, scan_res, files_map)
-    validated = validate_report_citations(findings, files_map, strict=False)
+    findings = build_findings(diff, scan_res, files_map, old_spec=old_doc, new_spec=new_doc)
+    validated = validate_report_citations(
+        findings,
+        files_map,
+        old_spec=spec_evidence_from_document(old_doc),
+        new_spec=spec_evidence_from_document(new_doc),
+        strict=False,
+    )
     return diff, scan_res, validated

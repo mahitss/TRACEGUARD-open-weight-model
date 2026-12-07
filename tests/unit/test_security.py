@@ -15,7 +15,11 @@ from packages.domain.errors import (
     SubprocessExecutionError,
 )
 from packages.security.archive import iter_safe_workspace_files, safe_extract_zip
-from packages.security.limits import parse_untrusted_spec_text, validate_spec_bytes
+from packages.security.limits import (
+    parse_untrusted_spec_text,
+    read_bounded_async_upload,
+    validate_spec_bytes,
+)
 from packages.security.secrets import is_sensitive_filename, scan_and_redact_secrets
 from packages.security.subprocess_runner import run_safe_subprocess, verify_file_sha256
 
@@ -150,3 +154,43 @@ def test_subprocess_checksum_and_timeout(tmp_path: Path) -> None:
 
     with pytest.raises(SubprocessExecutionError, match="timed out"):
         run_safe_subprocess([sys.executable, "-c", "import time; time.sleep(2)"], timeout_seconds=1)
+
+
+class _CountingAsyncStream:
+    """Mock chunked async stream verifying incremental reads stop early and always close."""
+
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+        self._offset = 0
+        self.bytes_pulled = 0
+        self.read_calls = 0
+        self.closed = False
+
+    async def read(self, size: int = -1) -> bytes:
+        self.read_calls += 1
+        if self._offset >= len(self._payload):
+            return b""
+        take = len(self._payload) - self._offset if size < 0 else size
+        chunk = self._payload[self._offset : self._offset + take]
+        self._offset += len(chunk)
+        self.bytes_pulled += len(chunk)
+        return chunk
+
+    async def close(self) -> None:
+        self.closed = True
+
+
+@pytest.mark.asyncio
+async def test_bounded_async_upload_stops_early_and_closes_on_limit() -> None:
+    exact = _CountingAsyncStream(b"x" * 100)
+    data = await read_bounded_async_upload(exact, max_bytes=100, chunk_size=32, label="spec")
+    assert len(data) == 100
+    assert exact.closed is True
+
+    huge = _CountingAsyncStream(b"x" * 10_000)
+    with pytest.raises(ResourceLimitError, match="exceeds maximum"):
+        await read_bounded_async_upload(huge, max_bytes=100, chunk_size=32, label="spec")
+    assert huge.closed is True
+    assert huge.bytes_pulled == 101
+    assert huge.read_calls == 4
+

@@ -138,6 +138,16 @@ class EvidenceCitation(StrictModel):
     verification_error: str = ""
 
 
+class SpecEvidenceSource(StrictModel):
+    """Explicitly supplied specification source used to verify spec citations."""
+
+    spec_id: str = ""
+    spec_sha256: str
+    spec_data: dict[str, Any] = Field(default_factory=dict)
+    normalized_openapi3_spec: dict[str, Any] | None = None
+    raw_text: str = ""
+
+
 class Finding(StrictModel):
     """Evidence-backed contract evolution and consumer impact finding."""
 
@@ -150,6 +160,7 @@ class Finding(StrictModel):
     evidence_location: str
     consumer_repo_id: str
     consumer_citations: list[EvidenceCitation] = Field(default_factory=list)
+    spec_citations: list[EvidenceCitation] = Field(default_factory=list)
     analysis_method: str
     confidence_status: ReferenceStatus
     summary: str = ""
@@ -208,14 +219,52 @@ class TraceBenchRecord(StrictModel):
     notes: str = ""
 
 
+class MetricCount(StrictModel):
+    """Exact numerator, denominator, value, and availability status for a metric."""
+
+    numerator: int
+    denominator: int
+    value: float | None = None
+    status: Literal["DEFINED", "UNDEFINED_ZERO_DENOMINATOR"]
+
+
+class CaseEvaluationDiagnostic(StrictModel):
+    """Per-record deterministic evaluation breakdown."""
+
+    record_id: str
+    api_family_id: str
+    split: Literal["dev_train", "dev_val", "test_quarantined"]
+    label_provenance: Literal["rule_generated", "human_reviewed_execution_verified"]
+    expected_breaking: bool
+    predicted_breaking: bool
+    expected_consumer_impact: ReferenceStatus
+    predicted_consumer_impact: bool
+    expected_abstain: bool
+    predicted_abstain: bool
+    citations_total: int
+    citations_verified: int
+    required_pointers_count: int
+    matched_pointers_count: int
+    matched_pointers: list[str] = Field(default_factory=list)
+    missing_pointers: list[str] = Field(default_factory=list)
+    json_valid: bool
+
+
 class EvalMetricsReport(StrictModel):
     """Reproducible baseline evaluation metrics report."""
 
     generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     split_evaluated: str
     total_records: int
-    structural_rules_metrics: dict[str, float]
-    static_consumer_metrics: dict[str, float]
-    evidence_metrics: dict[str, float]
+    skipped_unpaired_records: int = 0
+    evaluated_provenance_counts: dict[str, int] = Field(default_factory=dict)
+    structural_rules_metrics: dict[str, float | None]
+    structural_metric_counts: dict[str, MetricCount] = Field(default_factory=dict)
+    static_consumer_metrics: dict[str, float | None]
+    static_consumer_metric_counts: dict[str, MetricCount] = Field(default_factory=dict)
+    evidence_metrics: dict[str, float | None]
+    evidence_metric_counts: dict[str, MetricCount] = Field(default_factory=dict)
+    case_diagnostics: list[CaseEvaluationDiagnostic] = Field(default_factory=list)
+    benchmark_limitations: list[str] = Field(default_factory=list)
     pretrained_model_status: str
     pretrained_model_metrics: dict[str, float] | None = None

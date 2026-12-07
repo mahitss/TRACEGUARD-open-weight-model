@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Protocol
 from urllib.parse import urlparse
 
 import yaml
@@ -162,3 +162,50 @@ def parse_untrusted_spec_text(
             )
 
     return parsed
+
+
+class AsyncReadableStream(Protocol):
+    """Protocol for chunk-readable asynchronous upload streams."""
+
+    async def read(self, size: int = -1) -> bytes: ...
+    async def close(self) -> Any: ...
+
+
+async def read_bounded_async_upload(
+    stream: AsyncReadableStream,
+    *,
+    max_bytes: int,
+    chunk_size: int = 65_536,
+    label: str = "upload",
+) -> bytes:
+    """Incrementally read an async upload in fixed chunks without trusting Content-Length.
+
+    Stops reading and raises ResourceLimitError (HTTP 413) immediately if streamed bytes
+    exceed max_bytes, clearing buffered memory and always closing stream resources.
+    """
+    if max_bytes < 1:
+        raise ValueError("max_bytes must be positive")
+    if chunk_size < 1:
+        raise ValueError("chunk_size must be positive")
+
+    buf = bytearray()
+    total = 0
+    try:
+        while True:
+            remaining = max_bytes - total
+            to_read = min(chunk_size, remaining + 1)
+            chunk = await stream.read(to_read)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                buf.clear()
+                raise ResourceLimitError(
+                    f"Uploaded {label} size exceeds maximum allowed limit of {max_bytes} bytes",
+                    details={"label": label, "max_bytes": max_bytes, "bytes_read": total},
+                )
+            buf.extend(chunk)
+        return bytes(buf)
+    finally:
+        buf.clear()
+        await stream.close()
