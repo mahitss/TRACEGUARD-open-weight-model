@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "PASS_COMPATIBLE",
   "execution_oracle_artifact": "data/oracles/ora_08_non_breaking_additive_js.oracle.json",
-  "execution_oracle_sha256": "955116f6096328bf22583b402d5b8debbc105a72459c14756114ec82fbcb5c97",
+  "execution_oracle_sha256": "dcf880a7e9a8b2b66acb45250afcbc07316abd3984b721d6cca8ed7730ea83c4",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "GET /v1/products",
     "products.js"
   ],
-  "notes": "Oracle-verified additive optional query & response field remains compatible on v2."
+  "notes": "Oracle-verified additive optional query & response field remains compatible on v2.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

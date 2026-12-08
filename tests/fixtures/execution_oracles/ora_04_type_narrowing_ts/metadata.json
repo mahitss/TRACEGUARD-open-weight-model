@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "MIGRATED_PASS",
   "execution_oracle_artifact": "data/oracles/ora_04_type_narrowing_ts.oracle.json",
-  "execution_oracle_sha256": "4ef0c05904cc93689be674b11eadeb162d7fbe723c1426219179c890ab89b564",
+  "execution_oracle_sha256": "bba517ccc17aedd95463d2ee2497414a3eb18554edb44d4d6763309570c5e424",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "GET /v1/ledgers/{ledger_id}",
     "src/ledgers.ts"
   ],
-  "notes": "Oracle-verified response integer->string breaks strict runtime type guard and passes with Number coercion."
+  "notes": "Oracle-verified response integer->string breaks strict runtime type guard and passes with Number coercion.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

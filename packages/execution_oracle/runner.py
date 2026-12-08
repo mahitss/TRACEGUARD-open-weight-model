@@ -1,14 +1,16 @@
 """Controlled fixture-only execution oracle harness (Python, TypeScript, JavaScript).
 
-Security design & documented isolation limits:
-- ONLY runs repo-authored fixtures residing strictly under an explicit allowlisted directory
-  (default: tests/fixtures/execution_oracles); NEVER executes arbitrary uploaded user repos.
-- Runs child processes with shell=False, scrubbed environment variables (zero secrets),
-  isolated temp working directory, hard timeouts, and capped stdout/stderr.
-- Binds mock HTTP contract server strictly to 127.0.0.1 on an ephemeral localhost port
-  and installs an in-process outbound socket/fetch host guard blocking non-loopback targets.
-- Limitation: On Windows 11 / Ubuntu CPU hosts this harness is process/network-guard isolated,
-  NOT an OS container, VM, or kernel seccomp sandbox.
+Trust boundary & non-sandbox security notice (H-01 / H-02):
+- ONLY executes repository-authored, reviewed fixtures resolving strictly inside the fixed
+  application-level boundary `APPROVED_ORACLE_FIXTURES_ROOT` (`tests/fixtures/execution_oracles`).
+- Does NOT accept any caller override for `allowlist_root`, rejects `..` traversal, absolute
+  paths, symlinks anywhere in fixture/member paths, and non-regular files.
+- Arbitrary user-uploaded consumer repositories (e.g. `POST /v1/analyze`) NEVER reach this
+  module and remain strictly static-analysis-only via Tree-sitter.
+- Process-level network guards (Python `socket.getaddrinfo`/`connect`/`connect_ex` hooks and
+  Node `globalThis.fetch` interception) are cooperative defense-in-depth helpers ONLY and are
+  NOT a kernel-level sandbox: bypasses exist via native extensions (`ctypes`/C/N-API), child
+  subprocesses, raw sockets (`node:net`/`http.client` quirks), or direct OS syscalls.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ import os
 import re
 import shutil
 import socketserver
+import stat
 import subprocess
 import sys
 import tempfile
@@ -27,7 +30,7 @@ import threading
 import time
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Final, Literal
 from urllib.parse import parse_qs, urlparse
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -40,18 +43,25 @@ from packages.domain.models import (
     OracleStageOutcome,
 )
 
-DEFAULT_ORACLE_FIXTURES_ROOT = Path("tests/fixtures/execution_oracles")
+# Fixed, non-caller-overridable repository root for approved oracle fixtures
+APPROVED_ORACLE_FIXTURES_ROOT: Final[Path] = (
+    Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "execution_oracles"
+).resolve()
+DEFAULT_ORACLE_FIXTURES_ROOT: Final[Path] = APPROVED_ORACLE_FIXTURES_ROOT
 
-ISOLATION_MODE = "temp_workspace_scrubbed_env_loopback_socket_guard"
-ISOLATION_LIMITATIONS = [
-    "Process-level isolation only; not an OS container, VM, or seccomp kernel sandbox.",
+ISOLATION_MODE = "temp_workspace_scrubbed_env_cooperative_host_guard_not_sandbox"
+ISOLATION_LIMITATIONS: Final[list[str]] = [
     (
-        "Relies on strict fixture allowlist, scrubbed env, ephemeral 127.0.0.1 loopback server, "
-        "and in-process socket/fetch host guard."
+        "NOT a kernel/OS sandbox (no container, VM, seccomp, or AppArmor); Python/Node network "
+        "hooks are cooperative process-level guards only."
     ),
     (
-        "Untrusted user-uploaded consumer repositories remain statically analyzed only and are "
-        "NEVER executed."
+        "Bypass vectors exist for arbitrary untrusted code: native C/ctypes extensions, child "
+        "subprocesses, alternate socket/DNS/WebSocket APIs, and direct syscalls."
+    ),
+    (
+        "Protected strictly by non-overridable fixture allowlist (APPROVED_ORACLE_FIXTURES_ROOT); "
+        "uploaded consumer repositories remain statically analyzed only and NEVER execute."
     ),
 ]
 
@@ -201,18 +211,109 @@ def load_and_verify_oracle_transcript(
     return transcript
 
 
-def _resolve_allowlisted_dir(fixture_dir: Path, allowlist_root: Path) -> Path:
-    root_resolved = allowlist_root.resolve()
-    target_resolved = fixture_dir.resolve()
+def _get_approved_oracle_root() -> Path:
+    """Return fixed application-level oracle fixtures boundary (no caller overrides)."""
+    return APPROVED_ORACLE_FIXTURES_ROOT.resolve()
+
+
+def _reject_symlinks_to_root(target: Path, approved_root: Path) -> None:
+    """Verify neither target nor any intermediate parent down to approved_root is a symlink."""
+    cur = target
+    while True:
+        if cur.is_symlink():
+            raise SecurityViolationError(
+                f"Symlink path rejected by execution oracle boundary: {cur}"
+            )
+        try:
+            if cur.resolve() == approved_root:
+                break
+        except OSError:
+            pass
+        parent = cur.parent
+        if parent == cur:
+            break
+        cur = parent
+
+
+def _resolve_approved_fixture_dir(fixture_dir: Path) -> Path:
+    """Resolve fixture_dir strictly inside non-overridable APPROVED_ORACLE_FIXTURES_ROOT."""
+    if "\x00" in str(fixture_dir):
+        raise SecurityViolationError("Null byte rejected in fixture directory path")
+    approved_root = _get_approved_oracle_root()
+    candidate = (
+        fixture_dir
+        if fixture_dir.is_absolute()
+        else (Path.cwd() / fixture_dir)
+    )
     if fixture_dir.is_symlink():
         raise SecurityViolationError(f"Symlink oracle fixture rejected: {fixture_dir}")
-    if target_resolved != root_resolved and root_resolved not in target_resolved.parents:
+    target_resolved = candidate.resolve()
+    if approved_root not in target_resolved.parents or target_resolved == approved_root:
         raise SecurityViolationError(
-            "Execution oracle refuses paths outside explicit fixture allowlist",
-            details={"fixture_dir": str(target_resolved), "allowlist_root": str(root_resolved)},
+            "Execution oracle refuses paths outside fixed approved fixture boundary",
+            details={
+                "fixture_dir": str(target_resolved),
+                "approved_root": str(approved_root),
+            },
         )
+    _reject_symlinks_to_root(candidate, approved_root)
     if not target_resolved.is_dir():
         raise SecurityViolationError(f"Oracle fixture directory does not exist: {target_resolved}")
+    return target_resolved
+
+
+def _resolve_fixture_member(
+    fixture_dir: Path,
+    rel_path_str: str,
+    *,
+    require_regular_file: bool = True,
+) -> Path:
+    """Canonically resolve an entrypoint or spec path strictly inside an individual fixture dir."""
+    raw = rel_path_str.strip()
+    if not raw or "\x00" in raw:
+        raise SecurityViolationError("Empty or null-containing fixture member path rejected")
+    if raw.startswith(("/", "\\")) or Path(raw).is_absolute():
+        raise SecurityViolationError(
+            f"Absolute path forbidden inside oracle fixture manifest: {rel_path_str}"
+        )
+    # Detect Windows drive letters even on POSIX or vice versa
+    if len(raw) >= 2 and raw[1] == ":" and raw[0].isalpha():
+        raise SecurityViolationError(
+            f"Drive-prefixed path forbidden inside oracle fixture manifest: {rel_path_str}"
+        )
+
+    parts = [p for p in re.split(r"[\\/]+", raw) if p]
+    if not parts or any(p in (".", "..") for p in parts):
+        raise SecurityViolationError(
+            f"Path traversal segment forbidden inside oracle fixture manifest: {rel_path_str}"
+        )
+
+    cur = fixture_dir
+    for part in parts:
+        cur = cur / part
+        if cur.is_symlink():
+            raise SecurityViolationError(
+                f"Symlink component rejected inside oracle fixture: {rel_path_str}"
+            )
+
+    fixture_resolved = fixture_dir.resolve()
+    target_resolved = cur.resolve()
+    if fixture_resolved not in target_resolved.parents:
+        raise SecurityViolationError(
+            f"Resolved path escapes fixture directory boundary: {rel_path_str}",
+            details={"fixture_dir": str(fixture_resolved), "target": str(target_resolved)},
+        )
+
+    if not cur.exists():
+        raise SecurityViolationError(
+            f"Declared fixture member file does not exist: {rel_path_str}"
+        )
+    if require_regular_file:
+        st = cur.lstat()
+        if not stat.S_ISREG(st.st_mode):
+            raise SecurityViolationError(
+                f"Fixture member must be a regular non-symlink file: {rel_path_str}"
+            )
     return target_resolved
 
 
@@ -383,14 +484,13 @@ def _run_stage_subprocess(
     timeout_seconds: int = 15,
     max_output_bytes: int = 16_384,
 ) -> OracleStageOutcome:
-    src_script = fixture_dir / script_rel
-    if not src_script.exists() or not src_script.is_file():
-        raise SecurityViolationError(f"Consumer fixture entrypoint missing: {src_script}")
+    src_script = _resolve_fixture_member(fixture_dir, script_rel, require_regular_file=True)
 
     with tempfile.TemporaryDirectory(prefix="tg_oracle_") as tmp_dir_str:
         tmp_dir = Path(tmp_dir_str)
         target_script = tmp_dir / src_script.name
-        shutil.copyfile(src_script, target_script)
+        # Copy raw bytes from verified regular file without following symlinks
+        target_script.write_bytes(src_script.read_bytes())
 
         srv, thread, base_url, observed = _serve_routes(routes)
         t0 = time.monotonic()
@@ -449,18 +549,22 @@ def _run_stage_subprocess(
 def run_execution_oracle_fixture(
     fixture_dir: Path,
     *,
-    allowlist_root: Path = DEFAULT_ORACLE_FIXTURES_ROOT,
     timeout_seconds: int = 15,
 ) -> ExecutionOracleTranscript:
-    """Execute a controlled 3-stage execution-oracle fixture and build its signed transcript."""
-    resolved_dir = _resolve_allowlisted_dir(fixture_dir, allowlist_root)
-    spec_path = resolved_dir / "oracle_spec.json"
-    if not spec_path.exists():
-        raise SecurityViolationError(f"Missing oracle_spec.json in {resolved_dir}")
+    """Execute a repository-authored fixture confined to APPROVED_ORACLE_FIXTURES_ROOT."""
+    resolved_dir = _resolve_approved_fixture_dir(fixture_dir)
+    spec_path = _resolve_fixture_member(resolved_dir, "oracle_spec.json", require_regular_file=True)
 
     spec = OracleContractSpec.model_validate_json(spec_path.read_text(encoding="utf-8"))
-    consumer_bytes = (resolved_dir / spec.consumer_entrypoint).read_bytes()
-    consumer_sha = _sha256_bytes(consumer_bytes)
+    consumer_file = _resolve_fixture_member(
+        resolved_dir, spec.consumer_entrypoint, require_regular_file=True
+    )
+    if spec.migrated_entrypoint.strip():
+        _resolve_fixture_member(
+            resolved_dir, spec.migrated_entrypoint, require_regular_file=True
+        )
+
+    consumer_sha = _sha256_bytes(consumer_file.read_bytes())
 
     runtime_ver = (
         f"python {sys.version.split()[0]}"

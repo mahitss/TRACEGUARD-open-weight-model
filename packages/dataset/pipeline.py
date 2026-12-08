@@ -26,12 +26,15 @@ from packages.dataset.registry import (
 )
 from packages.diff_engine.engine import diff_specs
 from packages.domain.config import TraceGuardSettings, get_settings
+from packages.domain.errors import LeakageDetectedError
 from packages.domain.models import (
     ChangeCategory,
+    ConsumerOriginClassification,
     ExecutionOracleStatus,
     ProvenanceAttribute,
     ReferenceStatus,
     SourceLicenseRecord,
+    SpecOriginClassification,
     TraceBenchRecord,
 )
 from packages.evidence.builder import build_findings
@@ -257,6 +260,41 @@ def _process_fixture_case(
     if cons_lang not in ("python", "typescript", "javascript", "none", "unknown"):
         cons_lang = "unknown"
 
+    is_syn = bool(meta.get("is_synthetic", True))
+    is_spec_only = bool(meta.get("is_spec_only", False))
+    raw_spec_origin = meta.get("spec_origin_classification")
+    spec_origin = (
+        SpecOriginClassification(raw_spec_origin)
+        if raw_spec_origin
+        else (
+            SpecOriginClassification.SYNTHETIC_AUTHORED
+            if is_syn
+            else SpecOriginClassification.DIRECT_SOURCE_EXTRACT
+        )
+    )
+    raw_cons_origin = meta.get("consumer_origin_classification")
+    cons_origin = (
+        ConsumerOriginClassification(raw_cons_origin)
+        if raw_cons_origin
+        else (
+            ConsumerOriginClassification.NONE
+            if is_spec_only
+            else (
+                ConsumerOriginClassification.SYNTHETIC_AUTHORED
+                if is_syn
+                else ConsumerOriginClassification.UNVERIFIED_ORIGIN
+            )
+        )
+    )
+    raw_exec_scope = meta.get("execution_evidence_scope")
+    exec_scope: Literal["none", "synthetic_controlled_mock", "real_upstream_or_verified_mock"]
+    if raw_exec_scope in ("none", "synthetic_controlled_mock", "real_upstream_or_verified_mock"):
+        exec_scope = raw_exec_scope
+    elif ProvenanceAttribute.EXECUTION_VERIFIED in set(attrs):
+        exec_scope = "synthetic_controlled_mock" if is_syn else "real_upstream_or_verified_mock"
+    else:
+        exec_scope = "none"
+
     return TraceBenchRecord(
         dataset_version=str(meta.get("dataset_version", "v1.1")),
         record_id=meta["record_id"],
@@ -266,8 +304,12 @@ def _process_fixture_case(
         license_spdx=meta["license_spdx"],
         label_provenance=label_prov,
         provenance_attributes=attrs,
-        is_synthetic=bool(meta.get("is_synthetic", True)),
-        is_spec_only=bool(meta.get("is_spec_only", False)),
+        is_synthetic=is_syn,
+        is_spec_only=is_spec_only,
+        spec_origin_classification=spec_origin,
+        consumer_origin_classification=cons_origin,
+        consumer_origin_notes=str(meta.get("consumer_origin_notes", "")),
+        execution_evidence_scope=exec_scope,
         consumer_language=cons_lang,  # type: ignore[arg-type]
         human_review_status=review_status,  # type: ignore[arg-type]
         evolution_category_tag=str(meta.get("evolution_category_tag", "")),
@@ -353,6 +395,10 @@ def _process_upstream_pair(
         ],
         is_synthetic=False,
         is_spec_only=True,
+        spec_origin_classification=SpecOriginClassification.DIRECT_SOURCE_EXTRACT,
+        consumer_origin_classification=ConsumerOriginClassification.NONE,
+        consumer_origin_notes="Spec-only upstream OpenAPI release delta; no consumer repo paired.",
+        execution_evidence_scope="none",
         consumer_language="none",
         human_review_status="UNREVIEWED",
         evolution_category_tag=f"spec_only_{cat.value.lower()}",
@@ -422,6 +468,17 @@ def build_tracebench_corpus(
                 upstream_errors.append(f"{pair.api_family_id}: {exc}")
 
     unique_records, dropped_dups = deduplicate_records(records)
+    seen_ids: set[str] = set()
+    dup_ids: set[str] = set()
+    for rec in unique_records:
+        if rec.record_id in seen_ids:
+            dup_ids.add(rec.record_id)
+        seen_ids.add(rec.record_id)
+    if dup_ids:
+        raise LeakageDetectedError(
+            "Duplicate record_id values detected during corpus build.",
+            details={"duplicate_record_ids": sorted(dup_ids)},
+        )
 
     split_records = split_by_api_family(
         unique_records,
@@ -430,7 +487,17 @@ def build_tracebench_corpus(
     )
     leakage_report = audit_no_leakage(split_records)
     excluded_spec_only = [
-        {"record_id": r.record_id, "reason": "spec_only_unpaired_no_consumer_repo"}
+        {
+            "record_id": r.record_id,
+            "reason": (
+                "local_spec_only_unpaired_no_consumer_repo"
+                if r.old_spec_uri.startswith("fixture://")
+                else "remote_upstream_spec_only_no_local_fixture_or_consumer"
+            ),
+            "evaluated_in_structural_harness": (
+                "true" if r.old_spec_uri.startswith("fixture://") else "false"
+            ),
+        }
         for r in split_records
         if r.is_spec_only
     ]

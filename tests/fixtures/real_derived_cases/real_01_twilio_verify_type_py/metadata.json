@@ -31,7 +31,7 @@
   "consumer_source_url": "https://github.com/twilio/twilio-python",
   "consumer_commit_sha": "249b365dd7c0",
   "consumer_license_spdx": "MIT",
-  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/v2/Attempts/Summary'] and transitive #/components refs from twilio/twilio-oai (2.0.0 [orig_sha256=e9d792c73420fa2f] -> 2.12.0 [orig_sha256=2ebc548f1f1da79a]); consumer code derived from twilio/twilio-python@249b365dd7c0 (MIT) into supported direct REST client shape.",
+  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/v2/Attempts/Summary'] and transitive #/components refs from twilio/twilio-oai (2.0.0 [orig_sha256=e9d792c73420fa2f] -> 2.12.0 [orig_sha256=2ebc548f1f1da79a]); consumer snippet authored and modeled on verified endpoint and companion MIT SDK conventions (twilio/twilio-python@249b365dd7c0); not a verbatim extract.",
   "expected_breaking": true,
   "expected_change_category": "BREAKING",
   "expected_consumer_impact": "CONFIRMED_REFERENCE",
@@ -40,5 +40,9 @@
     "GET /v2/Attempts/Summary",
     "src/verify_summary.py"
   ],
-  "notes": "Real Twilio Verify v2 (2.0.0->2.12.0): conversion_rate_percentage response property type changed."
+  "notes": "Real Twilio Verify v2 (2.0.0->2.12.0): conversion_rate_percentage response property type changed.",
+  "spec_origin_classification": "DIRECT_SOURCE_EXTRACT",
+  "execution_evidence_scope": "none",
+  "consumer_origin_classification": "AUTHORED_PATTERN_MODELED_ON_SOURCE",
+  "consumer_origin_notes": "Consumer snippet authored and modeled on verified upstream OpenAPI path and companion MIT SDK conventions (twilio/twilio-python@249b365dd7c0); not a verbatim source file extract."
 }

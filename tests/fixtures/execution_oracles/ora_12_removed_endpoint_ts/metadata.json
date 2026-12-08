@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "MIGRATED_PASS",
   "execution_oracle_artifact": "data/oracles/ora_12_removed_endpoint_ts.oracle.json",
-  "execution_oracle_sha256": "43b3018ecb4ecbfeb0d2021c6754f443b6174c72a6bef5a203a3c410965a9ab0",
+  "execution_oracle_sha256": "77bd5d636af2c223485296238fd0eba47e45541f19e7534428e7bfb5a7779486",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "POST /v1/tokens/exchange",
     "src/tokens.ts"
   ],
-  "notes": "Quarantined TS oracle verifying deleted token endpoint 404 -> migrated PASS."
+  "notes": "Quarantined TS oracle verifying deleted token endpoint 404 -> migrated PASS.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

@@ -21,7 +21,7 @@
   "uncertainty_reason": "Removed required query param 'region_hint' passed by JS client; server behavior unresolved without execution spec.",
   "execution_oracle_status": "INCONCLUSIVE",
   "execution_oracle_artifact": "data/oracles/ora_15_removed_required_param_uncertain_js.oracle.json",
-  "execution_oracle_sha256": "a0be3de601ff5ffbb25e5977433ebcca39529e93c7e6c39e0fd016e8d45e0a1d",
+  "execution_oracle_sha256": "c285d45a29602b679950cb5878885e05ed2fc389f0438da3a13fe70facaf4bb0",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "GET /v1/regions",
     "regions.js"
   ],
-  "notes": "Quarantined JS oracle confirming INCONCLUSIVE abstention on removed required parameter."
+  "notes": "Quarantined JS oracle confirming INCONCLUSIVE abstention on removed required parameter.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

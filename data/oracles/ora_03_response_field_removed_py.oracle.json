@@ -4,13 +4,13 @@
   "record_id": "ora_03_response_field_removed_py",
   "language": "python",
   "runtime_version": "python 3.14.4",
-  "isolation_mode": "temp_workspace_scrubbed_env_loopback_socket_guard",
+  "isolation_mode": "temp_workspace_scrubbed_env_cooperative_host_guard_not_sandbox",
   "isolation_limitations": [
-    "Process-level isolation only; not an OS container, VM, or seccomp kernel sandbox.",
-    "Relies on strict fixture allowlist, scrubbed env, ephemeral 127.0.0.1 loopback server, and in-process socket/fetch host guard.",
-    "Untrusted user-uploaded consumer repositories remain statically analyzed only and are NEVER executed."
+    "NOT a kernel/OS sandbox (no container, VM, seccomp, or AppArmor); Python/Node network hooks are cooperative process-level guards only.",
+    "Bypass vectors exist for arbitrary untrusted code: native C/ctypes extensions, child subprocesses, alternate socket/DNS/WebSocket APIs, and direct syscalls.",
+    "Protected strictly by non-overridable fixture allowlist (APPROVED_ORACLE_FIXTURES_ROOT); uploaded consumer repositories remain statically analyzed only and NEVER execute."
   ],
-  "executed_at": "2026-12-08T06:14:53.239696+00:00",
+  "executed_at": "2026-12-08T06:40:37.765203+00:00",
   "fixture_consumer_sha256": "f606362f9ff4e073d1465ba9cfc4803bc4c0728aba9795e827a5651e9a949787",
   "stage_old_contract_old_consumer": {
     "stage_name": "old_contract_old_consumer",
@@ -20,7 +20,7 @@
     "error_class": "",
     "stdout_excerpt": "",
     "stderr_excerpt": "",
-    "duration_ms": 937
+    "duration_ms": 1031
   },
   "stage_new_contract_unchanged_consumer": {
     "stage_name": "new_contract_unchanged_consumer",
@@ -29,8 +29,8 @@
     "http_status": 200,
     "error_class": "KeyError",
     "stdout_excerpt": "",
-    "stderr_excerpt": "ule_code\r\n  File \"<frozen runpy>\", line 88, in _run_code\r\n  File \"C:\\Users\\pc\\AppData\\Local\\Temp\\tg_oracle_zj7mit0e\\payouts.py\", line 9, in <module>\r\n    check_payout(\"po_1\")\r\n    ~~~~~~~~~~~~^^^^^^^^\r\n  File \"C:\\Users\\pc\\AppData\\Local\\Temp\\tg_oracle_zj7mit0e\\payouts.py\", line 7, in check_payout\r\n    return str(data[\"status_reason\"])\r\n               ~~~~^^^^^^^^^^^^^^^^^\r\nKeyError: 'status_reason'",
-    "duration_ms": 886
+    "stderr_excerpt": "ule_code\r\n  File \"<frozen runpy>\", line 88, in _run_code\r\n  File \"C:\\Users\\pc\\AppData\\Local\\Temp\\tg_oracle_3wpl3zpl\\payouts.py\", line 9, in <module>\r\n    check_payout(\"po_1\")\r\n    ~~~~~~~~~~~~^^^^^^^^\r\n  File \"C:\\Users\\pc\\AppData\\Local\\Temp\\tg_oracle_3wpl3zpl\\payouts.py\", line 7, in check_payout\r\n    return str(data[\"status_reason\"])\r\n               ~~~~^^^^^^^^^^^^^^^^^\r\nKeyError: 'status_reason'",
+    "duration_ms": 1185
   },
   "stage_new_contract_migrated_consumer": {
     "stage_name": "new_contract_migrated_consumer",
@@ -40,10 +40,10 @@
     "error_class": "",
     "stdout_excerpt": "",
     "stderr_excerpt": "",
-    "duration_ms": 874
+    "duration_ms": 1074
   },
   "overall_status": "MIGRATED_PASS",
   "expected_change_category": "BREAKING",
   "notes": "",
-  "transcript_sha256": "4ce9bfb65958c640c2665ce9d0f181312bd22dc08c7f13ed5a8003ab0cd697ef"
+  "transcript_sha256": "61ecfec8fd39f268881f352b4a23753f5fe0608e39371f4e06c81d264d9dbd0d"
 }

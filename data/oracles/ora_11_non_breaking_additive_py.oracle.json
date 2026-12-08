@@ -4,13 +4,13 @@
   "record_id": "ora_11_non_breaking_additive_py",
   "language": "python",
   "runtime_version": "python 3.14.4",
-  "isolation_mode": "temp_workspace_scrubbed_env_loopback_socket_guard",
+  "isolation_mode": "temp_workspace_scrubbed_env_cooperative_host_guard_not_sandbox",
   "isolation_limitations": [
-    "Process-level isolation only; not an OS container, VM, or seccomp kernel sandbox.",
-    "Relies on strict fixture allowlist, scrubbed env, ephemeral 127.0.0.1 loopback server, and in-process socket/fetch host guard.",
-    "Untrusted user-uploaded consumer repositories remain statically analyzed only and are NEVER executed."
+    "NOT a kernel/OS sandbox (no container, VM, seccomp, or AppArmor); Python/Node network hooks are cooperative process-level guards only.",
+    "Bypass vectors exist for arbitrary untrusted code: native C/ctypes extensions, child subprocesses, alternate socket/DNS/WebSocket APIs, and direct syscalls.",
+    "Protected strictly by non-overridable fixture allowlist (APPROVED_ORACLE_FIXTURES_ROOT); uploaded consumer repositories remain statically analyzed only and NEVER execute."
   ],
-  "executed_at": "2026-12-08T06:15:13.304954+00:00",
+  "executed_at": "2026-12-08T06:41:03.786847+00:00",
   "fixture_consumer_sha256": "99b4170c84e7ddac12ae8b16841a6c134b9991281a1820ad70d6a65e40dda5b6",
   "stage_old_contract_old_consumer": {
     "stage_name": "old_contract_old_consumer",
@@ -20,7 +20,7 @@
     "error_class": "",
     "stdout_excerpt": "",
     "stderr_excerpt": "",
-    "duration_ms": 865
+    "duration_ms": 994
   },
   "stage_new_contract_unchanged_consumer": {
     "stage_name": "new_contract_unchanged_consumer",
@@ -30,11 +30,11 @@
     "error_class": "",
     "stdout_excerpt": "",
     "stderr_excerpt": "",
-    "duration_ms": 860
+    "duration_ms": 953
   },
   "stage_new_contract_migrated_consumer": null,
   "overall_status": "PASS_COMPATIBLE",
   "expected_change_category": "NON_BREAKING",
   "notes": "",
-  "transcript_sha256": "496fd3cbd9f32810b7b8911f2817f6a4a10b36e5a122746ea25b89b99ecd40aa"
+  "transcript_sha256": "230e6177b34c938804eee88f7b9f898ccef786f782f402fb86723b1c23ed2e73"
 }

@@ -29,5 +29,9 @@
   "consumer_language": "none",
   "human_review_status": "REVIEWED",
   "evolution_category_tag": "description_only",
-  "execution_oracle_status": "NOT_RUN"
+  "execution_oracle_status": "NOT_RUN",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "NONE",
+  "consumer_origin_notes": "Synthetic spec-only benchmark control (no consumer directory paired).",
+  "execution_evidence_scope": "none"
 }

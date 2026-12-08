@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "MIGRATED_PASS",
   "execution_oracle_artifact": "data/oracles/ora_13_enum_narrowing_ts.oracle.json",
-  "execution_oracle_sha256": "04514ae421edbadd4e618ac87fa551c7f7f79e7afdc3edc598101c081ee61700",
+  "execution_oracle_sha256": "8b6eaedda8bec9e1232780aa6ac2a34ec56c5144de901444c9d04036358b07b0",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "POST /v1/alerts",
     "src/alerts.ts"
   ],
-  "notes": "Quarantined TS oracle verifying narrowed channel enum sms->422 -> webhook PASS."
+  "notes": "Quarantined TS oracle verifying narrowed channel enum sms->422 -> webhook PASS.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

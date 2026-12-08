@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "MIGRATED_PASS",
   "execution_oracle_artifact": "data/oracles/ora_05_enum_narrowing_js.oracle.json",
-  "execution_oracle_sha256": "01a86f4071dd23cbb431bce3ad66823cd2f20f90e046484e09de7a62abad352b",
+  "execution_oracle_sha256": "863bc7c726d1b274307c0b0ab135234254a1b942738be743c31f4e24e7439964",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "POST /v1/exports",
     "exports.js"
   ],
-  "notes": "Oracle-verified enum removal triggers 422 on parquet and passes after migrating to jsonl."
+  "notes": "Oracle-verified enum removal triggers 422 on parquet and passes after migrating to jsonl.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

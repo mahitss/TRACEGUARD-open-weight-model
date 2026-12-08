@@ -21,7 +21,7 @@
   "uncertainty_reason": "Removed required query param 'cursor' is statically sent by TS client; server tolerance of unknown params cannot be proven from spec alone.",
   "execution_oracle_status": "INCONCLUSIVE",
   "execution_oracle_artifact": "data/oracles/ora_10_removed_required_param_uncertain_ts.oracle.json",
-  "execution_oracle_sha256": "d6d5e53bdb9d394681e4afc4fc8d5f4b21c4cc11c3cbfdb4c52be4e559513fe5",
+  "execution_oracle_sha256": "6bbde78c2423edff179a273283b5b77e6d1130eb6e415dae6372a6b799276b82",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "GET /v1/events",
     "src/events.ts"
   ],
-  "notes": "Oracle-verified INCONCLUSIVE abstention when required cursor query param is removed from contract."
+  "notes": "Oracle-verified INCONCLUSIVE abstention when required cursor query param is removed from contract.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

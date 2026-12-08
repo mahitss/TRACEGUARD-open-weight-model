@@ -11,18 +11,24 @@ from pathlib import Path
 
 from packages.consumer_analyzer.analyzer import analyze_consumer_workspace
 from packages.contracts.parser import parse_openapi_bytes
-from packages.dataset.leakage import compute_dataset_quality_summary
+from packages.dataset.leakage import (
+    compute_dataset_quality_summary,
+    normalize_consumer_repo_id,
+)
 from packages.dataset.pipeline import DEFAULT_FIXTURE_ROOTS
 from packages.diff_engine.engine import diff_specs
 from packages.domain.config import TraceGuardSettings, get_settings
+from packages.domain.errors import LeakageDetectedError
 from packages.domain.models import (
     CaseEvaluationDiagnostic,
     ChangeCategory,
     ConsumerScanResult,
     EvalMetricsReport,
+    EvaluationEligibilityReport,
     ExecutionOracleStatus,
     Finding,
     MetricCount,
+    MetricEligibilitySummary,
     ProvenanceAttribute,
     ReferenceStatus,
     TraceBenchRecord,
@@ -250,14 +256,30 @@ def evaluate_deterministic_pipeline(
     """Evaluate structural rules, static consumer analyzer, evidence, and execution oracles."""
     cfg = settings or get_settings()
 
+    seen_ids: set[str] = set()
+    dup_ids: set[str] = set()
+    for rec in records:
+        if rec.record_id in seen_ids:
+            dup_ids.add(rec.record_id)
+        seen_ids.add(rec.record_id)
+    if dup_ids:
+        raise LeakageDetectedError(
+            "Duplicate record_id values passed to evaluation harness.",
+            details={"duplicate_record_ids": sorted(dup_ids)},
+        )
+
     b_tp = b_fp = b_fn = 0
     c_tp = c_fp = c_fn = 0
     a_tp = a_fp = a_fn = a_tn = 0
+    pc_tp = pc_fp = pc_fn = 0
+    pa_tp = pa_fp = pa_fn = pa_tn = 0
     cit_total = cit_verified = req_total = req_matched = 0
     json_valid_count = 0
     evaluated_n = 0
+    paired_eval_n = 0
     skipped_unpaired = 0
     evaluated_ids: list[str] = []
+    local_spec_only_ids: list[str] = []
     excluded_records: list[dict[str, str]] = []
     provenance_counts: dict[str, int] = {}
     diagnostics: list[CaseEvaluationDiagnostic] = []
@@ -273,15 +295,25 @@ def evaluate_deterministic_pipeline(
     case_dirs = _discover_case_dirs(fixtures_root, fixture_roots)
 
     for rec in records:
+        rec_is_spec_only = (
+            rec.is_spec_only or normalize_consumer_repo_id(rec.consumer_repo_id) is None
+        )
         case_dir = case_dirs.get(rec.record_id)
         if case_dir is None:
             skipped_unpaired += 1
             reason = (
-                "spec_only_no_consumer_pairing"
-                if rec.is_spec_only
+                "remote_upstream_spec_only_no_local_fixture_or_consumer"
+                if rec_is_spec_only
                 else "fixture_directory_not_on_disk"
             )
-            excluded_records.append({"record_id": rec.record_id, "reason": reason})
+            excluded_records.append(
+                {
+                    "record_id": rec.record_id,
+                    "reason": reason,
+                    "is_spec_only": "true" if rec_is_spec_only else "false",
+                    "split": rec.split,
+                }
+            )
             continue
 
         evaluated_n += 1
@@ -298,6 +330,9 @@ def evaluate_deterministic_pipeline(
         diff = diff_specs(old_doc, new_doc, settings=cfg)
 
         cons_rel = meta.get("consumer_dir")
+        has_local_consumer = (
+            bool(cons_rel and (case_dir / cons_rel).exists()) and not rec_is_spec_only
+        )
         if cons_rel and (case_dir / cons_rel).exists():
             scan_res, files_map = analyze_consumer_workspace(
                 case_dir / cons_rel,
@@ -307,6 +342,11 @@ def evaluate_deterministic_pipeline(
         else:
             scan_res = ConsumerScanResult(consumer_repo_id=rec.consumer_repo_id)
             files_map = {}
+
+        if has_local_consumer:
+            paired_eval_n += 1
+        else:
+            local_spec_only_ids.append(rec.record_id)
 
         findings = validate_report_citations(
             build_findings(diff, scan_res, files_map, old_spec=old_doc, new_spec=new_doc),
@@ -398,6 +438,23 @@ def evaluate_deterministic_pipeline(
         else:
             a_tn += 1
 
+        if has_local_consumer:
+            if pred_impacted and exp_impacted:
+                pc_tp += 1
+            elif pred_impacted and not exp_impacted:
+                pc_fp += 1
+            elif not pred_impacted and exp_impacted:
+                pc_fn += 1
+
+            if rec.expected_abstain and pred_abstain:
+                pa_tp += 1
+            elif not rec.expected_abstain and pred_abstain:
+                pa_fp += 1
+            elif rec.expected_abstain and not pred_abstain:
+                pa_fn += 1
+            else:
+                pa_tn += 1
+
         diagnostics.append(
             CaseEvaluationDiagnostic(
                 record_id=rec.record_id,
@@ -443,6 +500,12 @@ def evaluate_deterministic_pipeline(
         evaluated_cases=evaluated_n,
     )
 
+    paired_only_static_metrics = {
+        "consumer_impact_precision": metric_count(pc_tp, pc_tp + pc_fp),
+        "consumer_impact_recall": metric_count(pc_tp, pc_tp + pc_fn),
+        "abstention_accuracy": metric_count(pa_tp + pa_tn, paired_eval_n),
+    }
+
     ora_ver_mc = metric_count(oracle_verified_ok, oracle_claimed)
     ora_s1_mc = metric_count(oracle_s1_pass, oracle_verified_ok)
     ora_agr_mc = metric_count(oracle_decisive_match, oracle_decisive_total)
@@ -452,6 +515,111 @@ def evaluate_deterministic_pipeline(
         records,
         dataset_version=dataset_version,
         excluded_or_skipped=excluded_records,
+    )
+
+    structural_counts = {
+        "breaking_precision": b_prec,
+        "breaking_recall": b_rec,
+        "breaking_f1": b_f1,
+    }
+    static_counts = {
+        "consumer_impact_precision": c_prec,
+        "consumer_impact_recall": c_rec,
+        "abstention_accuracy": abst,
+    }
+    oracle_counts = {
+        "oracle_transcript_verified_rate": ora_ver_mc,
+        "oracle_stage1_pass_rate": ora_s1_mc,
+        "oracle_decisive_agreement_rate": ora_agr_mc,
+        "oracle_migrated_fix_pass_rate": ora_mig_mc,
+    }
+
+    local_scope = (
+        "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)"
+    )
+    oracle_scope = (
+        "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)"
+    )
+    metric_accounting: list[MetricEligibilitySummary] = []
+    for name, mc in structural_counts.items():
+        metric_accounting.append(
+            MetricEligibilitySummary(
+                metric_name=name,
+                numerator=mc.numerator,
+                denominator=mc.denominator,
+                value=mc.value,
+                status=mc.status,
+                inconclusive=mc.inconclusive,
+                eligibility_scope=local_scope,
+                eligible_cases_count=evaluated_n,
+            )
+        )
+    for name, mc in static_counts.items():
+        metric_accounting.append(
+            MetricEligibilitySummary(
+                metric_name=name,
+                numerator=mc.numerator,
+                denominator=mc.denominator,
+                value=mc.value,
+                status=mc.status,
+                inconclusive=mc.inconclusive,
+                eligibility_scope=(
+                    f"{local_scope}; see paired_only_static_consumer_metrics "
+                    f"(N={paired_eval_n}) to exclude local spec-only cases"
+                ),
+                eligible_cases_count=evaluated_n,
+            )
+        )
+    for name, mc in ev_counts.items():
+        metric_accounting.append(
+            MetricEligibilitySummary(
+                metric_name=name,
+                numerator=mc.numerator,
+                denominator=mc.denominator,
+                value=mc.value,
+                status=mc.status,
+                inconclusive=mc.inconclusive,
+                eligibility_scope="citations_and_pointers_across_evaluated_local_cases",
+                eligible_cases_count=evaluated_n,
+            )
+        )
+    for name, mc in oracle_counts.items():
+        metric_accounting.append(
+            MetricEligibilitySummary(
+                metric_name=name,
+                numerator=mc.numerator,
+                denominator=mc.denominator,
+                value=mc.value,
+                status=mc.status,
+                inconclusive=mc.inconclusive,
+                eligibility_scope=oracle_scope,
+                eligible_cases_count=oracle_claimed,
+            )
+        )
+
+    excluded_ids = [item["record_id"] for item in excluded_records]
+    eligibility_report = EvaluationEligibilityReport(
+        dataset_version=dataset_version,
+        split_evaluated=split_name,
+        eligibility_rule=(
+            "Evaluate every deduplicated TraceBench record whose local fixture directory and "
+            "OpenAPI spec files exist on disk (paired consumer fixtures plus local spec-only "
+            "controls); exclude remote upstream spec-only records missing local spec files."
+        ),
+        same_eligibility_rule_across_dev_and_test=True,
+        duplicate_record_ids_rejected=True,
+        total_input_records=len(records),
+        eligible_evaluated_records=evaluated_n,
+        paired_consumer_evaluated_records=paired_eval_n,
+        local_spec_only_evaluated_records=len(local_spec_only_ids),
+        excluded_records_count=skipped_unpaired,
+        total_spec_only_records=quality_summary.spec_only_records,
+        evaluated_record_ids=evaluated_ids,
+        local_spec_only_evaluated_ids=local_spec_only_ids,
+        excluded_record_ids=excluded_ids,
+        excluded_records=excluded_records,
+        paired_only_static_consumer_metrics=paired_only_static_metrics,
+        metric_accounting=metric_accounting,
     )
 
     provider = create_inference_provider(cfg)
@@ -466,24 +634,32 @@ def evaluate_deterministic_pipeline(
 
     limitations = [
         (
-            f"Quantitative metrics cover {evaluated_n} local fixture/real-derived cases across "
-            "synthetic and curated OSS excerpts; Wilson 95% CIs flag sub-metrics with N < 30 as "
-            "statistically inconclusive."
+            f"Quantitative evaluation covers {evaluated_n} local records on disk "
+            f"({paired_eval_n} consumer-paired + {len(local_spec_only_ids)} local spec-only "
+            f"controls); {skipped_unpaired} remote upstream spec-only record(s) without local "
+            "fixture directories were excluded cleanly."
         ),
         (
-            f"{skipped_unpaired} record(s) without paired consumer code (spec-only upstream "
-            "deltas) were excluded from static consumer accuracy totals."
+            f"Strict partition holds across input N={len(records)}: "
+            f"{evaluated_n} evaluated + {skipped_unpaired} excluded = {len(records)}, with zero "
+            "excluded records contributing to numerators or denominators."
         ),
         (
-            f"Provenance categories remain separated: "
-            f"{quality_summary.synthetic_records} synthetic, "
-            f"{quality_summary.real_source_derived_records} real-source-derived, "
-            f"{quality_summary.execution_verified_records} execution-oracle verified, "
-            f"{quality_summary.spec_only_records} spec-only."
+            "All execution-oracle metrics cover synthetic controlled mock routes only "
+            f"({quality_summary.synthetic_execution_oracle_records} synthetic oracle cases; "
+            f"{quality_summary.real_source_derived_execution_verified_records} real-source-derived "
+            "execution-verified cases) and MUST NOT be conflated with real upstream API validation."
+        ),
+        (
+            f"Real-source-derived records ({quality_summary.real_source_derived_records} total: "
+            f"{quality_summary.real_source_derived_static_records} paired static, "
+            f"{quality_summary.real_source_spec_only_records} remote spec-only) carry real "
+            "OpenAPI extracts paired with authored-pattern or unverified consumer fixtures rather "
+            "than verbatim upstream SDK files unless explicitly verified."
         ),
         (
             "Pretrained open-weight LLM reasoning (Qwen/Qwen3.5-4B) was not executed "
-            "during M003.1 (zero training/credits permitted in this milestone)."
+            "during M003.1 / M003.1.1 (zero training/credits permitted in this milestone)."
         ),
     ]
 
@@ -495,27 +671,20 @@ def evaluate_deterministic_pipeline(
         evaluated_record_ids=evaluated_ids,
         excluded_records=excluded_records,
         evaluated_provenance_counts=provenance_counts,
+        eligibility=eligibility_report,
         dataset_quality=quality_summary,
         structural_rules_metrics={
             "breaking_precision": b_prec.value,
             "breaking_recall": b_rec.value,
             "breaking_f1": b_f1.value,
         },
-        structural_metric_counts={
-            "breaking_precision": b_prec,
-            "breaking_recall": b_rec,
-            "breaking_f1": b_f1,
-        },
+        structural_metric_counts=structural_counts,
         static_consumer_metrics={
             "consumer_impact_precision": c_prec.value,
             "consumer_impact_recall": c_rec.value,
             "abstention_accuracy": abst.value,
         },
-        static_consumer_metric_counts={
-            "consumer_impact_precision": c_prec,
-            "consumer_impact_recall": c_rec,
-            "abstention_accuracy": abst,
-        },
+        static_consumer_metric_counts=static_counts,
         evidence_metrics=ev_metrics,
         evidence_metric_counts=ev_counts,
         execution_oracle_metrics={
@@ -524,12 +693,7 @@ def evaluate_deterministic_pipeline(
             "oracle_decisive_agreement_rate": ora_agr_mc.value,
             "oracle_migrated_fix_pass_rate": ora_mig_mc.value,
         },
-        execution_oracle_metric_counts={
-            "oracle_transcript_verified_rate": ora_ver_mc,
-            "oracle_stage1_pass_rate": ora_s1_mc,
-            "oracle_decisive_agreement_rate": ora_agr_mc,
-            "oracle_migrated_fix_pass_rate": ora_mig_mc,
-        },
+        execution_oracle_metric_counts=oracle_counts,
         case_diagnostics=diagnostics,
         benchmark_limitations=limitations,
         pretrained_model_status=model_status,

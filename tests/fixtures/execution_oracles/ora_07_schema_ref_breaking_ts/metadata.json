@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "MIGRATED_PASS",
   "execution_oracle_artifact": "data/oracles/ora_07_schema_ref_breaking_ts.oracle.json",
-  "execution_oracle_sha256": "7191648888856df225a3e59c9873c9e7a09d49f896b3c195752d2c72f7ba6d07",
+  "execution_oracle_sha256": "9409daf2547215d857e4f56fc0b67aa175916516acf3c3d6d453fa763b9f5d5c",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "GET /v1/accounts/me",
     "src/account.ts"
   ],
-  "notes": "Oracle-verified $ref AccountV1->AccountV2 renames owner_email->contact_email."
+  "notes": "Oracle-verified $ref AccountV1->AccountV2 renames owner_email->contact_email.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

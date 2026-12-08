@@ -5,12 +5,13 @@ from __future__ import annotations
 import hashlib
 from collections import Counter, defaultdict
 from itertools import combinations
-from typing import Literal
+from typing import Any, Literal
 
 from packages.domain.errors import LeakageDetectedError
 from packages.domain.models import (
     ChangeCategory,
     DatasetQualitySummary,
+    ExecutionOracleStatus,
     ProvenanceAttribute,
     TraceBenchRecord,
 )
@@ -203,17 +204,27 @@ def compute_dataset_quality_summary(
     dataset_version: str = "v1.1",
     excluded_or_skipped: list[dict[str, str]] | None = None,
 ) -> DatasetQualitySummary:
-    """Compute strictly separated 10-category counts across provenance, pairing, and splits."""
+    """Compute strictly separated provenance, origin, pairing, oracle, and split counts."""
     lang_counts: Counter[str] = Counter()
     cat_counts: Counter[str] = Counter()
     prov_counts: Counter[str] = Counter()
+    spec_origin_counts: Counter[str] = Counter()
+    cons_origin_counts: Counter[str] = Counter()
+    exec_artifacts: list[dict[str, Any]] = []
 
     synthetic_n = 0
+    syn_static_n = 0
+    syn_exec_n = 0
     real_derived_n = 0
+    real_static_n = 0
+    real_spec_only_n = 0
+    real_exec_n = 0
     spec_only_n = 0
     paired_n = 0
     human_rev_n = 0
     exec_ver_n = 0
+    exec_unver_n = 0
+    inconc_oracle_n = 0
     abstain_n = 0
     train_n = 0
     val_n = 0
@@ -233,13 +244,41 @@ def compute_dataset_quality_summary(
         else:
             paired_n += 1
 
+        has_exec = ProvenanceAttribute.EXECUTION_VERIFIED in attrs
+        if rec.is_synthetic:
+            if has_exec:
+                syn_exec_n += 1
+            else:
+                syn_static_n += 1
+        else:
+            if is_spec_only:
+                real_spec_only_n += 1
+            else:
+                real_static_n += 1
+            if has_exec:
+                real_exec_n += 1
+
         if (
             ProvenanceAttribute.HUMAN_REVIEWED in attrs
             or rec.human_review_status in ("REVIEWED", "DISPUTED_RESOLVED")
         ):
             human_rev_n += 1
-        if ProvenanceAttribute.EXECUTION_VERIFIED in attrs:
+        if has_exec:
             exec_ver_n += 1
+            exec_artifacts.append(
+                {
+                    "record_id": rec.record_id,
+                    "artifact": rec.execution_oracle_artifact,
+                    "transcript_sha256": rec.execution_oracle_sha256,
+                    "oracle_status": rec.execution_oracle_status.value,
+                    "execution_evidence_scope": rec.execution_evidence_scope,
+                    "is_synthetic": rec.is_synthetic,
+                }
+            )
+        else:
+            exec_unver_n += 1
+        if rec.execution_oracle_status == ExecutionOracleStatus.INCONCLUSIVE:
+            inconc_oracle_n += 1
         if rec.expected_abstain or rec.expected_change_category == ChangeCategory.UNCERTAIN:
             abstain_n += 1
 
@@ -254,16 +293,25 @@ def compute_dataset_quality_summary(
         cat_counts[rec.evolution_category_tag or rec.expected_change_category.value] += 1
         for a in attrs:
             prov_counts[a.value] += 1
+        spec_origin_counts[rec.spec_origin_classification.value] += 1
+        cons_origin_counts[rec.consumer_origin_classification.value] += 1
 
     return DatasetQualitySummary(
         dataset_version=dataset_version,
         total_records=len(records),
         synthetic_records=synthetic_n,
+        synthetic_authored_static_records=syn_static_n,
+        synthetic_execution_oracle_records=syn_exec_n,
         real_source_derived_records=real_derived_n,
+        real_source_derived_static_records=real_static_n,
+        real_source_spec_only_records=real_spec_only_n,
+        real_source_derived_execution_verified_records=real_exec_n,
         spec_only_records=spec_only_n,
         consumer_paired_records=paired_n,
         human_reviewed_records=human_rev_n,
         execution_verified_records=exec_ver_n,
+        execution_unverified_records=exec_unver_n,
+        inconclusive_oracle_records=inconc_oracle_n,
         abstain_uncertain_records=abstain_n,
         dev_train_records=train_n,
         dev_val_records=val_n,
@@ -271,5 +319,10 @@ def compute_dataset_quality_summary(
         by_language=dict(sorted(lang_counts.items())),
         by_evolution_category=dict(sorted(cat_counts.items())),
         by_provenance_attribute=dict(sorted(prov_counts.items())),
+        by_spec_origin=dict(sorted(spec_origin_counts.items())),
+        by_consumer_origin=dict(sorted(cons_origin_counts.items())),
+        execution_evidence_artifacts=sorted(
+            exec_artifacts, key=lambda item: str(item["record_id"])
+        ),
         excluded_or_skipped_records=list(excluded_or_skipped or []),
     )

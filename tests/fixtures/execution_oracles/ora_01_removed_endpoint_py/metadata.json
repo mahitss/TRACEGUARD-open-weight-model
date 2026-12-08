@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "MIGRATED_PASS",
   "execution_oracle_artifact": "data/oracles/ora_01_removed_endpoint_py.oracle.json",
-  "execution_oracle_sha256": "0c1f757a88e505755d096dc781a294642f0dace7b2991e00c724ab7f9620d558",
+  "execution_oracle_sha256": "5c7b45963c66ca36515b5343923dbfc5da3e56d010eea6ddf0f494060f89473a",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "DELETE /v1/sessions/{session_id}",
     "src/sessions.py"
   ],
-  "notes": "Oracle-verified removed DELETE /v1/sessions/{session_id} -> 404 FAIL -> migrated POST /v1/sessions/revoke PASS."
+  "notes": "Oracle-verified removed DELETE /v1/sessions/{session_id} -> 404 FAIL -> migrated POST /v1/sessions/revoke PASS.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

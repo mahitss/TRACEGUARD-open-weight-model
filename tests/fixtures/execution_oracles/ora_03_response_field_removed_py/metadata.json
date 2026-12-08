@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "MIGRATED_PASS",
   "execution_oracle_artifact": "data/oracles/ora_03_response_field_removed_py.oracle.json",
-  "execution_oracle_sha256": "4ce9bfb65958c640c2665ce9d0f181312bd22dc08c7f13ed5a8003ab0cd697ef",
+  "execution_oracle_sha256": "61ecfec8fd39f268881f352b4a23753f5fe0608e39371f4e06c81d264d9dbd0d",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "GET /v1/payouts/{payout_id}",
     "payouts.py"
   ],
-  "notes": "Oracle-verified response field removal triggers KeyError on unchanged consumer and passes on fallback."
+  "notes": "Oracle-verified response field removal triggers KeyError on unchanged consumer and passes on fallback.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

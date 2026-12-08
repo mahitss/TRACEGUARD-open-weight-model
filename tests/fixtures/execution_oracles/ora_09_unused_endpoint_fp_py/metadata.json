@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "PASS_COMPATIBLE",
   "execution_oracle_artifact": "data/oracles/ora_09_unused_endpoint_fp_py.oracle.json",
-  "execution_oracle_sha256": "f2597b4ca9140af17c5eb00ef8cbdc980360bf2a349d9e0dddcf8eccb269d364",
+  "execution_oracle_sha256": "54e411e66567eb708c3fefa80ece1a8c3302079be48af7cdbcc868148cc0ffaa",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -33,5 +33,9 @@
   "required_evidence_pointers": [
     "POST /v1/legacy/reindex"
   ],
-  "notes": "Oracle-verified unaffected consumer: spec deletes unused /v1/legacy/reindex while client calls /v1/healthcheck cleanly."
+  "notes": "Oracle-verified unaffected consumer: spec deletes unused /v1/legacy/reindex while client calls /v1/healthcheck cleanly.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

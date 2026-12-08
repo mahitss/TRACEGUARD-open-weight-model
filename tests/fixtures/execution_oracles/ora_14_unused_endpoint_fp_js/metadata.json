@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "PASS_COMPATIBLE",
   "execution_oracle_artifact": "data/oracles/ora_14_unused_endpoint_fp_js.oracle.json",
-  "execution_oracle_sha256": "a642bfd2974db1812d8d2aa297fb7bc2fc0244d1d5b1b1d99aff3ee41a93e7e0",
+  "execution_oracle_sha256": "933c1e7f5f51f51232cc124363a57086bdbc725426d9f00d974087689742b0f4",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -33,5 +33,9 @@
   "required_evidence_pointers": [
     "DELETE /v1/audit/purge"
   ],
-  "notes": "Quarantined JS oracle verifying deleted unused DELETE /v1/audit/purge has zero impact on /v1/status."
+  "notes": "Quarantined JS oracle verifying deleted unused DELETE /v1/audit/purge has zero impact on /v1/status.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

@@ -28,10 +28,10 @@
   "source_commit_sha": "aa584423687d->c8142ac6c70b",
   "source_tag": "v1.1.4->v2.1.0",
   "source_retrieved_at": "2026-12-07",
-  "consumer_source_url": "https://github.com/github/rest-api-description",
-  "consumer_commit_sha": "b92256ce46b5",
-  "consumer_license_spdx": "MIT",
-  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/applications/grants'] and transitive #/components refs from github/rest-api-description (v1.1.4 [orig_sha256=369b85bcffb3bd95] -> v2.1.0 [orig_sha256=b138e9cdcf4ac29a]); consumer code derived from github/rest-api-description@b92256ce46b5 (MIT) into supported direct REST client shape.",
+  "consumer_source_url": "",
+  "consumer_commit_sha": "",
+  "consumer_license_spdx": "",
+  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/applications/grants'] and transitive #/components refs from github/rest-api-description (v1.1.4 [orig_sha256=369b85bcffb3bd95] -> v2.1.0 [orig_sha256=b138e9cdcf4ac29a]); consumer Python snippet authored around verified endpoint with UNVERIFIED_ORIGIN consumer provenance (previous miscited spec-repo consumer URL cleared in M003.1.1).",
   "expected_breaking": false,
   "expected_change_category": "NON_BREAKING",
   "expected_consumer_impact": "CONFIRMED_REFERENCE",
@@ -40,5 +40,9 @@
     "GET /applications/grants",
     "src/oauth_grants.py"
   ],
-  "notes": "Real GitHub REST API (v1.1.4->v2.1.0): previously deprecated /applications/grants removed (oasdiff api-path-removed-with-deprecation INFO)."
+  "notes": "Real GitHub REST API (v1.1.4->v2.1.0): previously deprecated /applications/grants removed (oasdiff api-path-removed-with-deprecation INFO).",
+  "spec_origin_classification": "DIRECT_SOURCE_EXTRACT",
+  "execution_evidence_scope": "none",
+  "consumer_origin_classification": "UNVERIFIED_ORIGIN",
+  "consumer_origin_notes": "Downgraded from M003.1 citation: original consumer_source_url pointed to OpenAPI spec repository (github/rest-api-description@b92256ce46b5) rather than an independent upstream Python SDK/consumer repository. Authored minimal Python consumer snippet has UNVERIFIED_ORIGIN upstream provenance; retained for non-breaking structural coverage."
 }

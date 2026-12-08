@@ -30,5 +30,9 @@
   "consumer_language": "python",
   "human_review_status": "REVIEWED",
   "evolution_category_tag": "schema_ref_breaking",
-  "execution_oracle_status": "NOT_RUN"
+  "execution_oracle_status": "NOT_RUN",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture authored for TraceBench static analysis evaluation.",
+  "execution_evidence_scope": "none"
 }
