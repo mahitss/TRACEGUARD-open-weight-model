@@ -1,0 +1,43 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LedgersV1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/ledgers/{ledger_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "ledger_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "amount_cents": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "amount_cents"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

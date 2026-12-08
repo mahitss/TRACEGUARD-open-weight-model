@@ -1,0 +1,25 @@
+{
+  "oracle_id": "ora-14",
+  "record_id": "ora_14_unused_endpoint_fp_js",
+  "language": "javascript",
+  "consumer_entrypoint": "consumer/status.js",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/status",
+      "response_body": {
+        "healthy": true
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/status",
+      "response_body": {
+        "healthy": true
+      }
+    }
+  ]
+}

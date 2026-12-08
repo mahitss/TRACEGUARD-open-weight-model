@@ -1,0 +1,34 @@
+{
+  "oracle_id": "ora-15",
+  "record_id": "ora_15_removed_required_param_uncertain_js",
+  "language": "javascript",
+  "consumer_entrypoint": "consumer/regions.js",
+  "expected_change_category": "UNCERTAIN",
+  "inconclusive_reason": "Server handling of removed required query parameter region_hint is unverified from OpenAPI alone.",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/regions",
+      "required_query_params": [
+        "region_hint"
+      ],
+      "response_body": {
+        "regions": [
+          "us-east"
+        ]
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/regions",
+      "inconclusive_on_unknown_param": "region_hint",
+      "response_body": {
+        "regions": [
+          "us-east"
+        ]
+      }
+    }
+  ]
+}

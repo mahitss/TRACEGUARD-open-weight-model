@@ -1,0 +1,30 @@
+{
+  "oracle_id": "ora-11",
+  "record_id": "ora_11_non_breaking_additive_py",
+  "language": "python",
+  "consumer_entrypoint": "consumer/features.py",
+  "expected_change_category": "NON_BREAKING",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/features",
+      "response_body": {
+        "flags": {
+          "v2_ui": true
+        }
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/features",
+      "response_body": {
+        "flags": {
+          "v2_ui": true
+        },
+        "rollout": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "oracle_id": "ora-01",
+  "record_id": "ora_01_removed_endpoint_py",
+  "language": "python",
+  "consumer_entrypoint": "consumer/src/sessions.py",
+  "migrated_entrypoint": "migrated/src/sessions.py",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "DELETE",
+      "path": "/v1/sessions/sess_1",
+      "response_body": {
+        "revoked": true
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "POST",
+      "path": "/v1/sessions/revoke",
+      "response_body": {
+        "revoked": true
+      }
+    }
+  ]
+}

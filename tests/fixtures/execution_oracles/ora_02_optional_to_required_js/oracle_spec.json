@@ -1,0 +1,33 @@
+{
+  "oracle_id": "ora-02",
+  "record_id": "ora_02_optional_to_required_js",
+  "language": "javascript",
+  "consumer_entrypoint": "consumer/src/projects.js",
+  "migrated_entrypoint": "migrated/src/projects.js",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/projects",
+      "response_body": {
+        "projects": [
+          "p1"
+        ]
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/projects",
+      "required_query_params": [
+        "workspace_id"
+      ],
+      "response_body": {
+        "projects": [
+          "p1"
+        ]
+      }
+    }
+  ]
+}

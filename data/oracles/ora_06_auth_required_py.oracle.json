@@ -1,0 +1,49 @@
+{
+  "schema_version": "oracle_transcript_v1",
+  "oracle_id": "ora-06",
+  "record_id": "ora_06_auth_required_py",
+  "language": "python",
+  "runtime_version": "python 3.14.4",
+  "isolation_mode": "temp_workspace_scrubbed_env_loopback_socket_guard",
+  "isolation_limitations": [
+    "Process-level isolation only; not an OS container, VM, or seccomp kernel sandbox.",
+    "Relies on strict fixture allowlist, scrubbed env, ephemeral 127.0.0.1 loopback server, and in-process socket/fetch host guard.",
+    "Untrusted user-uploaded consumer repositories remain statically analyzed only and are NEVER executed."
+  ],
+  "executed_at": "2026-12-08T06:15:02.597860+00:00",
+  "fixture_consumer_sha256": "e17b21d156f694e487b57c844c7dd6ebbf46a87d9530bc23e98288f2fcac9598",
+  "stage_old_contract_old_consumer": {
+    "stage_name": "old_contract_old_consumer",
+    "outcome": "PASS",
+    "exit_code": 0,
+    "http_status": 200,
+    "error_class": "",
+    "stdout_excerpt": "",
+    "stderr_excerpt": "",
+    "duration_ms": 923
+  },
+  "stage_new_contract_unchanged_consumer": {
+    "stage_name": "new_contract_unchanged_consumer",
+    "outcome": "FAIL",
+    "exit_code": 1,
+    "http_status": 401,
+    "error_class": "HTTP_401",
+    "stdout_excerpt": "",
+    "stderr_excerpt": "\n  File \"C:\\Users\\pc\\AppData\\Roaming\\uv\\python\\cpython-3.14-windows-x86_64-none\\Lib\\urllib\\request.py\", line 464, in _call_chain\r\n    result = func(*args)\r\n  File \"C:\\Users\\pc\\AppData\\Roaming\\uv\\python\\cpython-3.14-windows-x86_64-none\\Lib\\urllib\\request.py\", line 611, in http_error_default\r\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\r\nurllib.error.HTTPError: HTTP Error 401: Unauthorized",
+    "duration_ms": 989
+  },
+  "stage_new_contract_migrated_consumer": {
+    "stage_name": "new_contract_migrated_consumer",
+    "outcome": "PASS",
+    "exit_code": 0,
+    "http_status": 200,
+    "error_class": "",
+    "stdout_excerpt": "",
+    "stderr_excerpt": "",
+    "duration_ms": 1070
+  },
+  "overall_status": "MIGRATED_PASS",
+  "expected_change_category": "BREAKING",
+  "notes": "",
+  "transcript_sha256": "d4c8a3664b0b4631fea7f76ec0dc1e08b352d3a5d7bd076a273bbc648b18d1da"
+}

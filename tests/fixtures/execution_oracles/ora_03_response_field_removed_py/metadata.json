@@ -1,0 +1,38 @@
+{
+  "dataset_version": "v1.1",
+  "record_id": "ora_03_response_field_removed_py",
+  "target_split": "dev_train",
+  "api_family_id": "ora03_payouts_v1",
+  "provider_id": "traceguard_oracles",
+  "license_spdx": "MIT",
+  "label_provenance": "human_reviewed_execution_verified",
+  "provenance_attributes": [
+    "synthetic_authored",
+    "human_reviewed",
+    "static_analysis_verified",
+    "execution_verified",
+    "license_verified"
+  ],
+  "is_synthetic": true,
+  "is_spec_only": false,
+  "consumer_language": "python",
+  "human_review_status": "REVIEWED",
+  "evolution_category_tag": "removed_required_response_prop",
+  "uncertainty_reason": "",
+  "execution_oracle_status": "MIGRATED_PASS",
+  "execution_oracle_artifact": "data/oracles/ora_03_response_field_removed_py.oracle.json",
+  "execution_oracle_sha256": "4ce9bfb65958c640c2665ce9d0f181312bd22dc08c7f13ed5a8003ab0cd697ef",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "oracle-consumer-ora_03_response_field_removed_py",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "CONFIRMED_REFERENCE",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "GET /v1/payouts/{payout_id}",
+    "payouts.py"
+  ],
+  "notes": "Oracle-verified response field removal triggers KeyError on unchanged consumer and passes on fallback."
+}

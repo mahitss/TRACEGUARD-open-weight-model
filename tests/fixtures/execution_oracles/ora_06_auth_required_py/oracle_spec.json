@@ -1,0 +1,29 @@
+{
+  "oracle_id": "ora-06",
+  "record_id": "ora_06_auth_required_py",
+  "language": "python",
+  "consumer_entrypoint": "consumer/metrics.py",
+  "migrated_entrypoint": "migrated/metrics.py",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/metrics",
+      "response_body": {
+        "uptime": 99.9
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/metrics",
+      "required_headers": {
+        "Authorization": "Bearer tg-token"
+      },
+      "response_body": {
+        "uptime": 99.9
+      }
+    }
+  ]
+}

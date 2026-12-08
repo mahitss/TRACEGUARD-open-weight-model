@@ -1,0 +1,27 @@
+{
+  "oracle_id": "ora-03",
+  "record_id": "ora_03_response_field_removed_py",
+  "language": "python",
+  "consumer_entrypoint": "consumer/payouts.py",
+  "migrated_entrypoint": "migrated/payouts.py",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/payouts/po_1",
+      "response_body": {
+        "status_reason": "settled",
+        "state": "paid"
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/payouts/po_1",
+      "response_body": {
+        "state": "paid"
+      }
+    }
+  ]
+}

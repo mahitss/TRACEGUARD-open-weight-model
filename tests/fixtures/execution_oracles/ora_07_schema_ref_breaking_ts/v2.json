@@ -1,0 +1,40 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AccountsV2",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/accounts/me": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountV2": {
+        "type": "object",
+        "required": [
+          "contact_email"
+        ],
+        "properties": {
+          "contact_email": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

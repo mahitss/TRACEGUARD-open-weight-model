@@ -15,5 +15,20 @@
     "GET /v1/rates",
     "rates_client.py"
   ],
-  "notes": "False-negative fixture: oasdiff marks response-optional-property-removed as INFO (non-breaking), yet consumer indexes data['carrier_code'] unconditionally."
+  "notes": "False-negative fixture: oasdiff marks response-optional-property-removed as INFO (non-breaking), yet consumer indexes data['carrier_code'] unconditionally.",
+  "dataset_version": "v1.1",
+  "label_provenance": "human_reviewed_execution_unverified",
+  "provenance_attributes": [
+    "synthetic_authored",
+    "human_reviewed",
+    "static_analysis_verified",
+    "execution_unverified",
+    "license_verified"
+  ],
+  "is_synthetic": true,
+  "is_spec_only": false,
+  "consumer_language": "python",
+  "human_review_status": "REVIEWED",
+  "evolution_category_tag": "removed_optional_response_prop_fn",
+  "execution_oracle_status": "NOT_RUN"
 }
