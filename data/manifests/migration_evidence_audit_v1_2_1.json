@@ -1,0 +1,385 @@
+{
+  "audit_version": "v1.2.1",
+  "source_manifest_version": "v1.2",
+  "generated_at": "2026-12-08T15:15:44.293422+00:00",
+  "original_v1_2_record_count": 66,
+  "total_migration_candidates_audited": 11,
+  "confirmed_migrations_count": 0,
+  "downgraded_count": 1,
+  "rejected_count": 10,
+  "uncertain_count": 1,
+  "possible_migrations_count": 0,
+  "changed_records": [
+    {
+      "record_id": "m032_mig_stripe_wplevy_dottiedeeds_js",
+      "original_ground_truth_status": "CONFIRMED_MIGRATION",
+      "final_ground_truth_status": "UNCERTAIN",
+      "original_confidence_level": "HIGH",
+      "final_confidence_level": "LOW",
+      "verification_outcome": "DOWNGRADED",
+      "reason": "missing explicit validated MigrationMapping; old API AST reference absent at parent bd673c2365c1 (matched_refs before=0); stored consumer excerpt (34-65) contains 0 matched AST operation references (wrapper helper lines only); replacement API AST reference absent at commit c69299f6be88 (matched_refs after=0); contradictory historical evidence (level_b claimed verified reference while level_d reported matched_refs before=0 -> after=0)"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_wplevy_dottiede_1d38ed",
+      "original_ground_truth_status": "CANDIDATE_QUARANTINED_LEAKAGE_RISK",
+      "final_ground_truth_status": "UNVERIFIED",
+      "original_confidence_level": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED",
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (QUARANTINED_LEAKAGE_RISK): Duplicate or near-duplicate consumer snippet hash detected"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_zaidtutoree_gre_3812b5",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "final_ground_truth_status": "UNVERIFIED",
+      "original_confidence_level": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED",
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_giwdal_roots_sr_6a4267",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "final_ground_truth_status": "UNVERIFIED",
+      "original_confidence_level": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED",
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_mattrickslauer__f9590d",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "final_ground_truth_status": "UNVERIFIED",
+      "original_confidence_level": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED",
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_shieldnestorg_t_13100e",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_NO_AST_MATCH",
+      "final_ground_truth_status": "UNVERIFIED",
+      "original_confidence_level": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED",
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_NO_AST_MATCH): Tree-sitter extracted 0 ref(s) but none matched target path(s) ['/v1/subscription_items/{subscription_item}/usage_records', '/v1/billing/meter_events']"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_shogo_labs_shog_3c7465",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "final_ground_truth_status": "UNVERIFIED",
+      "original_confidence_level": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED",
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'AGPL-3.0'"
+    },
+    {
+      "record_id": "m032_mig_stripe_invoices_upcoming_v1_jwieringa25_e006ce",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "final_ground_truth_status": "UNVERIFIED",
+      "original_confidence_level": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED",
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'"
+    },
+    {
+      "record_id": "m032_mig_stripe_invoices_upcoming_v1_crvouga_moc_846cd4",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "final_ground_truth_status": "UNVERIFIED",
+      "original_confidence_level": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED",
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'"
+    },
+    {
+      "record_id": "m032_mig_stripe_invoices_upcoming_v1_core829digi_47142c",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "final_ground_truth_status": "UNVERIFIED",
+      "original_confidence_level": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED",
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'"
+    },
+    {
+      "record_id": "m032_mig_stripe_invoices_upcoming_v1_botwa2000_b_e02c9b",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "final_ground_truth_status": "UNVERIFIED",
+      "original_confidence_level": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED",
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'"
+    }
+  ],
+  "entries": [
+    {
+      "record_id": "m032_mig_stripe_wplevy_dottiedeeds_js",
+      "source_artifact": "data/tracebench/real_oss_consumers_v1_2.jsonl + data/tracebench/tracebench_dev_v1_2.jsonl",
+      "consumer_repository": "WPLEVY/dottiedeeds",
+      "migration_commit": "c69299f6be88a55c16ba1b36cb9b31291ff47116",
+      "parent_commit": "bd673c2365c18157d701322a5260db69837412fe",
+      "consumer_file_path": "stripe-worker.js",
+      "before_file_sha256": "72d4558b8dbd5a6d3d99b3406cbb1bb912c1fbd43645cf8ad4e80697c22b1c50",
+      "after_file_sha256": "d61bb622ae84f571e0e42c9bdcd46adbd02eda952fa904b9b02ce814921c332f",
+      "old_operation_evidence": {
+        "verified": false,
+        "pinned_commit": "bd673c2365c18157d701322a5260db69837412fe",
+        "matched_refs_full_file": 0,
+        "matched_refs_stored_excerpt": 0,
+        "extracted_endpoints": [
+          "/auth/v1/user",
+          "/rest/v1/profiles",
+          "/v1/{path}",
+          "stripe-signature"
+        ]
+      },
+      "new_operation_evidence": {
+        "verified": false,
+        "pinned_commit": "c69299f6be88a55c16ba1b36cb9b31291ff47116",
+        "matched_refs_full_file": 0,
+        "extracted_endpoints": [
+          "/auth/v1/user",
+          "/rest/v1/profiles",
+          "/v1/{path}",
+          "stripe-signature"
+        ]
+      },
+      "operation_mapping": null,
+      "verification_outcome": "DOWNGRADED",
+      "reason": "missing explicit validated MigrationMapping; old API AST reference absent at parent bd673c2365c1 (matched_refs before=0); stored consumer excerpt (34-65) contains 0 matched AST operation references (wrapper helper lines only); replacement API AST reference absent at commit c69299f6be88 (matched_refs after=0); contradictory historical evidence (level_b claimed verified reference while level_d reported matched_refs before=0 -> after=0)",
+      "original_ground_truth_status": "CONFIRMED_MIGRATION",
+      "original_confidence_level": "HIGH",
+      "final_ground_truth_status": "UNCERTAIN",
+      "final_confidence_level": "LOW"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_wplevy_dottiede_1d38ed",
+      "source_artifact": "data/manifests/real_consumer_candidates_v1_2.jsonl",
+      "consumer_repository": "WPLEVY/dottiedeeds",
+      "migration_commit": "",
+      "parent_commit": "",
+      "consumer_file_path": "stripe-worker.js",
+      "before_file_sha256": "",
+      "after_file_sha256": "",
+      "old_operation_evidence": {
+        "verified": false
+      },
+      "new_operation_evidence": {
+        "verified": false
+      },
+      "operation_mapping": null,
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (QUARANTINED_LEAKAGE_RISK): Duplicate or near-duplicate consumer snippet hash detected",
+      "original_ground_truth_status": "CANDIDATE_QUARANTINED_LEAKAGE_RISK",
+      "original_confidence_level": "UNVERIFIED",
+      "final_ground_truth_status": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_zaidtutoree_gre_3812b5",
+      "source_artifact": "data/manifests/real_consumer_candidates_v1_2.jsonl",
+      "consumer_repository": "zaidtutoree/greencaller1",
+      "migration_commit": "",
+      "parent_commit": "",
+      "consumer_file_path": "supabase/functions/stripe-webhooks/index.ts",
+      "before_file_sha256": "",
+      "after_file_sha256": "",
+      "old_operation_evidence": {
+        "verified": false
+      },
+      "new_operation_evidence": {
+        "verified": false
+      },
+      "operation_mapping": null,
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "original_confidence_level": "UNVERIFIED",
+      "final_ground_truth_status": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_giwdal_roots_sr_6a4267",
+      "source_artifact": "data/manifests/real_consumer_candidates_v1_2.jsonl",
+      "consumer_repository": "giwdal/roots",
+      "migration_commit": "",
+      "parent_commit": "",
+      "consumer_file_path": "src/app/api/webhooks/stripe-billing/route.ts",
+      "before_file_sha256": "",
+      "after_file_sha256": "",
+      "old_operation_evidence": {
+        "verified": false
+      },
+      "new_operation_evidence": {
+        "verified": false
+      },
+      "operation_mapping": null,
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "original_confidence_level": "UNVERIFIED",
+      "final_ground_truth_status": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_mattrickslauer__f9590d",
+      "source_artifact": "data/manifests/real_consumer_candidates_v1_2.jsonl",
+      "consumer_repository": "mattrickslauer/sonar",
+      "migration_commit": "",
+      "parent_commit": "",
+      "consumer_file_path": "infra/lambda/channel-meter-tick/index.js",
+      "before_file_sha256": "",
+      "after_file_sha256": "",
+      "old_operation_evidence": {
+        "verified": false
+      },
+      "new_operation_evidence": {
+        "verified": false
+      },
+      "operation_mapping": null,
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "original_confidence_level": "UNVERIFIED",
+      "final_ground_truth_status": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_shieldnestorg_t_13100e",
+      "source_artifact": "data/manifests/real_consumer_candidates_v1_2.jsonl",
+      "consumer_repository": "ShieldnestORG/team-dashboard",
+      "migration_commit": "",
+      "parent_commit": "",
+      "consumer_file_path": "packages/db/src/schema/intel_billing.ts",
+      "before_file_sha256": "",
+      "after_file_sha256": "",
+      "old_operation_evidence": {
+        "verified": false
+      },
+      "new_operation_evidence": {
+        "verified": false
+      },
+      "operation_mapping": null,
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_NO_AST_MATCH): Tree-sitter extracted 0 ref(s) but none matched target path(s) ['/v1/subscription_items/{subscription_item}/usage_records', '/v1/billing/meter_events']",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_NO_AST_MATCH",
+      "original_confidence_level": "UNVERIFIED",
+      "final_ground_truth_status": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED"
+    },
+    {
+      "record_id": "m032_mig_stripe_usage_billing_v1_shogo_labs_shog_3c7465",
+      "source_artifact": "data/manifests/real_consumer_candidates_v1_2.jsonl",
+      "consumer_repository": "shogo-labs/shogo-ai",
+      "migration_commit": "",
+      "parent_commit": "",
+      "consumer_file_path": "apps/api/src/__tests__/billing-service.test.ts",
+      "before_file_sha256": "",
+      "after_file_sha256": "",
+      "old_operation_evidence": {
+        "verified": false
+      },
+      "new_operation_evidence": {
+        "verified": false
+      },
+      "operation_mapping": null,
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'AGPL-3.0'",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "original_confidence_level": "UNVERIFIED",
+      "final_ground_truth_status": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED"
+    },
+    {
+      "record_id": "m032_mig_stripe_invoices_upcoming_v1_jwieringa25_e006ce",
+      "source_artifact": "data/manifests/real_consumer_candidates_v1_2.jsonl",
+      "consumer_repository": "jwieringa2522/gex-heatmap-app",
+      "migration_commit": "",
+      "parent_commit": "",
+      "consumer_file_path": "app.py",
+      "before_file_sha256": "",
+      "after_file_sha256": "",
+      "old_operation_evidence": {
+        "verified": false
+      },
+      "new_operation_evidence": {
+        "verified": false
+      },
+      "operation_mapping": null,
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "original_confidence_level": "UNVERIFIED",
+      "final_ground_truth_status": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED"
+    },
+    {
+      "record_id": "m032_mig_stripe_invoices_upcoming_v1_crvouga_moc_846cd4",
+      "source_artifact": "data/manifests/real_consumer_candidates_v1_2.jsonl",
+      "consumer_repository": "crvouga/mockingbird",
+      "migration_commit": "",
+      "parent_commit": "",
+      "consumer_file_path": "packages/service/stripe/scripts/vendor.ts",
+      "before_file_sha256": "",
+      "after_file_sha256": "",
+      "old_operation_evidence": {
+        "verified": false
+      },
+      "new_operation_evidence": {
+        "verified": false
+      },
+      "operation_mapping": null,
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "original_confidence_level": "UNVERIFIED",
+      "final_ground_truth_status": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED"
+    },
+    {
+      "record_id": "m032_mig_stripe_invoices_upcoming_v1_core829digi_47142c",
+      "source_artifact": "data/manifests/real_consumer_candidates_v1_2.jsonl",
+      "consumer_repository": "core829digital/onespec-platform",
+      "migration_commit": "",
+      "parent_commit": "",
+      "consumer_file_path": "convex/billing.ts",
+      "before_file_sha256": "",
+      "after_file_sha256": "",
+      "old_operation_evidence": {
+        "verified": false
+      },
+      "new_operation_evidence": {
+        "verified": false
+      },
+      "operation_mapping": null,
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "original_confidence_level": "UNVERIFIED",
+      "final_ground_truth_status": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED"
+    },
+    {
+      "record_id": "m032_mig_stripe_invoices_upcoming_v1_botwa2000_b_e02c9b",
+      "source_artifact": "data/manifests/real_consumer_candidates_v1_2.jsonl",
+      "consumer_repository": "botwa2000/bonifatus-dms",
+      "migration_commit": "",
+      "parent_commit": "",
+      "consumer_file_path": "backend/app/api/billing_subscriptions.py",
+      "before_file_sha256": "",
+      "after_file_sha256": "",
+      "old_operation_evidence": {
+        "verified": false
+      },
+      "new_operation_evidence": {
+        "verified": false
+      },
+      "operation_mapping": null,
+      "verification_outcome": "REJECTED",
+      "reason": "Candidate excluded during mining (REJECTED_LICENSE): Non-allowlisted, ambiguous, or missing SPDX license: 'MISSING'",
+      "original_ground_truth_status": "CANDIDATE_REJECTED_LICENSE",
+      "original_confidence_level": "UNVERIFIED",
+      "final_ground_truth_status": "UNVERIFIED",
+      "final_confidence_level": "UNVERIFIED"
+    }
+  ]
+}
