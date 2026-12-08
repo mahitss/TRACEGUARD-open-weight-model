@@ -122,6 +122,47 @@ class ConfidenceLevel(StrEnum):
     UNVERIFIED = "UNVERIFIED"
 
 
+class MigrationMapping(StrictModel):
+    """Explicitly configured and reviewable API migration operation mapping (H-01)."""
+
+    mapping_id: str
+    old_api_family: str
+    new_api_family: str = ""
+    old_operation_method: str
+    old_operation_path: str
+    new_operation_method: str
+    new_operation_path: str
+    evidence_source: str
+    verification_status: Literal["VALIDATED", "UNVERIFIED", "REJECTED", "CONTRADICTORY"] = (
+        "UNVERIFIED"
+    )
+
+    @model_validator(mode="after")
+    def _validate_mapping_structure(self) -> MigrationMapping:
+        for fname in (
+            "mapping_id",
+            "old_api_family",
+            "old_operation_method",
+            "old_operation_path",
+            "new_operation_method",
+            "new_operation_path",
+            "evidence_source",
+        ):
+            if not getattr(self, fname).strip():
+                raise ValueError(f"MigrationMapping.{fname} must not be empty")
+        old_m = self.old_operation_method.strip().upper()
+        new_m = self.new_operation_method.strip().upper()
+        old_p = self.old_operation_path.strip()
+        new_p = self.new_operation_path.strip()
+        target_fam = (self.new_api_family or self.old_api_family).strip()
+        if old_m == new_m and old_p == new_p and target_fam == self.old_api_family.strip():
+            raise ValueError(
+                f"MigrationMapping '{self.mapping_id}' is contradictory: "
+                "old and replacement operations are identical"
+            )
+        return self
+
+
 class GroundTruthEvidence(StrictModel):
     """Explicit separation of evidence levels A (spec), B (consumer), C/D (breakage/migration)."""
 
@@ -137,6 +178,101 @@ class GroundTruthEvidence(StrictModel):
         "UNVERIFIED",
     ]
     limitations: list[str] = Field(min_length=1)
+    # Typed Level-D migration operation & hash evidence (H-01)
+    old_operation_method: str = ""
+    old_operation_path: str = ""
+    new_operation_method: str = ""
+    new_operation_path: str = ""
+    before_file_sha256: str = ""
+    after_file_sha256: str = ""
+    before_reference_line_start: int | None = Field(default=None, ge=1)
+    before_reference_line_end: int | None = Field(default=None, ge=1)
+    after_reference_line_start: int | None = Field(default=None, ge=1)
+    after_reference_line_end: int | None = Field(default=None, ge=1)
+    before_reference_excerpt: str = ""
+    after_reference_excerpt: str = ""
+    migration_mapping_id: str = ""
+    migration_verification_status: Literal[
+        "NOT_APPLICABLE",
+        "UNVERIFIED",
+        "VERIFIED_STRICT_TRANSITION",
+        "DOWNGRADED_INSUFFICIENT_OPERATION_EVIDENCE",
+        "REJECTED_INVALID_MIGRATION",
+    ] = "NOT_APPLICABLE"
+    analysis_complete: bool = True
+
+    @model_validator(mode="after")
+    def _validate_evidence_levels(self) -> GroundTruthEvidence:
+        for hname, hval in (
+            ("before_file_sha256", self.before_file_sha256),
+            ("after_file_sha256", self.after_file_sha256),
+        ):
+            if hval.strip() and not _HEX_64_RE.match(hval.strip().lower()):
+                raise ValueError(f"{hname} must be a 64-hex SHA-256 digest when provided")
+
+        for label, s, e in (
+            ("before_reference", self.before_reference_line_start, self.before_reference_line_end),
+            ("after_reference", self.after_reference_line_start, self.after_reference_line_end),
+        ):
+            if (s is None) != (e is None):
+                raise ValueError(f"{label} line start and end must both be set or both be None")
+            if s is not None and e is not None and e < s:
+                raise ValueError(f"{label}_line_end ({e}) must be >= line_start ({s})")
+
+        if self.evidence_level_achieved == "A_B_D_MIGRATION":
+            if not self.level_d_observed_migration.strip():
+                raise ValueError(
+                    "A_B_D_MIGRATION requires non-empty level_d_observed_migration summary"
+                )
+            for fname in (
+                "old_operation_method",
+                "old_operation_path",
+                "new_operation_method",
+                "new_operation_path",
+                "before_reference_excerpt",
+                "after_reference_excerpt",
+                "migration_mapping_id",
+            ):
+                if not getattr(self, fname).strip():
+                    raise ValueError(f"A_B_D_MIGRATION requires non-empty {fname}")
+            if (
+                self.old_operation_method.strip().upper()
+                == self.new_operation_method.strip().upper()
+                and self.old_operation_path.strip() == self.new_operation_path.strip()
+            ):
+                raise ValueError(
+                    "A_B_D_MIGRATION requires distinct old and replacement operations"
+                )
+            b_sha = self.before_file_sha256.strip().lower()
+            a_sha = self.after_file_sha256.strip().lower()
+            if not _HEX_64_RE.match(b_sha) or not _HEX_64_RE.match(a_sha):
+                raise ValueError(
+                    "A_B_D_MIGRATION requires valid 64-hex before_file_sha256 and after_file_sha256"
+                )
+            if b_sha == a_sha:
+                raise ValueError(
+                    "A_B_D_MIGRATION requires before_file_sha256 != after_file_sha256"
+                )
+            if (
+                self.before_reference_line_start is None
+                or self.before_reference_line_end is None
+                or self.after_reference_line_start is None
+                or self.after_reference_line_end is None
+            ):
+                raise ValueError(
+                    "A_B_D_MIGRATION requires explicit before and after reference line ranges"
+                )
+            if self.migration_verification_status != "VERIFIED_STRICT_TRANSITION":
+                raise ValueError(
+                    "A_B_D_MIGRATION requires migration_verification_status="
+                    "'VERIFIED_STRICT_TRANSITION'"
+                )
+        elif self.evidence_level_achieved == "A_B_C_BREAKAGE":
+            if not self.level_c_observed_breakage.strip():
+                raise ValueError(
+                    "A_B_C_BREAKAGE requires non-empty level_c_observed_breakage"
+                )
+        return self
 
 
 class OracleStageOutcome(StrictModel):
@@ -411,13 +547,16 @@ class TraceBenchRecord(StrictModel):
     attribution_notice: str = ""
     migration_commit: str = ""
     migration_evidence_url: str = ""
+    migration_verification_status: str = ""
+    migration_mapping_id: str = ""
+    migration_mapping: MigrationMapping | None = None
     ground_truth_status: GroundTruthStatus | None = None
     ground_truth_evidence: GroundTruthEvidence | None = None
     confidence_level: ConfidenceLevel | None = None
 
     @model_validator(mode="after")
     def _validate_provenance_integrity(self) -> TraceBenchRecord:
-        """Fail closed on contradictory synthetic/real or execution provenance claims."""
+        """Fail closed on contradictory synthetic/real or execution/migration provenance claims."""
         attrs = set(self.provenance_attributes)
         if (
             ProvenanceAttribute.EXECUTION_VERIFIED in attrs
@@ -476,6 +615,58 @@ class TraceBenchRecord(StrictModel):
                     f"{self.record_id}: execution_verified requires non-none "
                     "execution_evidence_scope"
                 )
+        if (
+            self.label_provenance == "real_source_migration_verified"
+            or self.ground_truth_status == GroundTruthStatus.CONFIRMED_MIGRATION
+        ):
+            if self.label_provenance != "real_source_migration_verified":
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_MIGRATION requires "
+                    "label_provenance='real_source_migration_verified'"
+                )
+            if self.ground_truth_status != GroundTruthStatus.CONFIRMED_MIGRATION:
+                raise ValueError(
+                    f"{self.record_id}: real_source_migration_verified requires "
+                    "ground_truth_status='CONFIRMED_MIGRATION'"
+                )
+            if not _HEX_40_RE.match(self.migration_commit.strip().lower()):
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_MIGRATION requires 40-hex migration_commit"
+                )
+            if not self.migration_evidence_url.strip():
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_MIGRATION requires migration_evidence_url"
+                )
+            if (
+                self.ground_truth_evidence is None
+                or self.ground_truth_evidence.evidence_level_achieved != "A_B_D_MIGRATION"
+                or self.ground_truth_evidence.migration_verification_status
+                != "VERIFIED_STRICT_TRANSITION"
+            ):
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_MIGRATION requires strict validated "
+                    "A_B_D_MIGRATION evidence"
+                )
+            if (
+                self.migration_mapping is None
+                or self.migration_mapping.verification_status != "VALIDATED"
+            ):
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_MIGRATION requires VALIDATED migration_mapping"
+                )
+        if (
+            self.label_provenance == "real_source_breakage_verified"
+            or self.ground_truth_status == GroundTruthStatus.CONFIRMED_BREAKING
+        ):
+            if (
+                self.ground_truth_evidence is None
+                or self.ground_truth_evidence.evidence_level_achieved != "A_B_C_BREAKAGE"
+                or not self.ground_truth_evidence.level_c_observed_breakage.strip()
+            ):
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_BREAKING requires non-empty "
+                    "level_c_observed_breakage (A_B_C_BREAKAGE)"
+                )
         return self
 
 
@@ -505,6 +696,7 @@ class RealConsumerBenchmarkRecord(StrictModel):
     evolution_category: str
     migration_commit: str = ""
     migration_evidence_url: str = ""
+    migration_mapping: MigrationMapping | None = None
     ground_truth_status: GroundTruthStatus
     ground_truth_evidence: GroundTruthEvidence
     confidence_level: ConfidenceLevel
@@ -591,15 +783,45 @@ class RealConsumerBenchmarkRecord(StrictModel):
                 "ADAPTED_SOURCE_DERIVED"
             )
 
+        if self.execution_evidence_scope == "synthetic_controlled_mock":
+            raise ValueError(
+                f"{self.record_id}: real consumer record cannot carry synthetic_controlled_mock"
+            )
+        if (
+            self.before_migration_commit.strip()
+            and not _HEX_40_RE.match(self.before_migration_commit.strip().lower())
+        ):
+            raise ValueError(
+                f"{self.record_id}: before_migration_commit must be a 40-hex commit SHA"
+            )
+
         ev = self.ground_truth_evidence
         if self.ground_truth_status == GroundTruthStatus.CONFIRMED_MIGRATION:
             if not _HEX_40_RE.match(self.migration_commit.strip().lower()):
                 raise ValueError(
                     f"{self.record_id}: CONFIRMED_MIGRATION requires 40-hex migration_commit"
                 )
+            if not _HEX_40_RE.match(self.before_migration_commit.strip().lower()):
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_MIGRATION requires 40-hex "
+                    "before_migration_commit"
+                )
+            if (
+                self.before_migration_commit.strip().lower()
+                == self.migration_commit.strip().lower()
+            ):
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_MIGRATION requires distinct "
+                    "before_migration_commit and migration_commit"
+                )
             if not self.migration_evidence_url.strip():
                 raise ValueError(
                     f"{self.record_id}: CONFIRMED_MIGRATION requires migration_evidence_url"
+                )
+            if self.migration_commit.strip().lower() not in self.migration_evidence_url.lower():
+                raise ValueError(
+                    f"{self.record_id}: migration_evidence_url must reference exact "
+                    "pinned migration_commit"
                 )
             if not ev.level_d_observed_migration.strip():
                 raise ValueError(
@@ -611,20 +833,108 @@ class RealConsumerBenchmarkRecord(StrictModel):
                     f"{self.record_id}: CONFIRMED_MIGRATION requires "
                     "evidence_level_achieved='A_B_D_MIGRATION'"
                 )
+            if (
+                self.migration_mapping is None
+                or self.migration_mapping.verification_status != "VALIDATED"
+            ):
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_MIGRATION requires explicit VALIDATED "
+                    "migration_mapping"
+                )
+            if self.migration_mapping.mapping_id != ev.migration_mapping_id:
+                raise ValueError(
+                    f"{self.record_id}: contradictory migration_mapping_id between "
+                    "record and ground_truth_evidence"
+                )
+            if (
+                self.migration_mapping.old_operation_method.strip().upper()
+                != ev.old_operation_method.strip().upper()
+                or self.migration_mapping.old_operation_path.strip()
+                != ev.old_operation_path.strip()
+                or self.migration_mapping.new_operation_method.strip().upper()
+                != ev.new_operation_method.strip().upper()
+                or self.migration_mapping.new_operation_path.strip()
+                != ev.new_operation_path.strip()
+            ):
+                raise ValueError(
+                    f"{self.record_id}: contradictory migration_mapping operations vs "
+                    "ground_truth_evidence"
+                )
+            if ev.before_file_sha256.strip().lower() != self.consumer_file_sha256.strip().lower():
+                raise ValueError(
+                    f"{self.record_id}: before_file_sha256 must match pinned "
+                    "consumer_file_sha256"
+                )
+            if self.confidence_level != ConfidenceLevel.HIGH:
+                raise ValueError(
+                    f"{self.record_id}: verified CONFIRMED_MIGRATION must carry HIGH confidence"
+                )
         elif self.ground_truth_status == GroundTruthStatus.CONFIRMED_BREAKING:
             if not ev.level_c_observed_breakage.strip():
                 raise ValueError(
                     f"{self.record_id}: CONFIRMED_BREAKING cannot be inferred without "
                     "non-empty level_c_observed_breakage"
                 )
-            if ev.evidence_level_achieved not in ("A_B_C_BREAKAGE", "A_B_D_MIGRATION"):
+            if ev.evidence_level_achieved != "A_B_C_BREAKAGE":
                 raise ValueError(
-                    f"{self.record_id}: CONFIRMED_BREAKING requires C or D level evidence"
+                    f"{self.record_id}: CONFIRMED_BREAKING requires C-level evidence "
+                    "(A_B_C_BREAKAGE; never conflate D-level migration with observed breakage)"
                 )
         elif self.ground_truth_status == GroundTruthStatus.POSSIBLE_BREAKING:
             if not ev.level_a_structural_change.strip() or not ev.level_b_consumer_impact.strip():
                 raise ValueError(
                     f"{self.record_id}: POSSIBLE_BREAKING requires both level A & B evidence"
+                )
+            if (
+                not ev.analysis_complete
+                or self.expected_consumer_impact == ReferenceStatus.ANALYSIS_UNSUPPORTED
+            ):
+                raise ValueError(
+                    f"{self.record_id}: incomplete/unsupported analysis cannot claim "
+                    "POSSIBLE_BREAKING; use UNCERTAIN or UNVERIFIED"
+                )
+            if self.confidence_level == ConfidenceLevel.HIGH:
+                raise ValueError(
+                    f"{self.record_id}: static POSSIBLE_BREAKING without C/D proof cannot "
+                    "carry HIGH confidence"
+                )
+        elif self.ground_truth_status == GroundTruthStatus.CONFIRMED_NON_BREAKING:
+            if self.expected_abstain:
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_NON_BREAKING cannot coexist with expected_abstain"
+                )
+            if (
+                self.expected_breaking
+                and self.expected_consumer_impact != ReferenceStatus.NO_REFERENCE_FOUND
+            ):
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_NON_BREAKING cannot coexist with "
+                    "expected_breaking unless consumer impact is verified NO_REFERENCE_FOUND"
+                )
+            if (
+                not ev.analysis_complete
+                or self.expected_consumer_impact
+                in (ReferenceStatus.ANALYSIS_UNSUPPORTED, ReferenceStatus.POSSIBLE_REFERENCE)
+            ):
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_NON_BREAKING cannot be assigned when "
+                    "static analysis is incomplete or unsupported"
+                )
+            if ev.evidence_level_achieved != "A_PLUS_B_STATIC":
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_NON_BREAKING requires A_PLUS_B_STATIC evidence"
+                )
+            if not ev.level_a_structural_change.strip() or not ev.level_b_consumer_impact.strip():
+                raise ValueError(
+                    f"{self.record_id}: CONFIRMED_NON_BREAKING requires non-empty A & B evidence"
+                )
+        elif self.ground_truth_status in (
+            GroundTruthStatus.UNCERTAIN,
+            GroundTruthStatus.UNVERIFIED,
+        ):
+            if self.confidence_level == ConfidenceLevel.HIGH:
+                raise ValueError(
+                    f"{self.record_id}: UNCERTAIN/UNVERIFIED cannot carry HIGH confidence"
                 )
         return self
 
@@ -721,10 +1031,52 @@ class RealConsumerBenchmarkRecord(StrictModel):
             attribution_notice=self.attribution_notice,
             migration_commit=self.migration_commit,
             migration_evidence_url=self.migration_evidence_url,
+            migration_verification_status=self.ground_truth_evidence.migration_verification_status,
+            migration_mapping_id=self.ground_truth_evidence.migration_mapping_id,
+            migration_mapping=self.migration_mapping,
             ground_truth_status=self.ground_truth_status,
             ground_truth_evidence=self.ground_truth_evidence,
             confidence_level=self.confidence_level,
         )
+
+
+class MigrationAuditEntry(StrictModel):
+    """Machine-readable audit record for every M003.2 migration record or candidate (H-02)."""
+
+    record_id: str
+    source_artifact: str
+    consumer_repository: str
+    migration_commit: str
+    parent_commit: str = ""
+    consumer_file_path: str
+    before_file_sha256: str = ""
+    after_file_sha256: str = ""
+    old_operation_evidence: dict[str, Any] = Field(default_factory=dict)
+    new_operation_evidence: dict[str, Any] = Field(default_factory=dict)
+    operation_mapping: MigrationMapping | None = None
+    verification_outcome: Literal["CONFIRMED_MIGRATION", "DOWNGRADED", "REJECTED", "UNCERTAIN"]
+    reason: str
+    original_ground_truth_status: str = ""
+    original_confidence_level: str = ""
+    final_ground_truth_status: GroundTruthStatus
+    final_confidence_level: ConfidenceLevel
+
+
+class MigrationEvidenceAuditReport(StrictModel):
+    """Top-level machine-readable audit report covering all M003.2 migration items (H-02/H-05)."""
+
+    audit_version: str = "v1.2.1"
+    source_manifest_version: str = "v1.2"
+    generated_at: str
+    original_v1_2_record_count: int
+    total_migration_candidates_audited: int
+    confirmed_migrations_count: int
+    downgraded_count: int
+    rejected_count: int
+    uncertain_count: int
+    possible_migrations_count: int = 0
+    changed_records: list[dict[str, Any]] = Field(default_factory=list)
+    entries: list[MigrationAuditEntry] = Field(default_factory=list)
 
 
 class MiningCandidateOutcome(StrictModel):
@@ -745,6 +1097,7 @@ class MiningCandidateOutcome(StrictModel):
         "REJECTED_SECRETS_OR_PII",
         "REJECTED_NO_AST_MATCH",
         "REJECTED_MISSING_PINNED_HASH",
+        "REJECTED_INVALID_MIGRATION",
         "REJECTED_FETCH_OR_LIMIT",
         "REJECTED_VENDORED_OR_GENERATED",
         "QUARANTINED_LEAKAGE_RISK",
@@ -794,9 +1147,12 @@ class DatasetQualitySummary(StrictModel):
     by_consumer_origin: dict[str, int] = Field(default_factory=dict)
     real_source_observed_breakage_records: int = 0
     real_source_observed_migration_records: int = 0
+    real_source_possible_migration_records: int = 0
     real_source_possible_breaking_records: int = 0
     real_source_uncertain_or_unverified_records: int = 0
     direct_source_consumer_records: int = 0
+    confidence_distribution: dict[str, int] = Field(default_factory=dict)
+    migration_audit_summary: dict[str, int] = Field(default_factory=dict)
     by_ground_truth_status: dict[str, int] = Field(default_factory=dict)
     by_api_family: dict[str, int] = Field(default_factory=dict)
     by_consumer_repository: dict[str, int] = Field(default_factory=dict)

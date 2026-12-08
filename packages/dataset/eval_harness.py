@@ -33,6 +33,7 @@ from packages.domain.models import (
     GroundTruthStatus,
     MetricCount,
     MetricEligibilitySummary,
+    MigrationEvidenceAuditReport,
     MiningCandidateOutcome,
     ProvenanceAttribute,
     ReferenceStatus,
@@ -706,7 +707,7 @@ def evaluate_deterministic_pipeline(
     )
 
 
-def _cohort_key(rec: TraceBenchRecord) -> str:
+def _cohort_key(rec: TraceBenchRecord, *, include_possible_migration: bool = False) -> str:
     attrs = set(rec.provenance_attributes)
     if rec.is_synthetic:
         if ProvenanceAttribute.EXECUTION_VERIFIED in attrs:
@@ -723,40 +724,31 @@ def _cohort_key(rec: TraceBenchRecord) -> str:
         return "real_source_observed_migration"
     if rec.ground_truth_status == GroundTruthStatus.CONFIRMED_BREAKING:
         return "real_source_observed_breakage"
+    if (
+        include_possible_migration
+        and rec.migration_commit.strip()
+        and rec.ground_truth_status == GroundTruthStatus.POSSIBLE_BREAKING
+    ):
+        return "real_source_possible_migration"
     return "real_source_static"
 
 
-def evaluate_v1_2_pipeline(
+def _build_cohort_summaries(
     records: list[TraceBenchRecord],
+    diagnostics: list[CaseEvaluationDiagnostic],
     *,
-    fixtures_root: Path | None = None,
-    fixture_roots: tuple[Path, ...] = (*DEFAULT_FIXTURE_ROOTS, DEFAULT_V1_2_REAL_CONSUMERS_ROOT),
-    split_name: str = "all",
-    candidate_outcomes: list[MiningCandidateOutcome] | None = None,
-    settings: TraceGuardSettings | None = None,
-) -> EvalMetricsReport:
-    """Evaluate TraceBench v1.2 with strictly separated cohort, family, and repo metrics."""
-    base = evaluate_deterministic_pipeline(
-        records,
-        fixtures_root=fixtures_root,
-        fixture_roots=fixture_roots,
-        split_name=split_name,
-        dataset_version="v1.2",
-        settings=settings,
-    )
-
+    cohort_names: tuple[str, ...],
+    include_possible_migration: bool,
+    split_name: str,
+) -> tuple[dict[str, CohortEvalSummary], dict[str, int], dict[str, int]]:
+    """Aggregate case diagnostics cleanly into strictly separated cohort strata."""
     rec_by_id = {r.record_id: r for r in records}
-    diag_by_id = {d.record_id: d for d in base.case_diagnostics}
+    diag_by_id = {d.record_id: d for d in diagnostics}
 
     fam_counts: Counter[str] = Counter()
     repo_counts: Counter[str] = Counter()
     cohort_bins: dict[str, list[tuple[TraceBenchRecord, CaseEvaluationDiagnostic]]] = {
-        "synthetic_authored": [],
-        "synthetic_execution_oracle": [],
-        "real_source_static": [],
-        "real_source_observed_breakage": [],
-        "real_source_observed_migration": [],
-        "uncertain_and_unverified": [],
+        cname: [] for cname in cohort_names
     }
     for rid, diag in diag_by_id.items():
         rec = rec_by_id[rid]
@@ -764,7 +756,9 @@ def evaluate_v1_2_pipeline(
         norm_c = normalize_consumer_repo_id(rec.consumer_repo_id)
         if norm_c is not None:
             repo_counts[norm_c] += 1
-        cohort_bins[_cohort_key(rec)].append((rec, diag))
+        cohort_bins[
+            _cohort_key(rec, include_possible_migration=include_possible_migration)
+        ].append((rec, diag))
 
     cohorts: dict[str, CohortEvalSummary] = {}
     for cname, items in cohort_bins.items():
@@ -817,7 +811,7 @@ def evaluate_v1_2_pipeline(
                 f"Small-sample cohort (N={n_items} < 30); Wilson 95% CIs remain inconclusive."
             )
 
-        ev_counts_sub: dict[str, MetricCount] = summarize_evidence_metrics(
+        ev_counts_sub = summarize_evidence_metrics(
             citations_verified=c_ver,
             citations_total=c_tot,
             required_matched=r_mat,
@@ -825,7 +819,6 @@ def evaluate_v1_2_pipeline(
             json_valid_count=jval,
             evaluated_cases=n_items,
         )[1]
-
         bf1_sub = (
             metric_count(2 * btp, 2 * btp + bfp + bfn)
             if (2 * btp + bfp + bfn) > 0
@@ -850,6 +843,41 @@ def evaluate_v1_2_pipeline(
             small_sample_warnings=warnings,
         )
 
+    return cohorts, dict(sorted(fam_counts.items())), dict(sorted(repo_counts.items()))
+
+
+def evaluate_v1_2_pipeline(
+    records: list[TraceBenchRecord],
+    *,
+    fixtures_root: Path | None = None,
+    fixture_roots: tuple[Path, ...] = (*DEFAULT_FIXTURE_ROOTS, DEFAULT_V1_2_REAL_CONSUMERS_ROOT),
+    split_name: str = "all",
+    candidate_outcomes: list[MiningCandidateOutcome] | None = None,
+    settings: TraceGuardSettings | None = None,
+) -> EvalMetricsReport:
+    """Evaluate TraceBench v1.2 with strictly separated cohort, family, and repo metrics."""
+    base = evaluate_deterministic_pipeline(
+        records,
+        fixtures_root=fixtures_root,
+        fixture_roots=fixture_roots,
+        split_name=split_name,
+        dataset_version="v1.2",
+        settings=settings,
+    )
+    cohorts, fam_counts, repo_counts = _build_cohort_summaries(
+        records,
+        base.case_diagnostics,
+        cohort_names=(
+            "synthetic_authored",
+            "synthetic_execution_oracle",
+            "real_source_static",
+            "real_source_observed_breakage",
+            "real_source_observed_migration",
+            "uncertain_and_unverified",
+        ),
+        include_possible_migration=False,
+        split_name=split_name,
+    )
     quality_v1_2 = compute_dataset_quality_summary(
         records,
         dataset_version="v1.2",
@@ -897,8 +925,99 @@ def evaluate_v1_2_pipeline(
         update={
             "dataset_quality": quality_v1_2,
             "cohort_breakdown": cohorts,
+            "api_family_counts": fam_counts,
+            "consumer_repo_counts": repo_counts,
+            "benchmark_limitations": v1_2_limitations,
+        }
+    )
+
+
+def evaluate_v1_2_1_pipeline(
+    records: list[TraceBenchRecord],
+    *,
+    fixtures_root: Path | None = None,
+    fixture_roots: tuple[Path, ...] = (*DEFAULT_FIXTURE_ROOTS, DEFAULT_V1_2_REAL_CONSUMERS_ROOT),
+    split_name: str = "all",
+    candidate_outcomes: list[MiningCandidateOutcome] | None = None,
+    migration_audit: MigrationEvidenceAuditReport | None = None,
+    settings: TraceGuardSettings | None = None,
+) -> EvalMetricsReport:
+    """Evaluate remediated TraceBench v1.2.1 separating migration, breakage, static, uncertain."""
+    base = evaluate_deterministic_pipeline(
+        records,
+        fixtures_root=fixtures_root,
+        fixture_roots=fixture_roots,
+        split_name=split_name,
+        dataset_version="v1.2.1",
+        settings=settings,
+    )
+    cohorts, fam_counts, repo_counts = _build_cohort_summaries(
+        records,
+        base.case_diagnostics,
+        cohort_names=(
+            "synthetic_authored",
+            "synthetic_execution_oracle",
+            "real_source_static",
+            "real_source_observed_breakage",
+            "real_source_observed_migration",
+            "real_source_possible_migration",
+            "uncertain_and_unverified",
+        ),
+        include_possible_migration=True,
+        split_name=split_name,
+    )
+    quality_v1_2_1 = compute_dataset_quality_summary(
+        records,
+        dataset_version="v1.2.1",
+        excluded_or_skipped=base.excluded_records,
+        candidate_outcomes=candidate_outcomes,
+        migration_audit=migration_audit,
+    )
+    obs_break_n = cohorts["real_source_observed_breakage"].total_records
+    obs_mig_n = cohorts["real_source_observed_migration"].total_records
+    poss_mig_n = cohorts["real_source_possible_migration"].total_records
+    real_stat_n = cohorts["real_source_static"].total_records
+    unc_n = cohorts["uncertain_and_unverified"].total_records
+    limitations = [
+        (
+            f"Quantitative evaluation covers {base.total_records} local records on disk "
+            f"({base.eligibility.paired_consumer_evaluated_records if base.eligibility else 0} "
+            "consumer-paired + "
+            f"{base.eligibility.local_spec_only_evaluated_records if base.eligibility else 0} "
+            f"local spec-only controls); {base.skipped_unpaired_records} remote upstream spec-only "
+            "record(s) without local fixture directories were excluded cleanly."
+        ),
+        (
+            "Cohorts remain strictly separated (M003.2.1 remediated): synthetic_authored "
+            f"(N={cohorts['synthetic_authored'].total_records}), synthetic_execution_oracle "
+            f"(N={cohorts['synthetic_execution_oracle'].total_records}), real_source_static "
+            f"(N={real_stat_n}), real_source_observed_breakage (N={obs_break_n}), "
+            f"real_source_observed_migration (N={obs_mig_n}), real_source_possible_migration "
+            f"(N={poss_mig_n}), and uncertain_and_unverified (N={unc_n})."
+        ),
+        (
+            "Strict Level-D audit confirmed 0 validated migrations across v1.2 source artifacts "
+            "(WPLEVY/dottiedeeds downgraded from CONFIRMED_MIGRATION to UNCERTAIN because stored "
+            "excerpt lines 34-65 and AST matched_refs before=0 -> after=0 lack before/after "
+            "operation proof)."
+        ),
+        (
+            "Known path-level evaluation limitation: multi-method REST paths (e.g., Twilio "
+            "Messages GET breaking alongside POST additive) are scored at case/path granularity "
+            "pending future M003.3 operation-level (method, normalized_path) v1.3 evaluation."
+        ),
+        (
+            "Pretrained open-weight LLM reasoning (Qwen/Qwen3.5-4B) was not executed during "
+            "M003.2.1 (training FROZEN / NO-GO, zero Adaption credits spent)."
+        ),
+    ]
+
+    return base.model_copy(
+        update={
+            "dataset_quality": quality_v1_2_1,
+            "cohort_breakdown": cohorts,
             "api_family_counts": dict(sorted(fam_counts.items())),
             "consumer_repo_counts": dict(sorted(repo_counts.items())),
-            "benchmark_limitations": v1_2_limitations,
+            "benchmark_limitations": limitations,
         }
     )

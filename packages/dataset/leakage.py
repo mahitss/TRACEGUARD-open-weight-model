@@ -15,6 +15,7 @@ from packages.domain.models import (
     DatasetQualitySummary,
     ExecutionOracleStatus,
     GroundTruthStatus,
+    MigrationEvidenceAuditReport,
     MiningCandidateOutcome,
     ProvenanceAttribute,
     TraceBenchRecord,
@@ -496,6 +497,7 @@ def compute_dataset_quality_summary(
     dataset_version: str = "v1.1",
     excluded_or_skipped: list[dict[str, str]] | None = None,
     candidate_outcomes: list[MiningCandidateOutcome] | None = None,
+    migration_audit: MigrationEvidenceAuditReport | None = None,
 ) -> DatasetQualitySummary:
     """Compute strictly separated provenance, origin, pairing, ground-truth, and split counts."""
     lang_counts: Counter[str] = Counter()
@@ -504,6 +506,7 @@ def compute_dataset_quality_summary(
     spec_origin_counts: Counter[str] = Counter()
     cons_origin_counts: Counter[str] = Counter()
     gt_counts: Counter[str] = Counter()
+    conf_counts: Counter[str] = Counter()
     fam_counts: Counter[str] = Counter()
     cons_repo_counts: Counter[str] = Counter()
     lic_counts: Counter[str] = Counter()
@@ -518,6 +521,7 @@ def compute_dataset_quality_summary(
     real_exec_n = 0
     real_obs_break_n = 0
     real_obs_mig_n = 0
+    real_poss_mig_n = 0
     real_poss_break_n = 0
     real_uncertain_unver_n = 0
     direct_cons_n = 0
@@ -565,6 +569,8 @@ def compute_dataset_quality_summary(
                 real_obs_mig_n += 1
             elif rec.ground_truth_status == GroundTruthStatus.POSSIBLE_BREAKING:
                 real_poss_break_n += 1
+                if rec.migration_commit.strip():
+                    real_poss_mig_n += 1
             elif rec.ground_truth_status in (
                 GroundTruthStatus.UNCERTAIN,
                 GroundTruthStatus.UNVERIFIED,
@@ -575,6 +581,10 @@ def compute_dataset_quality_summary(
             direct_cons_n += 1
         if rec.ground_truth_status is not None:
             gt_counts[rec.ground_truth_status.value] += 1
+        if rec.confidence_level is not None:
+            conf_counts[rec.confidence_level.value] += 1
+        else:
+            conf_counts["UNSPECIFIED"] += 1
 
         if (
             ProvenanceAttribute.HUMAN_REVIEWED in attrs
@@ -636,9 +646,25 @@ def compute_dataset_quality_summary(
         real_source_derived_execution_verified_records=real_exec_n,
         real_source_observed_breakage_records=real_obs_break_n,
         real_source_observed_migration_records=real_obs_mig_n,
+        real_source_possible_migration_records=real_poss_mig_n,
         real_source_possible_breaking_records=real_poss_break_n,
         real_source_uncertain_or_unverified_records=real_uncertain_unver_n,
         direct_source_consumer_records=direct_cons_n,
+        confidence_distribution=dict(sorted(conf_counts.items())),
+        migration_audit_summary=(
+            {
+                "total_migration_candidates_audited": (
+                    migration_audit.total_migration_candidates_audited
+                ),
+                "confirmed_migrations_count": migration_audit.confirmed_migrations_count,
+                "downgraded_count": migration_audit.downgraded_count,
+                "rejected_count": migration_audit.rejected_count,
+                "uncertain_count": migration_audit.uncertain_count,
+                "possible_migrations_count": migration_audit.possible_migrations_count,
+            }
+            if migration_audit is not None
+            else {}
+        ),
         spec_only_records=spec_only_n,
         consumer_paired_records=paired_n,
         human_reviewed_records=human_rev_n,

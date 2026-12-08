@@ -21,6 +21,10 @@ from packages.dataset.leakage import (
     deduplicate_records,
     split_by_api_family,
 )
+from packages.dataset.migration_audit import (
+    audit_historical_real_record_migration,
+    run_migration_evidence_audit,
+)
 from packages.dataset.registry import (
     CANDIDATE_SOURCES,
     EXCLUDED_OR_RESTRICTED_SOURCES,
@@ -37,7 +41,6 @@ from packages.domain.models import (
     ExecutionOracleStatus,
     MiningCandidateOutcome,
     ProvenanceAttribute,
-    RealConsumerBenchmarkRecord,
     ReferenceStatus,
     SourceLicenseRecord,
     SpecOriginClassification,
@@ -623,6 +626,7 @@ def _load_real_oss_consumers_v1_2(
     *,
     jsonl_path: Path,
     case_root: Path,
+    cache_dir: Path | None = Path("data/raw/m003_2_cache"),
 ) -> tuple[list[TraceBenchRecord], dict[str, str]]:
     records: list[TraceBenchRecord] = []
     near_dups: dict[str, str] = {}
@@ -630,7 +634,9 @@ def _load_real_oss_consumers_v1_2(
         for line in jsonl_path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
-            rc = RealConsumerBenchmarkRecord.model_validate_json(line)
+            rc, _ = audit_historical_real_record_migration(
+                json.loads(line), case_root=case_root, cache_dir=cache_dir
+            )
             tb = rc.to_tracebench_record()
             records.append(tb)
             ep = Path(rc.excerpt_file_path)
@@ -647,7 +653,11 @@ def _load_real_oss_consumers_v1_2(
                 continue
             raw_meta = json.loads(meta_p.read_text(encoding="utf-8"))
             if "real_consumer_record" in raw_meta:
-                rc = RealConsumerBenchmarkRecord.model_validate(raw_meta["real_consumer_record"])
+                rc, _ = audit_historical_real_record_migration(
+                    raw_meta["real_consumer_record"],
+                    case_root=case_root,
+                    cache_dir=cache_dir,
+                )
                 tb = rc.to_tracebench_record()
                 records.append(tb)
                 ep = cdir / raw_meta.get("consumer_dir", "consumer") / Path(
@@ -818,6 +828,209 @@ def build_tracebench_v1_2_corpus(
         "leakage_status": leakage_report["status"],
     }
     (manifests_dir / "tracebench_v1_2_manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return manifest
+
+
+def _load_pinned_spec_only_records_from_v1_2(path: Path) -> list[TraceBenchRecord]:
+    """Load pre-fetched pinned remote spec-only records offline for deterministic v1.2.1 builds."""
+    if not path.exists():
+        return []
+    out: list[TraceBenchRecord] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        raw = json.loads(line)
+        if raw.get("is_spec_only") and not str(raw.get("old_spec_uri") or "").startswith(
+            "fixture://"
+        ):
+            out.append(TraceBenchRecord.model_validate(raw))
+    return out
+
+
+def build_tracebench_v1_2_1_corpus(
+    *,
+    fixtures_root: Path | None = None,
+    fixture_roots: tuple[Path, ...] = DEFAULT_FIXTURE_ROOTS,
+    real_consumers_jsonl: Path = Path("data/tracebench/real_oss_consumers_v1_2.jsonl"),
+    real_consumers_root: Path = DEFAULT_V1_2_REAL_CONSUMERS_ROOT,
+    candidates_log_path: Path = Path("data/manifests/real_consumer_candidates_v1_2.jsonl"),
+    v1_2_dev_jsonl: Path = Path("data/tracebench/tracebench_dev_v1_2.jsonl"),
+    v1_2_test_jsonl: Path = Path("data/tracebench/tracebench_test_quarantined_v1_2.jsonl"),
+    output_dir: Path = Path("data"),
+    raw_cache_dir: Path = Path("data/raw"),
+    fetch_upstream: bool = False,
+    verify_licenses_live: bool = False,
+    settings: TraceGuardSettings | None = None,
+) -> dict[str, Any]:
+    """Build remediated TraceBench v1.2.1 derived artifacts WITHOUT mutating v1.0, v1.1, or v1.2."""
+    cfg = settings or get_settings()
+    if verify_licenses_live:
+        try:
+            sources = refresh_registry_licenses(V1_2_SPEC_SOURCES)
+            license_mode = "live_github_api_verified"
+        except httpx.HTTPError:
+            sources = list(V1_2_SPEC_SOURCES)
+            license_mode = "cached_registry_fallback"
+    else:
+        sources = list(V1_2_SPEC_SOURCES)
+        license_mode = "offline_registry"
+
+    records: list[TraceBenchRecord] = []
+    roots = (fixtures_root,) if fixtures_root is not None else fixture_roots
+    for root in roots:
+        if root.exists():
+            for case_dir in sorted(p for p in root.iterdir() if p.is_dir()):
+                if (case_dir / "metadata.json").exists():
+                    records.append(_process_fixture_case(case_dir, settings=cfg))
+
+    upstream_fetched = 0
+    upstream_errors: list[str] = []
+    if fetch_upstream:
+        for pair in PINNED_UPSTREAM_PAIRS:
+            try:
+                records.append(_process_upstream_pair(pair, cache_dir=raw_cache_dir, settings=cfg))
+                upstream_fetched += 1
+            except Exception as exc:
+                upstream_errors.append(f"{pair.api_family_id}: {exc}")
+    else:
+        records.extend(_load_pinned_spec_only_records_from_v1_2(v1_2_dev_jsonl))
+
+    remediated_real, migration_audit = run_migration_evidence_audit(
+        real_jsonl=real_consumers_jsonl,
+        candidates_jsonl=candidates_log_path,
+        dev_v1_2_jsonl=v1_2_dev_jsonl,
+        test_v1_2_jsonl=v1_2_test_jsonl,
+        case_root=real_consumers_root,
+        cache_dir=raw_cache_dir / "m003_2_cache",
+    )
+    near_dups: dict[str, str] = {}
+    for rc in remediated_real:
+        tb = rc.to_tracebench_record()
+        records.append(tb)
+        ep = Path(rc.excerpt_file_path)
+        if ep.exists():
+            near_dups[tb.record_id] = compute_near_duplicate_fingerprint(
+                ep.read_text(encoding="utf-8", errors="replace")
+            )
+
+    stamped_records = [r.model_copy(update={"dataset_version": "v1.2.1"}) for r in records]
+    unique_records, dropped_dups = deduplicate_records(stamped_records)
+    seen_ids: set[str] = set()
+    dup_ids: set[str] = set()
+    for rec in unique_records:
+        if rec.record_id in seen_ids:
+            dup_ids.add(rec.record_id)
+        seen_ids.add(rec.record_id)
+    if dup_ids:
+        raise LeakageDetectedError(
+            "Duplicate record_id values detected during v1.2.1 remediation build.",
+            details={"duplicate_record_ids": sorted(dup_ids)},
+        )
+
+    quarantined_v1_2 = set(QUARANTINED_FAMILIES_V1_1) - {"twilio_monitor_v1"}
+    split_records = assign_splits_v1_2_conservative(
+        unique_records,
+        test_spec_repos=set(TEST_SPEC_REPOS_V1_2),
+        val_spec_repos=set(VAL_SPEC_REPOS_V1_2),
+        quarantined_families=quarantined_v1_2,
+        val_families=set(VAL_FAMILIES_V1_1),
+        near_dup_fingerprints=near_dups,
+    )
+    leakage_report = audit_no_leakage_v1_2(split_records, near_dup_fingerprints=near_dups)
+
+    candidate_outcomes = _load_candidate_outcomes(candidates_log_path)
+    excluded_spec_only = [
+        {
+            "record_id": r.record_id,
+            "reason": (
+                "local_spec_only_unpaired_no_consumer_repo"
+                if r.old_spec_uri.startswith("fixture://")
+                else "remote_upstream_spec_only_no_local_fixture_or_consumer"
+            ),
+            "evaluated_in_structural_harness": (
+                "true" if r.old_spec_uri.startswith("fixture://") else "false"
+            ),
+        }
+        for r in split_records
+        if r.is_spec_only
+    ]
+    quality_summary = compute_dataset_quality_summary(
+        split_records,
+        dataset_version="v1.2.1",
+        excluded_or_skipped=excluded_spec_only,
+        candidate_outcomes=candidate_outcomes,
+        migration_audit=migration_audit,
+    )
+
+    manifests_dir = output_dir / "manifests"
+    tb_dir = output_dir / "tracebench"
+    manifests_dir.mkdir(parents=True, exist_ok=True)
+    tb_dir.mkdir(parents=True, exist_ok=True)
+
+    dev_records = [r for r in split_records if r.split in ("dev_train", "dev_val")]
+    test_records = [r for r in split_records if r.split == "test_quarantined"]
+
+    dev_jsonl = "\n".join(r.model_dump_json() for r in dev_records) + ("\n" if dev_records else "")
+    test_jsonl = "\n".join(r.model_dump_json() for r in test_records) + (
+        "\n" if test_records else ""
+    )
+    (tb_dir / "tracebench_dev_v1_2_1.jsonl").write_text(dev_jsonl, encoding="utf-8")
+    (tb_dir / "tracebench_test_quarantined_v1_2_1.jsonl").write_text(test_jsonl, encoding="utf-8")
+
+    (manifests_dir / "migration_evidence_audit_v1_2_1.json").write_text(
+        migration_audit.model_dump_json(indent=2) + "\n",
+        encoding="utf-8",
+    )
+    licenses_payload = {
+        "dataset_version": "v1.2.1",
+        "license_verification_mode": license_mode,
+        "approved_spec_sources": [s.model_dump(mode="json") for s in sources],
+        "excluded_or_deferred_candidates": list(EXCLUDED_OR_RESTRICTED_SOURCES),
+        "real_consumer_repository_licenses": quality_summary.by_license_spdx,
+    }
+    (manifests_dir / "source_licenses_v1_2_1.json").write_text(
+        json.dumps(licenses_payload, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (manifests_dir / "leakage_audit_v1_2_1.json").write_text(
+        json.dumps(leakage_report, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (manifests_dir / "dataset_quality_v1_2_1.json").write_text(
+        quality_summary.model_dump_json(indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    manifest = {
+        "dataset_version": "v1.2.1",
+        "remediation_of": "v1.2",
+        "historical_artifacts_preserved": [
+            "data/manifests/baseline_eval_report.json",
+            "data/manifests/baseline_eval_report_v1_1.json",
+            "data/manifests/baseline_eval_report_v1_2.json",
+            "data/tracebench/real_oss_consumers_v1_2.jsonl",
+            "data/tracebench/real_oss_consumers_v1_2/",
+        ],
+        "generated_at": datetime.now(UTC).isoformat(),
+        "license_verification_mode": license_mode,
+        "total_records": len(split_records),
+        "mined_real_oss_records": len(remediated_real),
+        "duplicates_removed": dropped_dups,
+        "upstream_pairs_fetched": upstream_fetched,
+        "upstream_errors": upstream_errors,
+        "migration_audit": migration_audit.model_dump(mode="json"),
+        "dataset_quality": quality_summary.model_dump(mode="json"),
+        "splits": {
+            "dev_train": leakage_report["dev_train_count"],
+            "dev_val": leakage_report["dev_val_count"],
+            "test_quarantined": leakage_report["test_quarantined_count"],
+        },
+        "leakage_status": leakage_report["status"],
+    }
+    (manifests_dir / "tracebench_v1_2_1_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n",
         encoding="utf-8",
     )
