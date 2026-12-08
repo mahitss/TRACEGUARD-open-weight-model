@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import pytest
 from packages.dataset.eval_harness import (
     deduplicate_pointers,
     evaluate_deterministic_pipeline,
@@ -14,6 +15,7 @@ from packages.dataset.eval_harness import (
     normalize_evidence_pointer,
     summarize_evidence_metrics,
 )
+from packages.domain.errors import LeakageDetectedError
 from packages.domain.models import (
     ChangeCategory,
     EvidenceCitation,
@@ -181,3 +183,79 @@ def test_m003_1_wilson_confidence_intervals_and_inconclusiveness() -> None:
     assert larger.value is not None
     assert larger.ci_low is not None and larger.ci_high is not None
     assert larger.ci_low < larger.value < larger.ci_high
+
+
+def test_h04_rejects_duplicate_record_ids() -> None:
+    rec = TraceBenchRecord(
+        record_id="dup_case",
+        split="dev_train",
+        api_family_id="fam_a",
+        provider_id="p1",
+        license_spdx="MIT",
+        label_provenance="rule_generated",
+        old_spec_uri="https://example.com/v1.json",
+        new_spec_uri="https://example.com/v2.json",
+        old_spec_sha256="a" * 64,
+        new_spec_sha256="b" * 64,
+        consumer_repo_id="none",
+        expected_breaking=False,
+        expected_change_category=ChangeCategory.NO_OP,
+        expected_consumer_impact=ReferenceStatus.NO_REFERENCE_FOUND,
+        expected_abstain=False,
+    )
+    with pytest.raises(LeakageDetectedError, match="Duplicate record_id"):
+        evaluate_deterministic_pipeline([rec, rec.model_copy()], split_name="dup_test")
+
+
+def test_h04_eligibility_partition_and_paired_vs_spec_only_reconciliation() -> None:
+    from pathlib import Path
+
+    from packages.dataset.pipeline import _process_fixture_case
+    from packages.domain.config import get_settings
+
+    cfg = get_settings()
+    paired = _process_fixture_case(
+        Path("tests/fixtures/tracebench_cases/case_01_removed_endpoint_py"),
+        settings=cfg,
+    )
+    local_spec_only = _process_fixture_case(
+        Path("tests/fixtures/tracebench_cases/case_09_description_only"),
+        settings=cfg,
+    )
+    remote_spec_only = TraceBenchRecord(
+        record_id="tb-oss-mock",
+        split="dev_train",
+        api_family_id="mock_remote",
+        provider_id="twilio",
+        license_spdx="MIT",
+        label_provenance="rule_generated",
+        is_synthetic=False,
+        is_spec_only=True,
+        old_spec_uri="https://example.com/v1.json",
+        new_spec_uri="https://example.com/v2.json",
+        old_spec_sha256="a" * 64,
+        new_spec_sha256="b" * 64,
+        consumer_repo_id="none",
+        expected_breaking=False,
+        expected_change_category=ChangeCategory.NO_OP,
+        expected_consumer_impact=ReferenceStatus.NO_REFERENCE_FOUND,
+        expected_abstain=False,
+    )
+    report = evaluate_deterministic_pipeline(
+        [paired, local_spec_only, remote_spec_only],
+        split_name="reconcile_unit",
+    )
+    assert report.eligibility is not None
+    elig = report.eligibility
+    assert elig.total_input_records == 3
+    assert elig.eligible_evaluated_records == 2
+    assert elig.paired_consumer_evaluated_records == 1
+    assert elig.local_spec_only_evaluated_records == 1
+    assert elig.excluded_records_count == 1
+    assert elig.total_spec_only_records == 2
+    assert elig.local_spec_only_evaluated_ids == ["case_09_description_only"]
+    assert elig.excluded_record_ids == ["tb-oss-mock"]
+    assert len(elig.evaluated_record_ids) + len(elig.excluded_record_ids) == 3
+    assert "tb-oss-mock" not in {d.record_id for d in report.case_diagnostics}
+    assert report.static_consumer_metric_counts["abstention_accuracy"].denominator == 2
+    assert elig.paired_only_static_consumer_metrics["abstention_accuracy"].denominator == 1

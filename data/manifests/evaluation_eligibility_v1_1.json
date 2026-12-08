@@ -1,0 +1,252 @@
+{
+  "dataset_version": "v1.1",
+  "split_evaluated": "all",
+  "eligibility_rule": "Evaluate every deduplicated TraceBench record whose local fixture directory and OpenAPI spec files exist on disk (paired consumer fixtures plus local spec-only controls); exclude remote upstream spec-only records lacking local spec/consumer files.",
+  "same_eligibility_rule_across_dev_and_test": true,
+  "duplicate_record_ids_rejected": true,
+  "total_input_records": 44,
+  "eligible_evaluated_records": 40,
+  "paired_consumer_evaluated_records": 38,
+  "local_spec_only_evaluated_records": 2,
+  "excluded_records_count": 4,
+  "total_spec_only_records": 6,
+  "evaluated_record_ids": [
+    "case_09_description_only",
+    "case_10_exact_noop",
+    "case_05_type_change_ts",
+    "case_04_response_field_removed_py",
+    "ora_01_removed_endpoint_py",
+    "ora_02_optional_to_required_js",
+    "ora_03_response_field_removed_py",
+    "ora_04_type_narrowing_ts",
+    "ora_05_enum_narrowing_js",
+    "ora_06_auth_required_py",
+    "ora_07_schema_ref_breaking_ts",
+    "ora_08_non_breaking_additive_js",
+    "ora_09_unused_endpoint_fp_py",
+    "ora_10_removed_required_param_uncertain_ts",
+    "ora_11_non_breaking_additive_py",
+    "case_01_removed_endpoint_py",
+    "case_08_schema_ref_change_py",
+    "case_13_false_negative_optional_prop_py",
+    "case_06_enum_narrowing_py",
+    "real_05_stripe_credit_balance_py",
+    "real_06_twilio_chat_sdk_uncertain_ts",
+    "real_03_twilio_conversations_enum_py",
+    "real_07_twilio_messaging_oneof_js",
+    "real_04_twilio_messaging_vetting_uncertain_js",
+    "real_01_twilio_verify_type_py",
+    "real_02_twilio_video_status_ts",
+    "real_08_twilio_voice_unused_ts",
+    "case_02_removed_required_param_py",
+    "case_12_ambiguous_dynamic_abstention",
+    "case_07_auth_change_ts",
+    "case_11_false_positive_unused_endpoint",
+    "real_10_github_codespaces_enum_js",
+    "real_11_github_grants_deprecated_py",
+    "real_09_github_audit_log_removed_ts",
+    "real_12_github_cred_auth_unused_ts",
+    "ora_12_removed_endpoint_ts",
+    "ora_13_enum_narrowing_ts",
+    "ora_14_unused_endpoint_fp_js",
+    "ora_15_removed_required_param_uncertain_js",
+    "case_03_optional_to_required_ts"
+  ],
+  "local_spec_only_evaluated_ids": [
+    "case_09_description_only",
+    "case_10_exact_noop"
+  ],
+  "excluded_record_ids": [
+    "tb-oss-twilio_accounts_v1-2.10.0-to-2.12.0",
+    "tb-oss-twilio_events_v1-2.10.0-to-2.12.0",
+    "tb-oss-twilio_lookups_v2-2.10.0-to-2.12.0",
+    "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0"
+  ],
+  "excluded_records": [
+    {
+      "record_id": "tb-oss-twilio_accounts_v1-2.10.0-to-2.12.0",
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "is_spec_only": "true",
+      "split": "dev_train"
+    },
+    {
+      "record_id": "tb-oss-twilio_events_v1-2.10.0-to-2.12.0",
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "is_spec_only": "true",
+      "split": "dev_val"
+    },
+    {
+      "record_id": "tb-oss-twilio_lookups_v2-2.10.0-to-2.12.0",
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "is_spec_only": "true",
+      "split": "dev_train"
+    },
+    {
+      "record_id": "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0",
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "is_spec_only": "true",
+      "split": "test_quarantined"
+    }
+  ],
+  "paired_only_static_consumer_metrics": {
+    "consumer_impact_precision": {
+      "numerator": 31,
+      "denominator": 31,
+      "value": 1.0,
+      "ci_low": 0.8897,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "consumer_impact_recall": {
+      "numerator": 31,
+      "denominator": 31,
+      "value": 1.0,
+      "ci_low": 0.8897,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "abstention_accuracy": {
+      "numerator": 38,
+      "denominator": 38,
+      "value": 1.0,
+      "ci_low": 0.9082,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    }
+  },
+  "metric_accounting": [
+    {
+      "metric_name": "breaking_precision",
+      "numerator": 30,
+      "denominator": 31,
+      "value": 0.9677,
+      "status": "DEFINED",
+      "inconclusive": false,
+      "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+      "eligible_cases_count": 40
+    },
+    {
+      "metric_name": "breaking_recall",
+      "numerator": 30,
+      "denominator": 31,
+      "value": 0.9677,
+      "status": "DEFINED",
+      "inconclusive": false,
+      "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+      "eligible_cases_count": 40
+    },
+    {
+      "metric_name": "breaking_f1",
+      "numerator": 60,
+      "denominator": 62,
+      "value": 0.9677,
+      "status": "DEFINED",
+      "inconclusive": false,
+      "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+      "eligible_cases_count": 40
+    },
+    {
+      "metric_name": "consumer_impact_precision",
+      "numerator": 31,
+      "denominator": 31,
+      "value": 1.0,
+      "status": "DEFINED",
+      "inconclusive": false,
+      "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls); see paired_only_static_consumer_metrics (N=38) to exclude local spec-only cases",
+      "eligible_cases_count": 40
+    },
+    {
+      "metric_name": "consumer_impact_recall",
+      "numerator": 31,
+      "denominator": 31,
+      "value": 1.0,
+      "status": "DEFINED",
+      "inconclusive": false,
+      "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls); see paired_only_static_consumer_metrics (N=38) to exclude local spec-only cases",
+      "eligible_cases_count": 40
+    },
+    {
+      "metric_name": "abstention_accuracy",
+      "numerator": 40,
+      "denominator": 40,
+      "value": 1.0,
+      "status": "DEFINED",
+      "inconclusive": false,
+      "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls); see paired_only_static_consumer_metrics (N=38) to exclude local spec-only cases",
+      "eligible_cases_count": 40
+    },
+    {
+      "metric_name": "evidence_precision",
+      "numerator": 1788,
+      "denominator": 1788,
+      "value": 1.0,
+      "status": "DEFINED",
+      "inconclusive": false,
+      "eligibility_scope": "citations_and_pointers_across_evaluated_local_cases",
+      "eligible_cases_count": 40
+    },
+    {
+      "metric_name": "evidence_recall",
+      "numerator": 73,
+      "denominator": 73,
+      "value": 1.0,
+      "status": "DEFINED",
+      "inconclusive": false,
+      "eligibility_scope": "citations_and_pointers_across_evaluated_local_cases",
+      "eligible_cases_count": 40
+    },
+    {
+      "metric_name": "json_validity",
+      "numerator": 40,
+      "denominator": 40,
+      "value": 1.0,
+      "status": "DEFINED",
+      "inconclusive": false,
+      "eligibility_scope": "citations_and_pointers_across_evaluated_local_cases",
+      "eligible_cases_count": 40
+    },
+    {
+      "metric_name": "oracle_transcript_verified_rate",
+      "numerator": 15,
+      "denominator": 15,
+      "value": 1.0,
+      "status": "DEFINED",
+      "inconclusive": true,
+      "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+      "eligible_cases_count": 15
+    },
+    {
+      "metric_name": "oracle_stage1_pass_rate",
+      "numerator": 15,
+      "denominator": 15,
+      "value": 1.0,
+      "status": "DEFINED",
+      "inconclusive": true,
+      "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+      "eligible_cases_count": 15
+    },
+    {
+      "metric_name": "oracle_decisive_agreement_rate",
+      "numerator": 13,
+      "denominator": 13,
+      "value": 1.0,
+      "status": "DEFINED",
+      "inconclusive": true,
+      "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+      "eligible_cases_count": 15
+    },
+    {
+      "metric_name": "oracle_migrated_fix_pass_rate",
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1.0,
+      "status": "DEFINED",
+      "inconclusive": true,
+      "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+      "eligible_cases_count": 15
+    }
+  ]
+}

@@ -31,5 +31,9 @@
   "human_review_status": "REVIEWED",
   "evolution_category_tag": "ambiguous_dynamic_abstention",
   "execution_oracle_status": "NOT_RUN",
-  "uncertainty_reason": "Request constraint narrowing (WARN) paired with dynamic runtime URL construction build_url(target) requires safe abstention."
+  "uncertainty_reason": "Request constraint narrowing (WARN) paired with dynamic runtime URL construction build_url(target) requires safe abstention.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture authored for TraceBench static analysis evaluation.",
+  "execution_evidence_scope": "none"
 }

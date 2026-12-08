@@ -31,7 +31,7 @@
   "consumer_source_url": "https://github.com/twilio/twilio-python",
   "consumer_commit_sha": "249b365dd7c0",
   "consumer_license_spdx": "MIT",
-  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/v1/Configuration/Addresses'] and transitive #/components refs from twilio/twilio-oai (2.0.0 [orig_sha256=ff3fae9637f3fc29] -> 2.12.0 [orig_sha256=6a37056c7727c1c1]); consumer code derived from twilio/twilio-python@249b365dd7c0 (MIT) into supported direct REST client shape; sanitized upstream example Account SID literals to AC_REDACTED_TWILIO_EXAMPLE_SID.",
+  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/v1/Configuration/Addresses'] and transitive #/components refs from twilio/twilio-oai (2.0.0 [orig_sha256=ff3fae9637f3fc29] -> 2.12.0 [orig_sha256=6a37056c7727c1c1]); consumer snippet authored and modeled on verified endpoint and companion MIT SDK conventions (twilio/twilio-python@249b365dd7c0); not a verbatim extract; sanitized upstream example Account SID literals to AC_REDACTED_TWILIO_EXAMPLE_SID.",
   "expected_breaking": true,
   "expected_change_category": "BREAKING",
   "expected_consumer_impact": "CONFIRMED_REFERENCE",
@@ -40,5 +40,9 @@
     "POST /v1/Configuration/Addresses",
     "src/conversations_addr.py"
   ],
-  "notes": "Real Twilio Conversations v1 (2.0.0->2.12.0): enum values GET/POST removed from AutoCreation.WebhookMethod."
+  "notes": "Real Twilio Conversations v1 (2.0.0->2.12.0): enum values GET/POST removed from AutoCreation.WebhookMethod.",
+  "spec_origin_classification": "DIRECT_SOURCE_EXTRACT",
+  "execution_evidence_scope": "none",
+  "consumer_origin_classification": "AUTHORED_PATTERN_MODELED_ON_SOURCE",
+  "consumer_origin_notes": "Consumer snippet authored and modeled on verified upstream OpenAPI path and companion MIT SDK conventions (twilio/twilio-python@249b365dd7c0); not a verbatim source file extract."
 }

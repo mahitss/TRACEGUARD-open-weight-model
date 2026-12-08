@@ -31,7 +31,7 @@
   "consumer_source_url": "https://github.com/octokit/rest.js",
   "consumer_commit_sha": "8537cf478f55",
   "consumer_license_spdx": "MIT",
-  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/repos/{owner}/{repo}/codespaces/machines'] and transitive #/components refs from github/rest-api-description (v1.1.4 [orig_sha256=369b85bcffb3bd95] -> v2.1.0 [orig_sha256=b138e9cdcf4ac29a]); consumer code derived from octokit/rest.js@8537cf478f55 (MIT) into supported direct REST client shape.",
+  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/repos/{owner}/{repo}/codespaces/machines'] and transitive #/components refs from github/rest-api-description (v1.1.4 [orig_sha256=369b85bcffb3bd95] -> v2.1.0 [orig_sha256=b138e9cdcf4ac29a]); consumer snippet authored and modeled on verified endpoint and companion MIT SDK conventions (octokit/rest.js@8537cf478f55); not a verbatim extract.",
   "expected_breaking": true,
   "expected_change_category": "BREAKING",
   "expected_consumer_impact": "CONFIRMED_REFERENCE",
@@ -40,5 +40,9 @@
     "GET /repos/{owner}/{repo}/codespaces/machines",
     "src/codespaces.js"
   ],
-  "notes": "Real GitHub REST API (v1.1.4->v2.1.0): response-property-enum-value-added on machines/items/prebuild_availability."
+  "notes": "Real GitHub REST API (v1.1.4->v2.1.0): response-property-enum-value-added on machines/items/prebuild_availability.",
+  "spec_origin_classification": "DIRECT_SOURCE_EXTRACT",
+  "execution_evidence_scope": "none",
+  "consumer_origin_classification": "AUTHORED_PATTERN_MODELED_ON_SOURCE",
+  "consumer_origin_notes": "Consumer snippet authored and modeled on verified upstream OpenAPI path and companion MIT SDK conventions (octokit/rest.js@8537cf478f55); not a verbatim source file extract."
 }

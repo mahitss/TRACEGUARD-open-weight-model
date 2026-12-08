@@ -31,7 +31,7 @@
   "consumer_source_url": "https://github.com/twilio/twilio-node",
   "consumer_commit_sha": "7866e5e43057",
   "consumer_license_spdx": "MIT",
-  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/v1/DialingPermissions/Countries', '/v1/Archives/{Date}/Calls/{Sid}'] and transitive #/components refs from twilio/twilio-oai (2.0.0 [orig_sha256=2eaf0e02f3937acc] -> 2.12.0 [orig_sha256=e218199d8d6d116e]); consumer code derived from twilio/twilio-node@7866e5e43057 (MIT) into supported direct REST client shape.",
+  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/v1/DialingPermissions/Countries', '/v1/Archives/{Date}/Calls/{Sid}'] and transitive #/components refs from twilio/twilio-oai (2.0.0 [orig_sha256=2eaf0e02f3937acc] -> 2.12.0 [orig_sha256=e218199d8d6d116e]); consumer snippet authored and modeled on verified endpoint and companion MIT SDK conventions (twilio/twilio-node@7866e5e43057); not a verbatim extract.",
   "expected_breaking": true,
   "expected_change_category": "BREAKING",
   "expected_consumer_impact": "NO_REFERENCE_FOUND",
@@ -39,5 +39,9 @@
   "required_evidence_pointers": [
     "GET /v1/DialingPermissions/Countries"
   ],
-  "notes": "Real Twilio Voice v1 (2.0.0->2.12.0): breaking PageSize change on DialingPermissions while TS client only deletes Archives."
+  "notes": "Real Twilio Voice v1 (2.0.0->2.12.0): breaking PageSize change on DialingPermissions while TS client only deletes Archives.",
+  "spec_origin_classification": "DIRECT_SOURCE_EXTRACT",
+  "execution_evidence_scope": "none",
+  "consumer_origin_classification": "AUTHORED_PATTERN_MODELED_ON_SOURCE",
+  "consumer_origin_notes": "Consumer snippet authored and modeled on verified upstream OpenAPI path and companion MIT SDK conventions (twilio/twilio-node@7866e5e43057); not a verbatim source file extract."
 }

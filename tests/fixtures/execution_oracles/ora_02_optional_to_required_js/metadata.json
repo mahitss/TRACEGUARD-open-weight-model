@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "MIGRATED_PASS",
   "execution_oracle_artifact": "data/oracles/ora_02_optional_to_required_js.oracle.json",
-  "execution_oracle_sha256": "0ff3bdfbcf40e671b4790ff81823f344b838425d9d802fb6487f7ff8c5813283",
+  "execution_oracle_sha256": "1459c800e4e609086e9f89172dcfea280568dff8209d4cd62386497c9e7e1a75",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "GET /v1/projects",
     "src/projects.js"
   ],
-  "notes": "Oracle-verified optional->required workspace_id fails HTTP 400 and passes once added."
+  "notes": "Oracle-verified optional->required workspace_id fails HTTP 400 and passes once added.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

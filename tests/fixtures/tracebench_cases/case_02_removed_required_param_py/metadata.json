@@ -31,5 +31,9 @@
     "GET /v1/users",
     "client.py"
   ],
-  "notes": "M003.1 resolution: static consumer reference confirmed on tenant_id; structural oasdiff rule request-parameter-removed emits WARN (UNCERTAIN), so safe compatibility verdict abstains without runtime oracle."
+  "notes": "M003.1 resolution: static consumer reference confirmed on tenant_id; structural oasdiff rule request-parameter-removed emits WARN (UNCERTAIN), so safe compatibility verdict abstains without runtime oracle.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture authored for TraceBench static analysis evaluation.",
+  "execution_evidence_scope": "none"
 }

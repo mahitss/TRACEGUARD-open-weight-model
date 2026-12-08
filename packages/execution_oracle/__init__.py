@@ -1,6 +1,7 @@
 """Controlled local execution-oracle harness for TRACEGUARD TraceBench verification."""
 
 from packages.execution_oracle.runner import (
+    APPROVED_ORACLE_FIXTURES_ROOT,
     DEFAULT_ORACLE_FIXTURES_ROOT,
     OracleContractSpec,
     canonical_transcript_sha256,
@@ -10,6 +11,7 @@ from packages.execution_oracle.runner import (
 )
 
 __all__ = [
+    "APPROVED_ORACLE_FIXTURES_ROOT",
     "DEFAULT_ORACLE_FIXTURES_ROOT",
     "OracleContractSpec",
     "canonical_transcript_sha256",

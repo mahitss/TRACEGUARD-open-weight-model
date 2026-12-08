@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T06:22:00.150005Z",
+  "generated_at": "2026-12-08T06:42:24.456080Z",
   "dataset_version": "v1.1",
   "split_evaluated": "test",
   "total_records": 11,
@@ -20,7 +20,9 @@
   "excluded_records": [
     {
       "record_id": "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0",
-      "reason": "spec_only_no_consumer_pairing"
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "is_spec_only": "true",
+      "split": "test_quarantined"
     }
   ],
   "evaluated_provenance_counts": {
@@ -28,15 +30,221 @@
     "real_source_static_verified": 4,
     "human_reviewed_execution_verified": 4
   },
+  "eligibility": {
+    "dataset_version": "v1.1",
+    "split_evaluated": "test",
+    "eligibility_rule": "Evaluate every deduplicated TraceBench record whose local fixture directory and OpenAPI spec files exist on disk (paired consumer fixtures plus local spec-only controls); exclude remote upstream spec-only records lacking local spec/consumer files.",
+    "same_eligibility_rule_across_dev_and_test": true,
+    "duplicate_record_ids_rejected": true,
+    "total_input_records": 12,
+    "eligible_evaluated_records": 11,
+    "paired_consumer_evaluated_records": 11,
+    "local_spec_only_evaluated_records": 0,
+    "excluded_records_count": 1,
+    "total_spec_only_records": 1,
+    "evaluated_record_ids": [
+      "case_07_auth_change_ts",
+      "case_11_false_positive_unused_endpoint",
+      "real_10_github_codespaces_enum_js",
+      "real_11_github_grants_deprecated_py",
+      "real_09_github_audit_log_removed_ts",
+      "real_12_github_cred_auth_unused_ts",
+      "ora_12_removed_endpoint_ts",
+      "ora_13_enum_narrowing_ts",
+      "ora_14_unused_endpoint_fp_js",
+      "ora_15_removed_required_param_uncertain_js",
+      "case_03_optional_to_required_ts"
+    ],
+    "local_spec_only_evaluated_ids": [],
+    "excluded_record_ids": [
+      "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0"
+    ],
+    "excluded_records": [
+      {
+        "record_id": "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0",
+        "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+        "is_spec_only": "true",
+        "split": "test_quarantined"
+      }
+    ],
+    "paired_only_static_consumer_metrics": {
+      "consumer_impact_precision": {
+        "numerator": 8,
+        "denominator": 8,
+        "value": 1.0,
+        "ci_low": 0.6756,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 8,
+        "denominator": 8,
+        "value": 1.0,
+        "ci_low": 0.6756,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 11,
+        "denominator": 11,
+        "value": 1.0,
+        "ci_low": 0.7412,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "metric_accounting": [
+      {
+        "metric_name": "breaking_precision",
+        "numerator": 9,
+        "denominator": 9,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "breaking_recall",
+        "numerator": 9,
+        "denominator": 9,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "breaking_f1",
+        "numerator": 18,
+        "denominator": 18,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "consumer_impact_precision",
+        "numerator": 8,
+        "denominator": 8,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls); see paired_only_static_consumer_metrics (N=11) to exclude local spec-only cases",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "consumer_impact_recall",
+        "numerator": 8,
+        "denominator": 8,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls); see paired_only_static_consumer_metrics (N=11) to exclude local spec-only cases",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "abstention_accuracy",
+        "numerator": 11,
+        "denominator": 11,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls); see paired_only_static_consumer_metrics (N=11) to exclude local spec-only cases",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "evidence_precision",
+        "numerator": 42,
+        "denominator": 42,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "citations_and_pointers_across_evaluated_local_cases",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "evidence_recall",
+        "numerator": 19,
+        "denominator": 19,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "citations_and_pointers_across_evaluated_local_cases",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "json_validity",
+        "numerator": 11,
+        "denominator": 11,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "citations_and_pointers_across_evaluated_local_cases",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "oracle_transcript_verified_rate",
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+        "eligible_cases_count": 4
+      },
+      {
+        "metric_name": "oracle_stage1_pass_rate",
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+        "eligible_cases_count": 4
+      },
+      {
+        "metric_name": "oracle_decisive_agreement_rate",
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+        "eligible_cases_count": 4
+      },
+      {
+        "metric_name": "oracle_migrated_fix_pass_rate",
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+        "eligible_cases_count": 4
+      }
+    ]
+  },
   "dataset_quality": {
     "dataset_version": "v1.1",
     "total_records": 12,
     "synthetic_records": 7,
+    "synthetic_authored_static_records": 3,
+    "synthetic_execution_oracle_records": 4,
     "real_source_derived_records": 5,
+    "real_source_derived_static_records": 4,
+    "real_source_spec_only_records": 1,
+    "real_source_derived_execution_verified_records": 0,
     "spec_only_records": 1,
     "consumer_paired_records": 11,
     "human_reviewed_records": 11,
     "execution_verified_records": 4,
+    "execution_unverified_records": 8,
+    "inconclusive_oracle_records": 1,
     "abstain_uncertain_records": 1,
     "dev_train_records": 0,
     "dev_val_records": 0,
@@ -68,10 +276,56 @@
       "static_analysis_verified": 11,
       "synthetic_authored": 7
     },
+    "by_spec_origin": {
+      "DIRECT_SOURCE_EXTRACT": 5,
+      "SYNTHETIC_AUTHORED": 7
+    },
+    "by_consumer_origin": {
+      "AUTHORED_PATTERN_MODELED_ON_SOURCE": 3,
+      "NONE": 1,
+      "SYNTHETIC_AUTHORED": 7,
+      "UNVERIFIED_ORIGIN": 1
+    },
+    "execution_evidence_artifacts": [
+      {
+        "record_id": "ora_12_removed_endpoint_ts",
+        "artifact": "data/oracles/ora_12_removed_endpoint_ts.oracle.json",
+        "transcript_sha256": "77bd5d636af2c223485296238fd0eba47e45541f19e7534428e7bfb5a7779486",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_13_enum_narrowing_ts",
+        "artifact": "data/oracles/ora_13_enum_narrowing_ts.oracle.json",
+        "transcript_sha256": "8b6eaedda8bec9e1232780aa6ac2a34ec56c5144de901444c9d04036358b07b0",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_14_unused_endpoint_fp_js",
+        "artifact": "data/oracles/ora_14_unused_endpoint_fp_js.oracle.json",
+        "transcript_sha256": "933c1e7f5f51f51232cc124363a57086bdbc725426d9f00d974087689742b0f4",
+        "oracle_status": "PASS_COMPATIBLE",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_15_removed_required_param_uncertain_js",
+        "artifact": "data/oracles/ora_15_removed_required_param_uncertain_js.oracle.json",
+        "transcript_sha256": "c285d45a29602b679950cb5878885e05ed2fc389f0438da3a13fe70facaf4bb0",
+        "oracle_status": "INCONCLUSIVE",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      }
+    ],
     "excluded_or_skipped_records": [
       {
         "record_id": "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0",
-        "reason": "spec_only_no_consumer_pairing"
+        "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+        "is_spec_only": "true",
+        "split": "test_quarantined"
       }
     ]
   },
@@ -551,10 +805,11 @@
     }
   ],
   "benchmark_limitations": [
-    "Quantitative metrics cover 11 local fixture/real-derived cases across synthetic and curated OSS excerpts; Wilson 95% CIs flag sub-metrics with N < 30 as statistically inconclusive.",
-    "1 record(s) without paired consumer code (spec-only upstream deltas) were excluded from static consumer accuracy totals.",
-    "Provenance categories remain separated: 7 synthetic, 5 real-source-derived, 4 execution-oracle verified, 1 spec-only.",
-    "Pretrained open-weight LLM reasoning (Qwen/Qwen3.5-4B) was not executed during M003.1 (zero training/credits permitted in this milestone)."
+    "Quantitative evaluation covers 11 local records on disk (11 consumer-paired + 0 local spec-only controls); 1 remote upstream spec-only record(s) without local fixture directories were excluded cleanly.",
+    "Strict partition holds across input N=12: 11 evaluated + 1 excluded = 12, with zero excluded records contributing to numerators or denominators.",
+    "All execution-oracle metrics cover synthetic controlled mock routes only (4 synthetic oracle cases; 0 real-source-derived execution-verified cases) and MUST NOT be conflated with real upstream API runtime validation.",
+    "Real-source-derived records (5 total: 4 paired static, 1 remote spec-only) carry real OpenAPI extracts paired with authored-pattern or unverified consumer fixtures rather than verbatim upstream SDK files unless explicitly verified.",
+    "Pretrained open-weight LLM reasoning (Qwen/Qwen3.5-4B) was not executed during M003.1 / M003.1.1 (zero training/credits permitted in this milestone)."
   ],
   "pretrained_model_status": "UNAVAILABLE_IN_ZERO_COST_CPU_ENV (deterministic_only: Deterministic-only mode active (zero LLM/GPU required)); deterministic baseline completed without paid GPU or Adaption credits",
   "pretrained_model_metrics": null

@@ -55,6 +55,25 @@ class ProvenanceAttribute(StrEnum):
     LICENSE_VERIFIED = "license_verified"
 
 
+class SpecOriginClassification(StrEnum):
+    """Granular origin classification for benchmark OpenAPI specification artifacts."""
+
+    DIRECT_SOURCE_EXTRACT = "DIRECT_SOURCE_EXTRACT"
+    SYNTHETIC_AUTHORED = "SYNTHETIC_AUTHORED"
+    UNVERIFIED_ORIGIN = "UNVERIFIED_ORIGIN"
+
+
+class ConsumerOriginClassification(StrEnum):
+    """Granular origin classification for benchmark consumer code artifacts."""
+
+    DIRECT_SOURCE_EXTRACT = "DIRECT_SOURCE_EXTRACT"
+    ADAPTED_SOURCE_DERIVED = "ADAPTED_SOURCE_DERIVED"
+    AUTHORED_PATTERN_MODELED_ON_SOURCE = "AUTHORED_PATTERN_MODELED_ON_SOURCE"
+    UNVERIFIED_ORIGIN = "UNVERIFIED_ORIGIN"
+    SYNTHETIC_AUTHORED = "SYNTHETIC_AUTHORED"
+    NONE = "NONE"
+
+
 class ExecutionOracleStatus(StrEnum):
     """Outcome of controlled deterministic execution-oracle fixture verification."""
 
@@ -284,6 +303,16 @@ class TraceBenchRecord(StrictModel):
     provenance_attributes: list[ProvenanceAttribute] = Field(default_factory=list)
     is_synthetic: bool = True
     is_spec_only: bool = False
+    spec_origin_classification: SpecOriginClassification = (
+        SpecOriginClassification.SYNTHETIC_AUTHORED
+    )
+    consumer_origin_classification: ConsumerOriginClassification = (
+        ConsumerOriginClassification.SYNTHETIC_AUTHORED
+    )
+    consumer_origin_notes: str = ""
+    execution_evidence_scope: Literal[
+        "none", "synthetic_controlled_mock", "real_upstream_or_verified_mock"
+    ] = "none"
     consumer_language: Literal["python", "typescript", "javascript", "none", "unknown"] = "unknown"
     human_review_status: Literal["REVIEWED", "UNREVIEWED", "DISPUTED_RESOLVED"] = "UNREVIEWED"
     evolution_category_tag: str = ""
@@ -313,7 +342,7 @@ class TraceBenchRecord(StrictModel):
 
     @model_validator(mode="after")
     def _validate_provenance_integrity(self) -> TraceBenchRecord:
-        """Fail closed if execution verification is claimed without archived oracle proof."""
+        """Fail closed on contradictory synthetic/real or execution provenance claims."""
         attrs = set(self.provenance_attributes)
         if (
             ProvenanceAttribute.EXECUTION_VERIFIED in attrs
@@ -323,11 +352,37 @@ class TraceBenchRecord(StrictModel):
                 f"{self.record_id}: cannot simultaneously carry "
                 "execution_verified and execution_unverified"
             )
+        if self.is_synthetic and ProvenanceAttribute.REAL_SOURCE_DERIVED in attrs:
+            raise ValueError(
+                f"{self.record_id}: synthetic record cannot carry real_source_derived attribute"
+            )
+        if not self.is_synthetic and ProvenanceAttribute.SYNTHETIC_AUTHORED in attrs:
+            raise ValueError(
+                f"{self.record_id}: non-synthetic record cannot carry synthetic_authored attribute"
+            )
+        if (
+            self.spec_origin_classification == SpecOriginClassification.DIRECT_SOURCE_EXTRACT
+            and self.is_synthetic
+        ):
+            raise ValueError(
+                f"{self.record_id}: synthetic record cannot claim DIRECT_SOURCE_EXTRACT spec"
+            )
+        if (
+            self.is_synthetic
+            and self.execution_evidence_scope == "real_upstream_or_verified_mock"
+        ):
+            raise ValueError(
+                f"{self.record_id}: synthetic record cannot claim real execution evidence scope"
+            )
         claims_exec = (
             self.label_provenance == "human_reviewed_execution_verified"
             or ProvenanceAttribute.EXECUTION_VERIFIED in attrs
         )
         if claims_exec:
+            if self.is_spec_only:
+                raise ValueError(
+                    f"{self.record_id}: spec_only record cannot claim execution_verified"
+                )
             if not self.execution_oracle_artifact.strip():
                 raise ValueError(
                     f"{self.record_id}: execution_verified requires execution_oracle_artifact"
@@ -340,6 +395,11 @@ class TraceBenchRecord(StrictModel):
                 raise ValueError(
                     f"{self.record_id}: execution_verified requires "
                     "execution_oracle_status != NOT_RUN"
+                )
+            if self.execution_evidence_scope == "none":
+                raise ValueError(
+                    f"{self.record_id}: execution_verified requires non-none "
+                    "execution_evidence_scope"
                 )
         return self
 
@@ -362,11 +422,18 @@ class DatasetQualitySummary(StrictModel):
     dataset_version: str
     total_records: int
     synthetic_records: int
+    synthetic_authored_static_records: int = 0
+    synthetic_execution_oracle_records: int = 0
     real_source_derived_records: int
+    real_source_derived_static_records: int = 0
+    real_source_spec_only_records: int = 0
+    real_source_derived_execution_verified_records: int = 0
     spec_only_records: int
     consumer_paired_records: int
     human_reviewed_records: int
     execution_verified_records: int
+    execution_unverified_records: int = 0
+    inconclusive_oracle_records: int = 0
     abstain_uncertain_records: int
     dev_train_records: int
     dev_val_records: int
@@ -374,7 +441,45 @@ class DatasetQualitySummary(StrictModel):
     by_language: dict[str, int] = Field(default_factory=dict)
     by_evolution_category: dict[str, int] = Field(default_factory=dict)
     by_provenance_attribute: dict[str, int] = Field(default_factory=dict)
+    by_spec_origin: dict[str, int] = Field(default_factory=dict)
+    by_consumer_origin: dict[str, int] = Field(default_factory=dict)
+    execution_evidence_artifacts: list[dict[str, Any]] = Field(default_factory=list)
     excluded_or_skipped_records: list[dict[str, str]] = Field(default_factory=list)
+
+
+class MetricEligibilitySummary(StrictModel):
+    """Explicit numerator, denominator, and eligibility scope per evaluation metric."""
+
+    metric_name: str
+    numerator: int
+    denominator: int
+    value: float | None = None
+    status: Literal["DEFINED", "UNDEFINED_ZERO_DENOMINATOR"]
+    inconclusive: bool
+    eligibility_scope: str
+    eligible_cases_count: int
+
+
+class EvaluationEligibilityReport(StrictModel):
+    """Machine-readable accounting of evaluated vs excluded TraceBench records."""
+
+    dataset_version: str
+    split_evaluated: str
+    eligibility_rule: str
+    same_eligibility_rule_across_dev_and_test: bool = True
+    duplicate_record_ids_rejected: bool = True
+    total_input_records: int
+    eligible_evaluated_records: int
+    paired_consumer_evaluated_records: int
+    local_spec_only_evaluated_records: int
+    excluded_records_count: int
+    total_spec_only_records: int
+    evaluated_record_ids: list[str] = Field(default_factory=list)
+    local_spec_only_evaluated_ids: list[str] = Field(default_factory=list)
+    excluded_record_ids: list[str] = Field(default_factory=list)
+    excluded_records: list[dict[str, str]] = Field(default_factory=list)
+    paired_only_static_consumer_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    metric_accounting: list[MetricEligibilitySummary] = Field(default_factory=list)
 
 
 class CaseEvaluationDiagnostic(StrictModel):
@@ -417,6 +522,7 @@ class EvalMetricsReport(StrictModel):
     evaluated_record_ids: list[str] = Field(default_factory=list)
     excluded_records: list[dict[str, str]] = Field(default_factory=list)
     evaluated_provenance_counts: dict[str, int] = Field(default_factory=dict)
+    eligibility: EvaluationEligibilityReport | None = None
     dataset_quality: DatasetQualitySummary | None = None
     structural_rules_metrics: dict[str, float | None]
     structural_metric_counts: dict[str, MetricCount] = Field(default_factory=dict)

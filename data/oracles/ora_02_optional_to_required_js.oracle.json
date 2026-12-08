@@ -4,13 +4,13 @@
   "record_id": "ora_02_optional_to_required_js",
   "language": "javascript",
   "runtime_version": "node v24.11",
-  "isolation_mode": "temp_workspace_scrubbed_env_loopback_socket_guard",
+  "isolation_mode": "temp_workspace_scrubbed_env_cooperative_host_guard_not_sandbox",
   "isolation_limitations": [
-    "Process-level isolation only; not an OS container, VM, or seccomp kernel sandbox.",
-    "Relies on strict fixture allowlist, scrubbed env, ephemeral 127.0.0.1 loopback server, and in-process socket/fetch host guard.",
-    "Untrusted user-uploaded consumer repositories remain statically analyzed only and are NEVER executed."
+    "NOT a kernel/OS sandbox (no container, VM, seccomp, or AppArmor); Python/Node network hooks are cooperative process-level guards only.",
+    "Bypass vectors exist for arbitrary untrusted code: native C/ctypes extensions, child subprocesses, alternate socket/DNS/WebSocket APIs, and direct syscalls.",
+    "Protected strictly by non-overridable fixture allowlist (APPROVED_ORACLE_FIXTURES_ROOT); uploaded consumer repositories remain statically analyzed only and NEVER execute."
   ],
-  "executed_at": "2026-12-08T06:14:49.131912+00:00",
+  "executed_at": "2026-12-08T06:40:33.096840+00:00",
   "fixture_consumer_sha256": "9a9bfa5939364ef12ac4e93ab698f5371c6220e8bdc2574e69ddce38efea7053",
   "stage_old_contract_old_consumer": {
     "stage_name": "old_contract_old_consumer",
@@ -20,7 +20,7 @@
     "error_class": "",
     "stdout_excerpt": "",
     "stderr_excerpt": "",
-    "duration_ms": 654
+    "duration_ms": 586
   },
   "stage_new_contract_unchanged_consumer": {
     "stage_name": "new_contract_unchanged_consumer",
@@ -29,8 +29,8 @@
     "http_status": 400,
     "error_class": "HTTP_400",
     "stdout_excerpt": "",
-    "stderr_excerpt": "rojects.js:4\r\n  if (!res.ok) throw new Error(`HTTP_${res.status}`);\r\n                     ^\r\n\r\nError: HTTP_400\r\n    at listProjects (file:///C:/Users/pc/AppData/Local/Temp/tg_oracle_044igamy/projects.js:4:22)\r\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\r\n    at async file:///C:/Users/pc/AppData/Local/Temp/tg_oracle_044igamy/projects.js:7:1\r\n\r\nNode.js v24.11.0",
-    "duration_ms": 284
+    "stderr_excerpt": "rojects.js:4\r\n  if (!res.ok) throw new Error(`HTTP_${res.status}`);\r\n                     ^\r\n\r\nError: HTTP_400\r\n    at listProjects (file:///C:/Users/pc/AppData/Local/Temp/tg_oracle_rzx1y_36/projects.js:4:22)\r\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\r\n    at async file:///C:/Users/pc/AppData/Local/Temp/tg_oracle_rzx1y_36/projects.js:7:1\r\n\r\nNode.js v24.11.0",
+    "duration_ms": 268
   },
   "stage_new_contract_migrated_consumer": {
     "stage_name": "new_contract_migrated_consumer",
@@ -40,10 +40,10 @@
     "error_class": "",
     "stdout_excerpt": "",
     "stderr_excerpt": "",
-    "duration_ms": 338
+    "duration_ms": 238
   },
   "overall_status": "MIGRATED_PASS",
   "expected_change_category": "BREAKING",
   "notes": "",
-  "transcript_sha256": "0ff3bdfbcf40e671b4790ff81823f344b838425d9d802fb6487f7ff8c5813283"
+  "transcript_sha256": "1459c800e4e609086e9f89172dcfea280568dff8209d4cd62386497c9e7e1a75"
 }

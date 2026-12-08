@@ -35,6 +35,12 @@ def main() -> None:
             "Output JSON report path (defaults to v1.1 report so M002 v1.0 baseline stays intact)."
         ),
     )
+    parser.add_argument(
+        "--eligibility-out",
+        type=Path,
+        default=None,
+        help="Optional path to write standalone EvaluationEligibilityReport JSON.",
+    )
     args = parser.parse_args()
 
     dev_recs = _load_jsonl(Path("data/tracebench/tracebench_dev.jsonl"))
@@ -50,6 +56,18 @@ def main() -> None:
     report = evaluate_deterministic_pipeline(records, split_name=args.split)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+
+    elig_out = args.eligibility_out
+    if (
+        elig_out is None
+        and args.split == "all"
+        and args.out == Path("data/manifests/baseline_eval_report_v1_1.json")
+    ):
+        elig_out = Path("data/manifests/evaluation_eligibility_v1_1.json")
+    if elig_out is not None and report.eligibility is not None:
+        elig_out.parent.mkdir(parents=True, exist_ok=True)
+        elig_out.write_text(report.eligibility.model_dump_json(indent=2) + "\n", encoding="utf-8")
+
     print(report.model_dump_json(indent=2))
 
 

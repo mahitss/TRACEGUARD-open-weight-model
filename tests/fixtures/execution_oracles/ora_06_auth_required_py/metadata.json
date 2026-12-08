@@ -21,7 +21,7 @@
   "uncertainty_reason": "",
   "execution_oracle_status": "MIGRATED_PASS",
   "execution_oracle_artifact": "data/oracles/ora_06_auth_required_py.oracle.json",
-  "execution_oracle_sha256": "d4c8a3664b0b4631fea7f76ec0dc1e08b352d3a5d7bd076a273bbc648b18d1da",
+  "execution_oracle_sha256": "b3e7ad1f5771f29d9fbcd1838afe039402664ce7c88f452565bfbe8024d3315c",
   "old_spec_file": "v1.json",
   "new_spec_file": "v2.json",
   "consumer_dir": "consumer",
@@ -34,5 +34,9 @@
     "GET /v1/metrics",
     "metrics.py"
   ],
-  "notes": "Oracle-verified anonymous->BearerAuth returns HTTP 401 and passes with Bearer header."
+  "notes": "Oracle-verified anonymous->BearerAuth returns HTTP 401 and passes with Bearer header.",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic consumer fixture paired with controlled local mock HTTP execution oracle (not real upstream service validation).",
+  "execution_evidence_scope": "synthetic_controlled_mock"
 }

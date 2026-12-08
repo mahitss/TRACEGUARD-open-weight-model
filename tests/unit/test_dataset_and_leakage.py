@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import httpx
 import pytest
 from packages.dataset.leakage import (
     audit_no_leakage,
+    compute_dataset_quality_summary,
     deduplicate_records,
     normalize_consumer_repo_id,
     split_by_api_family,
@@ -21,8 +23,11 @@ from packages.dataset.registry import (
 from packages.domain.errors import LeakageDetectedError, SecurityViolationError
 from packages.domain.models import (
     ChangeCategory,
+    ConsumerOriginClassification,
+    ExecutionOracleStatus,
     ProvenanceAttribute,
     ReferenceStatus,
+    SpecOriginClassification,
     TraceBenchRecord,
 )
 
@@ -248,4 +253,165 @@ def test_m003_1_spec_hash_and_template_leakage_detected() -> None:
     assert exc_t.value.details["pairwise_overlaps"]["dev_train_vs_test_quarantined"][
         "template_overlap"
     ] == ["BREAKING:get /v1/shared_ep"]
+
+
+def test_h03_h05_provenance_integrity_and_origin_separation() -> None:
+    # 1. Synthetic record cannot claim REAL_SOURCE_DERIVED attribute or DIRECT_SOURCE_EXTRACT spec
+    base_data = _make_record("bad1", "f1", "a", "b", "c1").model_dump()
+    with pytest.raises(ValueError, match="real_source_derived"):
+        TraceBenchRecord(
+            **{**base_data, "provenance_attributes": [ProvenanceAttribute.REAL_SOURCE_DERIVED]}
+        )
+
+    with pytest.raises(ValueError, match="DIRECT_SOURCE_EXTRACT"):
+        TraceBenchRecord(
+            **{
+                **_make_record("bad2", "f1", "a", "b", "c1").model_dump(),
+                "spec_origin_classification": SpecOriginClassification.DIRECT_SOURCE_EXTRACT,
+            }
+        )
+
+    with pytest.raises(ValueError, match="real execution evidence scope"):
+        TraceBenchRecord(
+            **{
+                **_make_record("bad3", "f1", "a", "b", "c1").model_dump(),
+                "execution_evidence_scope": "real_upstream_or_verified_mock",
+            }
+        )
+
+    with pytest.raises(ValueError, match="spec_only"):
+        TraceBenchRecord(
+            record_id="bad_spec_exec",
+            split="dev_train",
+            api_family_id="f1",
+            provider_id="p1",
+            license_spdx="MIT",
+            label_provenance="human_reviewed_execution_verified",
+            provenance_attributes=[ProvenanceAttribute.EXECUTION_VERIFIED],
+            is_spec_only=True,
+            old_spec_uri="fixture://v1.json",
+            new_spec_uri="fixture://v2.json",
+            old_spec_sha256="a" * 64,
+            new_spec_sha256="b" * 64,
+            consumer_repo_id="none",
+            expected_breaking=False,
+            expected_change_category=ChangeCategory.NO_OP,
+            expected_consumer_impact=ReferenceStatus.NO_REFERENCE_FOUND,
+            expected_abstain=False,
+        )
+
+    with pytest.raises(ValueError, match="execution_evidence_scope"):
+        TraceBenchRecord(
+            record_id="bad_scope",
+            split="dev_train",
+            api_family_id="f1",
+            provider_id="p1",
+            license_spdx="MIT",
+            label_provenance="human_reviewed_execution_verified",
+            provenance_attributes=[
+                ProvenanceAttribute.SYNTHETIC_AUTHORED,
+                ProvenanceAttribute.EXECUTION_VERIFIED,
+            ],
+            execution_oracle_status=ExecutionOracleStatus.MIGRATED_PASS,
+            execution_oracle_artifact="data/oracles/ora_01_removed_endpoint_py.oracle.json",
+            execution_oracle_sha256="a" * 64,
+            execution_evidence_scope="none",
+            old_spec_uri="fixture://v1.json",
+            new_spec_uri="fixture://v2.json",
+            old_spec_sha256="a" * 64,
+            new_spec_sha256="b" * 64,
+            consumer_repo_id="c1",
+            expected_breaking=True,
+            expected_change_category=ChangeCategory.BREAKING,
+            expected_consumer_impact=ReferenceStatus.CONFIRMED_REFERENCE,
+            expected_abstain=False,
+        )
+
+    # 2. Separate counts across synthetic static, synthetic oracle, real static, real spec-only
+    syn_static = _make_record("s1", "fs", "1", "2", "c_s")
+    syn_exec = TraceBenchRecord(
+        record_id="s2",
+        split="dev_train",
+        api_family_id="fe",
+        provider_id="p1",
+        license_spdx="MIT",
+        label_provenance="human_reviewed_execution_verified",
+        provenance_attributes=[
+            ProvenanceAttribute.SYNTHETIC_AUTHORED,
+            ProvenanceAttribute.EXECUTION_VERIFIED,
+        ],
+        execution_oracle_status=ExecutionOracleStatus.MIGRATED_PASS,
+        execution_oracle_artifact="data/oracles/ora_01_removed_endpoint_py.oracle.json",
+        execution_oracle_sha256="c" * 64,
+        execution_evidence_scope="synthetic_controlled_mock",
+        old_spec_uri="fixture://v1.json",
+        new_spec_uri="fixture://v2.json",
+        old_spec_sha256="3",
+        new_spec_sha256="4",
+        consumer_repo_id="c_e",
+        expected_breaking=True,
+        expected_change_category=ChangeCategory.BREAKING,
+        expected_consumer_impact=ReferenceStatus.CONFIRMED_REFERENCE,
+        expected_abstain=False,
+    )
+    real_static = TraceBenchRecord(
+        record_id="r_real",
+        split="dev_val",
+        api_family_id="fr",
+        provider_id="twilio",
+        license_spdx="MIT",
+        label_provenance="real_source_static_verified",
+        provenance_attributes=[
+            ProvenanceAttribute.REAL_SOURCE_DERIVED,
+            ProvenanceAttribute.STATIC_ANALYSIS_VERIFIED,
+            ProvenanceAttribute.EXECUTION_UNVERIFIED,
+        ],
+        is_synthetic=False,
+        spec_origin_classification=SpecOriginClassification.DIRECT_SOURCE_EXTRACT,
+        consumer_origin_classification=ConsumerOriginClassification.AUTHORED_PATTERN_MODELED_ON_SOURCE,
+        old_spec_uri="fixture://r1.json",
+        new_spec_uri="fixture://r2.json",
+        old_spec_sha256="5",
+        new_spec_sha256="6",
+        consumer_repo_id="c_r",
+        expected_breaking=True,
+        expected_change_category=ChangeCategory.BREAKING,
+        expected_consumer_impact=ReferenceStatus.CONFIRMED_REFERENCE,
+        expected_abstain=False,
+    )
+    summary = compute_dataset_quality_summary([syn_static, syn_exec, real_static])
+    assert summary.synthetic_authored_static_records == 1
+    assert summary.synthetic_execution_oracle_records == 1
+    assert summary.real_source_derived_static_records == 1
+    assert summary.real_source_derived_execution_verified_records == 0
+    assert summary.by_spec_origin == {
+        "DIRECT_SOURCE_EXTRACT": 1,
+        "SYNTHETIC_AUTHORED": 2,
+    }
+    assert summary.by_consumer_origin == {
+        "AUTHORED_PATTERN_MODELED_ON_SOURCE": 1,
+        "SYNTHETIC_AUTHORED": 2,
+    }
+    assert len(summary.execution_evidence_artifacts) == 1
+    assert summary.execution_evidence_artifacts[0]["is_synthetic"] is True
+
+
+def test_h05_real_derived_fixtures_have_conservative_provenance_on_disk() -> None:
+    real_root = Path("tests/fixtures/real_derived_cases")
+    metas = sorted(real_root.glob("real_*/metadata.json"))
+    assert len(metas) == 12
+    for mp in metas:
+        m = json.loads(mp.read_text(encoding="utf-8"))
+        assert m["spec_origin_classification"] == "DIRECT_SOURCE_EXTRACT"
+        assert m["execution_evidence_scope"] == "none"
+        assert m["is_synthetic"] is False
+        if m["record_id"] == "real_11_github_grants_deprecated_py":
+            assert m["consumer_origin_classification"] == "UNVERIFIED_ORIGIN"
+            assert m["consumer_source_url"] == ""
+            assert m["consumer_commit_sha"] == ""
+            assert "rest-api-description" in m["consumer_origin_notes"]
+        else:
+            assert m["consumer_origin_classification"] == "AUTHORED_PATTERN_MODELED_ON_SOURCE"
+            assert m["consumer_source_url"] != ""
+            assert m["consumer_commit_sha"] != ""
 

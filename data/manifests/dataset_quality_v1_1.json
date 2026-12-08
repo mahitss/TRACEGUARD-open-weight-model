@@ -2,11 +2,18 @@
   "dataset_version": "v1.1",
   "total_records": 44,
   "synthetic_records": 28,
+  "synthetic_authored_static_records": 13,
+  "synthetic_execution_oracle_records": 15,
   "real_source_derived_records": 16,
+  "real_source_derived_static_records": 12,
+  "real_source_spec_only_records": 4,
+  "real_source_derived_execution_verified_records": 0,
   "spec_only_records": 6,
   "consumer_paired_records": 38,
   "human_reviewed_records": 40,
   "execution_verified_records": 15,
+  "execution_unverified_records": 29,
+  "inconclusive_oracle_records": 2,
   "abstain_uncertain_records": 6,
   "dev_train_records": 24,
   "dev_val_records": 8,
@@ -52,30 +59,168 @@
     "static_analysis_verified": 40,
     "synthetic_authored": 28
   },
+  "by_spec_origin": {
+    "DIRECT_SOURCE_EXTRACT": 16,
+    "SYNTHETIC_AUTHORED": 28
+  },
+  "by_consumer_origin": {
+    "AUTHORED_PATTERN_MODELED_ON_SOURCE": 11,
+    "NONE": 6,
+    "SYNTHETIC_AUTHORED": 26,
+    "UNVERIFIED_ORIGIN": 1
+  },
+  "execution_evidence_artifacts": [
+    {
+      "record_id": "ora_01_removed_endpoint_py",
+      "artifact": "data/oracles/ora_01_removed_endpoint_py.oracle.json",
+      "transcript_sha256": "5c7b45963c66ca36515b5343923dbfc5da3e56d010eea6ddf0f494060f89473a",
+      "oracle_status": "MIGRATED_PASS",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_02_optional_to_required_js",
+      "artifact": "data/oracles/ora_02_optional_to_required_js.oracle.json",
+      "transcript_sha256": "1459c800e4e609086e9f89172dcfea280568dff8209d4cd62386497c9e7e1a75",
+      "oracle_status": "MIGRATED_PASS",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_03_response_field_removed_py",
+      "artifact": "data/oracles/ora_03_response_field_removed_py.oracle.json",
+      "transcript_sha256": "61ecfec8fd39f268881f352b4a23753f5fe0608e39371f4e06c81d264d9dbd0d",
+      "oracle_status": "MIGRATED_PASS",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_04_type_narrowing_ts",
+      "artifact": "data/oracles/ora_04_type_narrowing_ts.oracle.json",
+      "transcript_sha256": "bba517ccc17aedd95463d2ee2497414a3eb18554edb44d4d6763309570c5e424",
+      "oracle_status": "MIGRATED_PASS",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_05_enum_narrowing_js",
+      "artifact": "data/oracles/ora_05_enum_narrowing_js.oracle.json",
+      "transcript_sha256": "863bc7c726d1b274307c0b0ab135234254a1b942738be743c31f4e24e7439964",
+      "oracle_status": "MIGRATED_PASS",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_06_auth_required_py",
+      "artifact": "data/oracles/ora_06_auth_required_py.oracle.json",
+      "transcript_sha256": "b3e7ad1f5771f29d9fbcd1838afe039402664ce7c88f452565bfbe8024d3315c",
+      "oracle_status": "MIGRATED_PASS",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_07_schema_ref_breaking_ts",
+      "artifact": "data/oracles/ora_07_schema_ref_breaking_ts.oracle.json",
+      "transcript_sha256": "9409daf2547215d857e4f56fc0b67aa175916516acf3c3d6d453fa763b9f5d5c",
+      "oracle_status": "MIGRATED_PASS",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_08_non_breaking_additive_js",
+      "artifact": "data/oracles/ora_08_non_breaking_additive_js.oracle.json",
+      "transcript_sha256": "dcf880a7e9a8b2b66acb45250afcbc07316abd3984b721d6cca8ed7730ea83c4",
+      "oracle_status": "PASS_COMPATIBLE",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_09_unused_endpoint_fp_py",
+      "artifact": "data/oracles/ora_09_unused_endpoint_fp_py.oracle.json",
+      "transcript_sha256": "54e411e66567eb708c3fefa80ece1a8c3302079be48af7cdbcc868148cc0ffaa",
+      "oracle_status": "PASS_COMPATIBLE",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_10_removed_required_param_uncertain_ts",
+      "artifact": "data/oracles/ora_10_removed_required_param_uncertain_ts.oracle.json",
+      "transcript_sha256": "6bbde78c2423edff179a273283b5b77e6d1130eb6e415dae6372a6b799276b82",
+      "oracle_status": "INCONCLUSIVE",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_11_non_breaking_additive_py",
+      "artifact": "data/oracles/ora_11_non_breaking_additive_py.oracle.json",
+      "transcript_sha256": "230e6177b34c938804eee88f7b9f898ccef786f782f402fb86723b1c23ed2e73",
+      "oracle_status": "PASS_COMPATIBLE",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_12_removed_endpoint_ts",
+      "artifact": "data/oracles/ora_12_removed_endpoint_ts.oracle.json",
+      "transcript_sha256": "77bd5d636af2c223485296238fd0eba47e45541f19e7534428e7bfb5a7779486",
+      "oracle_status": "MIGRATED_PASS",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_13_enum_narrowing_ts",
+      "artifact": "data/oracles/ora_13_enum_narrowing_ts.oracle.json",
+      "transcript_sha256": "8b6eaedda8bec9e1232780aa6ac2a34ec56c5144de901444c9d04036358b07b0",
+      "oracle_status": "MIGRATED_PASS",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_14_unused_endpoint_fp_js",
+      "artifact": "data/oracles/ora_14_unused_endpoint_fp_js.oracle.json",
+      "transcript_sha256": "933c1e7f5f51f51232cc124363a57086bdbc725426d9f00d974087689742b0f4",
+      "oracle_status": "PASS_COMPATIBLE",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    },
+    {
+      "record_id": "ora_15_removed_required_param_uncertain_js",
+      "artifact": "data/oracles/ora_15_removed_required_param_uncertain_js.oracle.json",
+      "transcript_sha256": "c285d45a29602b679950cb5878885e05ed2fc389f0438da3a13fe70facaf4bb0",
+      "oracle_status": "INCONCLUSIVE",
+      "execution_evidence_scope": "synthetic_controlled_mock",
+      "is_synthetic": true
+    }
+  ],
   "excluded_or_skipped_records": [
     {
       "record_id": "case_09_description_only",
-      "reason": "spec_only_unpaired_no_consumer_repo"
+      "reason": "local_spec_only_unpaired_no_consumer_repo",
+      "evaluated_in_structural_harness": "true"
     },
     {
       "record_id": "case_10_exact_noop",
-      "reason": "spec_only_unpaired_no_consumer_repo"
+      "reason": "local_spec_only_unpaired_no_consumer_repo",
+      "evaluated_in_structural_harness": "true"
     },
     {
       "record_id": "tb-oss-twilio_accounts_v1-2.10.0-to-2.12.0",
-      "reason": "spec_only_unpaired_no_consumer_repo"
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "evaluated_in_structural_harness": "false"
     },
     {
       "record_id": "tb-oss-twilio_events_v1-2.10.0-to-2.12.0",
-      "reason": "spec_only_unpaired_no_consumer_repo"
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "evaluated_in_structural_harness": "false"
     },
     {
       "record_id": "tb-oss-twilio_lookups_v2-2.10.0-to-2.12.0",
-      "reason": "spec_only_unpaired_no_consumer_repo"
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "evaluated_in_structural_harness": "false"
     },
     {
       "record_id": "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0",
-      "reason": "spec_only_unpaired_no_consumer_repo"
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "evaluated_in_structural_harness": "false"
     }
   ]
 }

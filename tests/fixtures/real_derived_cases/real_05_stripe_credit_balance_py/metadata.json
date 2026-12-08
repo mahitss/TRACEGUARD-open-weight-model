@@ -31,7 +31,7 @@
   "consumer_source_url": "https://github.com/stripe/stripe-python",
   "consumer_commit_sha": "659aa57bad2f",
   "consumer_license_spdx": "MIT",
-  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/v1/billing/credit_balance_summary'] and transitive #/components refs from stripe/openapi (v1800 [orig_sha256=2df8ec106d35fe6f] -> v2603 [orig_sha256=7cff4cc46d065410]); consumer code derived from stripe/stripe-python@659aa57bad2f (MIT) into supported direct REST client shape.",
+  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/v1/billing/credit_balance_summary'] and transitive #/components refs from stripe/openapi (v1800 [orig_sha256=2df8ec106d35fe6f] -> v2603 [orig_sha256=7cff4cc46d065410]); consumer snippet authored and modeled on verified endpoint and companion MIT SDK conventions (stripe/stripe-python@659aa57bad2f); not a verbatim extract.",
   "expected_breaking": true,
   "expected_change_category": "BREAKING",
   "expected_consumer_impact": "CONFIRMED_REFERENCE",
@@ -40,5 +40,9 @@
     "GET /v1/billing/credit_balance_summary",
     "src/credit_balance.py"
   ],
-  "notes": "Real Stripe OpenAPI (v1800->v2603): response customer schema expanded via anyOf + query parameter delta."
+  "notes": "Real Stripe OpenAPI (v1800->v2603): response customer schema expanded via anyOf + query parameter delta.",
+  "spec_origin_classification": "DIRECT_SOURCE_EXTRACT",
+  "execution_evidence_scope": "none",
+  "consumer_origin_classification": "AUTHORED_PATTERN_MODELED_ON_SOURCE",
+  "consumer_origin_notes": "Consumer snippet authored and modeled on verified upstream OpenAPI path and companion MIT SDK conventions (stripe/stripe-python@659aa57bad2f); not a verbatim source file extract."
 }
