@@ -1,0 +1,43 @@
+{
+  "dataset_version": "v1.1",
+  "record_id": "real_12_github_cred_auth_unused_ts",
+  "target_split": "test_quarantined",
+  "api_family_id": "github_org_creds_v1",
+  "provider_id": "github",
+  "license_spdx": "MIT",
+  "label_provenance": "real_source_static_verified",
+  "provenance_attributes": [
+    "real_source_derived",
+    "human_reviewed",
+    "static_analysis_verified",
+    "execution_unverified",
+    "license_verified"
+  ],
+  "is_synthetic": false,
+  "is_spec_only": false,
+  "consumer_language": "typescript",
+  "human_review_status": "REVIEWED",
+  "evolution_category_tag": "unused_endpoint_false_positive",
+  "uncertainty_reason": "",
+  "execution_oracle_status": "NOT_RUN",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "real-derived-real_12_github_cred_auth_unused_ts",
+  "source_url": "https://github.com/github/rest-api-description/blob/aa584423687d4c6d6d03fb5f75a6e34f7aba7b91/descriptions/api.github.com/api.github.com.json -> https://github.com/github/rest-api-description/blob/c8142ac6c70bf74a638137deeecdae4b7fc8eb61/descriptions/api.github.com/api.github.com.json",
+  "source_commit_sha": "aa584423687d->c8142ac6c70b",
+  "source_tag": "v1.1.4->v2.1.0",
+  "source_retrieved_at": "2026-12-07",
+  "consumer_source_url": "https://github.com/octokit/rest.js",
+  "consumer_commit_sha": "8537cf478f55",
+  "consumer_license_spdx": "MIT",
+  "normalization_notes": "Scoped self-contained OpenAPI extract retaining path(s) ['/orgs/{org}/credential-authorizations/{credential_id}', '/zen'] and transitive #/components refs from github/rest-api-description (v1.1.4 [orig_sha256=369b85bcffb3bd95] -> v2.1.0 [orig_sha256=b138e9cdcf4ac29a]); consumer code derived from octokit/rest.js@8537cf478f55 (MIT) into supported direct REST client shape.",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "NO_REFERENCE_FOUND",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "DELETE /orgs/{org}/credential-authorizations/{credential_id}"
+  ],
+  "notes": "Real GitHub REST API (v1.1.4->v2.1.0): DELETE credential-authorizations removed without deprecation while TS consumer only calls unchanged GET /zen."
+}

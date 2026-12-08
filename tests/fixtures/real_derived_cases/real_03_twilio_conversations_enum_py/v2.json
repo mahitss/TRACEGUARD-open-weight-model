@@ -1,0 +1,938 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Twilio - Conversations",
+    "description": "This is the public Twilio REST API.",
+    "termsOfService": "https://www.twilio.com/legal/tos",
+    "contact": {
+      "name": "Twilio Support",
+      "url": "https://support.twilio.com",
+      "email": "support@twilio.com"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version": "1.0.0",
+    "x-twilio": {
+      "apiStandards": "v0.1"
+    }
+  },
+  "paths": {
+    "/v1/Configuration/Addresses": {
+      "servers": [
+        {
+          "url": "https://conversations.twilio.com"
+        }
+      ],
+      "description": "Address Configuration resource manages the configurations related to a unique address within Conversations",
+      "x-twilio": {
+        "defaultOutputProperties": [
+          "sid",
+          "type",
+          "address",
+          "friendly_name"
+        ],
+        "mountName": "address_configurations",
+        "pathType": "list"
+      },
+      "get": {
+        "description": "Retrieve a list of address configurations for an account",
+        "summary": "Retrieve a list of address configurations for an account",
+        "tags": [
+          "ConversationsV1AddressConfiguration"
+        ],
+        "parameters": [
+          {
+            "name": "Type",
+            "in": "query",
+            "description": "Filter the address configurations by its type. This value can be one of: `whatsapp`, `sms`.",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "readByAddressType": {
+                "value": "sms"
+              }
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "How many resources to return in each list page. The default is 50, and the maximum is 50.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The page index. This value is simply for client state.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "PageToken",
+            "in": "query",
+            "description": "The page token. This is provided by the API.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "address_configurations": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/conversations.v1.configuration_address"
+                      }
+                    },
+                    "meta": {
+                      "properties": {
+                        "first_page_url": {
+                          "format": "uri",
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "next_page_url": {
+                          "format": "uri",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "previous_page_url": {
+                          "format": "uri",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "url": {
+                          "format": "uri",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "title": "ListConfigurationAddressResponse"
+                },
+                "examples": {
+                  "readAll": {
+                    "value": {
+                      "meta": {
+                        "page": 0,
+                        "page_size": 50,
+                        "first_page_url": "https://conversations.twilio.com/v1/Configuration/Addresses?PageSize=50&Page=0",
+                        "previous_page_url": null,
+                        "url": "https://conversations.twilio.com/v1/Configuration/Addresses?PageSize=50&Page=0",
+                        "next_page_url": null,
+                        "key": "address_configurations"
+                      },
+                      "address_configurations": [
+                        {
+                          "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                          "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                          "address": "+37256123457",
+                          "type": "sms",
+                          "friendly_name": "My Test Configuration",
+                          "address_country": "CA",
+                          "auto_creation": {
+                            "enabled": true,
+                            "type": "webhook",
+                            "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                            "webhook_url": "https://example.com",
+                            "webhook_method": "POST",
+                            "webhook_filters": [
+                              "onParticipantAdded",
+                              "onMessageAdded"
+                            ]
+                          },
+                          "date_created": "2016-03-24T21:05:50Z",
+                          "date_updated": "2016-03-24T21:05:50Z",
+                          "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        {
+                          "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                          "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+                          "address": "+37256123458",
+                          "type": "sms",
+                          "friendly_name": "Studio Test Configuration",
+                          "address_country": "US",
+                          "auto_creation": {
+                            "enabled": false,
+                            "type": "studio",
+                            "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                            "studio_flow_sid": "FWaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                            "studio_retry_count": 3
+                          },
+                          "date_created": "2016-03-24T21:05:50Z",
+                          "date_updated": "2016-03-24T21:05:50Z",
+                          "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"
+                        },
+                        {
+                          "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                          "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac",
+                          "address": "+37256123459",
+                          "type": "sms",
+                          "friendly_name": "Default Test Configuration",
+                          "address_country": "NG",
+                          "auto_creation": {
+                            "enabled": true,
+                            "type": "default"
+                          },
+                          "date_created": "2016-03-24T21:05:50Z",
+                          "date_updated": "2016-03-24T21:05:50Z",
+                          "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac"
+                        }
+                      ]
+                    }
+                  },
+                  "readBlank": {
+                    "value": {
+                      "meta": {
+                        "page": 0,
+                        "page_size": 50,
+                        "first_page_url": "https://conversations.twilio.com/v1/Configuration/Addresses?PageSize=50&Page=0",
+                        "url": "https://conversations.twilio.com/v1/Configuration/Addresses?PageSize=50&Page=0",
+                        "previous_page_url": null,
+                        "next_page_url": null,
+                        "key": "address_configurations"
+                      },
+                      "address_configurations": []
+                    }
+                  },
+                  "readByAddressType": {
+                    "value": {
+                      "meta": {
+                        "page": 0,
+                        "page_size": 50,
+                        "first_page_url": "https://conversations.twilio.com/v1/Configuration/Addresses?Type=sms&PageSize=50&Page=0",
+                        "previous_page_url": null,
+                        "url": "https://conversations.twilio.com/v1/Configuration/Addresses?Type=sms&PageSize=50&Page=0",
+                        "next_page_url": null,
+                        "key": "address_configurations"
+                      },
+                      "address_configurations": [
+                        {
+                          "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                          "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                          "address": "+37256123457",
+                          "type": "sms",
+                          "friendly_name": "My Test Configuration",
+                          "address_country": "CA",
+                          "auto_creation": {
+                            "enabled": true,
+                            "type": "webhook",
+                            "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                            "webhook_url": "https://example.com",
+                            "webhook_method": "POST",
+                            "webhook_filters": [
+                              "onParticipantAdded",
+                              "onMessageAdded"
+                            ]
+                          },
+                          "date_created": "2016-03-24T21:05:50Z",
+                          "date_updated": "2016-03-24T21:05:50Z",
+                          "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        {
+                          "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                          "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+                          "address": "+37256123458",
+                          "type": "sms",
+                          "friendly_name": "Studio Test Configuration",
+                          "address_country": "US",
+                          "auto_creation": {
+                            "enabled": false,
+                            "type": "studio",
+                            "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                            "studio_flow_sid": "FWaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                            "studio_retry_count": 3
+                          },
+                          "date_created": "2016-03-24T21:05:50Z",
+                          "date_updated": "2016-03-24T21:05:50Z",
+                          "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"
+                        },
+                        {
+                          "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                          "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac",
+                          "address": "+37256123459",
+                          "type": "sms",
+                          "friendly_name": "Default Test Configuration",
+                          "address_country": "NG",
+                          "auto_creation": {
+                            "enabled": true,
+                            "type": "default"
+                          },
+                          "date_created": "2016-03-24T21:05:50Z",
+                          "date_updated": "2016-03-24T21:05:50Z",
+                          "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "POST, OPTIONS"
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Content-Type, Authorization"
+              },
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "type": "string",
+                  "example": "X-Custom-Header1, X-Custom-Header2"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "operationId": "ListConfigurationAddress"
+      },
+      "post": {
+        "description": "Create a new address configuration",
+        "summary": "Create a new address configuration",
+        "tags": [
+          "ConversationsV1AddressConfiguration"
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/conversations.v1.configuration_address"
+                },
+                "examples": {
+                  "create": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "address": "+37256123457",
+                      "type": "sms",
+                      "friendly_name": "My Test Configuration",
+                      "address_country": "CA",
+                      "auto_creation": {
+                        "enabled": true,
+                        "type": "webhook",
+                        "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "webhook_url": "https://example.com",
+                        "webhook_method": "POST",
+                        "webhook_filters": [
+                          "onParticipantAdded",
+                          "onMessageAdded"
+                        ]
+                      },
+                      "date_created": "2016-03-24T21:05:50Z",
+                      "date_updated": "2016-03-24T21:05:50Z",
+                      "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                  },
+                  "createAmb": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                      "type": "apple",
+                      "friendly_name": "My AMB Test Configuration",
+                      "address_country": "CA",
+                      "auto_creation": {
+                        "enabled": true,
+                        "type": "webhook",
+                        "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "webhook_url": "https://example.com",
+                        "webhook_method": "POST",
+                        "webhook_filters": [
+                          "onParticipantAdded",
+                          "onMessageAdded"
+                        ]
+                      },
+                      "date_created": "2016-03-24T21:05:50Z",
+                      "date_updated": "2016-03-24T21:05:50Z",
+                      "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                  },
+                  "createEmail": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "address": "example@example.com",
+                      "type": "email",
+                      "friendly_name": "My Email Configuration",
+                      "auto_creation": {
+                        "enabled": true,
+                        "type": "default"
+                      },
+                      "address_country": null,
+                      "date_created": "2016-03-24T21:05:50Z",
+                      "date_updated": "2016-03-24T21:05:50Z",
+                      "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                  },
+                  "createWhatsapp": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                      "type": "whatsapp",
+                      "friendly_name": "My AMB Test Configuration",
+                      "address_country": "CA",
+                      "auto_creation": {
+                        "enabled": true,
+                        "type": "webhook",
+                        "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "webhook_url": "https://example.com",
+                        "webhook_method": "POST",
+                        "webhook_filters": [
+                          "onParticipantAdded",
+                          "onMessageAdded"
+                        ]
+                      },
+                      "date_created": "2016-03-24T21:05:50Z",
+                      "date_updated": "2016-03-24T21:05:50Z",
+                      "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                  },
+                  "createMessenger": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                      "type": "messenger",
+                      "friendly_name": "My AMB Test Configuration",
+                      "address_country": "CA",
+                      "auto_creation": {
+                        "enabled": true,
+                        "type": "webhook",
+                        "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "webhook_url": "https://example.com",
+                        "webhook_method": "POST",
+                        "webhook_filters": [
+                          "onParticipantAdded",
+                          "onMessageAdded"
+                        ]
+                      },
+                      "date_created": "2016-03-24T21:05:50Z",
+                      "date_updated": "2016-03-24T21:05:50Z",
+                      "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                  },
+                  "createGmb": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                      "type": "gbm",
+                      "friendly_name": "My AMB Test Configuration",
+                      "address_country": "CA",
+                      "auto_creation": {
+                        "enabled": true,
+                        "type": "webhook",
+                        "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "webhook_url": "https://example.com",
+                        "webhook_method": "POST",
+                        "webhook_filters": [
+                          "onParticipantAdded",
+                          "onMessageAdded"
+                        ]
+                      },
+                      "date_created": "2016-03-24T21:05:50Z",
+                      "date_updated": "2016-03-24T21:05:50Z",
+                      "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                  },
+                  "createRcs": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                      "type": "rcs",
+                      "friendly_name": "My AMB Test Configuration",
+                      "address_country": "CA",
+                      "auto_creation": {
+                        "enabled": true,
+                        "type": "webhook",
+                        "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "webhook_url": "https://example.com",
+                        "webhook_method": "POST",
+                        "webhook_filters": [
+                          "onParticipantAdded",
+                          "onMessageAdded"
+                        ]
+                      },
+                      "date_created": "2016-03-24T21:05:50Z",
+                      "date_updated": "2016-03-24T21:05:50Z",
+                      "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                  },
+                  "createChat": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                      "type": "chat",
+                      "friendly_name": "My AMB Test Configuration",
+                      "address_country": "CA",
+                      "auto_creation": {
+                        "enabled": true,
+                        "type": "webhook",
+                        "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "webhook_url": "https://example.com",
+                        "webhook_method": "POST",
+                        "webhook_filters": [
+                          "onParticipantAdded",
+                          "onMessageAdded"
+                        ]
+                      },
+                      "date_created": "2016-03-24T21:05:50Z",
+                      "date_updated": "2016-03-24T21:05:50Z",
+                      "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                  },
+                  "createWhatsappCaseInsensitive": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "sid": "IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                      "type": "whAtsAPP",
+                      "friendly_name": "My AMB Test Configuration",
+                      "address_country": "CA",
+                      "auto_creation": {
+                        "enabled": true,
+                        "type": "webhook",
+                        "conversation_service_sid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "webhook_url": "https://example.com",
+                        "webhook_method": "POST",
+                        "webhook_filters": [
+                          "onParticipantAdded",
+                          "onMessageAdded"
+                        ]
+                      },
+                      "date_created": "2016-03-24T21:05:50Z",
+                      "date_updated": "2016-03-24T21:05:50Z",
+                      "url": "https://conversations.twilio.com/v1/Configuration/Addresses/IGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "POST, OPTIONS"
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Content-Type, Authorization"
+              },
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "type": "string",
+                  "example": "X-Custom-Header1, X-Custom-Header2"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "operationId": "CreateConfigurationAddress",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "title": "CreateConfigurationAddressRequest",
+                "properties": {
+                  "Type": {
+                    "$ref": "#/components/schemas/configuration_address_enum_type"
+                  },
+                  "Address": {
+                    "type": "string",
+                    "description": "The unique address to be configured. The address can be a whatsapp address or phone number"
+                  },
+                  "FriendlyName": {
+                    "type": "string",
+                    "description": "The human-readable name of this configuration, limited to 256 characters. Optional."
+                  },
+                  "AutoCreation.Enabled": {
+                    "type": "boolean",
+                    "description": "Enable/Disable auto-creating conversations for messages to this address"
+                  },
+                  "AutoCreation.Type": {
+                    "$ref": "#/components/schemas/configuration_address_enum_auto_creation_type"
+                  },
+                  "AutoCreation.ConversationServiceSid": {
+                    "type": "string",
+                    "minLength": 34,
+                    "maxLength": 34,
+                    "pattern": "^IS[0-9a-fA-F]{32}$",
+                    "description": "Conversation Service for the auto-created conversation. If not set, the conversation is created in the default service."
+                  },
+                  "AutoCreation.WebhookUrl": {
+                    "type": "string",
+                    "description": "For type `webhook`, the url for the webhook request."
+                  },
+                  "AutoCreation.WebhookMethod": {
+                    "$ref": "#/components/schemas/configuration_address_enum_method"
+                  },
+                  "AutoCreation.WebhookFilters": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The list of events, firing webhook event for this Conversation. Values can be any of the following: `onMessageAdded`, `onMessageUpdated`, `onMessageRemoved`, `onConversationUpdated`, `onConversationStateUpdated`, `onConversationRemoved`, `onParticipantAdded`, `onParticipantUpdated`, `onParticipantRemoved`, `onDeliveryUpdated`"
+                  },
+                  "AutoCreation.StudioFlowSid": {
+                    "type": "string",
+                    "minLength": 34,
+                    "maxLength": 34,
+                    "pattern": "^FW[0-9a-fA-F]{32}$",
+                    "description": "For type `studio`, the studio flow SID where the webhook should be sent to."
+                  },
+                  "AutoCreation.StudioRetryCount": {
+                    "type": "integer",
+                    "description": "For type `studio`, number of times to retry the webhook request"
+                  },
+                  "AddressCountry": {
+                    "type": "string",
+                    "description": "An ISO 3166-1 alpha-2n country code which the address belongs to. This is currently only applicable to short code addresses."
+                  }
+                },
+                "required": [
+                  "Type",
+                  "Address"
+                ]
+              },
+              "examples": {
+                "create": {
+                  "value": {
+                    "Address": "+37256123457",
+                    "Type": "sms",
+                    "FriendlyName": "My Test Configuration",
+                    "AutoCreation.Enabled": true,
+                    "AutoCreation.Type": "webhook",
+                    "AutoCreation.ConversationServiceSid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "AutoCreation.WebhookUrl": "https://example.com",
+                    "AutoCreation.WebhookMethod": "post",
+                    "AutoCreation.WebhookFilters": [
+                      "onParticipantAdded",
+                      "onMessageAdded"
+                    ],
+                    "AddressCountry": "CA"
+                  }
+                },
+                "createAmb": {
+                  "value": {
+                    "Address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                    "Type": "apple",
+                    "FriendlyName": "My AMB Test Configuration",
+                    "AutoCreation.Enabled": true,
+                    "AutoCreation.Type": "webhook",
+                    "AutoCreation.ConversationServiceSid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "AutoCreation.WebhookUrl": "https://example.com",
+                    "AutoCreation.WebhookMethod": "post",
+                    "AutoCreation.WebhookFilters": [
+                      "onParticipantAdded",
+                      "onMessageAdded"
+                    ],
+                    "AddressCountry": "CA"
+                  }
+                },
+                "createEmail": {
+                  "value": {
+                    "Address": "example@example.com",
+                    "Type": "email",
+                    "FriendlyName": "My Email Configuration",
+                    "AutoCreation.Enabled": true,
+                    "AutoCreation.Type": "default"
+                  }
+                },
+                "createWhatsapp": {
+                  "value": {
+                    "Address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                    "Type": "whatsapp",
+                    "FriendlyName": "My AMB Test Configuration",
+                    "AutoCreation.Enabled": true,
+                    "AutoCreation.Type": "webhook",
+                    "AutoCreation.ConversationServiceSid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "AutoCreation.WebhookUrl": "https://example.com",
+                    "AutoCreation.WebhookMethod": "post",
+                    "AutoCreation.WebhookFilters": [
+                      "onParticipantAdded",
+                      "onMessageAdded"
+                    ],
+                    "AddressCountry": "CA"
+                  }
+                },
+                "createMessenger": {
+                  "value": {
+                    "Address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                    "Type": "messenger",
+                    "FriendlyName": "My AMB Test Configuration",
+                    "AutoCreation.Enabled": true,
+                    "AutoCreation.Type": "webhook",
+                    "AutoCreation.ConversationServiceSid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "AutoCreation.WebhookUrl": "https://example.com",
+                    "AutoCreation.WebhookMethod": "post",
+                    "AutoCreation.WebhookFilters": [
+                      "onParticipantAdded",
+                      "onMessageAdded"
+                    ],
+                    "AddressCountry": "CA"
+                  }
+                },
+                "createGmb": {
+                  "value": {
+                    "Address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                    "Type": "gbm",
+                    "FriendlyName": "My AMB Test Configuration",
+                    "AutoCreation.Enabled": true,
+                    "AutoCreation.Type": "webhook",
+                    "AutoCreation.ConversationServiceSid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "AutoCreation.WebhookUrl": "https://example.com",
+                    "AutoCreation.WebhookMethod": "post",
+                    "AutoCreation.WebhookFilters": [
+                      "onParticipantAdded",
+                      "onMessageAdded"
+                    ],
+                    "AddressCountry": "CA"
+                  }
+                },
+                "createRcs": {
+                  "value": {
+                    "Address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                    "Type": "rcs",
+                    "FriendlyName": "My AMB Test Configuration",
+                    "AutoCreation.Enabled": true,
+                    "AutoCreation.Type": "webhook",
+                    "AutoCreation.ConversationServiceSid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "AutoCreation.WebhookUrl": "https://example.com",
+                    "AutoCreation.WebhookMethod": "post",
+                    "AutoCreation.WebhookFilters": [
+                      "onParticipantAdded",
+                      "onMessageAdded"
+                    ],
+                    "AddressCountry": "CA"
+                  }
+                },
+                "createChat": {
+                  "value": {
+                    "Address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                    "Type": "chat",
+                    "FriendlyName": "My AMB Test Configuration",
+                    "AutoCreation.Enabled": true,
+                    "AutoCreation.Type": "webhook",
+                    "AutoCreation.ConversationServiceSid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "AutoCreation.WebhookUrl": "https://example.com",
+                    "AutoCreation.WebhookMethod": "post",
+                    "AutoCreation.WebhookFilters": [
+                      "onParticipantAdded",
+                      "onMessageAdded"
+                    ],
+                    "AddressCountry": "CA"
+                  }
+                },
+                "createWhatsappCaseInsensitive": {
+                  "value": {
+                    "Address": "urn:mbid:AQAAYyUbut6E4B3T9FLv5EbG",
+                    "Type": "whAtsAPP",
+                    "FriendlyName": "My AMB Test Configuration",
+                    "AutoCreation.Enabled": true,
+                    "AutoCreation.Type": "webhook",
+                    "AutoCreation.ConversationServiceSid": "ISaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "AutoCreation.WebhookUrl": "https://example.com",
+                    "AutoCreation.WebhookMethod": "post",
+                    "AutoCreation.WebhookFilters": [
+                      "onParticipantAdded",
+                      "onMessageAdded"
+                    ],
+                    "AddressCountry": "CA"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "conversations.v1.configuration_address": {
+        "type": "object",
+        "properties": {
+          "sid": {
+            "type": "string",
+            "minLength": 34,
+            "maxLength": 34,
+            "pattern": "^IG[0-9a-fA-F]{32}$",
+            "nullable": true,
+            "description": "A 34 character string that uniquely identifies this resource."
+          },
+          "account_sid": {
+            "type": "string",
+            "minLength": 34,
+            "maxLength": 34,
+            "pattern": "^AC[0-9a-fA-F]{32}$",
+            "nullable": true,
+            "description": "The unique ID of the [Account](https://www.twilio.com/docs/iam/api/account) the address belongs to"
+          },
+          "type": {
+            "type": "string",
+            "nullable": true,
+            "description": "Type of Address, value can be `whatsapp` or `sms`."
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "description": "The unique address to be configured. The address can be a whatsapp address or phone number",
+            "x-twilio": {
+              "pii": {
+                "handling": "standard",
+                "deleteSla": 30
+              }
+            }
+          },
+          "friendly_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The human-readable name of this configuration, limited to 256 characters. Optional."
+          },
+          "auto_creation": {
+            "nullable": true,
+            "description": "Auto Creation configuration for the address."
+          },
+          "date_created": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date that this resource was created."
+          },
+          "date_updated": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date that this resource was last updated."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "An absolute API resource URL for this address configuration."
+          },
+          "address_country": {
+            "type": "string",
+            "nullable": true,
+            "description": "An ISO 3166-1 alpha-2n country code which the address belongs to. This is currently only applicable to short code addresses."
+          }
+        }
+      },
+      "configuration_address_enum_type": {
+        "type": "string",
+        "enum": [
+          "sms",
+          "whatsapp",
+          "messenger",
+          "gbm",
+          "email",
+          "rcs",
+          "apple",
+          "chat"
+        ],
+        "description": "Type of Address, value can be `whatsapp` or `sms`."
+      },
+      "configuration_address_enum_auto_creation_type": {
+        "type": "string",
+        "enum": [
+          "webhook",
+          "studio",
+          "default"
+        ]
+      },
+      "configuration_address_enum_method": {
+        "type": "string",
+        "enum": [
+          "get",
+          "post"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "accountSid_authToken": []
+    }
+  ]
+}

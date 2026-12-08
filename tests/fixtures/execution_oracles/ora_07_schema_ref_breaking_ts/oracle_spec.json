@@ -1,0 +1,26 @@
+{
+  "oracle_id": "ora-07",
+  "record_id": "ora_07_schema_ref_breaking_ts",
+  "language": "typescript",
+  "consumer_entrypoint": "consumer/src/account.ts",
+  "migrated_entrypoint": "migrated/src/account.ts",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/accounts/me",
+      "response_body": {
+        "owner_email": "ops@example.com"
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/accounts/me",
+      "response_body": {
+        "contact_email": "ops@example.com"
+      }
+    }
+  ]
+}

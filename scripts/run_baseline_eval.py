@@ -1,4 +1,4 @@
-"""Reproducible baseline evaluation script for TraceBench v1."""
+"""Reproducible baseline evaluation script for TraceBench v1.1 (preserving v1.0 baseline)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def _load_jsonl(path: Path) -> list[TraceBenchRecord]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run reproducible TraceBench baseline evaluation.")
+    parser = argparse.ArgumentParser(description="Run reproducible TraceBench v1.1 evaluation.")
     parser.add_argument(
         "--split",
         choices=["all", "dev", "test"],
@@ -30,8 +30,10 @@ def main() -> None:
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path("data/manifests/baseline_eval_report.json"),
-        help="Output JSON report path.",
+        default=Path("data/manifests/baseline_eval_report_v1_1.json"),
+        help=(
+            "Output JSON report path (defaults to v1.1 report so M002 v1.0 baseline stays intact)."
+        ),
     )
     args = parser.parse_args()
 
@@ -47,7 +49,7 @@ def main() -> None:
 
     report = evaluate_deterministic_pipeline(records, split_name=args.split)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    args.out.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
     print(report.model_dump_json(indent=2))
 
 

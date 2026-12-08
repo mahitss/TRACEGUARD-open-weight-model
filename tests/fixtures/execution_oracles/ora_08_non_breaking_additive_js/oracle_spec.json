@@ -1,0 +1,30 @@
+{
+  "oracle_id": "ora-08",
+  "record_id": "ora_08_non_breaking_additive_js",
+  "language": "javascript",
+  "consumer_entrypoint": "consumer/products.js",
+  "expected_change_category": "NON_BREAKING",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/products",
+      "response_body": {
+        "items": [
+          "sku_1"
+        ]
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/products",
+      "response_body": {
+        "items": [
+          "sku_1"
+        ],
+        "tier": "pro"
+      }
+    }
+  ]
+}

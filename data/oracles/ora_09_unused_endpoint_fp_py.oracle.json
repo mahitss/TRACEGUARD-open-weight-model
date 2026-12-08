@@ -1,0 +1,40 @@
+{
+  "schema_version": "oracle_transcript_v1",
+  "oracle_id": "ora-09",
+  "record_id": "ora_09_unused_endpoint_fp_py",
+  "language": "python",
+  "runtime_version": "python 3.14.4",
+  "isolation_mode": "temp_workspace_scrubbed_env_loopback_socket_guard",
+  "isolation_limitations": [
+    "Process-level isolation only; not an OS container, VM, or seccomp kernel sandbox.",
+    "Relies on strict fixture allowlist, scrubbed env, ephemeral 127.0.0.1 loopback server, and in-process socket/fetch host guard.",
+    "Untrusted user-uploaded consumer repositories remain statically analyzed only and are NEVER executed."
+  ],
+  "executed_at": "2026-12-08T06:15:09.597776+00:00",
+  "fixture_consumer_sha256": "f0e1406e8c30318f981b7f799697d2ef37764ea504eda024694359f4d5c2a6eb",
+  "stage_old_contract_old_consumer": {
+    "stage_name": "old_contract_old_consumer",
+    "outcome": "PASS",
+    "exit_code": 0,
+    "http_status": 200,
+    "error_class": "",
+    "stdout_excerpt": "",
+    "stderr_excerpt": "",
+    "duration_ms": 818
+  },
+  "stage_new_contract_unchanged_consumer": {
+    "stage_name": "new_contract_unchanged_consumer",
+    "outcome": "PASS",
+    "exit_code": 0,
+    "http_status": 200,
+    "error_class": "",
+    "stdout_excerpt": "",
+    "stderr_excerpt": "",
+    "duration_ms": 868
+  },
+  "stage_new_contract_migrated_consumer": null,
+  "overall_status": "PASS_COMPATIBLE",
+  "expected_change_category": "BREAKING",
+  "notes": "",
+  "transcript_sha256": "f2597b4ca9140af17c5eb00ef8cbdc980360bf2a349d9e0dddcf8eccb269d364"
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": "oracle_transcript_v1",
+  "oracle_id": "ora-15",
+  "record_id": "ora_15_removed_required_param_uncertain_js",
+  "language": "javascript",
+  "runtime_version": "node v24.11",
+  "isolation_mode": "temp_workspace_scrubbed_env_loopback_socket_guard",
+  "isolation_limitations": [
+    "Process-level isolation only; not an OS container, VM, or seccomp kernel sandbox.",
+    "Relies on strict fixture allowlist, scrubbed env, ephemeral 127.0.0.1 loopback server, and in-process socket/fetch host guard.",
+    "Untrusted user-uploaded consumer repositories remain statically analyzed only and are NEVER executed."
+  ],
+  "executed_at": "2026-12-08T06:15:21.412863+00:00",
+  "fixture_consumer_sha256": "67961a414084bf302c4cf303d94f3eeb0f5acfd4cc133f8020338fb3520bb0cb",
+  "stage_old_contract_old_consumer": {
+    "stage_name": "old_contract_old_consumer",
+    "outcome": "PASS",
+    "exit_code": 0,
+    "http_status": 200,
+    "error_class": "",
+    "stdout_excerpt": "",
+    "stderr_excerpt": "",
+    "duration_ms": 375
+  },
+  "stage_new_contract_unchanged_consumer": {
+    "stage_name": "new_contract_unchanged_consumer",
+    "outcome": "INCONCLUSIVE",
+    "exit_code": 0,
+    "http_status": null,
+    "error_class": "UNRESOLVED_SERVER_BEHAVIOR",
+    "stdout_excerpt": "",
+    "stderr_excerpt": "Server handling of removed required query parameter region_hint is unverified from OpenAPI alone.",
+    "duration_ms": 0
+  },
+  "stage_new_contract_migrated_consumer": null,
+  "overall_status": "INCONCLUSIVE",
+  "expected_change_category": "UNCERTAIN",
+  "notes": "",
+  "transcript_sha256": "a0be3de601ff5ffbb25e5977433ebcca39529e93c7e6c39e0fd016e8d45e0a1d"
+}

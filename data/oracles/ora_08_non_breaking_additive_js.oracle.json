@@ -1,0 +1,40 @@
+{
+  "schema_version": "oracle_transcript_v1",
+  "oracle_id": "ora-08",
+  "record_id": "ora_08_non_breaking_additive_js",
+  "language": "javascript",
+  "runtime_version": "node v24.11",
+  "isolation_mode": "temp_workspace_scrubbed_env_loopback_socket_guard",
+  "isolation_limitations": [
+    "Process-level isolation only; not an OS container, VM, or seccomp kernel sandbox.",
+    "Relies on strict fixture allowlist, scrubbed env, ephemeral 127.0.0.1 loopback server, and in-process socket/fetch host guard.",
+    "Untrusted user-uploaded consumer repositories remain statically analyzed only and are NEVER executed."
+  ],
+  "executed_at": "2026-12-08T06:15:06.914234+00:00",
+  "fixture_consumer_sha256": "64e896050bd8ed9ce08e24571aa813fe921f3e5ad18b11ba15d76acd866258eb",
+  "stage_old_contract_old_consumer": {
+    "stage_name": "old_contract_old_consumer",
+    "outcome": "PASS",
+    "exit_code": 0,
+    "http_status": 200,
+    "error_class": "",
+    "stdout_excerpt": "",
+    "stderr_excerpt": "",
+    "duration_ms": 190
+  },
+  "stage_new_contract_unchanged_consumer": {
+    "stage_name": "new_contract_unchanged_consumer",
+    "outcome": "PASS",
+    "exit_code": 0,
+    "http_status": 200,
+    "error_class": "",
+    "stdout_excerpt": "",
+    "stderr_excerpt": "",
+    "duration_ms": 201
+  },
+  "stage_new_contract_migrated_consumer": null,
+  "overall_status": "PASS_COMPATIBLE",
+  "expected_change_category": "NON_BREAKING",
+  "notes": "",
+  "transcript_sha256": "955116f6096328bf22583b402d5b8debbc105a72459c14756114ec82fbcb5c97"
+}

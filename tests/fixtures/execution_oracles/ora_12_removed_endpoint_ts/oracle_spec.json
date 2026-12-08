@@ -1,0 +1,26 @@
+{
+  "oracle_id": "ora-12",
+  "record_id": "ora_12_removed_endpoint_ts",
+  "language": "typescript",
+  "consumer_entrypoint": "consumer/src/tokens.ts",
+  "migrated_entrypoint": "migrated/src/tokens.ts",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "POST",
+      "path": "/v1/tokens/exchange",
+      "response_body": {
+        "access_token": "tok"
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "POST",
+      "path": "/v1/tokens/issue",
+      "response_body": {
+        "access_token": "tok"
+      }
+    }
+  ]
+}

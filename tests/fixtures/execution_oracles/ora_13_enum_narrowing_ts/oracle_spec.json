@@ -1,0 +1,45 @@
+{
+  "oracle_id": "ora-13",
+  "record_id": "ora_13_enum_narrowing_ts",
+  "language": "typescript",
+  "consumer_entrypoint": "consumer/src/alerts.ts",
+  "migrated_entrypoint": "migrated/src/alerts.ts",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "POST",
+      "path": "/v1/alerts",
+      "required_body_fields": [
+        "channel"
+      ],
+      "body_enums": {
+        "channel": [
+          "email",
+          "sms",
+          "webhook"
+        ]
+      },
+      "response_body": {
+        "alert_id": "al_1"
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "POST",
+      "path": "/v1/alerts",
+      "required_body_fields": [
+        "channel"
+      ],
+      "body_enums": {
+        "channel": [
+          "email",
+          "webhook"
+        ]
+      },
+      "response_body": {
+        "alert_id": "al_1"
+      }
+    }
+  ]
+}

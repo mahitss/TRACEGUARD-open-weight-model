@@ -1,0 +1,45 @@
+{
+  "oracle_id": "ora-05",
+  "record_id": "ora_05_enum_narrowing_js",
+  "language": "javascript",
+  "consumer_entrypoint": "consumer/exports.js",
+  "migrated_entrypoint": "migrated/exports.js",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "POST",
+      "path": "/v1/exports",
+      "required_body_fields": [
+        "format"
+      ],
+      "body_enums": {
+        "format": [
+          "csv",
+          "jsonl",
+          "parquet"
+        ]
+      },
+      "response_body": {
+        "job_id": "exp_1"
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "POST",
+      "path": "/v1/exports",
+      "required_body_fields": [
+        "format"
+      ],
+      "body_enums": {
+        "format": [
+          "csv",
+          "jsonl"
+        ]
+      },
+      "response_body": {
+        "job_id": "exp_1"
+      }
+    }
+  ]
+}

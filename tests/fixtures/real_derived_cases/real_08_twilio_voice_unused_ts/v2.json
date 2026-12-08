@@ -1,0 +1,386 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Twilio - Voice",
+    "description": "This is the public Twilio REST API.",
+    "termsOfService": "https://www.twilio.com/legal/tos",
+    "contact": {
+      "name": "Twilio Support",
+      "url": "https://support.twilio.com",
+      "email": "support@twilio.com"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version": "1.0.0",
+    "x-twilio": {
+      "apiStandards": "v0.1"
+    }
+  },
+  "paths": {
+    "/v1/DialingPermissions/Countries": {
+      "servers": [
+        {
+          "url": "https://voice.twilio.com"
+        }
+      ],
+      "description": "",
+      "x-twilio": {
+        "defaultOutputProperties": [
+          "iso_code",
+          "name",
+          "continent"
+        ],
+        "dependentProperties": {
+          "highrisk_special_prefixes": {
+            "mapping": {
+              "iso_code": "iso_code"
+            },
+            "resource_url": "/v1/DialingPermissions/Countries/{iso_code}/HighRiskSpecialPrefixes"
+          }
+        },
+        "parent": "/DialingPermissions",
+        "pathType": "list"
+      },
+      "get": {
+        "description": "Retrieve all voice dialing country permissions for this account",
+        "summary": "Retrieve all voice dialing country permissions for this account",
+        "tags": [
+          "VoiceV1Country"
+        ],
+        "parameters": [
+          {
+            "name": "IsoCode",
+            "in": "query",
+            "description": "Filter to retrieve the country permissions by specifying the [ISO country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)",
+            "schema": {
+              "type": "string",
+              "format": "iso-country-code"
+            },
+            "examples": {
+              "readUs": {
+                "value": "US"
+              }
+            }
+          },
+          {
+            "name": "Continent",
+            "in": "query",
+            "description": "Filter to retrieve the country permissions by specifying the continent",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "CountryCode",
+            "in": "query",
+            "description": "Filter the results by specified [country codes](https://www.itu.int/itudoc/itu-t/ob-lists/icc/e164_763.html)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "LowRiskNumbersEnabled",
+            "in": "query",
+            "description": "Filter to retrieve the country permissions with dialing to low-risk numbers enabled. Can be: `true` or `false`.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "HighRiskSpecialNumbersEnabled",
+            "in": "query",
+            "description": "Filter to retrieve the country permissions with dialing to high-risk special service numbers enabled. Can be: `true` or `false`",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "HighRiskTollfraudNumbersEnabled",
+            "in": "query",
+            "description": "Filter to retrieve the country permissions with dialing to high-risk [toll fraud](https://www.twilio.com/blog/how-to-protect-your-account-from-toll-fraud-with-voice-dialing-geo-permissions-html) numbers enabled. Can be: `true` or `false`.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The page index. This value is simply for client state.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "PageToken",
+            "in": "query",
+            "description": "The page token. This is provided by the API.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/voice.v1.dialing_permissions.dialing_permissions_country"
+                      }
+                    },
+                    "meta": {
+                      "properties": {
+                        "first_page_url": {
+                          "format": "uri",
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "next_page_url": {
+                          "format": "uri",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "previous_page_url": {
+                          "format": "uri",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "url": {
+                          "format": "uri",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "title": "ListDialingPermissionsCountryResponse"
+                },
+                "examples": {
+                  "readUs": {
+                    "value": {
+                      "content": [
+                        {
+                          "iso_code": "US",
+                          "name": "United States/Canada",
+                          "country_codes": [
+                            "+1"
+                          ],
+                          "continent": "NORTH_AMERICA",
+                          "low_risk_numbers_enabled": false,
+                          "high_risk_special_numbers_enabled": false,
+                          "high_risk_tollfraud_numbers_enabled": false,
+                          "url": "https://voice.twilio.com/v1/DialingPermissions/Countries/US",
+                          "links": {
+                            "highrisk_special_prefixes": "https://voice.twilio.com/v1/DialingPermissions/Countries/US/HighRiskSpecialPrefixes"
+                          }
+                        }
+                      ],
+                      "meta": {
+                        "first_page_url": "https://voice.twilio.com/v1/DialingPermissions/Countries?IsoCode=US&PageSize=50&Page=0",
+                        "key": "content",
+                        "next_page_url": null,
+                        "page": 0,
+                        "page_size": 50,
+                        "previous_page_url": null,
+                        "url": "https://voice.twilio.com/v1/DialingPermissions/Countries?IsoCode=US&PageSize=50&Page=0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "POST, OPTIONS"
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Content-Type, Authorization"
+              },
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "type": "string",
+                  "example": "X-Custom-Header1, X-Custom-Header2"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "operationId": "ListDialingPermissionsCountry"
+      }
+    },
+    "/v1/Archives/{Date}/Calls/{Sid}": {
+      "servers": [
+        {
+          "url": "https://voice.twilio.com"
+        }
+      ],
+      "description": "",
+      "x-twilio": {
+        "defaultOutputProperties": [],
+        "mountName": "archived_calls",
+        "pathType": "instance"
+      },
+      "delete": {
+        "description": "Delete an archived call record from Bulk Export. Note: this does not also delete the record from the Voice API.",
+        "summary": "Delete an archived call record from Bulk Export. Note: this does not also delete the record from the Voice API.",
+        "tags": [
+          "VoiceV1ArchivedCall"
+        ],
+        "parameters": [
+          {
+            "name": "Date",
+            "in": "path",
+            "description": "The date of the Call in UTC.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true
+          },
+          {
+            "name": "Sid",
+            "in": "path",
+            "description": "The Twilio-provided Call SID that uniquely identifies the Call resource to delete",
+            "schema": {
+              "type": "string",
+              "minLength": 34,
+              "maxLength": 34,
+              "pattern": "^CA[0-9a-fA-F]{32}$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The resource was deleted successfully."
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "operationId": "DeleteArchivedCall"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "voice.v1.dialing_permissions.dialing_permissions_country": {
+        "type": "object",
+        "properties": {
+          "iso_code": {
+            "type": "string",
+            "format": "iso-country-code",
+            "nullable": true,
+            "description": "The [ISO country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name of the country."
+          },
+          "continent": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name of the continent in which the country is located."
+          },
+          "country_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "description": "The E.164 assigned [country codes(s)](https://www.itu.int/itudoc/itu-t/ob-lists/icc/e164_763.html)"
+          },
+          "low_risk_numbers_enabled": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether dialing to low-risk numbers is enabled."
+          },
+          "high_risk_special_numbers_enabled": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether dialing to high-risk special services numbers is enabled. These prefixes include number ranges allocated by the country and include premium numbers, special services, shared cost, and others"
+          },
+          "high_risk_tollfraud_numbers_enabled": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether dialing to high-risk [toll fraud](https://www.twilio.com/blog/how-to-protect-your-account-from-toll-fraud-with-voice-dialing-geo-permissions-html) numbers is enabled. These prefixes include narrow number ranges that have a high-risk of international revenue sharing fraud (IRSF) attacks, also known as [toll fraud](https://www.twilio.com/blog/how-to-protect-your-account-from-toll-fraud-with-voice-dialing-geo-permissions-html). These prefixes are collected from anti-fraud databases and verified by analyzing calls on our network. These prefixes are not available for download and are updated frequently"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "The absolute URL of this resource."
+          },
+          "links": {
+            "type": "object",
+            "format": "uri-map",
+            "nullable": true,
+            "description": "A list of URLs related to this resource."
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "accountSid_authToken": []
+    }
+  ]
+}

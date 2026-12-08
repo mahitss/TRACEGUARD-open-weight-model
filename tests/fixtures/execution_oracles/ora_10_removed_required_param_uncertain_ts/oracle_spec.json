@@ -1,0 +1,30 @@
+{
+  "oracle_id": "ora-10",
+  "record_id": "ora_10_removed_required_param_uncertain_ts",
+  "language": "typescript",
+  "consumer_entrypoint": "consumer/src/events.ts",
+  "expected_change_category": "UNCERTAIN",
+  "inconclusive_reason": "Server unknown-query-param strictness (reject 400 vs silent ignore 200) is outside OpenAPI spec contract.",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/events",
+      "required_query_params": [
+        "cursor"
+      ],
+      "response_body": {
+        "events": []
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/events",
+      "inconclusive_on_unknown_param": "cursor",
+      "response_body": {
+        "events": []
+      }
+    }
+  ]
+}

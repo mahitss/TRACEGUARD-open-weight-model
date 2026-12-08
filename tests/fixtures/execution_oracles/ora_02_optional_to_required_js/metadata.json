@@ -1,0 +1,38 @@
+{
+  "dataset_version": "v1.1",
+  "record_id": "ora_02_optional_to_required_js",
+  "target_split": "dev_train",
+  "api_family_id": "ora02_projects_v1",
+  "provider_id": "traceguard_oracles",
+  "license_spdx": "MIT",
+  "label_provenance": "human_reviewed_execution_verified",
+  "provenance_attributes": [
+    "synthetic_authored",
+    "human_reviewed",
+    "static_analysis_verified",
+    "execution_verified",
+    "license_verified"
+  ],
+  "is_synthetic": true,
+  "is_spec_only": false,
+  "consumer_language": "javascript",
+  "human_review_status": "REVIEWED",
+  "evolution_category_tag": "optional_to_required",
+  "uncertainty_reason": "",
+  "execution_oracle_status": "MIGRATED_PASS",
+  "execution_oracle_artifact": "data/oracles/ora_02_optional_to_required_js.oracle.json",
+  "execution_oracle_sha256": "0ff3bdfbcf40e671b4790ff81823f344b838425d9d802fb6487f7ff8c5813283",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "oracle-consumer-ora_02_optional_to_required_js",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "CONFIRMED_REFERENCE",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "GET /v1/projects",
+    "src/projects.js"
+  ],
+  "notes": "Oracle-verified optional->required workspace_id fails HTTP 400 and passes once added."
+}

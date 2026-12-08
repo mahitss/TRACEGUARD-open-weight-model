@@ -1,0 +1,248 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Twilio - Verify",
+    "description": "This is the public Twilio REST API.",
+    "termsOfService": "https://www.twilio.com/legal/tos",
+    "contact": {
+      "name": "Twilio Support",
+      "url": "https://support.twilio.com",
+      "email": "support@twilio.com"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version": "1.0.0",
+    "x-twilio": {
+      "apiStandards": "v0.1"
+    }
+  },
+  "paths": {
+    "/v2/Attempts/Summary": {
+      "servers": [
+        {
+          "url": "https://verify.twilio.com"
+        }
+      ],
+      "description": "",
+      "x-twilio": {
+        "defaultOutputProperties": [
+          "total_attempts",
+          "total_converted",
+          "total_unconverted",
+          "conversion_rate_percentage"
+        ],
+        "mountName": "verification_attempts_summary",
+        "pathType": "instance"
+      },
+      "get": {
+        "description": "Get a summary of how many attempts were made and how many were converted.",
+        "summary": "Get a summary of how many attempts were made and how many were converted.",
+        "tags": [
+          "VerifyV2VerificationAttemptsSummary"
+        ],
+        "parameters": [
+          {
+            "name": "VerifyServiceSid",
+            "in": "query",
+            "description": "Filter used to consider only Verification Attempts of the given verify service on the summary aggregation.",
+            "schema": {
+              "type": "string",
+              "minLength": 34,
+              "maxLength": 34,
+              "pattern": "^VA[0-9a-fA-F]{32}$"
+            },
+            "examples": {
+              "getAttemptsSummary": {
+                "value": "VAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          },
+          {
+            "name": "DateCreatedAfter",
+            "in": "query",
+            "description": "Datetime filter used to consider only Verification Attempts created after this datetime on the summary aggregation. Given as GMT in ISO 8601 formatted datetime string: yyyy-MM-dd'T'HH:mm:ss'Z.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "examples": {
+              "getAttemptsSummary": {
+                "value": "2022-03-02T21:02:33Z"
+              }
+            }
+          },
+          {
+            "name": "DateCreatedBefore",
+            "in": "query",
+            "description": "Datetime filter used to consider only Verification Attempts created before this datetime on the summary aggregation. Given as GMT in ISO 8601 formatted datetime string: yyyy-MM-dd'T'HH:mm:ss'Z.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "examples": {
+              "getAttemptsSummary": {
+                "value": "2022-03-02T21:02:33Z"
+              }
+            }
+          },
+          {
+            "name": "Country",
+            "in": "query",
+            "description": "Filter used to consider only Verification Attempts sent to the specified destination country on the summary aggregation.",
+            "schema": {
+              "type": "string",
+              "format": "iso-country-code"
+            },
+            "examples": {
+              "getAttemptsSummary": {
+                "value": "CO"
+              }
+            }
+          },
+          {
+            "name": "Channel",
+            "in": "query",
+            "description": "Filter Verification Attempts considered on the summary aggregation by communication channel.",
+            "schema": {
+              "$ref": "#/components/schemas/verification_attempts_summary_enum_channels"
+            },
+            "examples": {
+              "getAttemptsSummary": {
+                "value": "sms"
+              }
+            }
+          },
+          {
+            "name": "DestinationPrefix",
+            "in": "query",
+            "description": "Filter the Verification Attempts considered on the summary aggregation by Destination prefix. It is the prefix of a phone number in E.164 format.",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "getAttemptsSummary": {
+                "value": "+57305"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/verify.v2.verification_attempts_summary"
+                },
+                "examples": {
+                  "getAttemptsSummary": {
+                    "value": {
+                      "total_attempts": 11,
+                      "total_converted": 9,
+                      "total_unconverted": 2,
+                      "conversion_rate_percentage": "81.818181818",
+                      "url": "https://verify.twilio.com/v2/Attempts/Summary"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "POST, OPTIONS"
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Content-Type, Authorization"
+              },
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "type": "string",
+                  "example": "X-Custom-Header1, X-Custom-Header2"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "operationId": "FetchVerificationAttemptsSummary"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "verify.v2.verification_attempts_summary": {
+        "type": "object",
+        "properties": {
+          "total_attempts": {
+            "type": "integer",
+            "default": 0,
+            "description": "Total of attempts made according to the provided filters"
+          },
+          "total_converted": {
+            "type": "integer",
+            "default": 0,
+            "description": "Total of  attempts made that were confirmed by the end user, according to the provided filters."
+          },
+          "total_unconverted": {
+            "type": "integer",
+            "default": 0,
+            "description": "Total of attempts made that were not confirmed by the end user, according to the provided filters."
+          },
+          "conversion_rate_percentage": {
+            "type": "string",
+            "nullable": true,
+            "description": "Percentage of the confirmed messages over the total, defined by (total_converted/total_attempts)*100. "
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          }
+        }
+      },
+      "verification_attempts_summary_enum_channels": {
+        "type": "string",
+        "enum": [
+          "sms",
+          "call",
+          "email",
+          "whatsapp",
+          "rbm"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "accountSid_authToken": []
+    }
+  ]
+}

@@ -10,12 +10,12 @@ from packages.dataset.pipeline import build_tracebench_corpus
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Build reproducible TraceBench v1 manifests and splits."
+        description="Build reproducible TraceBench v1.1 manifests and splits."
     )
     parser.add_argument(
         "--offline",
         action="store_true",
-        help="Skip network fetches and use curated fixtures only.",
+        help="Skip network fetches and use curated/real-derived local fixtures only.",
     )
     args = parser.parse_args()
 

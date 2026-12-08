@@ -1,0 +1,25 @@
+{
+  "oracle_id": "ora-09",
+  "record_id": "ora_09_unused_endpoint_fp_py",
+  "language": "python",
+  "consumer_entrypoint": "consumer/health.py",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/healthcheck",
+      "response_body": {
+        "ok": true
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/healthcheck",
+      "response_body": {
+        "ok": true
+      }
+    }
+  ]
+}

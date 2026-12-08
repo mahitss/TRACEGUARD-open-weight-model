@@ -45,6 +45,19 @@ _HTTP_CLIENT_NAMES = frozenset(
 _SDK_NAMES = frozenset({"stripe", "twilio", "octokit"})
 _DYNAMIC_CONSTRUCTS = frozenset({"eval", "exec", "getattr", "Function"})
 _PATH_PLACEHOLDER_RE = re.compile(r"\{([^}]+)\}")
+_LEADING_BASE_VAR_RE = re.compile(
+    r"^\{([A-Za-z0-9_]*(?:base|url|host|origin|root)[A-Za-z0-9_]*)\}(?=/|$)",
+    re.IGNORECASE,
+)
+
+
+def _strip_leading_base_var(path_str: str) -> tuple[str, set[str]]:
+    removed: set[str] = set()
+    match = _LEADING_BASE_VAR_RE.match(path_str)
+    if match:
+        removed.add(match.group(1))
+        path_str = path_str[match.end() :] or "/"
+    return path_str, removed
 
 
 def _node_text(node: Node | None, src: bytes) -> str:
@@ -67,6 +80,7 @@ def _walk_nodes(root: Node) -> list[Node]:
 def _normalize_endpoint_from_url(raw_url: str) -> tuple[str, list[str]]:
     """Extract normalized path template and query keys from a static URL or path string."""
     cleaned = raw_url.strip().strip("\"'`")
+    cleaned, _ = _strip_leading_base_var(cleaned)
     if cleaned.startswith(("http://", "https://")):
         parsed = urlparse(cleaned)
         path = parsed.path or "/"
@@ -74,6 +88,7 @@ def _normalize_endpoint_from_url(raw_url: str) -> tuple[str, list[str]]:
         return path, query_keys
     if "?" in cleaned:
         path_part, query_part = cleaned.split("?", 1)
+        path_part, _ = _strip_leading_base_var(path_part)
         query_keys = sorted(parse_qs(query_part, keep_blank_values=True).keys())
         return path_part or "/", query_keys
     return cleaned, []
@@ -351,8 +366,10 @@ def _parse_python_calls(
                 if vname in var_env:
                     raw_tpl, pvars, interp = var_env[vname]
             if raw_tpl:
+                _, stripped_vars = _strip_leading_base_var(raw_tpl.strip().strip("\"'`"))
                 endpoint, qkeys = _normalize_endpoint_from_url(raw_tpl)
-                path_params = sorted(set(pvars + _PATH_PLACEHOLDER_RE.findall(endpoint)))
+                filtered_pvars = [v for v in pvars if v not in stripped_vars]
+                path_params = sorted(set(filtered_pvars + _PATH_PLACEHOLDER_RE.findall(endpoint)))
                 query_params.extend(qkeys)
                 status = (
                     ReferenceStatus.CONFIRMED_REFERENCE
@@ -374,7 +391,14 @@ def _parse_python_calls(
         body_fields: list[str] = []
         for bkey in ("json", "data"):
             if bkey in kw_args:
-                body_fields.extend(_extract_dict_keys_python(kw_args[bkey], src))
+                arg_node = kw_args[bkey]
+                direct = _extract_dict_keys_python(arg_node, src)
+                if direct:
+                    body_fields.extend(direct)
+                else:
+                    for sub in _walk_nodes(arg_node):
+                        if sub.type in ("dictionary", "call"):
+                            body_fields.extend(_extract_dict_keys_python(sub, src))
         if is_sdk_call and kw_args:
             body_fields.extend(sorted(kw_args.keys()))
 
@@ -490,8 +514,10 @@ def _parse_js_ts_calls(
                 if len(parts_space) == 2 and parts_space[0].upper() in verb_set:
                     http_method = parts_space[0].upper()
                     raw_tpl = parts_space[1]
+                _, stripped_vars = _strip_leading_base_var(raw_tpl.strip().strip("\"'`"))
                 endpoint, qkeys = _normalize_endpoint_from_url(raw_tpl)
-                path_params = sorted(set(pvars + _PATH_PLACEHOLDER_RE.findall(endpoint)))
+                filtered_pvars = [v for v in pvars if v not in stripped_vars]
+                path_params = sorted(set(filtered_pvars + _PATH_PLACEHOLDER_RE.findall(endpoint)))
                 query_params.extend(qkeys)
                 status = (
                     ReferenceStatus.CONFIRMED_REFERENCE

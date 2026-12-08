@@ -15,5 +15,20 @@
     "GET /v1/invoices/{invoice_id}",
     "billing/invoices.py"
   ],
-  "notes": "Required response property currency removed; Python accesses data['currency']."
+  "notes": "Required response property currency removed; Python accesses data['currency'].",
+  "dataset_version": "v1.1",
+  "label_provenance": "human_reviewed_execution_unverified",
+  "provenance_attributes": [
+    "synthetic_authored",
+    "human_reviewed",
+    "static_analysis_verified",
+    "execution_unverified",
+    "license_verified"
+  ],
+  "is_synthetic": true,
+  "is_spec_only": false,
+  "consumer_language": "python",
+  "human_review_status": "REVIEWED",
+  "evolution_category_tag": "removed_required_response_prop",
+  "execution_oracle_status": "NOT_RUN"
 }

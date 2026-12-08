@@ -1,0 +1,33 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MetricsV1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/metrics": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uptime": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "uptime"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "oracle_id": "ora-04",
+  "record_id": "ora_04_type_narrowing_ts",
+  "language": "typescript",
+  "consumer_entrypoint": "consumer/src/ledgers.ts",
+  "migrated_entrypoint": "migrated/src/ledgers.ts",
+  "expected_change_category": "BREAKING",
+  "old_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/ledgers/lg_1",
+      "response_body": {
+        "amount_cents": 1250
+      }
+    }
+  ],
+  "new_routes": [
+    {
+      "method": "GET",
+      "path": "/v1/ledgers/lg_1",
+      "response_body": {
+        "amount_cents": "1250"
+      }
+    }
+  ]
+}
