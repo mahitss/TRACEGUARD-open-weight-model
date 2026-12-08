@@ -5,8 +5,45 @@ from __future__ import annotations
 import hashlib
 from typing import Any, Literal
 
+from packages.contracts.normalizer import (
+    normalize_exact_path,
+    normalize_path_template,
+    try_build_operation_identity,
+)
 from packages.diff_engine.oasdiff_runner import RawOasdiffChange
 from packages.domain.models import ChangeCategory, ContractChange
+
+_OP_REMOVED_IDS = frozenset(
+    {
+        "api-path-removed-with-deprecation",
+        "api-path-removed-without-deprecation",
+        "api-removed",
+        "endpoint-removed",
+        "operation-removed",
+    }
+)
+_OP_ADDED_IDS = frozenset(
+    {
+        "api-added",
+        "endpoint-added",
+        "operation-added",
+        "new-endpoint",
+    }
+)
+
+
+def _classify_operation_change_kind(
+    *, rule_id: str, path: str, method: str
+) -> Literal["REMOVED", "ADDED", "MODIFIED", "MOVED", "NON_OPERATION"]:
+    """Classify operation-level delta without inferring unverified moves or replacements."""
+    if not path or not method:
+        return "NON_OPERATION"
+    rid = rule_id.strip().lower()
+    if rid in _OP_REMOVED_IDS or rid.startswith("api-path-removed"):
+        return "REMOVED"
+    if rid in _OP_ADDED_IDS:
+        return "ADDED"
+    return "MODIFIED"
 
 
 def _level_to_category(level: int) -> tuple[ChangeCategory, Literal["error", "warn", "info"]]:
@@ -50,6 +87,17 @@ def map_oasdiff_changes(
             or hashlib.sha256(f"{item.id}:{endpoint}:{item.text}".encode()).hexdigest()[:12]
         )
 
+        op_identity = (
+            try_build_operation_identity(item.operation, item.path)
+            if item.path and item.operation
+            else None
+        )
+        raw_path = normalize_exact_path(item.path) if item.path else ""
+        norm_path = normalize_path_template(raw_path) if raw_path else ""
+        op_kind = _classify_operation_change_kind(
+            rule_id=item.id, path=raw_path, method=item.operation
+        )
+
         mapped.append(
             ContractChange(
                 change_id=f"chg-{idx:04d}-{fp}",
@@ -58,6 +106,11 @@ def map_oasdiff_changes(
                 severity=severity,
                 endpoint=endpoint,
                 method=item.operation.upper(),
+                path=raw_path,
+                normalized_path=norm_path,
+                operation_identity=op_identity,
+                new_operation_identity=None,
+                operation_change_kind=op_kind,
                 json_path=json_path,
                 old_ref=f"{old_spec_id}:{json_path}#L{old_line}" if item.baseSource else "",
                 new_ref=f"{new_spec_id}:{json_path}#L{new_line}" if item.revisionSource else "",

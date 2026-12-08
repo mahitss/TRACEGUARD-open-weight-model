@@ -1,0 +1,1014 @@
+{
+  "dataset_version": "v1.3",
+  "generated_at": "2026-12-08T18:45:44.400170+00:00",
+  "source_dataset_version": "v1.2.1",
+  "source_manifest_hashes": {
+    "data/manifests/baseline_eval_report.json": "f0f45c6e2c83a4de33621b2ad7519cba958345e3ee707e21189561c663ae92b1",
+    "data/manifests/baseline_eval_report_v1_1.json": "4e825961b9e8805f588a240e5cf289c2e938dadc7d532f707b0ad581b7f59e30",
+    "data/manifests/baseline_eval_report_v1_2.json": "ef0d7f9ab7ddc7ee363246ca9aeed09b7d16e5e184bcb1866a059c433bd531b7",
+    "data/manifests/baseline_eval_report_v1_2_1.json": "28d875a45e7527bba89420799ddc2d8894b4596daf264446504681dbb5027b77",
+    "data/tracebench/tracebench_dev_v1_2_1.jsonl": "c5ea815447ee400a8f514709c6a1285dd3b1bf95d38f10d41831d07b78289fa5",
+    "data/tracebench/tracebench_test_quarantined_v1_2_1.jsonl": "4f6b66497f645e585476b4b69a473b0a4074dd007a61058daa5f45189ab2ef18",
+    "data/manifests/migration_evidence_audit_v1_2_1.json": "dc5fce8ec87d5d473a0d62dd6e80a97958813ab37f176b4a345dd45cf1514da9"
+  },
+  "total_records_audited": 62,
+  "consumer_paired_audited": 60,
+  "total_references_scanned": 76,
+  "method_mismatch_skipped_total": 21,
+  "ambiguous_reference_total": 13,
+  "unsupported_reference_total": 0,
+  "path_only_false_positive_risk_cases": [
+    "m032_twilio_core_messages_v2010_tinbase_tinbase__4ba1aa"
+  ],
+  "entries": [
+    {
+      "record_id": "case_01_removed_endpoint_py",
+      "target_operations": [
+        "POST /v1/charges"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "case_02_removed_required_param_py",
+      "target_operations": [
+        "GET /v1/users"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "case_04_response_field_removed_py",
+      "target_operations": [
+        "GET /v1/invoices/{param_1}"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "case_05_type_change_ts",
+      "target_operations": [
+        "GET /v1/items/{param_1}"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "case_06_enum_narrowing_py",
+      "target_operations": [
+        "POST /v1/shipments"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "case_08_schema_ref_change_py",
+      "target_operations": [
+        "GET /v1/profile"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "case_09_description_only",
+      "target_operations": [],
+      "consumer_references_total": 0,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "case_10_exact_noop",
+      "target_operations": [],
+      "consumer_references_total": 0,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "case_12_ambiguous_dynamic_abstention",
+      "target_operations": [
+        "POST /v1/webhooks"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 1,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "case_13_false_negative_optional_prop_py",
+      "target_operations": [
+        "GET /v1/rates"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_01_removed_endpoint_py",
+      "target_operations": [
+        "DELETE /v1/sessions/{param_1}"
+      ],
+      "consumer_references_total": 2,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 1,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_02_optional_to_required_js",
+      "target_operations": [
+        "GET /v1/projects"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_03_response_field_removed_py",
+      "target_operations": [
+        "GET /v1/payouts/{param_1}"
+      ],
+      "consumer_references_total": 2,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 1,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_04_type_narrowing_ts",
+      "target_operations": [
+        "GET /v1/ledgers/{param_1}"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_05_enum_narrowing_js",
+      "target_operations": [
+        "POST /v1/exports"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_06_auth_required_py",
+      "target_operations": [
+        "GET /v1/metrics"
+      ],
+      "consumer_references_total": 2,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 1,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_07_schema_ref_breaking_ts",
+      "target_operations": [
+        "GET /v1/accounts/me"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_08_non_breaking_additive_js",
+      "target_operations": [
+        "GET /v1/products"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_09_unused_endpoint_fp_py",
+      "target_operations": [
+        "POST /v1/legacy/reindex"
+      ],
+      "consumer_references_total": 2,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 1,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_10_removed_required_param_uncertain_ts",
+      "target_operations": [
+        "GET /v1/events"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_11_non_breaking_additive_py",
+      "target_operations": [
+        "GET /v1/features"
+      ],
+      "consumer_references_total": 2,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 1,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "real_01_twilio_verify_type_py",
+      "target_operations": [
+        "GET /v2/Attempts/Summary"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "real_02_twilio_video_status_ts",
+      "target_operations": [
+        "POST /v1/CompositionSettings/Default"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "real_03_twilio_conversations_enum_py",
+      "target_operations": [
+        "POST /v1/Configuration/Addresses"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "real_04_twilio_messaging_vetting_uncertain_js",
+      "target_operations": [
+        "GET /v1/a2p/BrandRegistrations/{param_1}/Vettings"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "real_05_stripe_credit_balance_py",
+      "target_operations": [
+        "GET /v1/billing/credit_balance_summary"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "real_06_twilio_chat_sdk_uncertain_ts",
+      "target_operations": [
+        "GET /v2/Services"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 1,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "real_07_twilio_messaging_oneof_js",
+      "target_operations": [
+        "GET /v1/Services/{param_1}/Compliance/Usa2p"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "real_08_twilio_voice_unused_ts",
+      "target_operations": [
+        "GET /v1/DialingPermissions/Countries"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 1,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_mig_stripe_wplevy_dottiedeeds_js",
+      "target_operations": [
+        "POST /v1/subscription_items/{param_1}/usage_records"
+      ],
+      "consumer_references_total": 2,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 2,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_stripe_usage_billing_v1_jackeddisciple_jaro_f868f2",
+      "target_operations": [
+        "POST /v1/subscription_items/{param_1}/usage_records"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_stripe_payments_core_v1_andrewyng_openworke_0ad51a",
+      "target_operations": [
+        "GET /v1/payment_intents"
+      ],
+      "consumer_references_total": 2,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 2,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_twilio_core_messages_v2010_tinbase_tinbase__4ba1aa",
+      "target_operations": [
+        "POST /2010-04-01/Accounts/{param_1}/Messages.json"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": false,
+      "notes": "Path-only matching coupled breaking sibling method; operation-level correctly separated HTTP methods."
+    },
+    {
+      "record_id": "m032_twilio_core_messages_v2010_oolab_labs_patch_ffe076",
+      "target_operations": [
+        "GET /2010-04-01/Accounts/{param_1}/Messages.json",
+        "POST /2010-04-01/Accounts/{param_1}/Messages.json"
+      ],
+      "consumer_references_total": 2,
+      "operation_matched_refs": 2,
+      "method_mismatch_skipped_refs": 2,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_resend_emails_v1_tommymerlin_anotify_anotif_06f232",
+      "target_operations": [
+        "POST /emails"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_resend_emails_v1_skoruppa_stremio_community_be78cc",
+      "target_operations": [
+        "POST /emails"
+      ],
+      "consumer_references_total": 2,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 2,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 1,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_resend_emails_v1_meliwat_spectr_worker_noti_5f5675",
+      "target_operations": [
+        "POST /emails"
+      ],
+      "consumer_references_total": 3,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 3,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 2,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_resend_emails_v1_asamgx_andrewsam_xyz_auth__589555",
+      "target_operations": [
+        "POST /emails"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_resend_emails_v1_shadcn_labs_framecn_lib_au_169d6f",
+      "target_operations": [
+        "POST /emails"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_resend_emails_v1_nolanzhao_learn_english_sr_2edc20",
+      "target_operations": [
+        "POST /emails"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_figma_unused_icons_control_ts",
+      "target_operations": [
+        "GET /v1/files/{param_1}/variables/local"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 1,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_heygen_com_hyperfra_72f34b",
+      "target_operations": [
+        "GET /v1/files/{param_1}/variables/local"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_openameba_spindle_p_6d18eb",
+      "target_operations": [
+        "GET /v1/files/{param_1}/variables/local"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_terrazzoapp_terrazz_ce845a",
+      "target_operations": [
+        "GET /v1/files/{param_1}/variables/local"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_figma_files_uncertain_v1_b3nnyl_figgo_lib_s_d9ffee",
+      "target_operations": [
+        "GET /v1/files/{param_1}"
+      ],
+      "consumer_references_total": 3,
+      "operation_matched_refs": 3,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_figma_files_uncertain_v1_axorax_tkforge_cor_86e8f8",
+      "target_operations": [
+        "GET /v1/files/{param_1}"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "case_03_optional_to_required_ts",
+      "target_operations": [
+        "GET /v1/orders"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "case_07_auth_change_ts",
+      "target_operations": [
+        "GET /v1/audit-logs"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "case_11_false_positive_unused_endpoint",
+      "target_operations": [
+        "DELETE /v1/admin/purge"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 1,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_12_removed_endpoint_ts",
+      "target_operations": [
+        "POST /v1/tokens/exchange"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_13_enum_narrowing_ts",
+      "target_operations": [
+        "POST /v1/alerts"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_14_unused_endpoint_fp_js",
+      "target_operations": [
+        "DELETE /v1/audit/purge"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 1,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "ora_15_removed_required_param_uncertain_js",
+      "target_operations": [
+        "GET /v1/regions"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "real_09_github_audit_log_removed_ts",
+      "target_operations": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "real_10_github_codespaces_enum_js",
+      "target_operations": [
+        "GET /repos/{param_1}/{param_2}/codespaces/machines"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "real_11_github_grants_deprecated_py",
+      "target_operations": [
+        "GET /applications/grants"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "real_12_github_cred_auth_unused_ts",
+      "target_operations": [
+        "DELETE /orgs/{param_1}/credential-authorizations/{param_2}"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 0,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 1,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": false,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_badchars_github_se_579200",
+      "target_operations": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_pwideman_find_sha1_3163e2",
+      "target_operations": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "consumer_references_total": 2,
+      "operation_matched_refs": 2,
+      "method_mismatch_skipped_refs": 0,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": true,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_moazbuilds_claude_8b8e25",
+      "target_operations": [
+        "POST /channels/{param_1}/messages"
+      ],
+      "consumer_references_total": 3,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 1,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_george_iam_midjou_153763",
+      "target_operations": [
+        "GET /channels/{param_1}/messages"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_wanikua_danghuang_beb775",
+      "target_operations": [
+        "GET /channels/{param_1}/messages"
+      ],
+      "consumer_references_total": 1,
+      "operation_matched_refs": 1,
+      "method_mismatch_skipped_refs": 1,
+      "path_mismatch_refs": 0,
+      "ambiguous_or_dynamic_refs": 0,
+      "unsupported_refs": 0,
+      "duplicate_refs_deduped": 0,
+      "path_only_would_match_breaking": false,
+      "operation_level_matches_breaking": true,
+      "notes": ""
+    }
+  ]
+}

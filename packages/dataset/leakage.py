@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from typing import Any, Literal
 
+from packages.contracts.normalizer import try_build_operation_identity
 from packages.domain.errors import LeakageDetectedError
 from packages.domain.models import (
     ChangeCategory,
@@ -17,6 +18,7 @@ from packages.domain.models import (
     GroundTruthStatus,
     MigrationEvidenceAuditReport,
     MiningCandidateOutcome,
+    OperationIdentity,
     ProvenanceAttribute,
     TraceBenchRecord,
 )
@@ -489,6 +491,107 @@ def audit_no_leakage_v1_2(
         "pairwise_overlap": pairwise_overlap,
         "synthetic_vs_real_overlap": syn_vs_real,
     }
+
+
+def _record_target_ops_for_leakage(rec: TraceBenchRecord) -> list[OperationIdentity]:
+    ops: list[OperationIdentity] = list(rec.target_operations)
+    seen = {op.as_tuple() for op in ops}
+    for ptr in rec.required_evidence_pointers:
+        parts = ptr.strip().split(None, 1)
+        if len(parts) == 2 and parts[1].strip().startswith("/"):
+            op = try_build_operation_identity(parts[0], parts[1])
+            if op is not None and op.as_tuple() not in seen:
+                seen.add(op.as_tuple())
+                ops.append(op)
+    return ops
+
+
+def audit_no_leakage_v1_3(
+    records: list[TraceBenchRecord],
+    *,
+    near_dup_fingerprints: dict[str, str] | None = None,
+) -> dict[str, object]:
+    """Enforce v1.2 nine-dimension checks PLUS operation-pair & migration-mapping isolation."""
+    base = dict(audit_no_leakage_v1_2(records, near_dup_fingerprints=near_dup_fingerprints))
+
+    split_map_ids: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_mig_pairs: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_spec_op_changes: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+
+    for rec in records:
+        sp = rec.split
+        mid = rec.migration_mapping_id.strip() or (
+            rec.migration_mapping.mapping_id.strip() if rec.migration_mapping else ""
+        )
+        if mid:
+            split_map_ids[sp].add(mid)
+        if rec.migration_mapping is not None:
+            m = rec.migration_mapping
+            old_op = try_build_operation_identity(m.old_operation_method, m.old_operation_path)
+            new_op = try_build_operation_identity(m.new_operation_method, m.new_operation_path)
+            old_k = (
+                old_op.canonical_key
+                if old_op
+                else f"{m.old_operation_method} {m.old_operation_path}"
+            )
+            new_k = (
+                new_op.canonical_key
+                if new_op
+                else f"{m.new_operation_method} {m.new_operation_path}"
+            )
+            split_mig_pairs[sp].add(
+                f"{m.old_api_family}:{old_k}->{m.new_api_family or m.old_api_family}:{new_k}"
+            )
+        spec_repo = _extract_spec_repo_slug(rec)
+        for op in _record_target_ops_for_leakage(rec):
+            split_spec_op_changes[sp].add(
+                f"{spec_repo}:{rec.old_spec_sha256[:12]}:{rec.new_spec_sha256[:12]}:{op.canonical_key}"
+            )
+
+    op_pairwise: dict[str, dict[str, list[str]]] = {}
+    op_violations: dict[str, dict[str, list[str]]] = {}
+    base_pairwise = base.get("pairwise_overlap")
+    assert isinstance(base_pairwise, dict)
+
+    for left, right in combinations(SPLIT_ORDER, 2):
+        pair_key = f"{left}_vs_{right}"
+        extra = {
+            "migration_mapping_id_overlap": sorted(split_map_ids[left] & split_map_ids[right]),
+            "migration_operation_pair_overlap": sorted(
+                split_mig_pairs[left] & split_mig_pairs[right]
+            ),
+            "spec_operation_change_overlap": sorted(
+                split_spec_op_changes[left] & split_spec_op_changes[right]
+            ),
+        }
+        merged = {**dict(base_pairwise.get(pair_key, {})), **extra}
+        op_pairwise[pair_key] = merged
+        if any(extra.values()):
+            op_violations[pair_key] = extra
+
+    if op_violations:
+        raise LeakageDetectedError(
+            "Dataset operation-pair or migration-mapping leakage detected across splits",
+            details={"pairwise_overlaps": op_violations},
+        )
+
+    raw_dims = base.get("dimensions_enforced")
+    dims: list[str] = list(raw_dims) if isinstance(raw_dims, list) else []
+    dims.extend(
+        [
+            "migration_mapping_id_overlap",
+            "migration_operation_pair_overlap",
+            "spec_operation_change_overlap",
+        ]
+    )
+    base.update(
+        {
+            "audit_version": "v1.3_twelve_dimension",
+            "dimensions_enforced": dims,
+            "pairwise_overlap": op_pairwise,
+        }
+    )
+    return base
 
 
 def compute_dataset_quality_summary(

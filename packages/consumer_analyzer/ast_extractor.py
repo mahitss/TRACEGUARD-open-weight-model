@@ -13,7 +13,12 @@ import tree_sitter_python
 import tree_sitter_typescript
 from tree_sitter import Node
 
-from packages.domain.models import ConsumerReference, ReferenceStatus
+from packages.contracts.normalizer import (
+    is_placeholder_only_path,
+    normalize_http_method,
+    try_build_operation_identity,
+)
+from packages.domain.models import ConsumerReference, OperationIdentity, ReferenceStatus
 
 _LANG_PARSERS: dict[str, tree_sitter.Parser] = {
     "python": tree_sitter.Parser(tree_sitter.Language(tree_sitter_python.language())),
@@ -220,6 +225,106 @@ def _enclosing_scope(node: Node, scope_types: tuple[str, ...]) -> Node:
     return node
 
 
+def _build_http_operation_fields(
+    *,
+    is_sdk: bool,
+    raw_method: str,
+    method_source_kind: str,
+    endpoint: str,
+    path_interpolated: bool,
+) -> tuple[
+    str,
+    OperationIdentity | None,
+    str,
+    str,
+    bool,
+    ReferenceStatus,
+    str | None,
+]:
+    """Derive strict H-02 method/path confidence, ambiguity, and OperationIdentity."""
+    if is_sdk:
+        return (
+            raw_method or "SDK_CALL",
+            None,
+            "SDK",
+            "SDK",
+            True,
+            ReferenceStatus.CONFIRMED_REFERENCE,
+            None,
+        )
+
+    clean_m = raw_method.strip().upper()
+    if method_source_kind in ("DYNAMIC", "MISSING") or not clean_m:
+        final_method = ""
+        method_conf = (
+            method_source_kind if method_source_kind in ("DYNAMIC", "MISSING") else "MISSING"
+        )
+    else:
+        norm_m = normalize_http_method(clean_m)
+        if norm_m is None:
+            final_method = clean_m
+            method_conf = "UNSUPPORTED"
+        else:
+            final_method = norm_m
+            method_conf = "DEFAULTED" if method_source_kind == "DEFAULTED" else "EXACT"
+
+    if not endpoint:
+        path_conf = "MISSING"
+    elif endpoint == "<dynamic>" or not endpoint.startswith("/") or is_placeholder_only_path(
+        endpoint
+    ):
+        path_conf = "DYNAMIC"
+    elif path_interpolated or "{" in endpoint:
+        path_conf = "TEMPLATE"
+    else:
+        path_conf = "EXACT"
+
+    if method_conf == "UNSUPPORTED":
+        return (
+            final_method,
+            None,
+            "UNSUPPORTED",
+            path_conf,
+            True,
+            ReferenceStatus.ANALYSIS_UNSUPPORTED,
+            f"Unsupported HTTP method '{final_method}' cannot resolve to an OpenAPI operation",
+        )
+
+    op_id = (
+        try_build_operation_identity(final_method, endpoint)
+        if method_conf in ("EXACT", "DEFAULTED") and path_conf in ("EXACT", "TEMPLATE")
+        else None
+    )
+    if op_id is not None:
+        return (
+            final_method,
+            op_id,
+            method_conf,
+            path_conf,
+            False,
+            ReferenceStatus.CONFIRMED_REFERENCE,
+            None,
+        )
+
+    if method_conf in ("DYNAMIC", "MISSING"):
+        reason_override = (
+            f"{method_conf.lower().capitalize()} HTTP method prevents exact operation match"
+        )
+    elif path_conf == "DYNAMIC" and endpoint != "<dynamic>":
+        reason_override = f"Ambiguous placeholder or unrooted path '{endpoint}'"
+    else:
+        reason_override = None
+    return (
+        final_method,
+        None,
+        method_conf,
+        path_conf,
+        True,
+        ReferenceStatus.POSSIBLE_REFERENCE,
+        reason_override,
+    )
+
+
 def _extract_python_response_fields(scope: Node, src: bytes, after_line: int) -> list[str]:
     fields: set[str] = set()
     for node in _walk_nodes(scope):
@@ -300,6 +405,9 @@ def _parse_python_calls(
                     end_line=e_line,
                     excerpt=excerpt,
                     client_library=fn_text,
+                    method_confidence="DYNAMIC",
+                    path_confidence="DYNAMIC",
+                    is_ambiguous=True,
                     status=ReferenceStatus.ANALYSIS_UNSUPPORTED,
                     reason=(
                         f"Dynamic metaprogramming construct '{fn_text}' "
@@ -332,11 +440,16 @@ def _parse_python_calls(
                 pos_args.append(child)
 
         http_method = method_attr.upper() if method_attr in _HTTP_VERBS else ""
+        method_source_kind = "EXACT" if method_attr in _HTTP_VERBS else "MISSING"
         url_node: Node | None = None
-        if method_attr == "request" and len(pos_args) >= 2:
-            m_txt, _, _ = _extract_python_string_template(pos_args[0], src)
-            if m_txt:
+        if method_attr == "request" and len(pos_args) >= 2 and "method" not in kw_args:
+            m_txt, _, m_interp = _extract_python_string_template(pos_args[0], src)
+            if m_txt and not m_interp:
                 http_method = m_txt.upper()
+                method_source_kind = "EXACT"
+            else:
+                http_method = ""
+                method_source_kind = "DYNAMIC"
             url_node = pos_args[1]
         elif "url" in kw_args:
             url_node = kw_args["url"]
@@ -344,20 +457,23 @@ def _parse_python_calls(
             url_node = pos_args[0]
 
         if "method" in kw_args:
-            m_txt, _, _ = _extract_python_string_template(kw_args["method"], src)
-            if m_txt:
+            m_txt, _, m_interp = _extract_python_string_template(kw_args["method"], src)
+            if m_txt and not m_interp:
                 http_method = m_txt.upper()
+                method_source_kind = "EXACT"
+            else:
+                http_method = ""
+                method_source_kind = "DYNAMIC"
 
         endpoint = ""
         path_params: list[str] = []
         query_params: list[str] = []
-        status = ReferenceStatus.POSSIBLE_REFERENCE
+        path_interp = False
         reason = "Static HTTP/SDK call detected"
 
         if is_sdk_call and method_attr not in _HTTP_VERBS:
             endpoint = f"sdk://{'.'.join(parts)}"
             http_method = http_method or "SDK_CALL"
-            status = ReferenceStatus.CONFIRMED_REFERENCE
             reason = f"Direct {root_name} SDK method call"
         elif url_node is not None:
             raw_tpl, pvars, interp = _extract_python_string_template(url_node, src)
@@ -371,11 +487,7 @@ def _parse_python_calls(
                 filtered_pvars = [v for v in pvars if v not in stripped_vars]
                 path_params = sorted(set(filtered_pvars + _PATH_PLACEHOLDER_RE.findall(endpoint)))
                 query_params.extend(qkeys)
-                status = (
-                    ReferenceStatus.CONFIRMED_REFERENCE
-                    if "/" in endpoint
-                    else ReferenceStatus.POSSIBLE_REFERENCE
-                )
+                path_interp = interp
                 reason = (
                     "Literal or template URL resolved statically"
                     if not interp
@@ -383,7 +495,6 @@ def _parse_python_calls(
                 )
             else:
                 endpoint = "<dynamic>"
-                status = ReferenceStatus.POSSIBLE_REFERENCE
                 reason = "Dynamic URL expression could not be resolved statically"
 
         if "params" in kw_args:
@@ -402,13 +513,24 @@ def _parse_python_calls(
         if is_sdk_call and kw_args:
             body_fields.extend(sorted(kw_args.keys()))
 
+        final_method, op_id, m_conf, p_conf, is_ambig, status, reason_ov = (
+            _build_http_operation_fields(
+                is_sdk=(is_sdk_call and method_attr not in _HTTP_VERBS),
+                raw_method=http_method,
+                method_source_kind=method_source_kind,
+                endpoint=endpoint,
+                path_interpolated=path_interp,
+            )
+        )
+        if reason_ov:
+            reason = reason_ov
         s_line = node.start_point[0] + 1
         e_line = node.end_point[0] + 1
         scope = _enclosing_scope(node, ("function_definition", "module"))
         resp_fields = _extract_python_response_fields(scope, src, s_line)
         excerpt = "\n".join(lines[s_line - 1 : e_line])
         rid = hashlib.sha256(
-            f"{file_path}:{s_line}:{endpoint}:{http_method}".encode()
+            f"{file_path}:{s_line}:{endpoint}:{final_method}".encode()
         ).hexdigest()[:12]
 
         refs.append(
@@ -419,8 +541,12 @@ def _parse_python_calls(
                 start_line=s_line,
                 end_line=e_line,
                 excerpt=excerpt,
-                http_method=http_method,
+                http_method=final_method,
                 endpoint_candidate=endpoint,
+                operation_identity=op_id,
+                method_confidence=m_conf,  # type: ignore[arg-type]
+                path_confidence=p_conf,  # type: ignore[arg-type]
+                is_ambiguous=is_ambig,
                 path_params=sorted(set(path_params)),
                 query_params=sorted(set(query_params)),
                 request_body_fields=sorted(set(body_fields)),
@@ -465,6 +591,9 @@ def _parse_js_ts_calls(
                     end_line=e_line,
                     excerpt="\n".join(lines[s_line - 1 : e_line]),
                     client_library=fn_text,
+                    method_confidence="DYNAMIC",
+                    path_confidence="DYNAMIC",
+                    is_ambiguous=True,
                     status=ReferenceStatus.ANALYSIS_UNSUPPORTED,
                     reason=f"Dynamic JS/TS construct '{fn_text}' cannot be analyzed statically",
                 )
@@ -475,8 +604,10 @@ def _parse_js_ts_calls(
         root_name = parts[0].lower()
         method_attr = parts[-1].lower()
         is_fetch = fn_text == "fetch" or method_attr == "fetch"
+        is_direct_request_cfg = fn_text in ("axios", "ky", "got")
         is_http = (
             is_fetch
+            or is_direct_request_cfg
             or method_attr in _HTTP_VERBS
             or (method_attr == "request" and root_name in _HTTP_CLIENT_NAMES)
         )
@@ -485,67 +616,137 @@ def _parse_js_ts_calls(
             continue
 
         pos_args = [c for c in args_node.children if c.type not in ("(", ")", ",")]
-        http_method = (
-            method_attr.upper() if method_attr in _HTTP_VERBS else ("GET" if is_fetch else "")
-        )
+        if method_attr in _HTTP_VERBS:
+            http_method = method_attr.upper()
+            method_source_kind = "EXACT"
+        elif is_fetch:
+            http_method = "GET"
+            method_source_kind = "DEFAULTED"
+        else:
+            http_method = ""
+            method_source_kind = "MISSING"
+
         endpoint = ""
         path_params: list[str] = []
         query_params: list[str] = []
         body_fields: list[str] = []
-        status = ReferenceStatus.POSSIBLE_REFERENCE
+        path_interp = False
         reason = "Static JS/TS HTTP call detected"
+        url_arg_node: Node | None = pos_args[0] if pos_args else None
 
         if is_sdk and method_attr not in _HTTP_VERBS and method_attr != "request":
             endpoint = f"sdk://{'.'.join(parts)}"
             http_method = "SDK_CALL"
-            status = ReferenceStatus.CONFIRMED_REFERENCE
             reason = f"Direct {root_name} SDK call"
-        elif pos_args:
-            raw_tpl, pvars, interp = _extract_js_string_template(pos_args[0], src)
-            if not raw_tpl and pos_args[0].type == "identifier":
-                vname = _node_text(pos_args[0], src)
-                if vname in var_env:
-                    raw_tpl, pvars, interp = var_env[vname]
+        else:
+            # Handle axios({ url: ..., method: ... }) / axios.request({ url: ..., method: ... })
+            if (
+                (is_direct_request_cfg or method_attr == "request")
+                and pos_args
+                and pos_args[0].type == "object"
+            ):
+                url_arg_node = None
+                for child in pos_args[0].children:
+                    if child.type == "pair":
+                        ck = _node_text(child.child_by_field_name("key"), src).strip("\"'")
+                        cv = child.child_by_field_name("value")
+                        if ck == "url" and cv is not None:
+                            url_arg_node = cv
+                        elif ck == "method" and cv is not None:
+                            mt, _, mi = _extract_js_string_template(cv, src)
+                            if mt and not mi:
+                                http_method = mt.upper()
+                                method_source_kind = "EXACT"
+                            else:
+                                http_method = ""
+                                method_source_kind = "DYNAMIC"
+                    elif child.type == "spread_element":
+                        if method_source_kind == "MISSING":
+                            method_source_kind = "DYNAMIC"
 
-            if raw_tpl:
-                # Handle octokit.request("GET /repos/{owner}/{repo}") style
-                parts_space = raw_tpl.strip().split(" ", 1)
-                verb_set = {v.upper() for v in _HTTP_VERBS}
-                if len(parts_space) == 2 and parts_space[0].upper() in verb_set:
-                    http_method = parts_space[0].upper()
-                    raw_tpl = parts_space[1]
-                _, stripped_vars = _strip_leading_base_var(raw_tpl.strip().strip("\"'`"))
-                endpoint, qkeys = _normalize_endpoint_from_url(raw_tpl)
-                filtered_pvars = [v for v in pvars if v not in stripped_vars]
-                path_params = sorted(set(filtered_pvars + _PATH_PLACEHOLDER_RE.findall(endpoint)))
-                query_params.extend(qkeys)
-                status = (
-                    ReferenceStatus.CONFIRMED_REFERENCE
-                    if "/" in endpoint
-                    else ReferenceStatus.POSSIBLE_REFERENCE
-                )
-                reason = (
-                    "Literal or template URL resolved statically"
-                    if not interp
-                    else "Template literal endpoint resolved statically"
-                )
+            if url_arg_node is not None:
+                raw_tpl, pvars, interp = _extract_js_string_template(url_arg_node, src)
+                if not raw_tpl and url_arg_node.type == "identifier":
+                    vname = _node_text(url_arg_node, src)
+                    if vname in var_env:
+                        raw_tpl, pvars, interp = var_env[vname]
+
+                if raw_tpl:
+                    parts_space = raw_tpl.strip().split(" ", 1)
+                    if (
+                        len(parts_space) == 2
+                        and not parts_space[0].startswith("/")
+                        and (
+                            parts_space[0].upper()
+                            in {
+                                "GET",
+                                "POST",
+                                "PUT",
+                                "DELETE",
+                                "PATCH",
+                                "HEAD",
+                                "OPTIONS",
+                                "TRACE",
+                            }
+                            or parts_space[0].isalpha()
+                        )
+                    ):
+                        http_method = parts_space[0].upper()
+                        method_source_kind = "EXACT"
+                        raw_tpl = parts_space[1]
+                    _, stripped_vars = _strip_leading_base_var(raw_tpl.strip().strip("\"'`"))
+                    endpoint, qkeys = _normalize_endpoint_from_url(raw_tpl)
+                    filtered_pvars = [v for v in pvars if v not in stripped_vars]
+                    all_pvars = filtered_pvars + _PATH_PLACEHOLDER_RE.findall(endpoint)
+                    path_params = sorted(set(all_pvars))
+                    query_params.extend(qkeys)
+                    path_interp = interp
+                    reason = (
+                        "Literal or template URL resolved statically"
+                        if not interp
+                        else "Template literal endpoint resolved statically"
+                    )
+                else:
+                    endpoint = "<dynamic>"
+                    reason = "Dynamic URL argument could not be resolved statically"
             else:
                 endpoint = "<dynamic>"
-                status = ReferenceStatus.POSSIBLE_REFERENCE
-                reason = "Dynamic URL argument could not be resolved statically"
+                reason = "Missing or dynamic URL argument could not be resolved statically"
 
-        # Inspect options/payload arguments (2nd/3rd arg objects)
+        # Inspect options/payload arguments (2nd/3rd arg objects or dynamic init expressions)
+        if is_fetch and len(pos_args) >= 2 and pos_args[1].type != "object":
+            http_method = ""
+            method_source_kind = "DYNAMIC"
+        elif (
+            len(pos_args) >= 2
+            and method_attr == "request"
+            and pos_args[1].type != "object"
+            and method_source_kind == "MISSING"
+        ):
+            method_source_kind = "DYNAMIC"
+
         for arg in pos_args[1:]:
             if arg.type == "object":
                 obj_keys = _extract_object_keys_js(arg, src)
                 for child in arg.children:
-                    if child.type == "pair":
+                    if (
+                        child.type == "spread_element"
+                        and is_fetch
+                        and method_source_kind == "DEFAULTED"
+                    ):
+                        http_method = ""
+                        method_source_kind = "DYNAMIC"
+                    elif child.type == "pair":
                         k = _node_text(child.child_by_field_name("key"), src).strip("\"'")
                         v = child.child_by_field_name("value")
                         if k == "method" and v is not None:
-                            m_txt, _, _ = _extract_js_string_template(v, src)
-                            if m_txt:
+                            m_txt, _, m_interp = _extract_js_string_template(v, src)
+                            if m_txt and not m_interp:
                                 http_method = m_txt.upper()
+                                method_source_kind = "EXACT"
+                            else:
+                                http_method = ""
+                                method_source_kind = "DYNAMIC"
                         elif k == "params" and v is not None and v.type == "object":
                             query_params.extend(_extract_object_keys_js(v, src))
                         elif k == "body" and v is not None:
@@ -568,6 +769,17 @@ def _parse_js_ts_calls(
                 elif is_sdk:
                     body_fields.extend(obj_keys)
 
+        final_method, op_id, m_conf, p_conf, is_ambig, status, reason_ov = (
+            _build_http_operation_fields(
+                is_sdk=(is_sdk and method_attr not in _HTTP_VERBS and method_attr != "request"),
+                raw_method=http_method,
+                method_source_kind=method_source_kind,
+                endpoint=endpoint,
+                path_interpolated=path_interp,
+            )
+        )
+        if reason_ov:
+            reason = reason_ov
         s_line = node.start_point[0] + 1
         e_line = node.end_point[0] + 1
         scope = _enclosing_scope(
@@ -577,7 +789,7 @@ def _parse_js_ts_calls(
         resp_fields = _extract_js_response_fields(scope, src, s_line)
         excerpt = "\n".join(lines[s_line - 1 : e_line])
         rid = hashlib.sha256(
-            f"{file_path}:{s_line}:{endpoint}:{http_method}".encode()
+            f"{file_path}:{s_line}:{endpoint}:{final_method}".encode()
         ).hexdigest()[:12]
 
         refs.append(
@@ -588,8 +800,12 @@ def _parse_js_ts_calls(
                 start_line=s_line,
                 end_line=e_line,
                 excerpt=excerpt,
-                http_method=http_method,
+                http_method=final_method,
                 endpoint_candidate=endpoint,
+                operation_identity=op_id,
+                method_confidence=m_conf,  # type: ignore[arg-type]
+                path_confidence=p_conf,  # type: ignore[arg-type]
+                is_ambiguous=is_ambig,
                 path_params=sorted(set(path_params)),
                 query_params=sorted(set(query_params)),
                 request_body_fields=sorted(set(body_fields)),
