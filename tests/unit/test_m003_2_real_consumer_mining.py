@@ -32,6 +32,7 @@ from packages.domain.models import (
     ConsumerOriginClassification,
     GroundTruthEvidence,
     GroundTruthStatus,
+    MigrationMapping,
     ProvenanceAttribute,
     RealConsumerBenchmarkRecord,
     ReferenceStatus,
@@ -334,7 +335,38 @@ def test_m003_2_offline_collection_migration_verification_and_server_rejection(
         },
     )
 
-    # Valid migration candidate accepted cleanly without network access
+    # Without explicit MigrationMapping, old op matches AST but replacement mapping is omitted ->
+    # cannot earn CONFIRMED_MIGRATION (downgraded cleanly to POSSIBLE_BREAKING).
+    rec_nomap, out_nomap = collect_and_verify_candidate(
+        client,
+        spec_task=task,
+        candidate=CandidateTarget(
+            record_id="m032_mig_nomap_py",
+            family_id="pay_legacy_v1",
+            consumer_repository="apporg/client",
+            consumer_file_path="src/usage.py",
+            migration_commit=mig_sha,
+        ),
+        old_spec_full_bytes=old_spec,
+        new_spec_full_bytes=new_spec,
+        output_dir=tmp_path / "out_nomap",
+    )
+    assert rec_nomap is not None
+    assert out_nomap.outcome == "ACCEPTED"
+    assert rec_nomap.ground_truth_status == GroundTruthStatus.POSSIBLE_BREAKING
+
+    # With explicit MigrationMapping + verified old->new AST calls -> CONFIRMED_MIGRATION
+    explicit_map = MigrationMapping(
+        mapping_id="pay_legacy_to_meter_map",
+        old_api_family="pay_legacy_v1",
+        new_api_family="pay_legacy_v1",
+        old_operation_method="POST",
+        old_operation_path="/v1/legacy_usage",
+        new_operation_method="POST",
+        new_operation_path="/v1/meter_events",
+        evidence_source="unit_test_explicit_mapping",
+        verification_status="UNVERIFIED",
+    )
     rec, out = collect_and_verify_candidate(
         client,
         spec_task=task,
@@ -344,6 +376,7 @@ def test_m003_2_offline_collection_migration_verification_and_server_rejection(
             consumer_repository="apporg/client",
             consumer_file_path="src/usage.py",
             migration_commit=mig_sha,
+            migration_mapping=explicit_map,
         ),
         old_spec_full_bytes=old_spec,
         new_spec_full_bytes=new_spec,
@@ -356,6 +389,8 @@ def test_m003_2_offline_collection_migration_verification_and_server_rejection(
     assert rec.migration_commit == mig_sha
     assert rec.consumer_file_sha256 == hashlib.sha256(before_py).hexdigest()
     assert rec.ground_truth_evidence.evidence_level_achieved == "A_B_D_MIGRATION"
+    assert rec.ground_truth_evidence.migration_verification_status == "VERIFIED_STRICT_TRANSITION"
+    assert rec.ground_truth_evidence.after_file_sha256 == hashlib.sha256(after_py).hexdigest()
     assert rec.required_evidence_pointers == ["POST /v1/legacy_usage", "usage.py"]
 
     # Server decorator mock (@app.post) rejected as non-consumer
@@ -538,41 +573,49 @@ def test_m003_2_committed_corpus_and_historical_baselines_integrity() -> None:
     real_root = Path("data/tracebench/real_oss_consumers_v1_2")
     assert real_jsonl.exists() and real_root.exists()
 
-    real_recs = [
-        RealConsumerBenchmarkRecord.model_validate_json(line)
+    raw_rows = [
+        json.loads(line)
         for line in real_jsonl.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    assert len(real_recs) == 22
+    assert len(raw_rows) == 22
     dir_names = {p.name for p in real_root.iterdir() if p.is_dir()}
-    assert dir_names == {r.record_id for r in real_recs}
+    assert dir_names == {str(r["record_id"]) for r in raw_rows}
 
-    for rec in real_recs:
-        assert rec.license_spdx in {"MIT", "Apache-2.0"}
-        assert rec.consumer_repo_is_fork is False
-        cdir = real_root / rec.record_id
+    # Historical M003.2 WPLEVY claim fails strict M003.2.1 H-01 validation without tampering source
+    for raw in raw_rows:
+        rid = str(raw["record_id"])
+        assert raw["license_spdx"] in {"MIT", "Apache-2.0"}
+        assert raw["consumer_repo_is_fork"] is False
+        cdir = real_root / rid
         assert (cdir / "NOTICE.txt").exists()
         assert (cdir / "v1.json").exists() and (cdir / "v2.json").exists()
-        cons_file = cdir / "consumer" / Path(rec.consumer_file_path).name
+        cons_file = cdir / "consumer" / Path(str(raw["consumer_file_path"])).name
         assert cons_file.exists()
-        assert sha256_hex(cons_file.read_bytes()) == rec.excerpt_sha256
-        assert all(not p.startswith("consumer/") for p in rec.required_evidence_pointers)
+        assert sha256_hex(cons_file.read_bytes().replace(b"\r\n", b"\n")) == raw["excerpt_sha256"]
+        assert all(not str(p).startswith("consumer/") for p in raw["required_evidence_pointers"])
+        if rid == "m032_mig_stripe_wplevy_dottiedeeds_js":
+            with pytest.raises(ValueError, match="A_B_D_MIGRATION"):
+                RealConsumerBenchmarkRecord.model_validate(raw)
+        else:
+            RealConsumerBenchmarkRecord.model_validate(raw)
 
-    dev_v1_2 = [
+    # Remediated v1.2.1 splits validate 100% cleanly and pass 9-dimension leakage audit
+    dev_v1_2_1 = [
         TraceBenchRecord.model_validate_json(line)
-        for line in Path("data/tracebench/tracebench_dev_v1_2.jsonl")
+        for line in Path("data/tracebench/tracebench_dev_v1_2_1.jsonl")
         .read_text(encoding="utf-8")
         .splitlines()
         if line.strip()
     ]
-    test_v1_2 = [
+    test_v1_2_1 = [
         TraceBenchRecord.model_validate_json(line)
-        for line in Path("data/tracebench/tracebench_test_quarantined_v1_2.jsonl")
+        for line in Path("data/tracebench/tracebench_test_quarantined_v1_2_1.jsonl")
         .read_text(encoding="utf-8")
         .splitlines()
         if line.strip()
     ]
-    audit = audit_no_leakage_v1_2(dev_v1_2 + test_v1_2)
+    audit = audit_no_leakage_v1_2(dev_v1_2_1 + test_v1_2_1)
     assert audit["status"] == "PASS"
 
     # Historical M002 v1.0 and M003.1.1 v1.1 baselines must remain untouched

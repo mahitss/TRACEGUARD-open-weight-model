@@ -38,6 +38,7 @@ from packages.domain.models import (
     DiffResult,
     GroundTruthEvidence,
     GroundTruthStatus,
+    MigrationMapping,
     MiningCandidateOutcome,
     RealConsumerBenchmarkRecord,
     ReferenceStatus,
@@ -470,11 +471,111 @@ class CandidateTarget:
     consumer_file_path: str
     consumer_commit: str = ""
     migration_commit: str = ""
+    migration_mapping: MigrationMapping | None = None
     observed_breakage_note: str = ""
-    ground_truth_override: GroundTruthStatus | None = None
     expected_consumer_impact_override: ReferenceStatus | None = None
     expected_abstain_override: bool = False
     is_negative_unused_control: bool = False
+
+
+EXPLICIT_MIGRATION_MAPPINGS: dict[str, MigrationMapping] = {
+    "mig_map_stripe_usage_to_meter_events": MigrationMapping(
+        mapping_id="mig_map_stripe_usage_to_meter_events",
+        old_api_family="stripe_usage_billing_v1",
+        new_api_family="stripe_usage_billing_v1",
+        old_operation_method="POST",
+        old_operation_path="/v1/subscription_items/{subscription_item}/usage_records",
+        new_operation_method="POST",
+        new_operation_path="/v1/billing/meter_events",
+        evidence_source="stripe_openapi_v1600_to_v1700_explicit_registry",
+        verification_status="VALIDATED",
+    ),
+}
+
+
+@dataclass(frozen=True)
+class MigrationVerificationResult:
+    """Structured result of deterministic Level-D before/after migration verification."""
+
+    git_integrity_ok: bool
+    verified_migration: bool
+    verification_status: Literal[
+        "VERIFIED_STRICT_TRANSITION",
+        "DOWNGRADED_INSUFFICIENT_OPERATION_EVIDENCE",
+        "REJECTED_INVALID_MIGRATION",
+        "UNVERIFIED",
+    ]
+    parent_sha: str
+    before_text: str
+    before_bytes: bytes
+    after_bytes: bytes
+    before_file_sha256: str
+    after_file_sha256: str
+    old_operation_verified: bool
+    new_operation_verified: bool
+    old_refs: list[ConsumerReference]
+    new_refs: list[ConsumerReference]
+    mapping: MigrationMapping | None
+    summary: str
+    failure_reason: str = ""
+
+
+def _spec_has_operation(spec_dict: dict[str, Any], *, method: str, path: str) -> bool:
+    """Return True if spec_dict declares exact (normalized_path, HTTP method) operation."""
+    paths_obj = spec_dict.get("paths")
+    if not isinstance(paths_obj, dict) or not path.strip():
+        return False
+    norm_target = normalize_path_template(path).rstrip("/") or "/"
+    want_method = method.strip().lower()
+    for raw_p, path_item in paths_obj.items():
+        if not isinstance(path_item, dict):
+            continue
+        if (normalize_path_template(str(raw_p)).rstrip("/") or "/") == norm_target:
+            if not want_method or want_method == "sdk":
+                return True
+            return want_method in {str(k).lower() for k in path_item.keys()}
+    return False
+
+
+def _ref_matches_operation(
+    ref: ConsumerReference,
+    *,
+    method: str,
+    path: str,
+    spec_dict: dict[str, Any],
+) -> bool:
+    """Strictly verify AST reference matches both normalized operation path AND method.
+
+    Never allows a consumer placeholder segment like ``{p}`` to match a static literal
+    OpenAPI resource segment (e.g., ``/v1/{p}`` must NOT verify ``/v1/legacy_usage``).
+    """
+    if not ref.endpoint_candidate or ref.endpoint_candidate == "<dynamic>":
+        return False
+    hit, matched_path = match_consumer_ref_to_spec_endpoint(
+        ref, target_paths=[path], spec_dict=spec_dict
+    )
+    if not hit:
+        return False
+    norm_target = normalize_path_template(path).rstrip("/") or "/"
+    if (normalize_path_template(matched_path).rstrip("/") or "/") != norm_target:
+        return False
+    if not ref.endpoint_candidate.startswith("sdk://"):
+        raw_norm = normalize_path_template(ref.endpoint_candidate).rstrip("/") or "/"
+        c_segs = [s for s in raw_norm.split("/") if s]
+        t_segs = [s for s in norm_target.split("/") if s]
+        # Strip server prefix if needed (e.g. /api/v10) to compare trailing aligned segments
+        if len(c_segs) > len(t_segs):
+            c_segs = c_segs[-len(t_segs) :]
+        if len(c_segs) != len(t_segs):
+            return False
+        for cs, ts in zip(c_segs, t_segs, strict=True):
+            if not ts.startswith("{") and cs != ts:
+                return False
+    want_method = method.strip().upper()
+    got_method = ref.http_method.strip().upper()
+    if want_method and want_method != "SDK":
+        return got_method == want_method
+    return True
 
 
 def verify_migration_commit_evidence(
@@ -486,20 +587,96 @@ def verify_migration_commit_evidence(
     target_paths: list[str],
     spec_dict: dict[str, Any],
     language: Literal["python", "typescript", "javascript"],
-) -> tuple[bool, str, str, bytes, list[ConsumerReference], str]:
-    """Verify migration commit modifies consumer file cleanly from old usage toward migrated state.
+    new_spec_dict: dict[str, Any] | None = None,
+    migration_mapping: MigrationMapping | None = None,
+) -> MigrationVerificationResult:
+    """Strictly verify Level-D migration commit integrity and old->new AST operation transition.
 
-    Returns (ok, before_commit_sha, before_text_or_err, before_bytes, before_refs, summary).
+    Never promotes commit messages, file changes, or matched_refs=0 to CONFIRMED_MIGRATION.
     """
-    if not _HEX_40_RE.match(migration_commit.strip().lower()):
-        return False, "", "migration_commit is not a 40-hex SHA", b"", [], ""
+    clean_mig = migration_commit.strip().lower()
+    if not _HEX_40_RE.match(clean_mig):
+        return MigrationVerificationResult(
+            git_integrity_ok=False,
+            verified_migration=False,
+            verification_status="REJECTED_INVALID_MIGRATION",
+            parent_sha="",
+            before_text="",
+            before_bytes=b"",
+            after_bytes=b"",
+            before_file_sha256="",
+            after_file_sha256="",
+            old_operation_verified=False,
+            new_operation_verified=False,
+            old_refs=[],
+            new_refs=[],
+            mapping=None,
+            summary="",
+            failure_reason="migration_commit is not a 40-hex SHA",
+        )
 
-    commit_info = client.get_json(f"repos/{repo_slug}/commits/{migration_commit}")
+    try:
+        commit_info = client.get_json(f"repos/{repo_slug}/commits/{clean_mig}")
+    except Exception as exc:
+        return MigrationVerificationResult(
+            git_integrity_ok=False,
+            verified_migration=False,
+            verification_status="REJECTED_INVALID_MIGRATION",
+            parent_sha="",
+            before_text="",
+            before_bytes=b"",
+            after_bytes=b"",
+            before_file_sha256="",
+            after_file_sha256="",
+            old_operation_verified=False,
+            new_operation_verified=False,
+            old_refs=[],
+            new_refs=[],
+            mapping=None,
+            summary="",
+            failure_reason=f"Migration commit lookup failed: {exc}",
+        )
+
     if not isinstance(commit_info, dict) or not commit_info.get("parents"):
-        return False, "", "Migration commit lacks parent SHA in GitHub API response", b"", [], ""
+        return MigrationVerificationResult(
+            git_integrity_ok=False,
+            verified_migration=False,
+            verification_status="REJECTED_INVALID_MIGRATION",
+            parent_sha="",
+            before_text="",
+            before_bytes=b"",
+            after_bytes=b"",
+            before_file_sha256="",
+            after_file_sha256="",
+            old_operation_verified=False,
+            new_operation_verified=False,
+            old_refs=[],
+            new_refs=[],
+            mapping=None,
+            summary="",
+            failure_reason="Migration commit lacks parent SHA in GitHub API response",
+        )
+
     parent_sha = str(commit_info["parents"][0]["sha"]).strip().lower()
-    if not _HEX_40_RE.match(parent_sha):
-        return False, "", "Invalid parent SHA on migration commit", b"", [], ""
+    if not _HEX_40_RE.match(parent_sha) or parent_sha == clean_mig:
+        return MigrationVerificationResult(
+            git_integrity_ok=False,
+            verified_migration=False,
+            verification_status="REJECTED_INVALID_MIGRATION",
+            parent_sha=parent_sha,
+            before_text="",
+            before_bytes=b"",
+            after_bytes=b"",
+            before_file_sha256="",
+            after_file_sha256="",
+            old_operation_verified=False,
+            new_operation_verified=False,
+            old_refs=[],
+            new_refs=[],
+            mapping=None,
+            summary="",
+            failure_reason="Invalid or self-referential parent SHA on migration commit",
+        )
 
     changed_files = [
         str(f.get("filename") or "")
@@ -507,60 +684,327 @@ def verify_migration_commit_evidence(
         if isinstance(f, dict)
     ]
     if file_path not in changed_files:
-        return (
-            False,
-            parent_sha,
-            f"Migration commit {migration_commit[:12]} did not modify '{file_path}'",
-            b"",
-            [],
-            "",
+        return MigrationVerificationResult(
+            git_integrity_ok=False,
+            verified_migration=False,
+            verification_status="REJECTED_INVALID_MIGRATION",
+            parent_sha=parent_sha,
+            before_text="",
+            before_bytes=b"",
+            after_bytes=b"",
+            before_file_sha256="",
+            after_file_sha256="",
+            old_operation_verified=False,
+            new_operation_verified=False,
+            old_refs=[],
+            new_refs=[],
+            mapping=None,
+            summary="",
+            failure_reason=f"Migration commit {clean_mig[:12]} did not modify '{file_path}'",
         )
 
-    before_bytes = client.fetch_file_bytes(repo_slug, parent_sha, file_path)
-    after_bytes = client.fetch_file_bytes(repo_slug, migration_commit, file_path)
-    if sha256_hex(before_bytes) == sha256_hex(after_bytes):
-        return False, parent_sha, "Before and after file SHA-256 digests are identical", b"", [], ""
+    try:
+        before_bytes = client.fetch_file_bytes(repo_slug, parent_sha, file_path)
+        after_bytes = client.fetch_file_bytes(repo_slug, clean_mig, file_path)
+    except Exception as exc:
+        return MigrationVerificationResult(
+            git_integrity_ok=False,
+            verified_migration=False,
+            verification_status="REJECTED_INVALID_MIGRATION",
+            parent_sha=parent_sha,
+            before_text="",
+            before_bytes=b"",
+            after_bytes=b"",
+            before_file_sha256="",
+            after_file_sha256="",
+            old_operation_verified=False,
+            new_operation_verified=False,
+            old_refs=[],
+            new_refs=[],
+            mapping=None,
+            summary="",
+            failure_reason=f"Failed fetching pinned before/after files: {exc}",
+        )
+
+    before_sha = sha256_hex(before_bytes)
+    after_sha = sha256_hex(after_bytes)
+    if before_sha == after_sha:
+        return MigrationVerificationResult(
+            git_integrity_ok=False,
+            verified_migration=False,
+            verification_status="REJECTED_INVALID_MIGRATION",
+            parent_sha=parent_sha,
+            before_text="",
+            before_bytes=b"",
+            after_bytes=b"",
+            before_file_sha256=before_sha,
+            after_file_sha256=after_sha,
+            old_operation_verified=False,
+            new_operation_verified=False,
+            old_refs=[],
+            new_refs=[],
+            mapping=None,
+            summary="",
+            failure_reason="Before and after file SHA-256 digests are identical",
+        )
 
     before_text = before_bytes.decode("utf-8", errors="replace")
-    bad_sec, sec_msg = has_secrets_or_pii(before_text)
-    if bad_sec:
-        return (
-            False,
-            parent_sha,
-            f"Secret/PII rejected in pre-migration file: {sec_msg}",
-            b"",
-            [],
-            "",
-        )
+    after_text = after_bytes.decode("utf-8", errors="replace")
+    for label, txt in (("pre-migration", before_text), ("post-migration", after_text)):
+        bad_sec, sec_msg = has_secrets_or_pii(txt)
+        if bad_sec:
+            return MigrationVerificationResult(
+                git_integrity_ok=False,
+                verified_migration=False,
+                verification_status="REJECTED_INVALID_MIGRATION",
+                parent_sha=parent_sha,
+                before_text="",
+                before_bytes=b"",
+                after_bytes=b"",
+                before_file_sha256=before_sha,
+                after_file_sha256=after_sha,
+                old_operation_verified=False,
+                new_operation_verified=False,
+                old_refs=[],
+                new_refs=[],
+                mapping=None,
+                summary="",
+                failure_reason=f"Secret/PII rejected in {label} file: {sec_msg}",
+            )
 
     suffix = Path(file_path).suffix.lower()
     ts_lang = _EXT_TO_TS_LANG.get(suffix, language)
     before_refs = extract_references_from_source(before_text, file_path=file_path, language=ts_lang)
-    after_text = after_bytes.decode("utf-8", errors="replace")
     after_refs = extract_references_from_source(after_text, file_path=file_path, language=ts_lang)
 
-    before_matched = [
+    msg_first = str((commit_info.get("commit") or {}).get("message") or "").splitlines()[0]
+    if migration_mapping is None:
+        # No explicit mapping: only check whether generic old target paths appear via AST
+        before_matched = [
+            r
+            for r in before_refs
+            if match_consumer_ref_to_spec_endpoint(
+                r, target_paths=target_paths, spec_dict=spec_dict
+            )[0]
+        ]
+        summary = (
+            f"Commit {clean_mig[:12]} (parent {parent_sha[:12]}) modified '{file_path}': "
+            f"{msg_first!r}; missing explicit validated MigrationMapping "
+            f"(before_matched={len(before_matched)})"
+        )
+        return MigrationVerificationResult(
+            git_integrity_ok=True,
+            verified_migration=False,
+            verification_status="DOWNGRADED_INSUFFICIENT_OPERATION_EVIDENCE",
+            parent_sha=parent_sha,
+            before_text=before_text,
+            before_bytes=before_bytes,
+            after_bytes=after_bytes,
+            before_file_sha256=before_sha,
+            after_file_sha256=after_sha,
+            old_operation_verified=bool(before_matched),
+            new_operation_verified=False,
+            old_refs=before_matched,
+            new_refs=[],
+            mapping=None,
+            summary=summary,
+            failure_reason=(
+                "Missing explicit MigrationMapping; cannot infer replacement from commit text"
+            ),
+        )
+
+    old_spec_ok = _spec_has_operation(
+        spec_dict,
+        method=migration_mapping.old_operation_method,
+        path=migration_mapping.old_operation_path,
+    )
+    active_new_spec = new_spec_dict if new_spec_dict is not None else spec_dict
+    new_spec_ok = _spec_has_operation(
+        active_new_spec,
+        method=migration_mapping.new_operation_method,
+        path=migration_mapping.new_operation_path,
+    )
+
+    old_op_refs = [
         r
         for r in before_refs
-        if match_consumer_ref_to_spec_endpoint(r, target_paths=target_paths, spec_dict=spec_dict)[0]
+        if _ref_matches_operation(
+            r,
+            method=migration_mapping.old_operation_method,
+            path=migration_mapping.old_operation_path,
+            spec_dict=spec_dict,
+        )
     ]
-    after_matched = [
+    new_op_refs = [
         r
         for r in after_refs
-        if match_consumer_ref_to_spec_endpoint(r, target_paths=target_paths, spec_dict=spec_dict)[0]
+        if _ref_matches_operation(
+            r,
+            method=migration_mapping.new_operation_method,
+            path=migration_mapping.new_operation_path,
+            spec_dict=active_new_spec,
+        )
     ]
-    msg_first = str((commit_info.get("commit") or {}).get("message") or "").splitlines()[0]
-    evidence_summary = (
-        f"Commit {migration_commit[:12]} (parent {parent_sha[:12]}) modified '{file_path}': "
-        f"{msg_first!r}; matched_refs before={len(before_matched)} -> after={len(after_matched)}"
+    old_still_in_after = [
+        r
+        for r in after_refs
+        if _ref_matches_operation(
+            r,
+            method=migration_mapping.old_operation_method,
+            path=migration_mapping.old_operation_path,
+            spec_dict=spec_dict,
+        )
+    ]
+
+    old_ok = bool(old_op_refs) and old_spec_ok
+    new_ok = bool(new_op_refs) and new_spec_ok
+    clean_transition = len(old_still_in_after) == 0
+
+    fail_parts: list[str] = []
+    if migration_mapping.verification_status in ("REJECTED", "CONTRADICTORY"):
+        fail_parts.append(f"mapping verification_status={migration_mapping.verification_status}")
+    if not old_spec_ok:
+        fail_parts.append(
+            f"old op '{migration_mapping.old_operation_method} "
+            f"{migration_mapping.old_operation_path}' missing in old_spec"
+        )
+    if not new_spec_ok:
+        fail_parts.append(
+            f"new op '{migration_mapping.new_operation_method} "
+            f"{migration_mapping.new_operation_path}' missing in new_spec"
+        )
+    if not old_op_refs:
+        fail_parts.append(
+            f"old op AST reference absent at parent {parent_sha[:12]} (matched_refs before=0)"
+        )
+    if not new_op_refs:
+        fail_parts.append(
+            f"replacement op AST reference absent at commit {clean_mig[:12]} (matched_refs after=0)"
+        )
+    if not clean_transition:
+        fail_parts.append(
+            f"old op still referenced in post-migration commit ({len(old_still_in_after)} call(s))"
+        )
+
+    strict_ok = old_ok and new_ok and clean_transition and not fail_parts
+    validated_map = migration_mapping.model_copy(
+        update={"verification_status": "VALIDATED" if strict_ok else "UNVERIFIED"}
     )
+    v_status: Literal[
+        "VERIFIED_STRICT_TRANSITION",
+        "DOWNGRADED_INSUFFICIENT_OPERATION_EVIDENCE",
+    ] = (
+        "VERIFIED_STRICT_TRANSITION"
+        if strict_ok
+        else "DOWNGRADED_INSUFFICIENT_OPERATION_EVIDENCE"
+    )
+    summary = (
+        f"Commit {clean_mig[:12]} (parent {parent_sha[:12]}) modified '{file_path}': "
+        f"{msg_first!r}; "
+        f"old_op_refs={len(old_op_refs)} ({migration_mapping.old_operation_method} "
+        f"{migration_mapping.old_operation_path}), new_op_refs={len(new_op_refs)} "
+        f"({migration_mapping.new_operation_method} {migration_mapping.new_operation_path}), "
+        f"status={v_status}"
+    )
+    return MigrationVerificationResult(
+        git_integrity_ok=True,
+        verified_migration=strict_ok,
+        verification_status=v_status,
+        parent_sha=parent_sha,
+        before_text=before_text,
+        before_bytes=before_bytes,
+        after_bytes=after_bytes,
+        before_file_sha256=before_sha,
+        after_file_sha256=after_sha,
+        old_operation_verified=old_ok,
+        new_operation_verified=new_ok,
+        old_refs=old_op_refs,
+        new_refs=new_op_refs,
+        mapping=validated_map,
+        summary=summary,
+        failure_reason="; ".join(fail_parts),
+    )
+
+
+def derive_real_consumer_ground_truth(
+    *,
+    diff_breaking_count: int,
+    exp_cat: ChangeCategory,
+    exp_impact: ReferenceStatus,
+    analysis_complete: bool = True,
+    migration_res: MigrationVerificationResult | None = None,
+    observed_breakage_note: str = "",
+    execution_evidence_scope: str = "none",
+) -> tuple[
+    GroundTruthStatus,
+    ConfidenceLevel,
+    Literal["A_ONLY", "A_PLUS_B_STATIC", "A_B_C_BREAKAGE", "A_B_D_MIGRATION", "UNVERIFIED"],
+    bool,
+]:
+    """Deterministically derive GroundTruthStatus from validated evidence only (H-01/H-03/H-04).
+
+    Never upgrades from commit messages, hash changes alone, or incomplete/unsupported analysis.
+    """
+    exp_breaking = diff_breaking_count > 0
+    if migration_res is not None:
+        if migration_res.verified_migration:
+            return (
+                GroundTruthStatus.CONFIRMED_MIGRATION,
+                ConfidenceLevel.HIGH,
+                "A_B_D_MIGRATION",
+                False,
+            )
+        if migration_res.old_operation_verified and exp_breaking:
+            return (
+                GroundTruthStatus.POSSIBLE_BREAKING,
+                ConfidenceLevel.MEDIUM,
+                "A_PLUS_B_STATIC",
+                False,
+            )
+        return (
+            GroundTruthStatus.UNCERTAIN,
+            ConfidenceLevel.LOW,
+            "A_ONLY",
+            True,
+        )
+
+    if observed_breakage_note.strip() and execution_evidence_scope != "none":
+        return (
+            GroundTruthStatus.CONFIRMED_BREAKING,
+            ConfidenceLevel.HIGH,
+            "A_B_C_BREAKAGE",
+            False,
+        )
+
+    if not analysis_complete or exp_impact == ReferenceStatus.ANALYSIS_UNSUPPORTED:
+        return (
+            GroundTruthStatus.UNCERTAIN,
+            ConfidenceLevel.LOW,
+            "A_ONLY",
+            True,
+        )
+
+    if exp_cat == ChangeCategory.UNCERTAIN or exp_impact == ReferenceStatus.POSSIBLE_REFERENCE:
+        return (
+            GroundTruthStatus.UNCERTAIN,
+            ConfidenceLevel.MEDIUM,
+            "A_PLUS_B_STATIC",
+            True,
+        )
+
+    if exp_impact == ReferenceStatus.NO_REFERENCE_FOUND or not exp_breaking:
+        return (
+            GroundTruthStatus.CONFIRMED_NON_BREAKING,
+            ConfidenceLevel.HIGH,
+            "A_PLUS_B_STATIC",
+            False,
+        )
+
     return (
-        True,
-        parent_sha,
-        before_text,
-        before_bytes,
-        before_matched or before_refs,
-        evidence_summary,
+        GroundTruthStatus.POSSIBLE_BREAKING,
+        ConfidenceLevel.MEDIUM,
+        "A_PLUS_B_STATIC",
+        False,
     )
 
 
@@ -663,20 +1107,23 @@ def collect_and_verify_candidate(
     before_mig_sha = ""
     mig_evidence_url = ""
     level_d_text = ""
+    mig_res: MigrationVerificationResult | None = None
     resolved_commit = candidate.consumer_commit.strip().lower()
 
     if candidate.migration_commit.strip():
         mig_sha = candidate.migration_commit.strip().lower()
-        ok_m, parent_sha, b_text, b_bytes, _, d_summary = verify_migration_commit_evidence(
+        mig_res = verify_migration_commit_evidence(
             client,
             repo_slug=candidate.consumer_repository,
             migration_commit=mig_sha,
             file_path=candidate.consumer_file_path,
             target_paths=spec_task.target_paths,
             spec_dict=old_doc.canonical_spec,
+            new_spec_dict=ctx.new_doc.canonical_spec,
             language=lang,
+            migration_mapping=candidate.migration_mapping,
         )
-        if not ok_m:
+        if not mig_res.git_integrity_ok:
             return None, MiningCandidateOutcome(
                 candidate_id=candidate.record_id,
                 api_family_id=spec_task.family_id,
@@ -685,18 +1132,18 @@ def collect_and_verify_candidate(
                 consumer_file_path=candidate.consumer_file_path,
                 consumer_commit=mig_sha,
                 license_spdx=spdx,
-                outcome="REJECTED_MISSING_PINNED_HASH",
-                reason=f"Migration commit verification failed: {b_text}",
+                outcome="REJECTED_INVALID_MIGRATION",
+                reason=f"Migration commit verification failed: {mig_res.failure_reason}",
                 checked_at=now_iso,
             )
-        resolved_commit = parent_sha
-        before_mig_sha = parent_sha
+        resolved_commit = mig_res.parent_sha
+        before_mig_sha = mig_res.parent_sha
         mig_evidence_url = (
             f"https://github.com/{candidate.consumer_repository}/commit/{mig_sha}"
         )
-        level_d_text = d_summary
-        raw_bytes = b_bytes
-        raw_text = b_text
+        level_d_text = mig_res.summary
+        raw_bytes = mig_res.before_bytes
+        raw_text = mig_res.before_text
     else:
         if not _HEX_40_RE.match(resolved_commit):
             commits_list = client.get_json(
@@ -842,16 +1289,19 @@ def collect_and_verify_candidate(
             checked_at=now_iso,
         )
 
+    excerpt_refs = matched_refs or all_refs
+    if mig_res is not None and mig_res.verified_migration and mig_res.old_refs:
+        excerpt_refs = mig_res.old_refs
     excerpt_text, start_line, end_line = extract_minimal_consumer_excerpt(
         raw_text,
         file_path=candidate.consumer_file_path,
         language=lang,
-        matched_refs=matched_refs or all_refs,
+        matched_refs=excerpt_refs,
     )
     excerpt_bytes = excerpt_text.encode("utf-8")
     excerpt_digest = sha256_hex(excerpt_bytes)
 
-    # 5. Classify ground truth strictly separating Levels A, B, C, D
+    # 5. Classify ground truth strictly separating Levels A, B, C, D (never trust overrides)
     if diff.breaking_count > 0:
         exp_cat = ChangeCategory.BREAKING
         exp_breaking = True
@@ -870,16 +1320,29 @@ def collect_and_verify_candidate(
 
     if candidate.is_negative_unused_control:
         exp_impact = ReferenceStatus.NO_REFERENCE_FOUND
+    elif wrapper_assisted_migration or (mig_res is not None and not mig_res.verified_migration):
+        exp_impact = (
+            ReferenceStatus.CONFIRMED_REFERENCE
+            if mig_res is not None and mig_res.old_operation_verified
+            else ReferenceStatus.POSSIBLE_REFERENCE
+        )
     elif candidate.expected_consumer_impact_override is not None:
         exp_impact = candidate.expected_consumer_impact_override
-    elif wrapper_assisted_migration:
-        exp_impact = ReferenceStatus.POSSIBLE_REFERENCE
     elif matched_refs:
         exp_impact = ReferenceStatus.CONFIRMED_REFERENCE
     else:
         exp_impact = ReferenceStatus.NO_REFERENCE_FOUND
 
-    exp_abstain = candidate.expected_abstain_override or exp_cat == ChangeCategory.UNCERTAIN
+    gt_status, conf_level, ev_level, derived_abstain = derive_real_consumer_ground_truth(
+        diff_breaking_count=diff.breaking_count,
+        exp_cat=exp_cat,
+        exp_impact=exp_impact,
+        analysis_complete=True,
+        migration_res=mig_res,
+        observed_breakage_note=candidate.observed_breakage_note,
+        execution_evidence_scope="none",
+    )
+    exp_abstain = candidate.expected_abstain_override or derived_abstain
 
     primary_rule = diff.changes[0].rule_id if diff.changes else "none"
     level_a = (
@@ -891,35 +1354,17 @@ def collect_and_verify_candidate(
         f"Tree-sitter AST verified {len(matched_refs)} reference(s) in "
         f"{candidate.consumer_file_path} matching '{matched_endpoint}' "
         f"(status={exp_impact.value})"
-        if matched_refs
+        if matched_refs and not wrapper_assisted_migration
         else (
-            f"Tree-sitter scanned {candidate.consumer_file_path} ({len(all_refs)} ref(s)) and "
-            "confirmed NO reference to evolved paths"
+            f"Tree-sitter scanned {candidate.consumer_file_path} ({len(all_refs)} ref(s)); "
+            f"weak/wrapper static signal only (status={exp_impact.value})"
+            if wrapper_assisted_migration
+            else (
+                f"Tree-sitter scanned {candidate.consumer_file_path} ({len(all_refs)} ref(s)) and "
+                "confirmed NO reference to evolved paths"
+            )
         )
     )
-
-    if level_d_text:
-        gt_status = GroundTruthStatus.CONFIRMED_MIGRATION
-        conf_level = ConfidenceLevel.HIGH
-        ev_level: Literal[
-            "A_ONLY", "A_PLUS_B_STATIC", "A_B_C_BREAKAGE", "A_B_D_MIGRATION", "UNVERIFIED"
-        ] = "A_B_D_MIGRATION"
-    elif candidate.observed_breakage_note.strip():
-        gt_status = candidate.ground_truth_override or GroundTruthStatus.CONFIRMED_BREAKING
-        conf_level = ConfidenceLevel.HIGH
-        ev_level = "A_B_C_BREAKAGE"
-    elif exp_cat == ChangeCategory.UNCERTAIN or exp_abstain:
-        gt_status = GroundTruthStatus.UNCERTAIN
-        conf_level = ConfidenceLevel.MEDIUM
-        ev_level = "A_PLUS_B_STATIC"
-    elif exp_impact == ReferenceStatus.NO_REFERENCE_FOUND or not exp_breaking:
-        gt_status = GroundTruthStatus.CONFIRMED_NON_BREAKING
-        conf_level = ConfidenceLevel.HIGH
-        ev_level = "A_PLUS_B_STATIC"
-    else:
-        gt_status = candidate.ground_truth_override or GroundTruthStatus.POSSIBLE_BREAKING
-        conf_level = ConfidenceLevel.MEDIUM
-        ev_level = "A_PLUS_B_STATIC"
 
     limits = [
         "Static real-consumer provenance only; no arbitrary third-party test suite executed.",
@@ -928,18 +1373,40 @@ def collect_and_verify_candidate(
             "preserving full upstream SHA-256."
         ),
     ]
-    if ev_level == "A_PLUS_B_STATIC":
+    if ev_level in ("A_PLUS_B_STATIC", "A_ONLY"):
         limits.append(
-            "Level A (spec diff) + Level B (static AST ref) observed without Level C breakage."
+            "No Level-C runtime breakage proof and no validated Level-D migration transition."
         )
+    if mig_res is not None and not mig_res.verified_migration and mig_res.failure_reason:
+        limits.append(f"Level-D migration check downgraded: {mig_res.failure_reason}")
 
+    old_ref_top = mig_res.old_refs[0] if mig_res and mig_res.old_refs else None
+    new_ref_top = mig_res.new_refs[0] if mig_res and mig_res.new_refs else None
+    active_map = mig_res.mapping if mig_res is not None else candidate.migration_mapping
     gt_evidence = GroundTruthEvidence(
         level_a_structural_change=level_a,
         level_b_consumer_impact=level_b,
-        level_c_observed_breakage=candidate.observed_breakage_note.strip(),
+        level_c_observed_breakage="",
         level_d_observed_migration=level_d_text,
         evidence_level_achieved=ev_level,
         limitations=limits,
+        old_operation_method=(active_map.old_operation_method if active_map else ""),
+        old_operation_path=(active_map.old_operation_path if active_map else ""),
+        new_operation_method=(active_map.new_operation_method if active_map else ""),
+        new_operation_path=(active_map.new_operation_path if active_map else ""),
+        before_file_sha256=(mig_res.before_file_sha256 if mig_res else ""),
+        after_file_sha256=(mig_res.after_file_sha256 if mig_res else ""),
+        before_reference_line_start=(old_ref_top.start_line if old_ref_top else None),
+        before_reference_line_end=(old_ref_top.end_line if old_ref_top else None),
+        after_reference_line_start=(new_ref_top.start_line if new_ref_top else None),
+        after_reference_line_end=(new_ref_top.end_line if new_ref_top else None),
+        before_reference_excerpt=(old_ref_top.excerpt if old_ref_top else ""),
+        after_reference_excerpt=(new_ref_top.excerpt if new_ref_top else ""),
+        migration_mapping_id=(active_map.mapping_id if active_map else ""),
+        migration_verification_status=(
+            mig_res.verification_status if mig_res is not None else "NOT_APPLICABLE"
+        ),
+        analysis_complete=True,
     )
 
     # 6. Persist compact verified fixture bundle under output_dir/<record_id>/
@@ -1019,6 +1486,7 @@ def collect_and_verify_candidate(
         evolution_category=spec_task.evolution_category,
         migration_commit=candidate.migration_commit.strip().lower(),
         migration_evidence_url=mig_evidence_url,
+        migration_mapping=active_map,
         ground_truth_status=gt_status,
         ground_truth_evidence=gt_evidence,
         confidence_level=conf_level,
