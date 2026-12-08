@@ -1,14 +1,19 @@
-"""Deduplication, group-stratified splitting by API family, and pairwise leakage auditing."""
+"""Deduplication, group-stratified splitting, leakage auditing, and dataset quality summaries."""
 
 from __future__ import annotations
 
 import hashlib
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import combinations
 from typing import Literal
 
 from packages.domain.errors import LeakageDetectedError
-from packages.domain.models import TraceBenchRecord
+from packages.domain.models import (
+    ChangeCategory,
+    DatasetQualitySummary,
+    ProvenanceAttribute,
+    TraceBenchRecord,
+)
 
 SPLIT_ORDER: tuple[Literal["dev_train", "dev_val", "test_quarantined"], ...] = (
     "dev_train",
@@ -95,19 +100,31 @@ def split_by_api_family(
     return assigned
 
 
+def _normalized_pointer_signature(rec: TraceBenchRecord) -> str | None:
+    """Canonical fingerprint of target endpoint + category for near-duplicate template check."""
+    ptrs = [
+        p.strip().lower()
+        for p in rec.required_evidence_pointers
+        if p.strip() and p.strip() != "$"
+    ]
+    if not ptrs:
+        return None
+    # File basenames alone shouldn't trigger; require endpoint/JSONPath tokens if present
+    ep_tokens = sorted(
+        p for p in ptrs if p.startswith(("get ", "post ", "put ", "delete ", "patch ", "$."))
+    )
+    if not ep_tokens:
+        return None
+    return f"{rec.expected_change_category.value}:{'|'.join(ep_tokens)}"
+
+
 def audit_no_leakage(records: list[TraceBenchRecord]) -> dict[str, object]:
-    """Verify zero pairwise family, spec-pair, or consumer leakage across all three partitions.
-
-    Compares every pair of (dev_train, dev_val, test_quarantined) for:
-    - api_family_id overlap
-    - (old_spec_sha256, new_spec_sha256) hash-pair overlap
-    - normalized consumer_repo_id overlap (ignoring missing/placeholder IDs)
-
-    Raises LeakageDetectedError with exact overlapping identifiers on any violation.
-    """
+    """Verify zero pairwise family, spec, template, or consumer leakage across splits."""
     split_families: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
     split_spec_pairs: dict[str, set[tuple[str, str]]] = {s: set() for s in SPLIT_ORDER}
+    split_spec_hashes: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
     split_consumers: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_templates: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
     split_counts: dict[str, int] = {s: 0 for s in SPLIT_ORDER}
 
     for rec in records:
@@ -115,9 +132,16 @@ def audit_no_leakage(records: list[TraceBenchRecord]) -> dict[str, object]:
         split_counts[split] = split_counts.get(split, 0) + 1
         split_families[split].add(rec.api_family_id)
         split_spec_pairs[split].add((rec.old_spec_sha256, rec.new_spec_sha256))
+        if rec.old_spec_sha256.strip():
+            split_spec_hashes[split].add(rec.old_spec_sha256.strip())
+        if rec.new_spec_sha256.strip():
+            split_spec_hashes[split].add(rec.new_spec_sha256.strip())
         norm_consumer = normalize_consumer_repo_id(rec.consumer_repo_id)
         if norm_consumer is not None:
             split_consumers[split].add(norm_consumer)
+        tpl_sig = _normalized_pointer_signature(rec)
+        if tpl_sig is not None:
+            split_templates[split].add(tpl_sig)
 
     pairwise_overlap: dict[str, dict[str, list[str]]] = {}
     violations: dict[str, dict[str, list[str]]] = {}
@@ -129,15 +153,19 @@ def audit_no_leakage(records: list[TraceBenchRecord]) -> dict[str, object]:
             f"{old_h}:{new_h}"
             for old_h, new_h in (split_spec_pairs[left] & split_spec_pairs[right])
         )
+        hash_overlap = sorted(split_spec_hashes[left] & split_spec_hashes[right])
         cons_overlap = sorted(split_consumers[left] & split_consumers[right])
+        tpl_overlap = sorted(split_templates[left] & split_templates[right])
 
         pair_result = {
             "api_family_overlap": fam_overlap,
             "spec_pair_overlap": pair_overlap,
+            "spec_hash_overlap": hash_overlap,
             "consumer_overlap": cons_overlap,
+            "template_overlap": tpl_overlap,
         }
         pairwise_overlap[pair_key] = pair_result
-        if fam_overlap or pair_overlap or cons_overlap:
+        if fam_overlap or pair_overlap or hash_overlap or cons_overlap or tpl_overlap:
             violations[pair_key] = pair_result
 
     if violations:
@@ -162,6 +190,86 @@ def audit_no_leakage(records: list[TraceBenchRecord]) -> dict[str, object]:
         "api_family_overlap": [],
         "spec_pair_overlap_count": 0,
         "spec_pair_overlap": [],
+        "spec_hash_overlap": [],
         "consumer_overlap": [],
+        "template_overlap": [],
         "pairwise_overlap": pairwise_overlap,
     }
+
+
+def compute_dataset_quality_summary(
+    records: list[TraceBenchRecord],
+    *,
+    dataset_version: str = "v1.1",
+    excluded_or_skipped: list[dict[str, str]] | None = None,
+) -> DatasetQualitySummary:
+    """Compute strictly separated 10-category counts across provenance, pairing, and splits."""
+    lang_counts: Counter[str] = Counter()
+    cat_counts: Counter[str] = Counter()
+    prov_counts: Counter[str] = Counter()
+
+    synthetic_n = 0
+    real_derived_n = 0
+    spec_only_n = 0
+    paired_n = 0
+    human_rev_n = 0
+    exec_ver_n = 0
+    abstain_n = 0
+    train_n = 0
+    val_n = 0
+    test_n = 0
+
+    for rec in records:
+        attrs = set(rec.provenance_attributes)
+        if rec.is_synthetic or ProvenanceAttribute.SYNTHETIC_AUTHORED in attrs:
+            synthetic_n += 1
+        if ProvenanceAttribute.REAL_SOURCE_DERIVED in attrs or not rec.is_synthetic:
+            real_derived_n += 1
+
+        norm_c = normalize_consumer_repo_id(rec.consumer_repo_id)
+        is_spec_only = rec.is_spec_only or norm_c is None
+        if is_spec_only:
+            spec_only_n += 1
+        else:
+            paired_n += 1
+
+        if (
+            ProvenanceAttribute.HUMAN_REVIEWED in attrs
+            or rec.human_review_status in ("REVIEWED", "DISPUTED_RESOLVED")
+        ):
+            human_rev_n += 1
+        if ProvenanceAttribute.EXECUTION_VERIFIED in attrs:
+            exec_ver_n += 1
+        if rec.expected_abstain or rec.expected_change_category == ChangeCategory.UNCERTAIN:
+            abstain_n += 1
+
+        if rec.split == "dev_train":
+            train_n += 1
+        elif rec.split == "dev_val":
+            val_n += 1
+        elif rec.split == "test_quarantined":
+            test_n += 1
+
+        lang_counts[rec.consumer_language] += 1
+        cat_counts[rec.evolution_category_tag or rec.expected_change_category.value] += 1
+        for a in attrs:
+            prov_counts[a.value] += 1
+
+    return DatasetQualitySummary(
+        dataset_version=dataset_version,
+        total_records=len(records),
+        synthetic_records=synthetic_n,
+        real_source_derived_records=real_derived_n,
+        spec_only_records=spec_only_n,
+        consumer_paired_records=paired_n,
+        human_reviewed_records=human_rev_n,
+        execution_verified_records=exec_ver_n,
+        abstain_uncertain_records=abstain_n,
+        dev_train_records=train_n,
+        dev_val_records=val_n,
+        test_quarantined_records=test_n,
+        by_language=dict(sorted(lang_counts.items())),
+        by_evolution_category=dict(sorted(cat_counts.items())),
+        by_provenance_attribute=dict(sorted(prov_counts.items())),
+        excluded_or_skipped_records=list(excluded_or_skipped or []),
+    )

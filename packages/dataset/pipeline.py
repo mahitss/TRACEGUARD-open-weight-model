@@ -6,15 +6,21 @@ import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
 from packages.consumer_analyzer.analyzer import analyze_consumer_workspace
 from packages.contracts.parser import parse_openapi_bytes
-from packages.dataset.leakage import audit_no_leakage, deduplicate_records, split_by_api_family
+from packages.dataset.leakage import (
+    audit_no_leakage,
+    compute_dataset_quality_summary,
+    deduplicate_records,
+    split_by_api_family,
+)
 from packages.dataset.registry import (
     CANDIDATE_SOURCES,
+    EXCLUDED_OR_RESTRICTED_SOURCES,
     PERMISSIVE_SPDX_ALLOWLIST,
     refresh_registry_licenses,
 )
@@ -22,12 +28,57 @@ from packages.diff_engine.engine import diff_specs
 from packages.domain.config import TraceGuardSettings, get_settings
 from packages.domain.models import (
     ChangeCategory,
+    ExecutionOracleStatus,
+    ProvenanceAttribute,
     ReferenceStatus,
     SourceLicenseRecord,
     TraceBenchRecord,
 )
 from packages.evidence.builder import build_findings
 from packages.evidence.validator import spec_evidence_from_document, validate_report_citations
+from packages.execution_oracle.runner import load_and_verify_oracle_transcript
+
+DEFAULT_FIXTURE_ROOTS: tuple[Path, ...] = (
+    Path("tests/fixtures/tracebench_cases"),
+    Path("tests/fixtures/execution_oracles"),
+    Path("tests/fixtures/real_derived_cases"),
+)
+
+QUARANTINED_FAMILIES_V1_1: frozenset[str] = frozenset(
+    {
+        # M002 synthetic & spec-only quarantine
+        "orders_api_v1",
+        "auth_gateway_v1",
+        "billing_sdk_v1",
+        "twilio_monitor_v1",
+        # M003.1 execution-oracle quarantine (TS & JS)
+        "ora12_tokens_v1",
+        "ora13_alerts_v1",
+        "ora14_audit_unused_v1",
+        "ora15_regions_v1",
+        # M003.1 unseen real upstream GitHub REST ecosystem
+        "github_org_audit_v1",
+        "github_codespaces_v1",
+        "github_oauth_grants_v1",
+        "github_org_creds_v1",
+    }
+)
+
+VAL_FAMILIES_V1_1: frozenset[str] = frozenset(
+    {
+        # M002 synthetic & spec-only validation
+        "users_api_v1",
+        "inventory_ts_v1",
+        "twilio_events_v1",
+        # M003.1 execution-oracle validation
+        "ora09_health_unused_v1",
+        "ora10_events_cursor_v1",
+        "ora11_features_v1",
+        # M003.1 real-source validation
+        "twilio_messaging_usa2p_v1",
+        "twilio_voice_v1",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -45,7 +96,6 @@ class UpstreamSpecPairSpec:
     consumer_repo_id: str
 
 
-# Real MIT-licensed Twilio & GitHub service pairs (small fast JSON files, zero external $refs)
 PINNED_UPSTREAM_PAIRS: tuple[UpstreamSpecPairSpec, ...] = (
     UpstreamSpecPairSpec(
         api_family_id="twilio_accounts_v1",
@@ -100,56 +150,62 @@ def discover_github_spec_pairs(
     limit: int = 5,
     timeout_seconds: float = 10.0,
 ) -> list[tuple[str, str]]:
-    """Discover consecutive tagged release pairs from an upstream GitHub OpenAPI repo."""
-    url = f"https://api.github.com/repos/{repo_slug}/tags?per_page={limit + 1}"
-    resp = httpx.get(url, headers={"User-Agent": "TRACEGUARD-Dataset/0.2"}, timeout=timeout_seconds)
+    """Query GitHub tags to discover consecutive upstream release version pairs."""
+    resp = httpx.get(
+        f"https://api.github.com/repos/{repo_slug}/tags",
+        params={"per_page": max(2, limit + 1)},
+        headers={"User-Agent": "TRACEGUARD-Dataset-Auditor/0.3"},
+        timeout=timeout_seconds,
+    )
     resp.raise_for_status()
-    tags = [str(item["name"]) for item in resp.json()]
-    pairs: list[tuple[str, str]] = []
-    for i in range(len(tags) - 1):
-        # tags API returns newest first: (older, newer)
-        pairs.append((tags[i + 1], tags[i]))
-    return pairs[:limit]
+    tags = [str(item["name"]) for item in resp.json() if "name" in item]
+    return [(tags[i + 1], tags[i]) for i in range(min(limit, len(tags) - 1))]
 
 
 def _fetch_raw_github_file(
     repo_slug: str,
-    ref: str,
+    git_ref: str,
     file_path: str,
     cache_dir: Path,
 ) -> bytes:
-    """Fetch a pinned versioned file from GitHub raw content with local gitignored cache."""
-    safe_name = f"{repo_slug.replace('/', '_')}__{ref}__{Path(file_path).name}"
-    cached = cache_dir / safe_name
-    if cached.exists():
-        return cached.read_bytes()
+    """Fetch a raw file from GitHub and cache cleanly under data/raw/."""
+    safe_name = f"{repo_slug.replace('/', '_')}__{git_ref}__{Path(file_path).name}"
+    target = cache_dir / safe_name
+    if target.exists():
+        return target.read_bytes()
 
-    url = f"https://raw.githubusercontent.com/{repo_slug}/{ref}/{file_path}"
-    resp = httpx.get(
-        url,
-        headers={"User-Agent": "TRACEGUARD-Dataset/0.2"},
-        timeout=30.0,
-        follow_redirects=True,
-    )
-    if resp.status_code != 200:
-        # Fallback via GitHub Contents API if raw CDN drops TLS
-        api_url = f"https://api.github.com/repos/{repo_slug}/contents/{file_path}?ref={ref}"
-        api_resp = httpx.get(
-            api_url,
-            headers={
-                "User-Agent": "TRACEGUARD-Dataset/0.2",
-                "Accept": "application/vnd.github.raw+json",
-            },
-            timeout=30.0,
-        )
-        api_resp.raise_for_status()
-        data = api_resp.content
-    else:
-        data = resp.content
+    url = f"https://raw.githubusercontent.com/{repo_slug}/{git_ref}/{file_path}"
+    resp = httpx.get(url, timeout=30.0, follow_redirects=True)
+    resp.raise_for_status()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(resp.content)
+    return resp.content
 
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    cached.write_bytes(data)
-    return data
+
+def _infer_label_provenance(
+    raw: str | None,
+    attrs: list[ProvenanceAttribute],
+) -> Literal[
+    "rule_generated",
+    "human_reviewed_execution_verified",
+    "human_reviewed_execution_unverified",
+    "real_source_static_verified",
+]:
+    if raw in (
+        "rule_generated",
+        "human_reviewed_execution_verified",
+        "human_reviewed_execution_unverified",
+        "real_source_static_verified",
+    ):
+        return raw  # type: ignore[return-value]
+    attr_set = set(attrs)
+    if ProvenanceAttribute.EXECUTION_VERIFIED in attr_set:
+        return "human_reviewed_execution_verified"
+    if ProvenanceAttribute.REAL_SOURCE_DERIVED in attr_set:
+        return "real_source_static_verified"
+    if ProvenanceAttribute.RULE_GENERATED in attr_set:
+        return "rule_generated"
+    return "human_reviewed_execution_unverified"
 
 
 def _process_fixture_case(
@@ -157,7 +213,7 @@ def _process_fixture_case(
     *,
     settings: TraceGuardSettings,
 ) -> TraceBenchRecord:
-    """Build a human-reviewed TraceBenchRecord from a curated permissive fixture case."""
+    """Build a verified TraceBenchRecord from a curated fixture, oracle, or real-derived case."""
     meta = json.loads((case_dir / "metadata.json").read_text(encoding="utf-8"))
     old_bytes = (case_dir / meta["old_spec_file"]).read_bytes()
     new_bytes = (case_dir / meta["new_spec_file"]).read_bytes()
@@ -165,18 +221,73 @@ def _process_fixture_case(
     old_doc = parse_openapi_bytes(old_bytes, spec_id=f"{meta['record_id']}_old", settings=settings)
     new_doc = parse_openapi_bytes(new_bytes, spec_id=f"{meta['record_id']}_new", settings=settings)
 
+    attrs = [ProvenanceAttribute(a) for a in meta.get("provenance_attributes", [])]
+    if not attrs:
+        is_syn = bool(meta.get("is_synthetic", True))
+        attrs = [
+            (
+                ProvenanceAttribute.SYNTHETIC_AUTHORED
+                if is_syn
+                else ProvenanceAttribute.REAL_SOURCE_DERIVED
+            ),
+            ProvenanceAttribute.HUMAN_REVIEWED,
+            ProvenanceAttribute.STATIC_ANALYSIS_VERIFIED,
+            ProvenanceAttribute.EXECUTION_UNVERIFIED,
+            ProvenanceAttribute.LICENSE_VERIFIED,
+        ]
+
+    oracle_artifact = str(meta.get("execution_oracle_artifact") or "")
+    oracle_sha = str(meta.get("execution_oracle_sha256") or "")
+    oracle_status = ExecutionOracleStatus(meta.get("execution_oracle_status", "NOT_RUN"))
+
+    if ProvenanceAttribute.EXECUTION_VERIFIED in set(attrs) and oracle_artifact:
+        verified_transcript = load_and_verify_oracle_transcript(
+            Path(oracle_artifact),
+            expected_sha256=oracle_sha,
+        )
+        oracle_status = verified_transcript.overall_status
+        oracle_sha = verified_transcript.transcript_sha256
+
+    label_prov = _infer_label_provenance(meta.get("label_provenance"), attrs)
+    review_status = str(meta.get("human_review_status", "REVIEWED"))
+    if review_status not in ("REVIEWED", "UNREVIEWED", "DISPUTED_RESOLVED"):
+        review_status = "REVIEWED"
+
+    cons_lang = str(meta.get("consumer_language", "unknown"))
+    if cons_lang not in ("python", "typescript", "javascript", "none", "unknown"):
+        cons_lang = "unknown"
+
     return TraceBenchRecord(
+        dataset_version=str(meta.get("dataset_version", "v1.1")),
         record_id=meta["record_id"],
         split="dev_train",
         api_family_id=meta["api_family_id"],
         provider_id=meta["provider_id"],
         license_spdx=meta["license_spdx"],
-        label_provenance="human_reviewed_execution_verified",
-        old_spec_uri=f"fixture://{case_dir.name}/{meta['old_spec_file']}",
-        new_spec_uri=f"fixture://{case_dir.name}/{meta['new_spec_file']}",
+        label_provenance=label_prov,
+        provenance_attributes=attrs,
+        is_synthetic=bool(meta.get("is_synthetic", True)),
+        is_spec_only=bool(meta.get("is_spec_only", False)),
+        consumer_language=cons_lang,  # type: ignore[arg-type]
+        human_review_status=review_status,  # type: ignore[arg-type]
+        evolution_category_tag=str(meta.get("evolution_category_tag", "")),
+        uncertainty_reason=str(meta.get("uncertainty_reason", "")),
+        execution_oracle_status=oracle_status,
+        execution_oracle_artifact=oracle_artifact,
+        execution_oracle_sha256=oracle_sha,
+        old_spec_uri=f"fixture://{case_dir.parent.name}/{case_dir.name}/{meta['old_spec_file']}",
+        new_spec_uri=f"fixture://{case_dir.parent.name}/{case_dir.name}/{meta['new_spec_file']}",
         old_spec_sha256=old_doc.canonical_sha256,
         new_spec_sha256=new_doc.canonical_sha256,
+        source_url=str(meta.get("source_url", "")),
+        source_commit_sha=str(meta.get("source_commit_sha", "")),
+        source_tag=str(meta.get("source_tag", "")),
+        source_retrieved_at=str(meta.get("source_retrieved_at", "")),
         consumer_repo_id=meta["consumer_repo_id"],
+        consumer_source_url=str(meta.get("consumer_source_url", "")),
+        consumer_commit_sha=str(meta.get("consumer_commit_sha", "")),
+        consumer_license_spdx=str(meta.get("consumer_license_spdx", "")),
+        normalization_notes=str(meta.get("normalization_notes", "")),
         expected_breaking=bool(meta["expected_breaking"]),
         expected_change_category=ChangeCategory(meta["expected_change_category"]),
         expected_consumer_impact=ReferenceStatus(meta["expected_consumer_impact"]),
@@ -224,40 +335,61 @@ def _process_upstream_pair(
         is_breaking = False
 
     pointers = [c.json_path for c in diff.changes[:10]]
+    old_url = f"https://github.com/{pair.repo_slug}/blob/{pair.old_ref}/{pair.spec_path_old}"
+    new_url = f"https://github.com/{pair.repo_slug}/blob/{pair.new_ref}/{pair.spec_path_new}"
     return TraceBenchRecord(
+        dataset_version="v1.1",
         record_id=f"tb-oss-{pair.api_family_id}-{pair.old_ref}-to-{pair.new_ref}",
         split="dev_train",
         api_family_id=pair.api_family_id,
         provider_id=pair.provider_id,
         license_spdx=pair.license_spdx,
         label_provenance="rule_generated",
-        old_spec_uri=f"https://github.com/{pair.repo_slug}/blob/{pair.old_ref}/{pair.spec_path_old}",
-        new_spec_uri=f"https://github.com/{pair.repo_slug}/blob/{pair.new_ref}/{pair.spec_path_new}",
+        provenance_attributes=[
+            ProvenanceAttribute.REAL_SOURCE_DERIVED,
+            ProvenanceAttribute.RULE_GENERATED,
+            ProvenanceAttribute.EXECUTION_UNVERIFIED,
+            ProvenanceAttribute.LICENSE_VERIFIED,
+        ],
+        is_synthetic=False,
+        is_spec_only=True,
+        consumer_language="none",
+        human_review_status="UNREVIEWED",
+        evolution_category_tag=f"spec_only_{cat.value.lower()}",
+        execution_oracle_status=ExecutionOracleStatus.NOT_RUN,
+        old_spec_uri=old_url,
+        new_spec_uri=new_url,
         old_spec_sha256=old_doc.canonical_sha256,
         new_spec_sha256=new_doc.canonical_sha256,
+        source_url=f"{old_url} -> {new_url}",
+        source_tag=f"{pair.old_ref}->{pair.new_ref}",
         consumer_repo_id=pair.consumer_repo_id,
+        normalization_notes=(
+            "Unpaired upstream spec-only oasdiff release delta (no consumer repo paired)."
+        ),
         expected_breaking=is_breaking,
         expected_change_category=cat,
         expected_consumer_impact=ReferenceStatus.NO_REFERENCE_FOUND,
         expected_abstain=False,
         required_evidence_pointers=pointers,
         notes=(
-            f"Rule-generated from {pair.repo_slug} {pair.old_ref}->{pair.new_ref} "
-            f"via oasdiff {diff.oasdiff_version}"
+            f"Rule-generated spec-only record from {pair.repo_slug} {pair.old_ref}->{pair.new_ref} "
+            f"via {diff.oasdiff_version}"
         ),
     )
 
 
 def build_tracebench_corpus(
     *,
-    fixtures_root: Path = Path("tests/fixtures/tracebench_cases"),
+    fixtures_root: Path | None = None,
+    fixture_roots: tuple[Path, ...] = DEFAULT_FIXTURE_ROOTS,
     output_dir: Path = Path("data"),
     raw_cache_dir: Path = Path("data/raw"),
     fetch_upstream: bool = True,
     verify_licenses_live: bool = True,
     settings: TraceGuardSettings | None = None,
 ) -> dict[str, Any]:
-    """Build TraceBench-Dev, quarantined TraceBench-Test, manifests, and leakage report."""
+    """Build TraceBench-Dev, TraceBench-Test, v1.1 manifests, and leakage report."""
     cfg = settings or get_settings()
     sources: list[SourceLicenseRecord]
     if verify_licenses_live:
@@ -271,10 +403,13 @@ def build_tracebench_corpus(
         sources = list(CANDIDATE_SOURCES)
         license_mode = "offline_registry"
 
+    roots = (fixtures_root,) if fixtures_root is not None else fixture_roots
     records: list[TraceBenchRecord] = []
-    if fixtures_root.exists():
-        for case_dir in sorted(p for p in fixtures_root.iterdir() if p.is_dir()):
-            records.append(_process_fixture_case(case_dir, settings=cfg))
+    for root in roots:
+        if root.exists():
+            for case_dir in sorted(p for p in root.iterdir() if p.is_dir()):
+                if (case_dir / "metadata.json").exists():
+                    records.append(_process_fixture_case(case_dir, settings=cfg))
 
     upstream_fetched = 0
     upstream_errors: list[str] = []
@@ -288,20 +423,22 @@ def build_tracebench_corpus(
 
     unique_records, dropped_dups = deduplicate_records(records)
 
-    # Explicit non-overlapping API-family partitions
-    quarantined_families = {
-        "orders_api_v1",
-        "auth_gateway_v1",
-        "billing_sdk_v1",
-        "twilio_monitor_v1",
-    }
-    val_families = {"users_api_v1", "inventory_ts_v1", "twilio_events_v1"}
     split_records = split_by_api_family(
         unique_records,
-        quarantined_families=quarantined_families,
-        val_families=val_families,
+        quarantined_families=set(QUARANTINED_FAMILIES_V1_1),
+        val_families=set(VAL_FAMILIES_V1_1),
     )
     leakage_report = audit_no_leakage(split_records)
+    excluded_spec_only = [
+        {"record_id": r.record_id, "reason": "spec_only_unpaired_no_consumer_repo"}
+        for r in split_records
+        if r.is_spec_only
+    ]
+    quality_summary = compute_dataset_quality_summary(
+        split_records,
+        dataset_version="v1.1",
+        excluded_or_skipped=excluded_spec_only,
+    )
 
     manifests_dir = output_dir / "manifests"
     tb_dir = output_dir / "tracebench"
@@ -311,31 +448,60 @@ def build_tracebench_corpus(
     dev_records = [r for r in split_records if r.split in ("dev_train", "dev_val")]
     test_records = [r for r in split_records if r.split == "test_quarantined"]
 
-    (tb_dir / "tracebench_dev.jsonl").write_text(
-        "\n".join(r.model_dump_json() for r in dev_records) + ("\n" if dev_records else ""),
+    dev_jsonl = (
+        "\n".join(r.model_dump_json() for r in dev_records) + ("\n" if dev_records else "")
+    )
+    test_jsonl = (
+        "\n".join(r.model_dump_json() for r in test_records) + ("\n" if test_records else "")
+    )
+
+    (tb_dir / "tracebench_dev.jsonl").write_text(dev_jsonl, encoding="utf-8")
+    (tb_dir / "tracebench_test_quarantined.jsonl").write_text(test_jsonl, encoding="utf-8")
+    (tb_dir / "tracebench_dev_v1_1.jsonl").write_text(dev_jsonl, encoding="utf-8")
+    (tb_dir / "tracebench_test_quarantined_v1_1.jsonl").write_text(test_jsonl, encoding="utf-8")
+
+    licenses_payload = {
+        "dataset_version": "v1.1",
+        "license_verification_mode": license_mode,
+        "approved_sources": [s.model_dump(mode="json") for s in sources],
+        "excluded_or_deferred_candidates": list(EXCLUDED_OR_RESTRICTED_SOURCES),
+    }
+    (manifests_dir / "source_licenses.json").write_text(
+        json.dumps([s.model_dump(mode="json") for s in sources], indent=2) + "\n",
         encoding="utf-8",
     )
-    (tb_dir / "tracebench_test_quarantined.jsonl").write_text(
-        "\n".join(r.model_dump_json() for r in test_records) + ("\n" if test_records else ""),
+    (manifests_dir / "source_licenses_v1_1.json").write_text(
+        json.dumps(licenses_payload, indent=2) + "\n",
         encoding="utf-8",
     )
 
-    (manifests_dir / "source_licenses.json").write_text(
-        json.dumps([s.model_dump(mode="json") for s in sources], indent=2),
-        encoding="utf-8",
-    )
     (manifests_dir / "leakage_audit.json").write_text(
-        json.dumps(leakage_report, indent=2),
+        json.dumps(leakage_report, indent=2) + "\n",
         encoding="utf-8",
     )
+    (manifests_dir / "leakage_audit_v1_1.json").write_text(
+        json.dumps(leakage_report, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    quality_json = quality_summary.model_dump_json(indent=2) + "\n"
+    (manifests_dir / "dataset_quality_v1_1.json").write_text(quality_json, encoding="utf-8")
 
     provenance_counts = {
         "human_reviewed_execution_verified": sum(
             1 for r in split_records if r.label_provenance == "human_reviewed_execution_verified"
         ),
+        "human_reviewed_execution_unverified": sum(
+            1 for r in split_records if r.label_provenance == "human_reviewed_execution_unverified"
+        ),
+        "real_source_static_verified": sum(
+            1 for r in split_records if r.label_provenance == "real_source_static_verified"
+        ),
         "rule_generated": sum(1 for r in split_records if r.label_provenance == "rule_generated"),
     }
     manifest = {
+        "dataset_version": "v1.1",
+        "historical_v1_0_baseline_preserved": "data/manifests/baseline_eval_report.json",
         "generated_at": datetime.now(UTC).isoformat(),
         "license_verification_mode": license_mode,
         "total_records": len(split_records),
@@ -343,6 +509,7 @@ def build_tracebench_corpus(
         "upstream_pairs_fetched": upstream_fetched,
         "upstream_errors": upstream_errors,
         "provenance_counts": provenance_counts,
+        "dataset_quality": quality_summary.model_dump(mode="json"),
         "splits": {
             "dev_train": leakage_report["dev_train_count"],
             "dev_val": leakage_report["dev_val_count"],
@@ -350,10 +517,9 @@ def build_tracebench_corpus(
         },
         "leakage_status": leakage_report["status"],
     }
-    (manifests_dir / "tracebench_manifest.json").write_text(
-        json.dumps(manifest, indent=2),
-        encoding="utf-8",
-    )
+    manifest_json = json.dumps(manifest, indent=2) + "\n"
+    (manifests_dir / "tracebench_v1_1_manifest.json").write_text(manifest_json, encoding="utf-8")
+    (manifests_dir / "tracebench_manifest.json").write_text(manifest_json, encoding="utf-8")
     return manifest
 
 

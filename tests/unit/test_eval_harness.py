@@ -10,6 +10,7 @@ from packages.dataset.eval_harness import (
     evaluate_deterministic_pipeline,
     evaluate_finding_citations,
     match_evidence_pointers,
+    metric_count,
     normalize_evidence_pointer,
     summarize_evidence_metrics,
 )
@@ -166,3 +167,17 @@ def test_h004_eval_harness_exposes_denominators_diagnostics_and_zero_records() -
     )
     assert empty_report.case_diagnostics == []
     assert json.loads(empty_report.model_dump_json())["skipped_unpaired_records"] == 1
+
+
+def test_m003_1_wilson_confidence_intervals_and_inconclusiveness() -> None:
+    small = metric_count(9, 10)
+    assert small.inconclusive is True
+    assert small.value is not None
+    assert small.ci_low is not None and small.ci_high is not None
+    assert 0.5 <= small.ci_low < small.value < small.ci_high <= 1.0
+
+    larger = metric_count(38, 40)
+    assert larger.inconclusive is False
+    assert larger.value is not None
+    assert larger.ci_low is not None and larger.ci_high is not None
+    assert larger.ci_low < larger.value < larger.ci_high

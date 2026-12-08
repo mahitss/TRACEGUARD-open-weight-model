@@ -1,18 +1,103 @@
 {
-  "generated_at": "2026-12-07T18:32:54.017272+00:00",
+  "dataset_version": "v1.1",
+  "historical_v1_0_baseline_preserved": "data/manifests/baseline_eval_report.json",
+  "generated_at": "2026-12-08T06:21:10.725127+00:00",
   "license_verification_mode": "live_github_api_verified",
-  "total_records": 17,
+  "total_records": 44,
   "duplicates_removed": 0,
   "upstream_pairs_fetched": 4,
   "upstream_errors": [],
   "provenance_counts": {
-    "human_reviewed_execution_verified": 13,
+    "human_reviewed_execution_verified": 15,
+    "human_reviewed_execution_unverified": 13,
+    "real_source_static_verified": 12,
     "rule_generated": 4
   },
+  "dataset_quality": {
+    "dataset_version": "v1.1",
+    "total_records": 44,
+    "synthetic_records": 28,
+    "real_source_derived_records": 16,
+    "spec_only_records": 6,
+    "consumer_paired_records": 38,
+    "human_reviewed_records": 40,
+    "execution_verified_records": 15,
+    "abstain_uncertain_records": 6,
+    "dev_train_records": 24,
+    "dev_val_records": 8,
+    "test_quarantined_records": 12,
+    "by_language": {
+      "javascript": 9,
+      "none": 6,
+      "python": 16,
+      "typescript": 13
+    },
+    "by_evolution_category": {
+      "ambiguous_dynamic_abstention": 1,
+      "ambiguous_sdk_wrapper_abstention": 1,
+      "auth_security_tightening": 2,
+      "deprecated_removal_non_breaking": 1,
+      "description_only": 1,
+      "enum_narrowing": 4,
+      "enum_or_response_breaking": 1,
+      "mixed_breaking_and_uncertain_abstention": 1,
+      "non_breaking_additive": 2,
+      "noop": 1,
+      "optional_to_required": 2,
+      "removed_endpoint": 4,
+      "removed_optional_response_prop_fn": 1,
+      "removed_required_param": 3,
+      "removed_required_response_prop": 2,
+      "response_status_removed": 1,
+      "response_union_oneof_breaking": 1,
+      "schema_ref_breaking": 2,
+      "schema_ref_or_anyof_breaking": 1,
+      "spec_only_no_op": 2,
+      "spec_only_non_breaking": 2,
+      "type_narrowing_or_change": 3,
+      "unused_endpoint_false_positive": 5
+    },
+    "by_provenance_attribute": {
+      "execution_unverified": 29,
+      "execution_verified": 15,
+      "human_reviewed": 40,
+      "license_verified": 44,
+      "real_source_derived": 16,
+      "rule_generated": 4,
+      "static_analysis_verified": 40,
+      "synthetic_authored": 28
+    },
+    "excluded_or_skipped_records": [
+      {
+        "record_id": "case_09_description_only",
+        "reason": "spec_only_unpaired_no_consumer_repo"
+      },
+      {
+        "record_id": "case_10_exact_noop",
+        "reason": "spec_only_unpaired_no_consumer_repo"
+      },
+      {
+        "record_id": "tb-oss-twilio_accounts_v1-2.10.0-to-2.12.0",
+        "reason": "spec_only_unpaired_no_consumer_repo"
+      },
+      {
+        "record_id": "tb-oss-twilio_events_v1-2.10.0-to-2.12.0",
+        "reason": "spec_only_unpaired_no_consumer_repo"
+      },
+      {
+        "record_id": "tb-oss-twilio_lookups_v2-2.10.0-to-2.12.0",
+        "reason": "spec_only_unpaired_no_consumer_repo"
+      },
+      {
+        "record_id": "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0",
+        "reason": "spec_only_unpaired_no_consumer_repo"
+      }
+    ]
+  },
   "splits": {
-    "dev_train": 10,
-    "dev_val": 3,
-    "test_quarantined": 4
+    "dev_train": 24,
+    "dev_val": 8,
+    "test_quarantined": 12
   },
   "leakage_status": "PASS"
 }

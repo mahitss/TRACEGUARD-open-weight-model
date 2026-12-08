@@ -1,0 +1,469 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Twilio - Messaging",
+    "description": "This is the public Twilio REST API.",
+    "termsOfService": "https://www.twilio.com/legal/tos",
+    "contact": {
+      "name": "Twilio Support",
+      "url": "https://support.twilio.com",
+      "email": "support@twilio.com"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version": "1.0.0",
+    "x-twilio": {
+      "apiStandards": "v0.1"
+    }
+  },
+  "paths": {
+    "/v1/a2p/BrandRegistrations/{BrandSid}/Vettings": {
+      "servers": [
+        {
+          "url": "https://messaging.twilio.com"
+        }
+      ],
+      "description": "A Messaging Service resource to add and get Brand Vettings.",
+      "x-twilio": {
+        "defaultOutputProperties": [
+          "account_sid",
+          "brand_sid",
+          "brand_vetting_sid",
+          "date_created",
+          "date_updated",
+          "vetting_status",
+          "vetting_class"
+        ],
+        "parent": "/a2p/BrandRegistrations/{Sid}",
+        "mountName": "brand_vettings",
+        "pathType": "list"
+      },
+      "post": {
+        "description": "",
+        "summary": "",
+        "tags": [
+          "MessagingV1BrandVetting"
+        ],
+        "parameters": [
+          {
+            "name": "BrandSid",
+            "in": "path",
+            "description": "The SID of the Brand Registration resource of the vettings to create .",
+            "schema": {
+              "type": "string",
+              "minLength": 34,
+              "maxLength": 34,
+              "pattern": "^BN[0-9a-fA-F]{32}$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/messaging.v1.brand_registrations.brand_vetting"
+                },
+                "examples": {
+                  "create": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "brand_sid": "BN0044409f7e067e279523808d267e2d85",
+                      "brand_vetting_sid": "VT12445353",
+                      "vetting_provider": "campaign-verify",
+                      "vetting_id": "cv|1.0|tcr|10dlc|9975c339-d46f-49b7-a399-EXAMPLETOKEN|GQ3EXAMPLETOKENAXXBUNBT2AgL-LdQuPveFhEyY",
+                      "vetting_class": "POLITICAL",
+                      "vetting_status": "IN_PROGRESS",
+                      "date_created": "2021-01-27T14:18:35Z",
+                      "date_updated": "2021-01-27T14:18:35Z",
+                      "url": "https://messaging.twilio.com/v1/a2p/BrandRegistrations/BN0044409f7e067e279523808d267e2d85/Vettings/VT12445353"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "POST, OPTIONS"
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Content-Type, Authorization"
+              },
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "type": "string",
+                  "example": "X-Custom-Header1, X-Custom-Header2"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/messaging.v1.brand_registrations.brand_vetting"
+                },
+                "examples": {
+                  "create202Response": {
+                    "value": {
+                      "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                      "brand_sid": "BN0044409f7e067e279523808d267e2d85",
+                      "brand_vetting_sid": "VT12445353",
+                      "vetting_provider": "campaign-verify",
+                      "vetting_id": "cv|1.0|tcr|10dlc|9975c339-d46f-49b7-a399-EXAMPLETOKEN|GQ3EXAMPLETOKENAXXBUNBT2AgL-LdQuPveFhEyY",
+                      "vetting_class": "POLITICAL",
+                      "vetting_status": "IN_PROGRESS",
+                      "date_created": "2021-01-27T14:18:35Z",
+                      "date_updated": "2021-01-27T14:18:35Z",
+                      "url": "https://messaging.twilio.com/v1/a2p/BrandRegistrations/BN0044409f7e067e279523808d267e2d85/Vettings/VT12445353"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "POST, OPTIONS"
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Content-Type, Authorization"
+              },
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "type": "string",
+                  "example": "X-Custom-Header1, X-Custom-Header2"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "operationId": "CreateBrandVetting",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "title": "CreateBrandVettingRequest",
+                "properties": {
+                  "VettingProvider": {
+                    "$ref": "#/components/schemas/brand_vetting_enum_vetting_provider"
+                  },
+                  "VettingId": {
+                    "type": "string",
+                    "description": "The unique ID of the vetting"
+                  }
+                },
+                "required": [
+                  "VettingProvider"
+                ]
+              },
+              "examples": {
+                "create": {
+                  "value": {
+                    "VettingProvider": "campaign-verify",
+                    "VettingId": "cv|1.0|tcr|10dlc|9975c339-d46f-49b7-a399-EXAMPLETOKEN|GQ3EXAMPLETOKENAXXBUNBT2AgL-LdQuPveFhEyY"
+                  }
+                },
+                "create202Response": {
+                  "value": {
+                    "VettingProvider": "campaign-verify",
+                    "VettingId": "cv|1.0|tcr|10dlc|9975c339-d46f-49b7-a399-EXAMPLETOKEN|GQ3EXAMPLETOKENAXXBUNBT2AgL-LdQuPveFhEyY"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "description": "",
+        "summary": "",
+        "tags": [
+          "MessagingV1BrandVetting"
+        ],
+        "parameters": [
+          {
+            "name": "BrandSid",
+            "in": "path",
+            "description": "The SID of the Brand Registration resource of the vettings to read .",
+            "schema": {
+              "type": "string",
+              "minLength": 34,
+              "maxLength": 34,
+              "pattern": "^BN[0-9a-fA-F]{32}$"
+            },
+            "required": true
+          },
+          {
+            "name": "VettingProvider",
+            "in": "query",
+            "description": "The third-party provider of the vettings to read",
+            "schema": {
+              "$ref": "#/components/schemas/brand_vetting_enum_vetting_provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/messaging.v1.brand_registrations.brand_vetting"
+                      }
+                    },
+                    "meta": {
+                      "properties": {
+                        "first_page_url": {
+                          "format": "uri",
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "next_page_url": {
+                          "format": "uri",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "previous_page_url": {
+                          "format": "uri",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "url": {
+                          "format": "uri",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "title": "ListBrandVettingResponse"
+                },
+                "examples": {
+                  "read": {
+                    "value": {
+                      "meta": {
+                        "page": 0,
+                        "page_size": 50,
+                        "first_page_url": "https://messaging.twilio.com/v1/a2p/BrandRegistrations/BN0044409f7e067e279523808d267e2d85/Vettings",
+                        "previous_page_url": null,
+                        "next_page_url": null,
+                        "key": "data",
+                        "url": "https://messaging.twilio.com/v1/a2p/BrandRegistrations/BN0044409f7e067e279523808d267e2d85/Vettings"
+                      },
+                      "data": [
+                        {
+                          "account_sid": "AC_REDACTED_TWILIO_EXAMPLE_SID",
+                          "brand_sid": "BN0044409f7e067e279523808d267e2d85",
+                          "brand_vetting_sid": "VT12445353",
+                          "vetting_provider": "campaign-verify",
+                          "vetting_id": "cv|1.0|tcr|10dlc|9975c339-d46f-49b7-a399-EXAMPLETOKEN|GQ3EXAMPLETOKENAXXBUNBT2AgL-LdQuPveFhEyY",
+                          "vetting_class": "POLITICAL",
+                          "vetting_status": "IN_PROGRESS",
+                          "date_created": "2021-01-27T14:18:35Z",
+                          "date_updated": "2021-01-27T14:18:35Z",
+                          "url": "https://messaging.twilio.com/v1/a2p/BrandRegistrations/BN0044409f7e067e279523808d267e2d85/Vettings/VT12445353"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "POST, OPTIONS"
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Content-Type, Authorization"
+              },
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "type": "string",
+                  "example": "X-Custom-Header1, X-Custom-Header2"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "operationId": "ListBrandVetting"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "brand_vetting_enum_vetting_provider": {
+        "type": "string",
+        "enum": [
+          "campaign-verify",
+          "aegis"
+        ],
+        "description": "The third-party provider that has conducted the vetting. One of \u201cCampaignVerify\u201d (Campaign Verify tokens) or \u201cAEGIS\u201d (Secondary Vetting)."
+      },
+      "messaging.v1.brand_registrations.brand_vetting": {
+        "type": "object",
+        "properties": {
+          "account_sid": {
+            "type": "string",
+            "minLength": 34,
+            "maxLength": 34,
+            "pattern": "^AC[0-9a-fA-F]{32}$",
+            "nullable": true,
+            "description": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) that created the vetting record."
+          },
+          "brand_sid": {
+            "type": "string",
+            "minLength": 34,
+            "maxLength": 34,
+            "pattern": "^BN[0-9a-fA-F]{32}$",
+            "nullable": true,
+            "description": "The unique string to identify Brand Registration."
+          },
+          "brand_vetting_sid": {
+            "type": "string",
+            "minLength": 34,
+            "maxLength": 34,
+            "pattern": "^VT[0-9a-fA-F]{32}$",
+            "nullable": true,
+            "description": "The Twilio SID of the third-party vetting record."
+          },
+          "date_updated": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date and time in GMT when the resource was last updated specified in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format."
+          },
+          "date_created": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date and time in GMT when the resource was created specified in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format."
+          },
+          "vetting_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The unique identifier of the vetting from the third-party provider."
+          },
+          "vetting_class": {
+            "type": "string",
+            "nullable": true,
+            "description": "The type of vetting that has been conducted. One of \u201cSTANDARD\u201d (Aegis) or \u201cPOLITICAL\u201d (Campaign Verify)."
+          },
+          "vetting_status": {
+            "type": "string",
+            "nullable": true,
+            "description": "The status of the import vetting attempt. One of \u201cPENDING,\u201d \u201cSUCCESS,\u201d or \u201cFAILED\u201d."
+          },
+          "vetting_provider": {
+            "$ref": "#/components/schemas/brand_vetting_enum_vetting_provider"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "The absolute URL of the Brand Vetting resource."
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "accountSid_authToken": []
+    }
+  ]
+}

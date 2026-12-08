@@ -19,7 +19,12 @@ from packages.dataset.registry import (
     verify_github_repo_license,
 )
 from packages.domain.errors import LeakageDetectedError, SecurityViolationError
-from packages.domain.models import ChangeCategory, ReferenceStatus, TraceBenchRecord
+from packages.domain.models import (
+    ChangeCategory,
+    ProvenanceAttribute,
+    ReferenceStatus,
+    TraceBenchRecord,
+)
 
 
 def _make_record(
@@ -31,7 +36,14 @@ def _make_record(
         api_family_id=family,
         provider_id="p1",
         license_spdx="MIT",
-        label_provenance="human_reviewed_execution_verified",
+        label_provenance="human_reviewed_execution_unverified",
+        provenance_attributes=[
+            ProvenanceAttribute.SYNTHETIC_AUTHORED,
+            ProvenanceAttribute.HUMAN_REVIEWED,
+            ProvenanceAttribute.STATIC_ANALYSIS_VERIFIED,
+            ProvenanceAttribute.EXECUTION_UNVERIFIED,
+            ProvenanceAttribute.LICENSE_VERIFIED,
+        ],
         old_spec_uri="fixture://v1.json",
         new_spec_uri="fixture://v2.json",
         old_spec_sha256=h1,
@@ -190,3 +202,50 @@ def test_h003_complete_pairwise_leakage_checks_and_placeholders() -> None:
     assert exc_fam.value.details["pairwise_overlaps"]["dev_val_vs_test_quarantined"][
         "api_family_overlap"
     ] == ["fam_train"]
+
+
+def test_m003_1_provenance_fail_closed_without_execution_oracle_artifact() -> None:
+    with pytest.raises(ValueError, match="execution_oracle_artifact"):
+        TraceBenchRecord(
+            record_id="bad_exec_claim",
+            split="dev_train",
+            api_family_id="bad_fam",
+            provider_id="p1",
+            license_spdx="MIT",
+            label_provenance="human_reviewed_execution_verified",
+            provenance_attributes=[ProvenanceAttribute.EXECUTION_VERIFIED],
+            old_spec_uri="fixture://v1.json",
+            new_spec_uri="fixture://v2.json",
+            old_spec_sha256="x1",
+            new_spec_sha256="x2",
+            consumer_repo_id="c1",
+            expected_breaking=True,
+            expected_change_category=ChangeCategory.BREAKING,
+            expected_consumer_impact=ReferenceStatus.CONFIRMED_REFERENCE,
+            expected_abstain=False,
+        )
+
+
+def test_m003_1_spec_hash_and_template_leakage_detected() -> None:
+    r_train = _make_record("r_tr", "fam_tr", "shared_hash", "tr_new", "c_tr", split="dev_train")
+    r_test = _make_record(
+        "r_ts", "fam_ts", "shared_hash", "ts_new", "c_ts", split="test_quarantined"
+    )
+    with pytest.raises(LeakageDetectedError) as exc_h:
+        audit_no_leakage([r_train, r_test])
+    assert exc_h.value.details["pairwise_overlaps"]["dev_train_vs_test_quarantined"][
+        "spec_hash_overlap"
+    ] == ["shared_hash"]
+
+    r_tpl_tr = _make_record(
+        "r_tpl1", "fam_t1", "h_t1a", "h_t1b", "c_t1", split="dev_train"
+    ).model_copy(update={"required_evidence_pointers": ["GET /v1/shared_ep"]})
+    r_tpl_ts = _make_record(
+        "r_tpl2", "fam_t2", "h_t2a", "h_t2b", "c_t2", split="test_quarantined"
+    ).model_copy(update={"required_evidence_pointers": ["GET /v1/shared_ep"]})
+    with pytest.raises(LeakageDetectedError) as exc_t:
+        audit_no_leakage([r_tpl_tr, r_tpl_ts])
+    assert exc_t.value.details["pairwise_overlaps"]["dev_train_vs_test_quarantined"][
+        "template_overlap"
+    ] == ["BREAKING:get /v1/shared_ep"]
+

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -10,6 +11,8 @@ from pathlib import Path
 
 from packages.consumer_analyzer.analyzer import analyze_consumer_workspace
 from packages.contracts.parser import parse_openapi_bytes
+from packages.dataset.leakage import compute_dataset_quality_summary
+from packages.dataset.pipeline import DEFAULT_FIXTURE_ROOTS
 from packages.diff_engine.engine import diff_specs
 from packages.domain.config import TraceGuardSettings, get_settings
 from packages.domain.models import (
@@ -17,13 +20,16 @@ from packages.domain.models import (
     ChangeCategory,
     ConsumerScanResult,
     EvalMetricsReport,
+    ExecutionOracleStatus,
     Finding,
     MetricCount,
+    ProvenanceAttribute,
     ReferenceStatus,
     TraceBenchRecord,
 )
 from packages.evidence.builder import build_findings
 from packages.evidence.validator import spec_evidence_from_document, validate_report_citations
+from packages.execution_oracle.runner import load_and_verify_oracle_transcript
 from packages.inference.providers import create_inference_provider
 
 _HTTP_METHODS = frozenset({"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "TRACE"})
@@ -42,32 +48,45 @@ class EvidencePointerMatchResult:
     matched_count: int
 
 
+def wilson_interval(numerator: int, denominator: int, z: float = 1.96) -> tuple[float, float]:
+    """Compute 95% Wilson score confidence interval for a binomial proportion."""
+    if denominator <= 0:
+        return (0.0, 1.0)
+    p = numerator / denominator
+    z2 = z * z
+    denom_w = 1.0 + z2 / denominator
+    center = (p + z2 / (2.0 * denominator)) / denom_w
+    rad = math.sqrt((p * (1.0 - p) + z2 / (4.0 * denominator)) / denominator)
+    margin = (z * rad) / denom_w
+    return (round(max(0.0, center - margin), 4), round(min(1.0, center + margin), 4))
+
+
 def metric_count(numerator: int, denominator: int) -> MetricCount:
-    """Construct MetricCount distinguishing 0/0 (undefined) from genuine 1.0 scores."""
+    """Construct MetricCount with exact counts, Wilson 95% CI, and small-sample status."""
     if denominator <= 0:
         return MetricCount(
             numerator=0,
             denominator=0,
             value=None,
+            ci_low=None,
+            ci_high=None,
+            inconclusive=True,
             status="UNDEFINED_ZERO_DENOMINATOR",
         )
+    ci_low, ci_high = wilson_interval(numerator, denominator)
     return MetricCount(
         numerator=numerator,
         denominator=denominator,
         value=round(numerator / denominator, 4),
+        ci_low=ci_low,
+        ci_high=ci_high,
+        inconclusive=denominator < 30,
         status="DEFINED",
     )
 
 
 def normalize_evidence_pointer(pointer: str) -> str:
-    """Normalize an evidence pointer cleanly without losing structural boundaries.
-
-    Supported pointer forms:
-    - JSONPath / JSON Pointer ('$', '$.paths....', '#', '#/...') -> stripped exact path
-    - Endpoint ('GET /v1/users/') -> uppercase HTTP verb + normalized POSIX path without
-      trailing slash (preserving root '/')
-    - Workspace file path ('./src\\\\payments.py') -> POSIX forward slashes, no leading './'
-    """
+    """Normalize an evidence pointer cleanly without losing structural boundaries."""
     clean = pointer.strip()
     if not clean:
         return ""
@@ -107,19 +126,25 @@ def match_evidence_pointers(
     required_pointers: Iterable[str],
     found_pointers: Iterable[str],
 ) -> EvidencePointerMatchResult:
-    """Compare required vs found evidence pointers via exact normalized equality only."""
-    req_list = deduplicate_pointers(required_pointers)
-    found_list = deduplicate_pointers(found_pointers)
-    found_set = set(found_list)
+    """Match required pointers against discovered pointers using normalized equality."""
+    norm_req = deduplicate_pointers(required_pointers)
+    norm_found_list = deduplicate_pointers(found_pointers)
+    norm_found_set = set(norm_found_list)
 
-    matched = [p for p in req_list if p in found_set]
-    missing = [p for p in req_list if p not in found_set]
+    matched: list[str] = []
+    missing: list[str] = []
+    for req in norm_req:
+        if req in norm_found_set:
+            matched.append(req)
+        else:
+            missing.append(req)
+
     return EvidencePointerMatchResult(
-        normalized_required=req_list,
-        normalized_found=found_list,
+        normalized_required=norm_req,
+        normalized_found=norm_found_list,
         matched_pointers=matched,
         missing_pointers=missing,
-        required_count=len(req_list),
+        required_count=len(norm_req),
         matched_count=len(matched),
     )
 
@@ -133,7 +158,7 @@ def summarize_evidence_metrics(
     json_valid_count: int,
     evaluated_cases: int,
 ) -> tuple[dict[str, float | None], dict[str, MetricCount]]:
-    """Compute evidence precision, recall, and JSON validity with explicit denominators."""
+    """Produce structured evidence metrics with exact numerators/denominators."""
     prec = metric_count(citations_verified, citations_total)
     rec = metric_count(required_matched, required_total)
     jval = metric_count(json_valid_count, evaluated_cases)
@@ -154,39 +179,35 @@ def evaluate_finding_citations(
     findings: list[Finding],
     required_pointers: list[str],
 ) -> tuple[int, int, EvidencePointerMatchResult, bool]:
-    """Evaluate validated citations, exact pointer recall, and JSON validity for one case."""
-    all_citations = [
-        cit
-        for f in findings
-        for cit in (*f.consumer_citations, *f.spec_citations)
-    ]
-    cit_total = len(all_citations)
-    cit_verified = sum(1 for c in all_citations if c.verified)
-
+    """Evaluate verified citation precision, required-pointer recall, and JSON serialization."""
+    cit_total = 0
+    cit_verified = 0
     found_candidates: set[str] = set()
+
     for f in findings:
-        found_candidates.add(f.affected_endpoint)
-        for cit in f.consumer_citations:
+        all_cits = list(f.consumer_citations) + list(f.spec_citations)
+        cit_total += len(all_cits)
+        for cit in all_cits:
             if cit.verified:
-                if cit.file_path:
+                cit_verified += 1
+                if cit.source_type == "consumer_code":
                     found_candidates.add(cit.file_path)
-                if cit.json_path:
-                    found_candidates.add(cit.json_path)
-        for cit in f.spec_citations:
-            if cit.verified:
-                if cit.json_path:
+                elif cit.json_path:
                     found_candidates.add(cit.json_path)
 
-    for ref_ptr in {
-        f.evidence_location.split(" | ", 1)[0]
-        for f in findings
-        if f.evidence_location
-    }:
+        has_verified_spec = any(c.verified for c in f.spec_citations)
+        has_verified_cons = any(c.verified for c in f.consumer_citations)
+        if has_verified_spec or has_verified_cons:
+            found_candidates.add(f.affected_endpoint)
+        if "::" in f.old_spec_ref:
+            ref_ptr = f.old_spec_ref.split("::", 1)[-1]
+        elif ":" in f.old_spec_ref:
+            ref_ptr = f.old_spec_ref.split(":", 1)[-1]
+        else:
+            ref_ptr = f.old_spec_ref
         if ref_ptr.startswith("$") or ref_ptr.startswith("#"):
             found_candidates.add(ref_ptr)
 
-    # Also expose raw change json_paths only when associated finding holds at least one citation
-    # or deterministic diff location matching spec root/path
     match_res = match_evidence_pointers(required_pointers, found_candidates)
 
     json_ok = True
@@ -202,14 +223,31 @@ def evaluate_finding_citations(
     return cit_verified, cit_total, match_res, json_ok
 
 
+def _discover_case_dirs(
+    fixtures_root: Path | None,
+    fixture_roots: tuple[Path, ...],
+) -> dict[str, Path]:
+    roots = (fixtures_root,) if fixtures_root is not None else fixture_roots
+    discovered: dict[str, Path] = {}
+    for root in roots:
+        if not root.exists():
+            continue
+        for p in sorted(root.iterdir()):
+            if p.is_dir() and (p / "metadata.json").exists():
+                discovered[p.name] = p
+    return discovered
+
+
 def evaluate_deterministic_pipeline(
     records: list[TraceBenchRecord],
     *,
-    fixtures_root: Path = Path("tests/fixtures/tracebench_cases"),
+    fixtures_root: Path | None = None,
+    fixture_roots: tuple[Path, ...] = DEFAULT_FIXTURE_ROOTS,
     split_name: str = "all_fixtures",
+    dataset_version: str = "v1.1",
     settings: TraceGuardSettings | None = None,
 ) -> EvalMetricsReport:
-    """Evaluate structural rules, static consumer analyzer, and evidence validation cleanly."""
+    """Evaluate structural rules, static consumer analyzer, evidence, and execution oracles."""
     cfg = settings or get_settings()
 
     b_tp = b_fp = b_fn = 0
@@ -219,22 +257,35 @@ def evaluate_deterministic_pipeline(
     json_valid_count = 0
     evaluated_n = 0
     skipped_unpaired = 0
+    evaluated_ids: list[str] = []
+    excluded_records: list[dict[str, str]] = []
     provenance_counts: dict[str, int] = {}
     diagnostics: list[CaseEvaluationDiagnostic] = []
 
-    case_dirs = (
-        {p.name: p for p in fixtures_root.iterdir() if p.is_dir()}
-        if fixtures_root.exists()
-        else {}
-    )
+    oracle_verified_ok = 0
+    oracle_claimed = 0
+    oracle_s1_pass = 0
+    oracle_decisive_total = 0
+    oracle_decisive_match = 0
+    oracle_mig_total = 0
+    oracle_mig_pass = 0
+
+    case_dirs = _discover_case_dirs(fixtures_root, fixture_roots)
 
     for rec in records:
         case_dir = case_dirs.get(rec.record_id)
         if case_dir is None:
             skipped_unpaired += 1
+            reason = (
+                "spec_only_no_consumer_pairing"
+                if rec.is_spec_only
+                else "fixture_directory_not_on_disk"
+            )
+            excluded_records.append({"record_id": rec.record_id, "reason": reason})
             continue
 
         evaluated_n += 1
+        evaluated_ids.append(rec.record_id)
         provenance_counts[rec.label_provenance] = provenance_counts.get(rec.label_provenance, 0) + 1
 
         meta = json.loads((case_dir / "metadata.json").read_text(encoding="utf-8"))
@@ -265,13 +316,41 @@ def evaluate_deterministic_pipeline(
             strict=False,
         )
 
-        # Include diff JSON paths alongside verified finding pointers for coverage checks
+        # Verify archived execution-oracle transcript integrity when claimed
+        if (
+            ProvenanceAttribute.EXECUTION_VERIFIED in set(rec.provenance_attributes)
+            or rec.label_provenance == "human_reviewed_execution_verified"
+        ):
+            oracle_claimed += 1
+            if rec.execution_oracle_artifact and rec.execution_oracle_sha256:
+                tr = load_and_verify_oracle_transcript(
+                    Path(rec.execution_oracle_artifact),
+                    expected_sha256=rec.execution_oracle_sha256,
+                )
+                oracle_verified_ok += 1
+                if tr.stage_old_contract_old_consumer.outcome == "PASS":
+                    oracle_s1_pass += 1
+                if tr.overall_status != ExecutionOracleStatus.INCONCLUSIVE:
+                    oracle_decisive_total += 1
+                    expect_stage2_fail = (
+                        rec.expected_breaking
+                        and rec.expected_consumer_impact == ReferenceStatus.CONFIRMED_REFERENCE
+                    )
+                    actual_stage2_fail = (
+                        tr.stage_new_contract_unchanged_consumer.outcome == "FAIL"
+                    )
+                    if expect_stage2_fail == actual_stage2_fail:
+                        oracle_decisive_match += 1
+                if tr.stage_new_contract_migrated_consumer is not None:
+                    oracle_mig_total += 1
+                    if tr.stage_new_contract_migrated_consumer.outcome == "PASS":
+                        oracle_mig_pass += 1
+
         diff_json_paths = [c.json_path for c in diff.changes if c.json_path]
         case_cit_verified, case_cit_total, ptr_res, json_ok = evaluate_finding_citations(
             findings,
             rec.required_evidence_pointers,
         )
-        # Re-match including explicit diff json_paths when verified spec evidence wasn't attached
         if diff_json_paths:
             ptr_res = match_evidence_pointers(
                 rec.required_evidence_pointers,
@@ -325,6 +404,8 @@ def evaluate_deterministic_pipeline(
                 api_family_id=rec.api_family_id,
                 split=rec.split,
                 label_provenance=rec.label_provenance,
+                provenance_attributes=rec.provenance_attributes,
+                execution_oracle_status=rec.execution_oracle_status,
                 expected_breaking=rec.expected_breaking,
                 predicted_breaking=pred_breaking,
                 expected_consumer_impact=rec.expected_consumer_impact,
@@ -362,6 +443,17 @@ def evaluate_deterministic_pipeline(
         evaluated_cases=evaluated_n,
     )
 
+    ora_ver_mc = metric_count(oracle_verified_ok, oracle_claimed)
+    ora_s1_mc = metric_count(oracle_s1_pass, oracle_verified_ok)
+    ora_agr_mc = metric_count(oracle_decisive_match, oracle_decisive_total)
+    ora_mig_mc = metric_count(oracle_mig_pass, oracle_mig_total)
+
+    quality_summary = compute_dataset_quality_summary(
+        records,
+        dataset_version=dataset_version,
+        excluded_or_skipped=excluded_records,
+    )
+
     provider = create_inference_provider(cfg)
     health = provider.check_health()
     if provider.mode == "deterministic_only" or not health.available:
@@ -374,28 +466,36 @@ def evaluate_deterministic_pipeline(
 
     limitations = [
         (
-            f"Quantitative metrics cover {evaluated_n} local fixtures with "
-            "ground-truth consumer pairings."
+            f"Quantitative metrics cover {evaluated_n} local fixture/real-derived cases across "
+            "synthetic and curated OSS excerpts; Wilson 95% CIs flag sub-metrics with N < 30 as "
+            "statistically inconclusive."
         ),
         (
-            f"{skipped_unpaired} record(s) without local fixture consumer pairings were "
-            "excluded from accuracy totals."
+            f"{skipped_unpaired} record(s) without paired consumer code (spec-only upstream "
+            "deltas) were excluded from static consumer accuracy totals."
         ),
         (
-            "Human-reviewed fixture provenance and rule-generated upstream pairs "
-            "are tracked separately via provenance fields."
+            f"Provenance categories remain separated: "
+            f"{quality_summary.synthetic_records} synthetic, "
+            f"{quality_summary.real_source_derived_records} real-source-derived, "
+            f"{quality_summary.execution_verified_records} execution-oracle verified, "
+            f"{quality_summary.spec_only_records} spec-only."
         ),
         (
             "Pretrained open-weight LLM reasoning (Qwen/Qwen3.5-4B) was not executed "
-            "due to zero-GPU CPU constraints."
+            "during M003.1 (zero training/credits permitted in this milestone)."
         ),
     ]
 
     return EvalMetricsReport(
+        dataset_version=dataset_version,
         split_evaluated=split_name,
         total_records=evaluated_n,
         skipped_unpaired_records=skipped_unpaired,
+        evaluated_record_ids=evaluated_ids,
+        excluded_records=excluded_records,
         evaluated_provenance_counts=provenance_counts,
+        dataset_quality=quality_summary,
         structural_rules_metrics={
             "breaking_precision": b_prec.value,
             "breaking_recall": b_rec.value,
@@ -418,6 +518,18 @@ def evaluate_deterministic_pipeline(
         },
         evidence_metrics=ev_metrics,
         evidence_metric_counts=ev_counts,
+        execution_oracle_metrics={
+            "oracle_transcript_verified_rate": ora_ver_mc.value,
+            "oracle_stage1_pass_rate": ora_s1_mc.value,
+            "oracle_decisive_agreement_rate": ora_agr_mc.value,
+            "oracle_migrated_fix_pass_rate": ora_mig_mc.value,
+        },
+        execution_oracle_metric_counts={
+            "oracle_transcript_verified_rate": ora_ver_mc,
+            "oracle_stage1_pass_rate": ora_s1_mc,
+            "oracle_decisive_agreement_rate": ora_agr_mc,
+            "oracle_migrated_fix_pass_rate": ora_mig_mc,
+        },
         case_diagnostics=diagnostics,
         benchmark_limitations=limitations,
         pretrained_model_status=model_status,

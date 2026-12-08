@@ -274,10 +274,32 @@ def test_reproducible_baseline_evaluation_harness(tmp_path: Path) -> None:
         if line.strip()
     ]
     report = evaluate_deterministic_pipeline(dev + test, split_name="test_eval")
-    assert report.total_records >= 12
+    assert report.total_records >= 40
+    assert report.dataset_version == "v1.1"
+    assert report.dataset_quality is not None
+    assert report.dataset_quality.consumer_paired_records >= 38
+    assert report.dataset_quality.execution_verified_records == 15
+    assert report.dataset_quality.real_source_derived_records >= 12
     assert report.evidence_metrics["json_validity"] == 1.0
     assert report.evidence_metrics["evidence_precision"] == 1.0
     assert report.evidence_metric_counts["evidence_precision"].denominator > 0
+    assert report.structural_metric_counts["breaking_f1"].ci_low is not None
+    assert report.execution_oracle_metrics["oracle_transcript_verified_rate"] == 1.0
+    assert report.execution_oracle_metrics["oracle_migrated_fix_pass_rate"] == 1.0
     assert len(report.case_diagnostics) == report.total_records
     assert "UNAVAILABLE_IN_ZERO_COST_CPU_ENV" in report.pretrained_model_status
     assert json.loads(report.model_dump_json())["total_records"] == report.total_records
+
+    # Verify M003.1 case_02 resolution in live diagnostics
+    c2_diag = next(
+        d for d in report.case_diagnostics if d.record_id == "case_02_removed_required_param_py"
+    )
+    assert c2_diag.expected_abstain is True
+    assert c2_diag.predicted_abstain is True
+
+    # Verify M002 historical baseline stays preserved intact
+    hist = Path("data/manifests/baseline_eval_report.json")
+    assert hist.exists()
+    hist_data = json.loads(hist.read_text(encoding="utf-8"))
+    assert hist_data["total_records"] == 13
+    assert hist_data["structural_rules_metrics"]["breaking_f1"] == 0.8889

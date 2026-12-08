@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-07T18:32:54.017272+00:00",
+  "license_verification_mode": "live_github_api_verified",
+  "total_records": 17,
+  "duplicates_removed": 0,
+  "upstream_pairs_fetched": 4,
+  "upstream_errors": [],
+  "provenance_counts": {
+    "human_reviewed_execution_verified": 13,
+    "rule_generated": 4
+  },
+  "splits": {
+    "dev_train": 10,
+    "dev_val": 3,
+    "test_quarantined": 4
+  },
+  "leakage_status": "PASS",
+  "dataset_version": "v1.0"
+}
