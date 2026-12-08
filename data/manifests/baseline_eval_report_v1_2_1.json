@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T15:16:42.907870Z",
+  "generated_at": "2026-12-08T18:06:59.997189Z",
   "dataset_version": "v1.2.1",
   "split_evaluated": "all",
   "total_records": 62,
@@ -469,7 +469,7 @@
       "confirmed_migrations_count": 0,
       "downgraded_count": 1,
       "rejected_count": 10,
-      "uncertain_count": 1,
+      "uncertain_count": 0,
       "possible_migrations_count": 0
     },
     "by_ground_truth_status": {

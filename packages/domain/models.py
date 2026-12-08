@@ -1075,6 +1075,7 @@ class MigrationEvidenceAuditReport(StrictModel):
     rejected_count: int
     uncertain_count: int
     possible_migrations_count: int = 0
+    final_ground_truth_status_counts: dict[str, int] = Field(default_factory=dict)
     changed_records: list[dict[str, Any]] = Field(default_factory=list)
     entries: list[MigrationAuditEntry] = Field(default_factory=list)
 

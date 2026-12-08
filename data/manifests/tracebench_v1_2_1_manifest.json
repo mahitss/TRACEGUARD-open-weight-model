@@ -8,7 +8,7 @@
     "data/tracebench/real_oss_consumers_v1_2.jsonl",
     "data/tracebench/real_oss_consumers_v1_2/"
   ],
-  "generated_at": "2026-12-08T15:15:44.823083+00:00",
+  "generated_at": "2026-12-08T18:06:04.390967+00:00",
   "license_verification_mode": "offline_registry",
   "total_records": 66,
   "mined_real_oss_records": 22,
@@ -18,14 +18,18 @@
   "migration_audit": {
     "audit_version": "v1.2.1",
     "source_manifest_version": "v1.2",
-    "generated_at": "2026-12-08T15:15:44.293422+00:00",
+    "generated_at": "2026-12-08T18:06:04.337310+00:00",
     "original_v1_2_record_count": 66,
     "total_migration_candidates_audited": 11,
     "confirmed_migrations_count": 0,
     "downgraded_count": 1,
     "rejected_count": 10,
-    "uncertain_count": 1,
+    "uncertain_count": 0,
     "possible_migrations_count": 0,
+    "final_ground_truth_status_counts": {
+      "UNCERTAIN": 1,
+      "UNVERIFIED": 10
+    },
     "changed_records": [
       {
         "record_id": "m032_mig_stripe_wplevy_dottiedeeds_js",
@@ -34,7 +38,7 @@
         "original_confidence_level": "HIGH",
         "final_confidence_level": "LOW",
         "verification_outcome": "DOWNGRADED",
-        "reason": "missing explicit validated MigrationMapping; old API AST reference absent at parent bd673c2365c1 (matched_refs before=0); stored consumer excerpt (34-65) contains 0 matched AST operation references (wrapper helper lines only); replacement API AST reference absent at commit c69299f6be88 (matched_refs after=0); contradictory historical evidence (level_b claimed verified reference while level_d reported matched_refs before=0 -> after=0)"
+        "reason": "missing or invalid explicit MigrationMapping (absent); old API AST reference absent at parent bd673c2365c1; missing before_reference_line_start/end for A_B_D_MIGRATION claim; missing after_reference_line_start/end for A_B_D_MIGRATION claim; contradictory historical evidence (level_b claimed verified reference while level_d reported matched_refs before=0 -> after=0)"
       },
       {
         "record_id": "m032_mig_stripe_usage_billing_v1_wplevy_dottiede_1d38ed",
@@ -139,7 +143,17 @@
         "after_file_sha256": "d61bb622ae84f571e0e42c9bdcd46adbd02eda952fa904b9b02ce814921c332f",
         "old_operation_evidence": {
           "verified": false,
+          "method": "",
+          "path": "/v1/subscription_items/{subscription_item}/usage_records",
+          "contract_operation_verified": false,
           "pinned_commit": "bd673c2365c18157d701322a5260db69837412fe",
+          "line_start": null,
+          "line_end": null,
+          "coordinate_system": "full_file_1_indexed",
+          "excerpt_line_start": 34,
+          "excerpt_line_end": 65,
+          "excerpt_coordinate_system": "full_file_1_indexed_slice",
+          "before_file_sha256_verified": true,
           "matched_refs_full_file": 0,
           "matched_refs_stored_excerpt": 0,
           "extracted_endpoints": [
@@ -151,8 +165,16 @@
         },
         "new_operation_evidence": {
           "verified": false,
+          "method": "",
+          "path": "",
+          "contract_operation_verified": false,
           "pinned_commit": "c69299f6be88a55c16ba1b36cb9b31291ff47116",
+          "line_start": null,
+          "line_end": null,
+          "coordinate_system": "full_file_1_indexed",
           "matched_refs_full_file": 0,
+          "old_op_refs_after_migration": 0,
+          "clean_old_operation_removed": true,
           "extracted_endpoints": [
             "/auth/v1/user",
             "/rest/v1/profiles",
@@ -162,7 +184,7 @@
         },
         "operation_mapping": null,
         "verification_outcome": "DOWNGRADED",
-        "reason": "missing explicit validated MigrationMapping; old API AST reference absent at parent bd673c2365c1 (matched_refs before=0); stored consumer excerpt (34-65) contains 0 matched AST operation references (wrapper helper lines only); replacement API AST reference absent at commit c69299f6be88 (matched_refs after=0); contradictory historical evidence (level_b claimed verified reference while level_d reported matched_refs before=0 -> after=0)",
+        "reason": "missing or invalid explicit MigrationMapping (absent); old API AST reference absent at parent bd673c2365c1; missing before_reference_line_start/end for A_B_D_MIGRATION claim; missing after_reference_line_start/end for A_B_D_MIGRATION claim; contradictory historical evidence (level_b claimed verified reference while level_d reported matched_refs before=0 -> after=0)",
         "original_ground_truth_status": "CONFIRMED_MIGRATION",
         "original_confidence_level": "HIGH",
         "final_ground_truth_status": "UNCERTAIN",
@@ -496,7 +518,7 @@
       "confirmed_migrations_count": 0,
       "downgraded_count": 1,
       "rejected_count": 10,
-      "uncertain_count": 1,
+      "uncertain_count": 0,
       "possible_migrations_count": 0
     },
     "by_ground_truth_status": {

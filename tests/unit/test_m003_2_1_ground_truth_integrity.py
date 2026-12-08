@@ -474,7 +474,15 @@ def test_m003_2_1_migration_audit_immutability_and_reproducibility(tmp_path: Pat
     assert audit.confirmed_migrations_count == 0
     assert audit.downgraded_count == 1
     assert audit.rejected_count == 10
-    assert audit.uncertain_count == 1
+    assert audit.uncertain_count == 0
+    assert (
+        audit.confirmed_migrations_count
+        + audit.downgraded_count
+        + audit.rejected_count
+        + audit.uncertain_count
+        == audit.total_migration_candidates_audited
+    )
+    assert audit.final_ground_truth_status_counts.get("UNCERTAIN") == 1
     assert len({e.record_id for e in audit.entries}) == audit.total_migration_candidates_audited
     wplevy_entry = next(
         e for e in audit.entries if e.record_id == "m032_mig_stripe_wplevy_dottiedeeds_js"
