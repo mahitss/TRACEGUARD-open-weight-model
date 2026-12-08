@@ -500,24 +500,25 @@ def test_m003_2_1_migration_audit_immutability_and_reproducibility(tmp_path: Pat
     assert clean_w.ground_truth_status == GroundTruthStatus.UNCERTAIN
     assert clean_w.expected_abstain is True
 
-    # 2. Verify historical v1.0, v1.1, and v1.2 source artifacts remain untouched
+    # 2. Verify historical v1.0, v1.1, and v1.2 source artifacts remain untouched (OS-neutral LF)
+    def _lf_sha256(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
     assert (
-        hashlib.sha256(Path("data/manifests/baseline_eval_report.json").read_bytes()).hexdigest()
-        == "4502f616025d3ba854a112667f90b7e44bf4aef52611dc048302ee41599df33f"
+        _lf_sha256(Path("data/manifests/baseline_eval_report.json"))
+        == "f0f45c6e2c83a4de33621b2ad7519cba958345e3ee707e21189561c663ae92b1"
     )
     assert (
-        hashlib.sha256(
-            Path("data/manifests/baseline_eval_report_v1_1.json").read_bytes()
-        ).hexdigest()
-        == "587b20bfaec3eb17b6238209f1d8b1fcde77d27d43f2155e29bb7eb1ad651210"
+        _lf_sha256(Path("data/manifests/baseline_eval_report_v1_1.json"))
+        == "4e825961b9e8805f588a240e5cf289c2e938dadc7d532f707b0ad581b7f59e30"
     )
     assert (
-        hashlib.sha256(Path("data/manifests/baseline_eval_report_v1_2.json").read_bytes()).hexdigest()
-        == "51e798e417aea481b81cecc6dbc00e8940e7853379e376a8bca8e80d9fcf8e08"
+        _lf_sha256(Path("data/manifests/baseline_eval_report_v1_2.json"))
+        == "ef0d7f9ab7ddc7ee363246ca9aeed09b7d16e5e184bcb1866a059c433bd531b7"
     )
     assert (
-        hashlib.sha256(Path("data/tracebench/real_oss_consumers_v1_2.jsonl").read_bytes()).hexdigest()
-        == "1299ed3fa6bb49f6cccee352e748ef6e8f741f4701e5816efb7b282c38389371"
+        _lf_sha256(Path("data/tracebench/real_oss_consumers_v1_2.jsonl"))
+        == "5c6a5326acdb2a85798e787d3b8e3315ae92a9a13d36ab00e98baea7e29c82ce"
     )
 
     # 3. Verify offline reproducibility of v1.2.1 build, denominator partition, and cohort counts

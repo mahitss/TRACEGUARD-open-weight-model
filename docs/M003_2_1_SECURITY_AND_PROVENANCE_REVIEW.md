@@ -9,14 +9,14 @@
 
 All pre-existing `v1.0`, `v1.1`, `v1.2` source fixtures, and `v1.2` baseline reports remain **100% bit-for-bit preserved** (`git diff --exit-code` = `0`):
 
-| Artifact | Preserved SHA-256 Digest | Status |
+| Artifact | Canonical LF SHA-256 Digest | Status |
 |---|---|---|
-| [baseline_eval_report.json](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/manifests/baseline_eval_report.json) (`v1.0`) | `4502f616025d3ba854a112667f90b7e44bf4aef52611dc048302ee41599df33f` | Unmodified (`13` records) |
-| [baseline_eval_report_v1_1.json](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/manifests/baseline_eval_report_v1_1.json) (`v1.1`) | `587b20bfaec3eb17b6238209f1d8b1fcde77d27d43f2155e29bb7eb1ad651210` | Unmodified (`40` evaluated) |
-| [baseline_eval_report_v1_2.json](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/manifests/baseline_eval_report_v1_2.json) (`v1.2`) | `51e798e417aea481b81cecc6dbc00e8940e7853379e376a8bca8e80d9fcf8e08` | Unmodified historical snapshot |
-| [real_oss_consumers_v1_2.jsonl](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/tracebench/real_oss_consumers_v1_2.jsonl) (`v1.2` source) | `1299ed3fa6bb49f6cccee352e748ef6e8f741f4701e5816efb7b282c38389371` | Unmodified source record log (`22` rows) |
-| [tracebench_dev_v1_2.jsonl](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/tracebench/tracebench_dev_v1_2.jsonl) | `5f6bffd0b72cffeef5a8b0c1220f0e372a933c01737b331053998cddb7b76539` | Unmodified (`50` rows) |
-| [tracebench_test_quarantined_v1_2.jsonl](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/tracebench/tracebench_test_quarantined_v1_2.jsonl) | `3cd2dbbe5fd38e7d1cfc1c10af3e6f085c1a37f15018f2fe2696d1270a9f9a5b` | Unmodified (`16` rows) |
+| [baseline_eval_report.json](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/manifests/baseline_eval_report.json) (`v1.0`) | `f0f45c6e2c83a4de33621b2ad7519cba958345e3ee707e21189561c663ae92b1` | Unmodified (`13` records) |
+| [baseline_eval_report_v1_1.json](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/manifests/baseline_eval_report_v1_1.json) (`v1.1`) | `4e825961b9e8805f588a240e5cf289c2e938dadc7d532f707b0ad581b7f59e30` | Unmodified (`40` evaluated) |
+| [baseline_eval_report_v1_2.json](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/manifests/baseline_eval_report_v1_2.json) (`v1.2`) | `ef0d7f9ab7ddc7ee363246ca9aeed09b7d16e5e184bcb1866a059c433bd531b7` | Unmodified historical snapshot |
+| [real_oss_consumers_v1_2.jsonl](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/tracebench/real_oss_consumers_v1_2.jsonl) (`v1.2` source) | `5c6a5326acdb2a85798e787d3b8e3315ae92a9a13d36ab00e98baea7e29c82ce` | Unmodified source record log (`22` rows) |
+| [tracebench_dev_v1_2.jsonl](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/tracebench/tracebench_dev_v1_2.jsonl) | `c6e490e9ae8a729046fc5df09b850a0d057f3cdd1fe2de688b9d733cabb1df60` | Unmodified (`50` rows) |
+| [tracebench_test_quarantined_v1_2.jsonl](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/tracebench/tracebench_test_quarantined_v1_2.jsonl) | `16dab5eee0a9112bdaa5a23358cd4f1a92f74a83bc4083ad711258a39c38de81` | Unmodified (`16` rows) |
 
 ---
 
