@@ -1,0 +1,2914 @@
+{
+  "generated_at": "2026-12-08T13:23:10.634331Z",
+  "dataset_version": "v1.2",
+  "split_evaluated": "dev",
+  "total_records": 46,
+  "skipped_unpaired_records": 4,
+  "evaluated_record_ids": [
+    "case_01_removed_endpoint_py",
+    "case_02_removed_required_param_py",
+    "case_04_response_field_removed_py",
+    "case_05_type_change_ts",
+    "case_06_enum_narrowing_py",
+    "case_08_schema_ref_change_py",
+    "case_09_description_only",
+    "case_10_exact_noop",
+    "case_12_ambiguous_dynamic_abstention",
+    "case_13_false_negative_optional_prop_py",
+    "ora_01_removed_endpoint_py",
+    "ora_02_optional_to_required_js",
+    "ora_03_response_field_removed_py",
+    "ora_04_type_narrowing_ts",
+    "ora_05_enum_narrowing_js",
+    "ora_06_auth_required_py",
+    "ora_07_schema_ref_breaking_ts",
+    "ora_08_non_breaking_additive_js",
+    "ora_09_unused_endpoint_fp_py",
+    "ora_10_removed_required_param_uncertain_ts",
+    "ora_11_non_breaking_additive_py",
+    "real_01_twilio_verify_type_py",
+    "real_02_twilio_video_status_ts",
+    "real_03_twilio_conversations_enum_py",
+    "real_04_twilio_messaging_vetting_uncertain_js",
+    "real_05_stripe_credit_balance_py",
+    "real_06_twilio_chat_sdk_uncertain_ts",
+    "real_07_twilio_messaging_oneof_js",
+    "real_08_twilio_voice_unused_ts",
+    "m032_mig_stripe_wplevy_dottiedeeds_js",
+    "m032_stripe_usage_billing_v1_jackeddisciple_jaro_f868f2",
+    "m032_stripe_payments_core_v1_andrewyng_openworke_0ad51a",
+    "m032_twilio_core_messages_v2010_tinbase_tinbase__4ba1aa",
+    "m032_twilio_core_messages_v2010_oolab_labs_patch_ffe076",
+    "m032_resend_emails_v1_tommymerlin_anotify_anotif_06f232",
+    "m032_resend_emails_v1_skoruppa_stremio_community_be78cc",
+    "m032_resend_emails_v1_meliwat_spectr_worker_noti_5f5675",
+    "m032_resend_emails_v1_asamgx_andrewsam_xyz_auth__589555",
+    "m032_resend_emails_v1_shadcn_labs_framecn_lib_au_169d6f",
+    "m032_resend_emails_v1_nolanzhao_learn_english_sr_2edc20",
+    "m032_figma_unused_icons_control_ts",
+    "m032_figma_variables_rest_v1_heygen_com_hyperfra_72f34b",
+    "m032_figma_variables_rest_v1_openameba_spindle_p_6d18eb",
+    "m032_figma_variables_rest_v1_terrazzoapp_terrazz_ce845a",
+    "m032_figma_files_uncertain_v1_b3nnyl_figgo_lib_s_d9ffee",
+    "m032_figma_files_uncertain_v1_axorax_tkforge_cor_86e8f8"
+  ],
+  "excluded_records": [
+    {
+      "record_id": "tb-oss-twilio_accounts_v1-2.10.0-to-2.12.0",
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "is_spec_only": "true",
+      "split": "dev_val"
+    },
+    {
+      "record_id": "tb-oss-twilio_lookups_v2-2.10.0-to-2.12.0",
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "is_spec_only": "true",
+      "split": "dev_val"
+    },
+    {
+      "record_id": "tb-oss-twilio_events_v1-2.10.0-to-2.12.0",
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "is_spec_only": "true",
+      "split": "dev_val"
+    },
+    {
+      "record_id": "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0",
+      "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+      "is_spec_only": "true",
+      "split": "dev_val"
+    }
+  ],
+  "evaluated_provenance_counts": {
+    "human_reviewed_execution_unverified": 10,
+    "human_reviewed_execution_verified": 11,
+    "real_source_static_verified": 24,
+    "real_source_migration_verified": 1
+  },
+  "eligibility": {
+    "dataset_version": "v1.2",
+    "split_evaluated": "dev",
+    "eligibility_rule": "Evaluate every deduplicated TraceBench record whose local fixture directory and OpenAPI spec files exist on disk (paired consumer fixtures plus local spec-only controls); exclude remote upstream spec-only records missing local spec files.",
+    "same_eligibility_rule_across_dev_and_test": true,
+    "duplicate_record_ids_rejected": true,
+    "total_input_records": 50,
+    "eligible_evaluated_records": 46,
+    "paired_consumer_evaluated_records": 44,
+    "local_spec_only_evaluated_records": 2,
+    "excluded_records_count": 4,
+    "total_spec_only_records": 6,
+    "evaluated_record_ids": [
+      "case_01_removed_endpoint_py",
+      "case_02_removed_required_param_py",
+      "case_04_response_field_removed_py",
+      "case_05_type_change_ts",
+      "case_06_enum_narrowing_py",
+      "case_08_schema_ref_change_py",
+      "case_09_description_only",
+      "case_10_exact_noop",
+      "case_12_ambiguous_dynamic_abstention",
+      "case_13_false_negative_optional_prop_py",
+      "ora_01_removed_endpoint_py",
+      "ora_02_optional_to_required_js",
+      "ora_03_response_field_removed_py",
+      "ora_04_type_narrowing_ts",
+      "ora_05_enum_narrowing_js",
+      "ora_06_auth_required_py",
+      "ora_07_schema_ref_breaking_ts",
+      "ora_08_non_breaking_additive_js",
+      "ora_09_unused_endpoint_fp_py",
+      "ora_10_removed_required_param_uncertain_ts",
+      "ora_11_non_breaking_additive_py",
+      "real_01_twilio_verify_type_py",
+      "real_02_twilio_video_status_ts",
+      "real_03_twilio_conversations_enum_py",
+      "real_04_twilio_messaging_vetting_uncertain_js",
+      "real_05_stripe_credit_balance_py",
+      "real_06_twilio_chat_sdk_uncertain_ts",
+      "real_07_twilio_messaging_oneof_js",
+      "real_08_twilio_voice_unused_ts",
+      "m032_mig_stripe_wplevy_dottiedeeds_js",
+      "m032_stripe_usage_billing_v1_jackeddisciple_jaro_f868f2",
+      "m032_stripe_payments_core_v1_andrewyng_openworke_0ad51a",
+      "m032_twilio_core_messages_v2010_tinbase_tinbase__4ba1aa",
+      "m032_twilio_core_messages_v2010_oolab_labs_patch_ffe076",
+      "m032_resend_emails_v1_tommymerlin_anotify_anotif_06f232",
+      "m032_resend_emails_v1_skoruppa_stremio_community_be78cc",
+      "m032_resend_emails_v1_meliwat_spectr_worker_noti_5f5675",
+      "m032_resend_emails_v1_asamgx_andrewsam_xyz_auth__589555",
+      "m032_resend_emails_v1_shadcn_labs_framecn_lib_au_169d6f",
+      "m032_resend_emails_v1_nolanzhao_learn_english_sr_2edc20",
+      "m032_figma_unused_icons_control_ts",
+      "m032_figma_variables_rest_v1_heygen_com_hyperfra_72f34b",
+      "m032_figma_variables_rest_v1_openameba_spindle_p_6d18eb",
+      "m032_figma_variables_rest_v1_terrazzoapp_terrazz_ce845a",
+      "m032_figma_files_uncertain_v1_b3nnyl_figgo_lib_s_d9ffee",
+      "m032_figma_files_uncertain_v1_axorax_tkforge_cor_86e8f8"
+    ],
+    "local_spec_only_evaluated_ids": [
+      "case_09_description_only",
+      "case_10_exact_noop"
+    ],
+    "excluded_record_ids": [
+      "tb-oss-twilio_accounts_v1-2.10.0-to-2.12.0",
+      "tb-oss-twilio_lookups_v2-2.10.0-to-2.12.0",
+      "tb-oss-twilio_events_v1-2.10.0-to-2.12.0",
+      "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0"
+    ],
+    "excluded_records": [
+      {
+        "record_id": "tb-oss-twilio_accounts_v1-2.10.0-to-2.12.0",
+        "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+        "is_spec_only": "true",
+        "split": "dev_val"
+      },
+      {
+        "record_id": "tb-oss-twilio_lookups_v2-2.10.0-to-2.12.0",
+        "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+        "is_spec_only": "true",
+        "split": "dev_val"
+      },
+      {
+        "record_id": "tb-oss-twilio_events_v1-2.10.0-to-2.12.0",
+        "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+        "is_spec_only": "true",
+        "split": "dev_val"
+      },
+      {
+        "record_id": "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0",
+        "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+        "is_spec_only": "true",
+        "split": "dev_val"
+      }
+    ],
+    "paired_only_static_consumer_metrics": {
+      "consumer_impact_precision": {
+        "numerator": 37,
+        "denominator": 37,
+        "value": 1.0,
+        "ci_low": 0.9059,
+        "ci_high": 1.0,
+        "inconclusive": false,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 37,
+        "denominator": 38,
+        "value": 0.9737,
+        "ci_low": 0.865,
+        "ci_high": 0.9953,
+        "inconclusive": false,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 43,
+        "denominator": 44,
+        "value": 0.9773,
+        "ci_low": 0.8819,
+        "ci_high": 0.996,
+        "inconclusive": false,
+        "status": "DEFINED"
+      }
+    },
+    "metric_accounting": [
+      {
+        "metric_name": "breaking_precision",
+        "numerator": 30,
+        "denominator": 31,
+        "value": 0.9677,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 46
+      },
+      {
+        "metric_name": "breaking_recall",
+        "numerator": 30,
+        "denominator": 31,
+        "value": 0.9677,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 46
+      },
+      {
+        "metric_name": "breaking_f1",
+        "numerator": 60,
+        "denominator": 62,
+        "value": 0.9677,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 46
+      },
+      {
+        "metric_name": "consumer_impact_precision",
+        "numerator": 37,
+        "denominator": 37,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls); see paired_only_static_consumer_metrics (N=44) to exclude local spec-only cases",
+        "eligible_cases_count": 46
+      },
+      {
+        "metric_name": "consumer_impact_recall",
+        "numerator": 37,
+        "denominator": 38,
+        "value": 0.9737,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls); see paired_only_static_consumer_metrics (N=44) to exclude local spec-only cases",
+        "eligible_cases_count": 46
+      },
+      {
+        "metric_name": "abstention_accuracy",
+        "numerator": 45,
+        "denominator": 46,
+        "value": 0.9783,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls); see paired_only_static_consumer_metrics (N=44) to exclude local spec-only cases",
+        "eligible_cases_count": 46
+      },
+      {
+        "metric_name": "evidence_precision",
+        "numerator": 14584,
+        "denominator": 14584,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "citations_and_pointers_across_evaluated_local_cases",
+        "eligible_cases_count": 46
+      },
+      {
+        "metric_name": "evidence_recall",
+        "numerator": 86,
+        "denominator": 87,
+        "value": 0.9885,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "citations_and_pointers_across_evaluated_local_cases",
+        "eligible_cases_count": 46
+      },
+      {
+        "metric_name": "json_validity",
+        "numerator": 46,
+        "denominator": 46,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "citations_and_pointers_across_evaluated_local_cases",
+        "eligible_cases_count": 46
+      },
+      {
+        "metric_name": "oracle_transcript_verified_rate",
+        "numerator": 11,
+        "denominator": 11,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "oracle_stage1_pass_rate",
+        "numerator": 11,
+        "denominator": 11,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "oracle_decisive_agreement_rate",
+        "numerator": 10,
+        "denominator": 10,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+        "eligible_cases_count": 11
+      },
+      {
+        "metric_name": "oracle_migrated_fix_pass_rate",
+        "numerator": 7,
+        "denominator": 7,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)",
+        "eligible_cases_count": 11
+      }
+    ]
+  },
+  "dataset_quality": {
+    "dataset_version": "v1.2",
+    "total_records": 50,
+    "synthetic_records": 21,
+    "synthetic_authored_static_records": 10,
+    "synthetic_execution_oracle_records": 11,
+    "real_source_derived_records": 29,
+    "real_source_derived_static_records": 25,
+    "real_source_spec_only_records": 4,
+    "real_source_derived_execution_verified_records": 0,
+    "spec_only_records": 6,
+    "consumer_paired_records": 44,
+    "human_reviewed_records": 46,
+    "execution_verified_records": 11,
+    "execution_unverified_records": 39,
+    "inconclusive_oracle_records": 1,
+    "abstain_uncertain_records": 7,
+    "dev_train_records": 26,
+    "dev_val_records": 24,
+    "test_quarantined_records": 0,
+    "by_language": {
+      "javascript": 6,
+      "none": 6,
+      "python": 20,
+      "typescript": 18
+    },
+    "by_evolution_category": {
+      "ambiguous_dynamic_abstention": 1,
+      "ambiguous_sdk_wrapper_abstention": 1,
+      "auth_security_tightening": 1,
+      "description_only": 1,
+      "email_api_evolution": 6,
+      "enum_narrowing": 3,
+      "enum_or_oneof_breaking": 4,
+      "mixed_breaking_and_uncertain_abstention": 1,
+      "non_breaking_additive": 2,
+      "noop": 1,
+      "optional_to_required": 1,
+      "payment_api_schema_evolution": 1,
+      "removed_endpoint": 2,
+      "removed_endpoint_with_migration": 2,
+      "removed_optional_response_prop_fn": 1,
+      "removed_required_param": 2,
+      "removed_required_response_prop": 2,
+      "response_status_removed": 1,
+      "response_union_oneof_breaking": 1,
+      "schema_ref_breaking": 2,
+      "schema_ref_or_anyof_breaking": 1,
+      "spec_only_no_op": 2,
+      "spec_only_non_breaking": 2,
+      "type_narrowing_or_change": 5,
+      "uncertain_response_evolution": 2,
+      "unused_endpoint_false_positive": 2
+    },
+    "by_provenance_attribute": {
+      "execution_unverified": 39,
+      "execution_verified": 11,
+      "human_reviewed": 29,
+      "license_verified": 50,
+      "real_source_derived": 29,
+      "rule_generated": 4,
+      "static_analysis_verified": 46,
+      "synthetic_authored": 21
+    },
+    "by_spec_origin": {
+      "DIRECT_SOURCE_EXTRACT": 29,
+      "SYNTHETIC_AUTHORED": 21
+    },
+    "by_consumer_origin": {
+      "ADAPTED_SOURCE_DERIVED": 12,
+      "AUTHORED_PATTERN_MODELED_ON_SOURCE": 8,
+      "DIRECT_SOURCE_EXTRACT": 5,
+      "NONE": 6,
+      "SYNTHETIC_AUTHORED": 19
+    },
+    "real_source_observed_breakage_records": 0,
+    "real_source_observed_migration_records": 1,
+    "real_source_possible_breaking_records": 7,
+    "real_source_uncertain_or_unverified_records": 2,
+    "direct_source_consumer_records": 5,
+    "by_ground_truth_status": {
+      "CONFIRMED_MIGRATION": 1,
+      "CONFIRMED_NON_BREAKING": 7,
+      "POSSIBLE_BREAKING": 7,
+      "UNCERTAIN": 2
+    },
+    "by_api_family": {
+      "catalog_api_v1": 1,
+      "figma_files_uncertain_v1": 2,
+      "figma_variables_rest_v1": 4,
+      "health_api_v1": 1,
+      "inventory_ts_v1": 1,
+      "invoices_api_v1": 1,
+      "ora01_sessions_v1": 1,
+      "ora02_projects_v1": 1,
+      "ora03_payouts_v1": 1,
+      "ora04_ledgers_v1": 1,
+      "ora05_exports_v1": 1,
+      "ora06_metrics_v1": 1,
+      "ora07_accounts_ref_v1": 1,
+      "ora08_products_v1": 1,
+      "ora09_health_unused_v1": 1,
+      "ora10_events_cursor_v1": 1,
+      "ora11_features_v1": 1,
+      "payments_api_v1": 1,
+      "profiles_api_v1": 1,
+      "rates_api_v1": 1,
+      "resend_emails_v1": 6,
+      "shipping_api_v1": 1,
+      "stripe_credit_balance_v1": 1,
+      "stripe_payments_core_v1": 1,
+      "stripe_usage_billing_v1": 2,
+      "twilio_accounts_v1": 1,
+      "twilio_chat_v2": 1,
+      "twilio_conversations_v1": 1,
+      "twilio_core_messages_v2010": 2,
+      "twilio_events_v1": 1,
+      "twilio_lookups_v2": 1,
+      "twilio_messaging_usa2p_v1": 1,
+      "twilio_messaging_vettings_v1": 1,
+      "twilio_monitor_v1": 1,
+      "twilio_verify_v2": 1,
+      "twilio_video_v1": 1,
+      "twilio_voice_v1": 1,
+      "users_api_v1": 1,
+      "webhooks_api_v1": 1
+    },
+    "by_consumer_repository": {
+      "andrewyng/openworker": 1,
+      "asamgx/andrewsam.xyz": 1,
+      "axorax/tkforge": 1,
+      "b3nnyl/figgo": 1,
+      "fixture-consumer-case_01_removed_endpoint_py": 1,
+      "fixture-consumer-case_02_removed_required_param_py": 1,
+      "fixture-consumer-case_04_response_field_removed_py": 1,
+      "fixture-consumer-case_05_type_change_ts": 1,
+      "fixture-consumer-case_06_enum_narrowing_py": 1,
+      "fixture-consumer-case_08_schema_ref_change_py": 1,
+      "fixture-consumer-case_12_ambiguous_dynamic_abstention": 1,
+      "fixture-consumer-case_13_false_negative_optional_prop_py": 1,
+      "heygen-com/hyperframes": 1,
+      "jackeddisciple/jaroku.app": 1,
+      "meliwat/spectr": 1,
+      "nolanzhao/learn-english": 1,
+      "oolab-labs/patchwork-os": 1,
+      "openameba/spindle": 1,
+      "oracle-consumer-ora_01_removed_endpoint_py": 1,
+      "oracle-consumer-ora_02_optional_to_required_js": 1,
+      "oracle-consumer-ora_03_response_field_removed_py": 1,
+      "oracle-consumer-ora_04_type_narrowing_ts": 1,
+      "oracle-consumer-ora_05_enum_narrowing_js": 1,
+      "oracle-consumer-ora_06_auth_required_py": 1,
+      "oracle-consumer-ora_07_schema_ref_breaking_ts": 1,
+      "oracle-consumer-ora_08_non_breaking_additive_js": 1,
+      "oracle-consumer-ora_09_unused_endpoint_fp_py": 1,
+      "oracle-consumer-ora_10_removed_required_param_uncertain_ts": 1,
+      "oracle-consumer-ora_11_non_breaking_additive_py": 1,
+      "primer/react": 1,
+      "real-derived-real_01_twilio_verify_type_py": 1,
+      "real-derived-real_02_twilio_video_status_ts": 1,
+      "real-derived-real_03_twilio_conversations_enum_py": 1,
+      "real-derived-real_04_twilio_messaging_vetting_uncertain_js": 1,
+      "real-derived-real_05_stripe_credit_balance_py": 1,
+      "real-derived-real_06_twilio_chat_sdk_uncertain_ts": 1,
+      "real-derived-real_07_twilio_messaging_oneof_js": 1,
+      "real-derived-real_08_twilio_voice_unused_ts": 1,
+      "shadcn-labs/framecn": 1,
+      "skoruppa/stremio-community-subtitles": 1,
+      "terrazzoapp/terrazzo": 1,
+      "tinbase/tinbase": 1,
+      "tommymerlin/anotify": 1,
+      "wplevy/dottiedeeds": 1
+    },
+    "by_license_spdx": {
+      "Apache-2.0": 3,
+      "MIT": 47
+    },
+    "discovered_candidates_total": 165,
+    "rejected_or_quarantined_candidates": {
+      "QUARANTINED_LEAKAGE_RISK": 1,
+      "REJECTED_LICENSE": 63,
+      "REJECTED_NO_AST_MATCH": 61,
+      "REJECTED_SECRETS_OR_PII": 7,
+      "REJECTED_VENDORED_OR_GENERATED": 11
+    },
+    "execution_evidence_artifacts": [
+      {
+        "record_id": "ora_01_removed_endpoint_py",
+        "artifact": "data/oracles/ora_01_removed_endpoint_py.oracle.json",
+        "transcript_sha256": "5c7b45963c66ca36515b5343923dbfc5da3e56d010eea6ddf0f494060f89473a",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_02_optional_to_required_js",
+        "artifact": "data/oracles/ora_02_optional_to_required_js.oracle.json",
+        "transcript_sha256": "1459c800e4e609086e9f89172dcfea280568dff8209d4cd62386497c9e7e1a75",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_03_response_field_removed_py",
+        "artifact": "data/oracles/ora_03_response_field_removed_py.oracle.json",
+        "transcript_sha256": "61ecfec8fd39f268881f352b4a23753f5fe0608e39371f4e06c81d264d9dbd0d",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_04_type_narrowing_ts",
+        "artifact": "data/oracles/ora_04_type_narrowing_ts.oracle.json",
+        "transcript_sha256": "bba517ccc17aedd95463d2ee2497414a3eb18554edb44d4d6763309570c5e424",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_05_enum_narrowing_js",
+        "artifact": "data/oracles/ora_05_enum_narrowing_js.oracle.json",
+        "transcript_sha256": "863bc7c726d1b274307c0b0ab135234254a1b942738be743c31f4e24e7439964",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_06_auth_required_py",
+        "artifact": "data/oracles/ora_06_auth_required_py.oracle.json",
+        "transcript_sha256": "b3e7ad1f5771f29d9fbcd1838afe039402664ce7c88f452565bfbe8024d3315c",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_07_schema_ref_breaking_ts",
+        "artifact": "data/oracles/ora_07_schema_ref_breaking_ts.oracle.json",
+        "transcript_sha256": "9409daf2547215d857e4f56fc0b67aa175916516acf3c3d6d453fa763b9f5d5c",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_08_non_breaking_additive_js",
+        "artifact": "data/oracles/ora_08_non_breaking_additive_js.oracle.json",
+        "transcript_sha256": "dcf880a7e9a8b2b66acb45250afcbc07316abd3984b721d6cca8ed7730ea83c4",
+        "oracle_status": "PASS_COMPATIBLE",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_09_unused_endpoint_fp_py",
+        "artifact": "data/oracles/ora_09_unused_endpoint_fp_py.oracle.json",
+        "transcript_sha256": "54e411e66567eb708c3fefa80ece1a8c3302079be48af7cdbcc868148cc0ffaa",
+        "oracle_status": "PASS_COMPATIBLE",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_10_removed_required_param_uncertain_ts",
+        "artifact": "data/oracles/ora_10_removed_required_param_uncertain_ts.oracle.json",
+        "transcript_sha256": "6bbde78c2423edff179a273283b5b77e6d1130eb6e415dae6372a6b799276b82",
+        "oracle_status": "INCONCLUSIVE",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_11_non_breaking_additive_py",
+        "artifact": "data/oracles/ora_11_non_breaking_additive_py.oracle.json",
+        "transcript_sha256": "230e6177b34c938804eee88f7b9f898ccef786f782f402fb86723b1c23ed2e73",
+        "oracle_status": "PASS_COMPATIBLE",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      }
+    ],
+    "excluded_or_skipped_records": [
+      {
+        "record_id": "tb-oss-twilio_accounts_v1-2.10.0-to-2.12.0",
+        "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+        "is_spec_only": "true",
+        "split": "dev_val"
+      },
+      {
+        "record_id": "tb-oss-twilio_lookups_v2-2.10.0-to-2.12.0",
+        "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+        "is_spec_only": "true",
+        "split": "dev_val"
+      },
+      {
+        "record_id": "tb-oss-twilio_events_v1-2.10.0-to-2.12.0",
+        "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+        "is_spec_only": "true",
+        "split": "dev_val"
+      },
+      {
+        "record_id": "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0",
+        "reason": "remote_upstream_spec_only_no_local_fixture_or_consumer",
+        "is_spec_only": "true",
+        "split": "dev_val"
+      }
+    ]
+  },
+  "structural_rules_metrics": {
+    "breaking_precision": 0.9677,
+    "breaking_recall": 0.9677,
+    "breaking_f1": 0.9677
+  },
+  "structural_metric_counts": {
+    "breaking_precision": {
+      "numerator": 30,
+      "denominator": 31,
+      "value": 0.9677,
+      "ci_low": 0.8381,
+      "ci_high": 0.9943,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "breaking_recall": {
+      "numerator": 30,
+      "denominator": 31,
+      "value": 0.9677,
+      "ci_low": 0.8381,
+      "ci_high": 0.9943,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "breaking_f1": {
+      "numerator": 60,
+      "denominator": 62,
+      "value": 0.9677,
+      "ci_low": 0.8898,
+      "ci_high": 0.9911,
+      "inconclusive": false,
+      "status": "DEFINED"
+    }
+  },
+  "static_consumer_metrics": {
+    "consumer_impact_precision": 1.0,
+    "consumer_impact_recall": 0.9737,
+    "abstention_accuracy": 0.9783
+  },
+  "static_consumer_metric_counts": {
+    "consumer_impact_precision": {
+      "numerator": 37,
+      "denominator": 37,
+      "value": 1.0,
+      "ci_low": 0.9059,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "consumer_impact_recall": {
+      "numerator": 37,
+      "denominator": 38,
+      "value": 0.9737,
+      "ci_low": 0.865,
+      "ci_high": 0.9953,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "abstention_accuracy": {
+      "numerator": 45,
+      "denominator": 46,
+      "value": 0.9783,
+      "ci_low": 0.8866,
+      "ci_high": 0.9962,
+      "inconclusive": false,
+      "status": "DEFINED"
+    }
+  },
+  "evidence_metrics": {
+    "evidence_precision": 1.0,
+    "evidence_recall": 0.9885,
+    "json_validity": 1.0
+  },
+  "evidence_metric_counts": {
+    "evidence_precision": {
+      "numerator": 14584,
+      "denominator": 14584,
+      "value": 1.0,
+      "ci_low": 0.9997,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "evidence_recall": {
+      "numerator": 86,
+      "denominator": 87,
+      "value": 0.9885,
+      "ci_low": 0.9377,
+      "ci_high": 0.998,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "json_validity": {
+      "numerator": 46,
+      "denominator": 46,
+      "value": 1.0,
+      "ci_low": 0.9229,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    }
+  },
+  "execution_oracle_metrics": {
+    "oracle_transcript_verified_rate": 1.0,
+    "oracle_stage1_pass_rate": 1.0,
+    "oracle_decisive_agreement_rate": 1.0,
+    "oracle_migrated_fix_pass_rate": 1.0
+  },
+  "execution_oracle_metric_counts": {
+    "oracle_transcript_verified_rate": {
+      "numerator": 11,
+      "denominator": 11,
+      "value": 1.0,
+      "ci_low": 0.7412,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "oracle_stage1_pass_rate": {
+      "numerator": 11,
+      "denominator": 11,
+      "value": 1.0,
+      "ci_low": 0.7412,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "oracle_decisive_agreement_rate": {
+      "numerator": 10,
+      "denominator": 10,
+      "value": 1.0,
+      "ci_low": 0.7225,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "oracle_migrated_fix_pass_rate": {
+      "numerator": 7,
+      "denominator": 7,
+      "value": 1.0,
+      "ci_low": 0.6457,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "cohort_breakdown": {
+    "synthetic_authored": {
+      "cohort_name": "synthetic_authored",
+      "total_records": 10,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 5,
+          "denominator": 6,
+          "value": 0.8333,
+          "ci_low": 0.4365,
+          "ci_high": 0.9699,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 5,
+          "denominator": 6,
+          "value": 0.8333,
+          "ci_low": 0.4365,
+          "ci_high": 0.9699,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 10,
+          "denominator": 12,
+          "value": 0.8333,
+          "ci_low": 0.552,
+          "ci_high": 0.953,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 41,
+          "denominator": 41,
+          "value": 1.0,
+          "ci_low": 0.9143,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 18,
+          "denominator": 18,
+          "value": 1.0,
+          "ci_low": 0.8241,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {
+        "catalog_api_v1": 1,
+        "health_api_v1": 1,
+        "inventory_ts_v1": 1,
+        "invoices_api_v1": 1,
+        "payments_api_v1": 1,
+        "profiles_api_v1": 1,
+        "rates_api_v1": 1,
+        "shipping_api_v1": 1,
+        "users_api_v1": 1,
+        "webhooks_api_v1": 1
+      },
+      "consumer_repo_counts": {
+        "fixture-consumer-case_01_removed_endpoint_py": 1,
+        "fixture-consumer-case_02_removed_required_param_py": 1,
+        "fixture-consumer-case_04_response_field_removed_py": 1,
+        "fixture-consumer-case_05_type_change_ts": 1,
+        "fixture-consumer-case_06_enum_narrowing_py": 1,
+        "fixture-consumer-case_08_schema_ref_change_py": 1,
+        "fixture-consumer-case_12_ambiguous_dynamic_abstention": 1,
+        "fixture-consumer-case_13_false_negative_optional_prop_py": 1
+      },
+      "small_sample_warnings": [
+        "Small-sample cohort (N=10 < 30); Wilson 95% CIs remain inconclusive."
+      ]
+    },
+    "synthetic_execution_oracle": {
+      "cohort_name": "synthetic_execution_oracle",
+      "total_records": 11,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 16,
+          "denominator": 16,
+          "value": 1.0,
+          "ci_low": 0.8064,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 11,
+          "denominator": 11,
+          "value": 1.0,
+          "ci_low": 0.7412,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 32,
+          "denominator": 32,
+          "value": 1.0,
+          "ci_low": 0.8928,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 21,
+          "denominator": 21,
+          "value": 1.0,
+          "ci_low": 0.8454,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 11,
+          "denominator": 11,
+          "value": 1.0,
+          "ci_low": 0.7412,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {
+        "ora01_sessions_v1": 1,
+        "ora02_projects_v1": 1,
+        "ora03_payouts_v1": 1,
+        "ora04_ledgers_v1": 1,
+        "ora05_exports_v1": 1,
+        "ora06_metrics_v1": 1,
+        "ora07_accounts_ref_v1": 1,
+        "ora08_products_v1": 1,
+        "ora09_health_unused_v1": 1,
+        "ora10_events_cursor_v1": 1,
+        "ora11_features_v1": 1
+      },
+      "consumer_repo_counts": {
+        "oracle-consumer-ora_01_removed_endpoint_py": 1,
+        "oracle-consumer-ora_02_optional_to_required_js": 1,
+        "oracle-consumer-ora_03_response_field_removed_py": 1,
+        "oracle-consumer-ora_04_type_narrowing_ts": 1,
+        "oracle-consumer-ora_05_enum_narrowing_js": 1,
+        "oracle-consumer-ora_06_auth_required_py": 1,
+        "oracle-consumer-ora_07_schema_ref_breaking_ts": 1,
+        "oracle-consumer-ora_08_non_breaking_additive_js": 1,
+        "oracle-consumer-ora_09_unused_endpoint_fp_py": 1,
+        "oracle-consumer-ora_10_removed_required_param_uncertain_ts": 1,
+        "oracle-consumer-ora_11_non_breaking_additive_py": 1
+      },
+      "small_sample_warnings": [
+        "Small-sample cohort (N=11 < 30); Wilson 95% CIs remain inconclusive."
+      ]
+    },
+    "real_source_static": {
+      "cohort_name": "real_source_static",
+      "total_records": 20,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 14,
+          "denominator": 14,
+          "value": 1.0,
+          "ci_low": 0.7847,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 14,
+          "denominator": 14,
+          "value": 1.0,
+          "ci_low": 0.7847,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 28,
+          "denominator": 28,
+          "value": 1.0,
+          "ci_low": 0.8794,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 17,
+          "denominator": 17,
+          "value": 1.0,
+          "ci_low": 0.8157,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 17,
+          "denominator": 18,
+          "value": 0.9444,
+          "ci_low": 0.7424,
+          "ci_high": 0.9901,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 19,
+          "denominator": 20,
+          "value": 0.95,
+          "ci_low": 0.7639,
+          "ci_high": 0.9911,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 14270,
+          "denominator": 14270,
+          "value": 1.0,
+          "ci_low": 0.9997,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 38,
+          "denominator": 38,
+          "value": 1.0,
+          "ci_low": 0.9082,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 20,
+          "denominator": 20,
+          "value": 1.0,
+          "ci_low": 0.8389,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {
+        "figma_variables_rest_v1": 4,
+        "resend_emails_v1": 6,
+        "stripe_credit_balance_v1": 1,
+        "stripe_payments_core_v1": 1,
+        "stripe_usage_billing_v1": 1,
+        "twilio_conversations_v1": 1,
+        "twilio_core_messages_v2010": 2,
+        "twilio_messaging_usa2p_v1": 1,
+        "twilio_verify_v2": 1,
+        "twilio_video_v1": 1,
+        "twilio_voice_v1": 1
+      },
+      "consumer_repo_counts": {
+        "andrewyng/openworker": 1,
+        "asamgx/andrewsam.xyz": 1,
+        "heygen-com/hyperframes": 1,
+        "jackeddisciple/jaroku.app": 1,
+        "meliwat/spectr": 1,
+        "nolanzhao/learn-english": 1,
+        "oolab-labs/patchwork-os": 1,
+        "openameba/spindle": 1,
+        "primer/react": 1,
+        "real-derived-real_01_twilio_verify_type_py": 1,
+        "real-derived-real_02_twilio_video_status_ts": 1,
+        "real-derived-real_03_twilio_conversations_enum_py": 1,
+        "real-derived-real_05_stripe_credit_balance_py": 1,
+        "real-derived-real_07_twilio_messaging_oneof_js": 1,
+        "real-derived-real_08_twilio_voice_unused_ts": 1,
+        "shadcn-labs/framecn": 1,
+        "skoruppa/stremio-community-subtitles": 1,
+        "terrazzoapp/terrazzo": 1,
+        "tinbase/tinbase": 1,
+        "tommymerlin/anotify": 1
+      },
+      "small_sample_warnings": [
+        "Small-sample cohort (N=20 < 30); Wilson 95% CIs remain inconclusive."
+      ]
+    },
+    "real_source_observed_breakage": {
+      "cohort_name": "real_source_observed_breakage",
+      "total_records": 0,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "breaking_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "breaking_f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "consumer_impact_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "abstention_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "evidence_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "json_validity": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Empty cohort 'real_source_observed_breakage' (N=0) in split 'dev'."
+      ]
+    },
+    "real_source_observed_migration": {
+      "cohort_name": "real_source_observed_migration",
+      "total_records": 1,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "consumer_impact_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "abstention_accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 116,
+          "denominator": 116,
+          "value": 1.0,
+          "ci_low": 0.9679,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5,
+          "ci_low": 0.0945,
+          "ci_high": 0.9055,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {
+        "stripe_usage_billing_v1": 1
+      },
+      "consumer_repo_counts": {
+        "wplevy/dottiedeeds": 1
+      },
+      "small_sample_warnings": [
+        "Small-sample cohort (N=1 < 30); Wilson 95% CIs remain inconclusive."
+      ]
+    },
+    "uncertain_and_unverified": {
+      "cohort_name": "uncertain_and_unverified",
+      "total_records": 4,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 125,
+          "denominator": 125,
+          "value": 1.0,
+          "ci_low": 0.9702,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {
+        "figma_files_uncertain_v1": 2,
+        "twilio_chat_v2": 1,
+        "twilio_messaging_vettings_v1": 1
+      },
+      "consumer_repo_counts": {
+        "axorax/tkforge": 1,
+        "b3nnyl/figgo": 1,
+        "real-derived-real_04_twilio_messaging_vetting_uncertain_js": 1,
+        "real-derived-real_06_twilio_chat_sdk_uncertain_ts": 1
+      },
+      "small_sample_warnings": [
+        "Small-sample cohort (N=4 < 30); Wilson 95% CIs remain inconclusive."
+      ]
+    }
+  },
+  "api_family_counts": {
+    "catalog_api_v1": 1,
+    "figma_files_uncertain_v1": 2,
+    "figma_variables_rest_v1": 4,
+    "health_api_v1": 1,
+    "inventory_ts_v1": 1,
+    "invoices_api_v1": 1,
+    "ora01_sessions_v1": 1,
+    "ora02_projects_v1": 1,
+    "ora03_payouts_v1": 1,
+    "ora04_ledgers_v1": 1,
+    "ora05_exports_v1": 1,
+    "ora06_metrics_v1": 1,
+    "ora07_accounts_ref_v1": 1,
+    "ora08_products_v1": 1,
+    "ora09_health_unused_v1": 1,
+    "ora10_events_cursor_v1": 1,
+    "ora11_features_v1": 1,
+    "payments_api_v1": 1,
+    "profiles_api_v1": 1,
+    "rates_api_v1": 1,
+    "resend_emails_v1": 6,
+    "shipping_api_v1": 1,
+    "stripe_credit_balance_v1": 1,
+    "stripe_payments_core_v1": 1,
+    "stripe_usage_billing_v1": 2,
+    "twilio_chat_v2": 1,
+    "twilio_conversations_v1": 1,
+    "twilio_core_messages_v2010": 2,
+    "twilio_messaging_usa2p_v1": 1,
+    "twilio_messaging_vettings_v1": 1,
+    "twilio_verify_v2": 1,
+    "twilio_video_v1": 1,
+    "twilio_voice_v1": 1,
+    "users_api_v1": 1,
+    "webhooks_api_v1": 1
+  },
+  "consumer_repo_counts": {
+    "andrewyng/openworker": 1,
+    "asamgx/andrewsam.xyz": 1,
+    "axorax/tkforge": 1,
+    "b3nnyl/figgo": 1,
+    "fixture-consumer-case_01_removed_endpoint_py": 1,
+    "fixture-consumer-case_02_removed_required_param_py": 1,
+    "fixture-consumer-case_04_response_field_removed_py": 1,
+    "fixture-consumer-case_05_type_change_ts": 1,
+    "fixture-consumer-case_06_enum_narrowing_py": 1,
+    "fixture-consumer-case_08_schema_ref_change_py": 1,
+    "fixture-consumer-case_12_ambiguous_dynamic_abstention": 1,
+    "fixture-consumer-case_13_false_negative_optional_prop_py": 1,
+    "heygen-com/hyperframes": 1,
+    "jackeddisciple/jaroku.app": 1,
+    "meliwat/spectr": 1,
+    "nolanzhao/learn-english": 1,
+    "oolab-labs/patchwork-os": 1,
+    "openameba/spindle": 1,
+    "oracle-consumer-ora_01_removed_endpoint_py": 1,
+    "oracle-consumer-ora_02_optional_to_required_js": 1,
+    "oracle-consumer-ora_03_response_field_removed_py": 1,
+    "oracle-consumer-ora_04_type_narrowing_ts": 1,
+    "oracle-consumer-ora_05_enum_narrowing_js": 1,
+    "oracle-consumer-ora_06_auth_required_py": 1,
+    "oracle-consumer-ora_07_schema_ref_breaking_ts": 1,
+    "oracle-consumer-ora_08_non_breaking_additive_js": 1,
+    "oracle-consumer-ora_09_unused_endpoint_fp_py": 1,
+    "oracle-consumer-ora_10_removed_required_param_uncertain_ts": 1,
+    "oracle-consumer-ora_11_non_breaking_additive_py": 1,
+    "primer/react": 1,
+    "real-derived-real_01_twilio_verify_type_py": 1,
+    "real-derived-real_02_twilio_video_status_ts": 1,
+    "real-derived-real_03_twilio_conversations_enum_py": 1,
+    "real-derived-real_04_twilio_messaging_vetting_uncertain_js": 1,
+    "real-derived-real_05_stripe_credit_balance_py": 1,
+    "real-derived-real_06_twilio_chat_sdk_uncertain_ts": 1,
+    "real-derived-real_07_twilio_messaging_oneof_js": 1,
+    "real-derived-real_08_twilio_voice_unused_ts": 1,
+    "shadcn-labs/framecn": 1,
+    "skoruppa/stremio-community-subtitles": 1,
+    "terrazzoapp/terrazzo": 1,
+    "tinbase/tinbase": 1,
+    "tommymerlin/anotify": 1,
+    "wplevy/dottiedeeds": 1
+  },
+  "case_diagnostics": [
+    {
+      "record_id": "case_01_removed_endpoint_py",
+      "api_family_id": "payments_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/charges",
+        "src/payments.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_02_removed_required_param_py",
+      "api_family_id": "users_api_v1",
+      "split": "dev_val",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/users",
+        "client.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_04_response_field_removed_py",
+      "api_family_id": "invoices_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 6,
+      "citations_verified": 6,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/invoices/{invoice_id}",
+        "billing/invoices.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_05_type_change_ts",
+      "api_family_id": "inventory_ts_v1",
+      "split": "dev_val",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/items/{id}",
+        "web/inventory.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_06_enum_narrowing_py",
+      "api_family_id": "shipping_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/shipments",
+        "shipper.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_08_schema_ref_change_py",
+      "api_family_id": "profiles_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 6,
+      "citations_verified": 6,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/profile",
+        "profile_client.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_09_description_only",
+      "api_family_id": "catalog_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "$.paths./v1/catalog.get.description"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_10_exact_noop",
+      "api_family_id": "health_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "$"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_12_ambiguous_dynamic_abstention",
+      "api_family_id": "webhooks_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "POSSIBLE_REFERENCE",
+      "predicted_consumer_impact": false,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 6,
+      "citations_verified": 6,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/webhooks",
+        "hooks.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "case_13_false_negative_optional_prop_py",
+      "api_family_id": "rates_api_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/rates",
+        "rates_client.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_01_removed_endpoint_py",
+      "api_family_id": "ora01_sessions_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "DELETE /v1/sessions/{session_id}",
+        "src/sessions.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_02_optional_to_required_js",
+      "api_family_id": "ora02_projects_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/projects",
+        "src/projects.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_03_response_field_removed_py",
+      "api_family_id": "ora03_payouts_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/payouts/{payout_id}",
+        "payouts.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_04_type_narrowing_ts",
+      "api_family_id": "ora04_ledgers_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/ledgers/{ledger_id}",
+        "src/ledgers.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_05_enum_narrowing_js",
+      "api_family_id": "ora05_exports_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/exports",
+        "exports.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_06_auth_required_py",
+      "api_family_id": "ora06_metrics_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/metrics",
+        "metrics.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_07_schema_ref_breaking_ts",
+      "api_family_id": "ora07_accounts_ref_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/accounts/me",
+        "src/account.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_08_non_breaking_additive_js",
+      "api_family_id": "ora08_products_v1",
+      "split": "dev_train",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "PASS_COMPATIBLE",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/products",
+        "products.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_09_unused_endpoint_fp_py",
+      "api_family_id": "ora09_health_unused_v1",
+      "split": "dev_val",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "PASS_COMPATIBLE",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 1,
+      "citations_verified": 1,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "POST /v1/legacy/reindex"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_10_removed_required_param_uncertain_ts",
+      "api_family_id": "ora10_events_cursor_v1",
+      "split": "dev_val",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "INCONCLUSIVE",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/events",
+        "src/events.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_11_non_breaking_additive_py",
+      "api_family_id": "ora11_features_v1",
+      "split": "dev_val",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "PASS_COMPATIBLE",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/features",
+        "features.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "real_01_twilio_verify_type_py",
+      "api_family_id": "twilio_verify_v2",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 20,
+      "citations_verified": 20,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v2/Attempts/Summary",
+        "src/verify_summary.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "real_02_twilio_video_status_ts",
+      "api_family_id": "twilio_video_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/CompositionSettings/Default",
+        "src/video/compositionSettings.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "real_03_twilio_conversations_enum_py",
+      "api_family_id": "twilio_conversations_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 18,
+      "citations_verified": 18,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/Configuration/Addresses",
+        "src/conversations_addr.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "real_04_twilio_messaging_vetting_uncertain_js",
+      "api_family_id": "twilio_messaging_vettings_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 13,
+      "citations_verified": 13,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/a2p/BrandRegistrations/{BrandSid}/Vettings",
+        "src/brandVettings.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "real_05_stripe_credit_balance_py",
+      "api_family_id": "stripe_credit_balance_v1",
+      "split": "dev_train",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 1560,
+      "citations_verified": 1560,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/billing/credit_balance_summary",
+        "src/credit_balance.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "real_06_twilio_chat_sdk_uncertain_ts",
+      "api_family_id": "twilio_chat_v2",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "POSSIBLE_REFERENCE",
+      "predicted_consumer_impact": false,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 46,
+      "citations_verified": 46,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v2/Services",
+        "src/chatSdkConsumer.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "real_07_twilio_messaging_oneof_js",
+      "api_family_id": "twilio_messaging_usa2p_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/Services/{MessagingServiceSid}/Compliance/Usa2p",
+        "src/usa2pCompliance.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "real_08_twilio_voice_unused_ts",
+      "api_family_id": "twilio_voice_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "GET /v1/DialingPermissions/Countries"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_mig_stripe_wplevy_dottiedeeds_js",
+      "api_family_id": "stripe_usage_billing_v1",
+      "split": "dev_train",
+      "label_provenance": "real_source_migration_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "POSSIBLE_REFERENCE",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 116,
+      "citations_verified": 116,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records"
+      ],
+      "missing_pointers": [
+        "stripe-worker.js"
+      ],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_stripe_usage_billing_v1_jackeddisciple_jaro_f868f2",
+      "api_family_id": "stripe_usage_billing_v1",
+      "split": "dev_train",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 117,
+      "citations_verified": 117,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "usageReporter.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_stripe_payments_core_v1_andrewyng_openworke_0ad51a",
+      "api_family_id": "stripe_payments_core_v1",
+      "split": "dev_train",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": true,
+      "citations_total": 12181,
+      "citations_verified": 12181,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/payment_intents",
+        "integration_tools.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_twilio_core_messages_v2010_tinbase_tinbase__4ba1aa",
+      "api_family_id": "twilio_core_messages_v2010",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /2010-04-01/Accounts/{AccountSid}/Messages.json",
+        "sms.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_twilio_core_messages_v2010_oolab_labs_patch_ffe076",
+      "api_family_id": "twilio_core_messages_v2010",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /2010-04-01/Accounts/{AccountSid}/Messages.json",
+        "twilio.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_tommymerlin_anotify_anotif_06f232",
+      "api_family_id": "resend_emails_v1",
+      "split": "dev_train",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 49,
+      "citations_verified": 49,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "Nresend.py",
+        "POST /emails"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_skoruppa_stremio_community_be78cc",
+      "api_family_id": "resend_emails_v1",
+      "split": "dev_train",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 49,
+      "citations_verified": 49,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /emails",
+        "email.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_meliwat_spectr_worker_noti_5f5675",
+      "api_family_id": "resend_emails_v1",
+      "split": "dev_train",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 49,
+      "citations_verified": 49,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /emails",
+        "notify.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_asamgx_andrewsam_xyz_auth__589555",
+      "api_family_id": "resend_emails_v1",
+      "split": "dev_train",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 49,
+      "citations_verified": 49,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /emails",
+        "auth.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_shadcn_labs_framecn_lib_au_169d6f",
+      "api_family_id": "resend_emails_v1",
+      "split": "dev_train",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 49,
+      "citations_verified": 49,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /emails",
+        "auth.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_nolanzhao_learn_english_sr_2edc20",
+      "api_family_id": "resend_emails_v1",
+      "split": "dev_train",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 49,
+      "citations_verified": 49,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /emails",
+        "email.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_unused_icons_control_ts",
+      "api_family_id": "figma_variables_rest_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 12,
+      "citations_verified": 12,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}/variables/local"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_heygen_com_hyperfra_72f34b",
+      "api_family_id": "figma_variables_rest_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 15,
+      "citations_verified": 15,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}/variables/local",
+        "client.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_openameba_spindle_p_6d18eb",
+      "api_family_id": "figma_variables_rest_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 15,
+      "citations_verified": 15,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}/variables/local",
+        "figma.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_terrazzoapp_terrazz_ce845a",
+      "api_family_id": "figma_variables_rest_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 15,
+      "citations_verified": 15,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}/variables/local",
+        "shared.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_files_uncertain_v1_b3nnyl_figgo_lib_s_d9ffee",
+      "api_family_id": "figma_files_uncertain_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 39,
+      "citations_verified": 39,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}",
+        "service.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_files_uncertain_v1_axorax_tkforge_cor_86e8f8",
+      "api_family_id": "figma_files_uncertain_v1",
+      "split": "dev_val",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 27,
+      "citations_verified": 27,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}",
+        "core.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true
+    }
+  ],
+  "benchmark_limitations": [
+    "Quantitative evaluation covers 46 local records on disk (44 consumer-paired + 2 local spec-only controls); 4 remote upstream spec-only record(s) without local fixture directories were excluded cleanly.",
+    "Cohorts remain strictly separated: synthetic_authored (N=10), synthetic_execution_oracle (N=11), real_source_static (N=20), real_source_observed_breakage (N=0), real_source_observed_migration (N=1), and uncertain_and_unverified (N=4).",
+    "Zero downloaded third-party consumer repositories or test suites were executed (static Tree-sitter AST + oasdiff evidence only for M003.2 real consumers; all execution-oracle transcripts remain confined to synthetic mock routes).",
+    "All real OSS consumer cohorts remain below N=30 per stratum; Wilson 95% confidence intervals remain wide and benchmark results must not be overclaimed as statistically saturated or mixed with synthetic cohorts.",
+    "Pretrained open-weight LLM reasoning (Qwen/Qwen3.5-4B) was not executed during M003.2 (strict zero-training, zero-Adaption-credit data milestone)."
+  ],
+  "pretrained_model_status": "UNAVAILABLE_IN_ZERO_COST_CPU_ENV (deterministic_only: Deterministic-only mode active (zero LLM/GPU required)); deterministic baseline completed without paid GPU or Adaption credits",
+  "pretrained_model_metrics": null
+}

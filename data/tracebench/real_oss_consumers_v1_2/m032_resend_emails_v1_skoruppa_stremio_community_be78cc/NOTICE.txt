@@ -1,0 +1,4 @@
+Source: https://github.com/skoruppa/stremio-community-subtitles | License: MIT (LICENSE) | License Evidence: https://github.com/skoruppa/stremio-community-subtitles/blob/main/LICENSE
+Spec Attribution: https://github.com/resend/resend-openapi (MIT)
+Pinned Consumer Commit: 2e4ffcb0b15ac4929de0d8603585becb41c1dbc5
+Source File Path: app/email.py (lines 56-80, full SHA-256=cd4c77041b256886b85e7016a945ecb05659a6d8d02f9a79e5d25cb818d8f367)

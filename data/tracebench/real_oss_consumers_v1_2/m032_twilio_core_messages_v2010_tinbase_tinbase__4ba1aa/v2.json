@@ -1,0 +1,2082 @@
+{
+  "components": {
+    "schemas": {
+      "account_enum_status": {
+        "description": "The status of this account. Usually `active`, but can be `suspended` or `closed`.",
+        "enum": [
+          "active",
+          "suspended",
+          "closed"
+        ],
+        "type": "string"
+      },
+      "account_enum_type": {
+        "description": "The type of this account. Either `Trial` or `Full` if it's been upgraded",
+        "enum": [
+          "Trial",
+          "Full"
+        ],
+        "type": "string"
+      },
+      "api.v2010.account": {
+        "properties": {
+          "auth_token": {
+            "description": "The authorization token for this account. This token should be kept a secret, so no sharing.",
+            "nullable": true,
+            "type": "string",
+            "x-twilio": {
+              "pii": {
+                "deleteSla": 30,
+                "handling": "sensitive"
+              }
+            }
+          },
+          "date_created": {
+            "description": "The date that this account was created, in GMT in RFC 2822 format",
+            "format": "date-time-rfc-2822",
+            "nullable": true,
+            "type": "string"
+          },
+          "date_updated": {
+            "description": "The date that this account was last updated, in GMT in RFC 2822 format.",
+            "format": "date-time-rfc-2822",
+            "nullable": true,
+            "type": "string"
+          },
+          "friendly_name": {
+            "description": "A human readable description of this account, up to 64 characters long. By default the FriendlyName is your email address.",
+            "nullable": true,
+            "type": "string",
+            "x-twilio": {
+              "pii": {
+                "deleteSla": 30,
+                "handling": "standard"
+              }
+            }
+          },
+          "owner_account_sid": {
+            "description": "The unique 34 character id that represents the parent of this account. The OwnerAccountSid of a parent account is it's own sid.",
+            "maxLength": 34,
+            "minLength": 34,
+            "nullable": true,
+            "pattern": "^AC[0-9a-fA-F]{32}$",
+            "type": "string"
+          },
+          "sid": {
+            "description": "A 34 character string that uniquely identifies this resource.",
+            "maxLength": 34,
+            "minLength": 34,
+            "nullable": true,
+            "pattern": "^AC[0-9a-fA-F]{32}$",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/account_enum_status"
+          },
+          "subresource_uris": {
+            "description": "A Map of various subresources available for the given Account Instance",
+            "format": "uri-map",
+            "nullable": true,
+            "type": "object"
+          },
+          "type": {
+            "$ref": "#/components/schemas/account_enum_type"
+          },
+          "uri": {
+            "description": "The URI for this resource, relative to `https://api.twilio.com`",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "api.v2010.account.message": {
+        "properties": {
+          "account_sid": {
+            "description": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) associated with the Message resource",
+            "maxLength": 34,
+            "minLength": 34,
+            "nullable": true,
+            "pattern": "^AC[0-9a-fA-F]{32}$",
+            "type": "string"
+          },
+          "api_version": {
+            "description": "The API version used to process the Message",
+            "nullable": true,
+            "type": "string"
+          },
+          "body": {
+            "description": "The text content of the message",
+            "nullable": true,
+            "type": "string",
+            "x-twilio": {
+              "pii": {
+                "deleteSla": 30,
+                "handling": "standard"
+              }
+            }
+          },
+          "date_created": {
+            "description": "The [RFC 2822](https://datatracker.ietf.org/doc/html/rfc2822#section-3.3) timestamp (in GMT) of when the Message resource was created",
+            "format": "date-time-rfc-2822",
+            "nullable": true,
+            "type": "string"
+          },
+          "date_sent": {
+            "description": "The [RFC 2822](https://datatracker.ietf.org/doc/html/rfc2822#section-3.3) timestamp (in GMT) of when the Message was sent. For an outgoing message, this is when Twilio sent the message. For an incoming message, this is when Twilio sent the HTTP request to your incoming message webhook URL.",
+            "format": "date-time-rfc-2822",
+            "nullable": true,
+            "type": "string"
+          },
+          "date_updated": {
+            "description": "The [RFC 2822](https://datatracker.ietf.org/doc/html/rfc2822#section-3.3) timestamp (in GMT) of when the Message resource was last updated",
+            "format": "date-time-rfc-2822",
+            "nullable": true,
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/message_enum_direction"
+          },
+          "error_code": {
+            "description": "The [error code](https://www.twilio.com/docs/api/errors) returned if the Message `status` is `failed` or `undelivered`. If no error was encountered, the value is `null`. The value returned in this field for a specific error cause is subject to change as Twilio improves errors. Users should not use the `error_code` and `error_message` fields programmatically.",
+            "nullable": true,
+            "type": "integer"
+          },
+          "error_message": {
+            "description": "The description of the `error_code` if the Message `status` is `failed` or `undelivered`. If no error was encountered, the value is `null`. The value returned in this field for a specific error cause is subject to change as Twilio improves errors. Users should not use the `error_code` and `error_message` fields programmatically.",
+            "nullable": true,
+            "type": "string"
+          },
+          "from": {
+            "description": "The sender's phone number (in [E.164](https://en.wikipedia.org/wiki/E.164) format), [alphanumeric sender ID](https://www.twilio.com/docs/sms/quickstart), [Wireless SIM](https://www.twilio.com/docs/iot/wireless/programmable-wireless-send-machine-machine-sms-commands), [short code](https://www.twilio.com/en-us/messaging/channels/sms/short-codes), or  [channel address](https://www.twilio.com/docs/messaging/channels) (e.g., `whatsapp:+15554449999`). For incoming messages, this is the number or channel address of the sender. For outgoing messages, this value is a Twilio phone number, alphanumeric sender ID, short code, or channel address from which the message is sent.",
+            "format": "phone-number",
+            "nullable": true,
+            "type": "string",
+            "x-twilio": {
+              "pii": {
+                "deleteSla": 120,
+                "handling": "standard"
+              }
+            }
+          },
+          "messaging_service_sid": {
+            "description": "The SID of the [Messaging Service](https://www.twilio.com/docs/messaging/api/service-resource) associated with the Message resource. A unique default value is assigned if a Messaging Service is not used.",
+            "maxLength": 34,
+            "minLength": 34,
+            "nullable": true,
+            "pattern": "^MG[0-9a-fA-F]{32}$",
+            "type": "string"
+          },
+          "num_media": {
+            "description": "The number of media files associated with the Message resource.",
+            "nullable": true,
+            "type": "string"
+          },
+          "num_segments": {
+            "description": "The number of segments that make up the complete message. SMS message bodies that exceed the [character limit](https://www.twilio.com/docs/glossary/what-sms-character-limit) are segmented and charged as multiple messages. Note: For messages sent via a Messaging Service, `num_segments` is initially `0`, since a sender hasn't yet been assigned.",
+            "nullable": true,
+            "type": "string"
+          },
+          "price": {
+            "description": "The amount billed for the message in the currency specified by `price_unit`. The `price` is populated after the message has been sent/received, and may not be immediately availalble. View the [Pricing page](https://www.twilio.com/en-us/pricing) for more details.",
+            "nullable": true,
+            "type": "string"
+          },
+          "price_unit": {
+            "description": "The currency in which `price` is measured, in [ISO 4127](https://www.iso.org/iso/home/standards/currency_codes.htm) format (e.g. `usd`, `eur`, `jpy`).",
+            "format": "currency",
+            "nullable": true,
+            "type": "string"
+          },
+          "sid": {
+            "description": "The unique, Twilio-provided string that identifies the Message resource.",
+            "maxLength": 34,
+            "minLength": 34,
+            "nullable": true,
+            "pattern": "^(SM|MM)[0-9a-fA-F]{32}$",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/message_enum_status"
+          },
+          "subresource_uris": {
+            "description": "A list of related resources identified by their URIs relative to `https://api.twilio.com`",
+            "format": "uri-map",
+            "nullable": true,
+            "type": "object"
+          },
+          "to": {
+            "description": "The recipient's phone number (in [E.164](https://en.wikipedia.org/wiki/E.164) format) or [channel address](https://www.twilio.com/docs/messaging/channels) (e.g. `whatsapp:+15552229999`)",
+            "nullable": true,
+            "type": "string",
+            "x-twilio": {
+              "pii": {
+                "deleteSla": 120,
+                "handling": "standard"
+              }
+            }
+          },
+          "uri": {
+            "description": "The URI of the Message resource, relative to `https://api.twilio.com`.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "message_enum_address_retention": {
+        "description": "Determines if the address can be stored or obfuscated based on privacy settings",
+        "enum": [
+          "retain",
+          "obfuscate"
+        ],
+        "type": "string"
+      },
+      "message_enum_content_retention": {
+        "description": "Determines if the message content can be stored or redacted based on privacy settings",
+        "enum": [
+          "retain",
+          "discard"
+        ],
+        "type": "string"
+      },
+      "message_enum_direction": {
+        "description": "The direction of the message. Can be: `inbound` for incoming messages, `outbound-api` for messages created by the REST API, `outbound-call` for messages created during a call, or `outbound-reply` for messages created in response to an incoming message.",
+        "enum": [
+          "inbound",
+          "outbound-api",
+          "outbound-call",
+          "outbound-reply"
+        ],
+        "type": "string"
+      },
+      "message_enum_risk_check": {
+        "description": "Include this parameter with a value of `disable` to skip any kind of risk check on the respective message request.",
+        "enum": [
+          "enable",
+          "disable"
+        ],
+        "type": "string"
+      },
+      "message_enum_schedule_type": {
+        "description": "For Messaging Services only: Include this parameter with a value of `fixed` in conjuction with the `send_time` parameter in order to [schedule a Message](https://www.twilio.com/docs/messaging/features/message-scheduling).",
+        "enum": [
+          "fixed"
+        ],
+        "type": "string"
+      },
+      "message_enum_status": {
+        "description": "The status of the Message. Possible values: `accepted`, `scheduled`, `canceled`, `queued`, `sending`, `sent`, `failed`, `delivered`, `undelivered`, `receiving`, `received`, or `read` (WhatsApp only). For more information, See [detailed descriptions](https://www.twilio.com/docs/sms/api/message-resource#message-status-values).",
+        "enum": [
+          "queued",
+          "sending",
+          "sent",
+          "failed",
+          "delivered",
+          "undelivered",
+          "receiving",
+          "received",
+          "accepted",
+          "scheduled",
+          "read",
+          "partially_delivered",
+          "canceled"
+        ],
+        "type": "string"
+      },
+      "message_enum_traffic_type": {
+        "enum": [
+          "free"
+        ],
+        "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "accountSid_authToken": {
+        "scheme": "basic",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@twilio.com",
+      "name": "Twilio Support",
+      "url": "https://support.twilio.com"
+    },
+    "description": "This is the public Twilio REST API.",
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "termsOfService": "https://www.twilio.com/legal/tos",
+    "title": "Twilio - Api",
+    "version": "1.0.0",
+    "x-twilio": {
+      "apiStandards": "v0.1"
+    }
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/2010-04-01/Accounts.json": {
+      "description": "Twilio accounts (aka Project) or subaccounts",
+      "get": {
+        "description": "Retrieves a collection of Accounts belonging to the account used to make the request",
+        "operationId": "ListAccount",
+        "parameters": [
+          {
+            "description": "Only return the Account resources with friendly names that exactly match this name.",
+            "examples": {
+              "readEmpty": {
+                "value": "friendly_name"
+              },
+              "readFull": {
+                "value": "friendly_name"
+              }
+            },
+            "in": "query",
+            "name": "FriendlyName",
+            "schema": {
+              "type": "string"
+            },
+            "x-twilio": {
+              "pii": {
+                "deleteSla": 30,
+                "handling": "standard"
+              }
+            }
+          },
+          {
+            "description": "Only return Account resources with the given status. Can be `closed`, `suspended` or `active`.",
+            "examples": {
+              "readEmpty": {
+                "value": "active"
+              },
+              "readFull": {
+                "value": "active"
+              }
+            },
+            "in": "query",
+            "name": "Status",
+            "schema": {
+              "$ref": "#/components/schemas/account_enum_status"
+            }
+          },
+          {
+            "description": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+            "in": "query",
+            "name": "PageSize",
+            "schema": {
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The page index. This value is simply for client state.",
+            "in": "query",
+            "name": "Page",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The page token. This is provided by the API.",
+            "in": "query",
+            "name": "PageToken",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "readEmpty": {
+                    "value": {
+                      "accounts": [],
+                      "end": 0,
+                      "first_page_uri": "/2010-04-01/Accounts.json?FriendlyName=friendly_name&Status=active&PageSize=50&Page=0",
+                      "next_page_uri": null,
+                      "page": 0,
+                      "page_size": 50,
+                      "previous_page_uri": null,
+                      "start": 0,
+                      "uri": "/2010-04-01/Accounts.json?FriendlyName=friendly_name&Status=active&PageSize=50&Page=0"
+                    }
+                  },
+                  "readFull": {
+                    "value": {
+                      "accounts": [
+                        {
+                          "auth_token": "auth_token",
+                          "date_created": "Thu, 30 Jul 2015 20:00:00 +0000",
+                          "date_updated": "Thu, 30 Jul 2015 20:00:00 +0000",
+                          "friendly_name": "friendly_name",
+                          "owner_account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                          "sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                          "status": "active",
+                          "subresource_uris": {
+                            "addresses": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Addresses.json",
+                            "applications": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Applications.json",
+                            "authorized_connect_apps": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/AuthorizedConnectApps.json",
+                            "available_phone_numbers": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/AvailablePhoneNumbers.json",
+                            "balance": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Balance.json",
+                            "calls": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Calls.json",
+                            "conferences": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Conferences.json",
+                            "connect_apps": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/ConnectApps.json",
+                            "incoming_phone_numbers": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/IncomingPhoneNumbers.json",
+                            "keys": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Keys.json",
+                            "messages": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json",
+                            "notifications": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Notifications.json",
+                            "outgoing_caller_ids": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/OutgoingCallerIds.json",
+                            "queues": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Queues.json",
+                            "recordings": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Recordings.json",
+                            "short_codes": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/SMS/ShortCodes.json",
+                            "signing_keys": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/SigningKeys.json",
+                            "sip": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/SIP.json",
+                            "transcriptions": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Transcriptions.json",
+                            "usage": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Usage.json"
+                          },
+                          "type": "Full",
+                          "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+                        }
+                      ],
+                      "end": 0,
+                      "first_page_uri": "/2010-04-01/Accounts.json?FriendlyName=friendly_name&Status=active&PageSize=50&Page=0",
+                      "next_page_uri": null,
+                      "page": 0,
+                      "page_size": 50,
+                      "previous_page_uri": null,
+                      "start": 0,
+                      "uri": "/2010-04-01/Accounts.json?FriendlyName=friendly_name&Status=active&PageSize=50&Page=0"
+                    }
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "accounts": {
+                      "items": {
+                        "$ref": "#/components/schemas/api.v2010.account"
+                      },
+                      "type": "array"
+                    },
+                    "end": {
+                      "type": "integer"
+                    },
+                    "first_page_uri": {
+                      "format": "uri",
+                      "type": "string"
+                    },
+                    "next_page_uri": {
+                      "format": "uri",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "previous_page_uri": {
+                      "format": "uri",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "integer"
+                    },
+                    "uri": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "title": "ListAccountResponse",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "example": "Content-Type, Authorization",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "example": "POST, OPTIONS",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "example": "*",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "example": "X-Custom-Header1, X-Custom-Header2",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "summary": "Retrieves a collection of Accounts belonging to the account used to make the request",
+        "tags": [
+          "Api20100401Account"
+        ]
+      },
+      "post": {
+        "description": "Create a new Twilio Subaccount from the account making the request",
+        "operationId": "CreateAccount",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "examples": {
+                "create": {
+                  "value": {
+                    "FriendlyName": "friendly_name"
+                  }
+                }
+              },
+              "schema": {
+                "properties": {
+                  "FriendlyName": {
+                    "description": "A human readable description of the account to create, defaults to `SubAccount Created at {YYYY-MM-DD HH:MM meridian}`",
+                    "type": "string"
+                  }
+                },
+                "title": "CreateAccountRequest",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "create": {
+                    "value": {
+                      "auth_token": "auth_token",
+                      "date_created": "Thu, 30 Jul 2015 20:00:00 +0000",
+                      "date_updated": "Thu, 30 Jul 2015 20:00:00 +0000",
+                      "friendly_name": "friendly_name",
+                      "owner_account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "status": "active",
+                      "subresource_uris": {
+                        "addresses": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Addresses.json",
+                        "applications": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Applications.json",
+                        "authorized_connect_apps": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/AuthorizedConnectApps.json",
+                        "available_phone_numbers": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/AvailablePhoneNumbers.json",
+                        "balance": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Balance.json",
+                        "calls": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Calls.json",
+                        "conferences": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Conferences.json",
+                        "connect_apps": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/ConnectApps.json",
+                        "incoming_phone_numbers": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/IncomingPhoneNumbers.json",
+                        "keys": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Keys.json",
+                        "messages": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json",
+                        "notifications": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Notifications.json",
+                        "outgoing_caller_ids": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/OutgoingCallerIds.json",
+                        "queues": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Queues.json",
+                        "recordings": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Recordings.json",
+                        "short_codes": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/SMS/ShortCodes.json",
+                        "signing_keys": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/SigningKeys.json",
+                        "sip": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/SIP.json",
+                        "transcriptions": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Transcriptions.json",
+                        "usage": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Usage.json"
+                      },
+                      "type": "Full",
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/api.v2010.account"
+                }
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "example": "Content-Type, Authorization",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "example": "POST, OPTIONS",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "example": "*",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "example": "X-Custom-Header1, X-Custom-Header2",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "summary": "Create a new Twilio Subaccount from the account making the request",
+        "tags": [
+          "Api20100401Account"
+        ]
+      },
+      "servers": [
+        {
+          "url": "https://api.twilio.com"
+        }
+      ],
+      "x-twilio": {
+        "defaultOutputProperties": [
+          "sid",
+          "friendly_name",
+          "status"
+        ],
+        "dependentProperties": {
+          "addresses": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Addresses.json"
+          },
+          "applications": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Applications.json"
+          },
+          "authorized_connect_apps": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/AuthorizedConnectApps.json"
+          },
+          "available_phone_numbers": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/AvailablePhoneNumbers.json"
+          },
+          "balance": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Balance.json"
+          },
+          "calls": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Calls.json"
+          },
+          "conferences": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Conferences.json"
+          },
+          "connect_apps": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/ConnectApps.json"
+          },
+          "incoming_phone_numbers": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/IncomingPhoneNumbers.json"
+          },
+          "keys": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Keys.json"
+          },
+          "messages": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Messages.json"
+          },
+          "new_keys": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Keys.json"
+          },
+          "new_signing_keys": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/SigningKeys.json"
+          },
+          "notifications": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Notifications.json"
+          },
+          "outgoing_caller_ids": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/OutgoingCallerIds.json"
+          },
+          "queues": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Queues.json"
+          },
+          "recordings": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Recordings.json"
+          },
+          "short_codes": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/SMS/ShortCodes.json"
+          },
+          "signing_keys": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/SigningKeys.json"
+          },
+          "sip": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/SIP.json"
+          },
+          "sms": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/SMS.json"
+          },
+          "tokens": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Tokens.json"
+          },
+          "transcriptions": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Transcriptions.json"
+          },
+          "usage": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Usage.json"
+          },
+          "validation_requests": {
+            "mapping": {
+              "account_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/OutgoingCallerIds.json"
+          }
+        },
+        "pathType": "list"
+      }
+    },
+    "/2010-04-01/Accounts/{AccountSid}/Messages.json": {
+      "description": "A Message resource represents an inbound or outbound message.",
+      "get": {
+        "description": "Retrieve a list of Message resources associated with a Twilio Account",
+        "operationId": "ListMessage",
+        "parameters": [
+          {
+            "description": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) associated with the Message resources.",
+            "in": "path",
+            "name": "AccountSid",
+            "required": true,
+            "schema": {
+              "maxLength": 34,
+              "minLength": 34,
+              "pattern": "^AC[0-9a-fA-F]{32}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by recipient. For example: Set this parameter to `+15558881111` to retrieve a list of Message resources sent to `+15558881111`.",
+            "examples": {
+              "readEmptySentdateEquals": {
+                "value": "+123456789"
+              },
+              "readEmptySentdateGreater": {
+                "value": "+123456789"
+              },
+              "readEmptySentdateGreaterFormat1": {
+                "value": "+123456789"
+              },
+              "readEmptySentdateGreaterFormat2": {
+                "value": "+123456789"
+              },
+              "readEmptySentdateGreaterFormat3": {
+                "value": "+123456789"
+              },
+              "readEmptySentdateLess": {
+                "value": "+123456789"
+              },
+              "readFullPage1": {
+                "value": "+123456789"
+              }
+            },
+            "in": "query",
+            "name": "To",
+            "schema": {
+              "format": "phone-number",
+              "type": "string"
+            },
+            "x-twilio": {
+              "pii": {
+                "deleteSla": 120,
+                "handling": "standard"
+              }
+            }
+          },
+          {
+            "description": "Filter by sender. For example: Set this parameter to `+15552229999` to retrieve a list of Message resources sent by `+15552229999`.",
+            "examples": {
+              "readEmptySentdateEquals": {
+                "value": "+987654321"
+              },
+              "readEmptySentdateGreater": {
+                "value": "+987654321"
+              },
+              "readEmptySentdateGreaterFormat1": {
+                "value": "+987654321"
+              },
+              "readEmptySentdateGreaterFormat2": {
+                "value": "+987654321"
+              },
+              "readEmptySentdateGreaterFormat3": {
+                "value": "+987654321"
+              },
+              "readEmptySentdateLess": {
+                "value": "+987654321"
+              },
+              "readFullPage1": {
+                "value": "+987654321"
+              }
+            },
+            "in": "query",
+            "name": "From",
+            "schema": {
+              "format": "phone-number",
+              "type": "string"
+            },
+            "x-twilio": {
+              "pii": {
+                "deleteSla": 120,
+                "handling": "standard"
+              }
+            }
+          },
+          {
+            "description": "Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date).",
+            "examples": {
+              "readEmptySentdateEquals": {
+                "value": "2008-01-02"
+              }
+            },
+            "in": "query",
+            "name": "DateSent",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date).",
+            "examples": {
+              "readEmptySentdateLess": {
+                "value": "2008-01-02"
+              }
+            },
+            "in": "query",
+            "name": "DateSent<",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by Message `sent_date`. Accepts GMT dates in the following formats: `YYYY-MM-DD` (to find Messages with a specific `sent_date`), `<=YYYY-MM-DD` (to find Messages with `sent_date`s on and before a specific date), and `>=YYYY-MM-DD` (to find Messages with `sent_dates` on and after a specific date).",
+            "examples": {
+              "readEmptySentdateGreater": {
+                "value": "2008-01-02"
+              },
+              "readEmptySentdateGreaterFormat1": {
+                "value": "06/11/2019 22:05:25 MST"
+              },
+              "readEmptySentdateGreaterFormat2": {
+                "value": "2019-06-11 22:05:25.000"
+              },
+              "readEmptySentdateGreaterFormat3": {
+                "value": "Wed, 19 Jun 2019 22:04:00 -0000"
+              },
+              "readFullPage1": {
+                "value": "2008-01-02"
+              }
+            },
+            "in": "query",
+            "name": "DateSent>",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+            "in": "query",
+            "name": "PageSize",
+            "schema": {
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The page index. This value is simply for client state.",
+            "in": "query",
+            "name": "Page",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The page token. This is provided by the API.",
+            "in": "query",
+            "name": "PageToken",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "readEmptySentdateEquals": {
+                    "value": {
+                      "end": 0,
+                      "first_page_uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent=2008-01-02&PageSize=25&Page=0",
+                      "messages": [],
+                      "next_page_uri": null,
+                      "page": 0,
+                      "page_size": 25,
+                      "previous_page_uri": null,
+                      "start": 0,
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent=2008-01-02&PageSize=25&Page=0"
+                    }
+                  },
+                  "readEmptySentdateGreater": {
+                    "value": {
+                      "end": 0,
+                      "first_page_uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=2008-01-02&PageSize=25&Page=0",
+                      "messages": [],
+                      "next_page_uri": null,
+                      "page": 0,
+                      "page_size": 25,
+                      "previous_page_uri": null,
+                      "start": 0,
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=2008-01-02&PageSize=25&Page=0"
+                    }
+                  },
+                  "readEmptySentdateGreaterFormat1": {
+                    "value": {
+                      "end": 0,
+                      "first_page_uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=06%2F11%2F2019+22%3A05%3A25+MST&PageSize=25&Page=0",
+                      "messages": [],
+                      "next_page_uri": null,
+                      "page": 0,
+                      "page_size": 25,
+                      "previous_page_uri": null,
+                      "start": 0,
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=06%2F11%2F2019+22%3A05%3A25+MST&PageSize=25&Page=0"
+                    }
+                  },
+                  "readEmptySentdateGreaterFormat2": {
+                    "value": {
+                      "end": 0,
+                      "first_page_uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=2019-06-11+22%3A05%3A25.000&PageSize=25&Page=0",
+                      "messages": [],
+                      "next_page_uri": null,
+                      "page": 0,
+                      "page_size": 25,
+                      "previous_page_uri": null,
+                      "start": 0,
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=2019-06-11+22%3A05%3A25.000&PageSize=25&Page=0"
+                    }
+                  },
+                  "readEmptySentdateGreaterFormat3": {
+                    "value": {
+                      "end": 0,
+                      "first_page_uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=Wed%2C+19+Jun+2019+22%3A04%3A00+-0000&PageSize=25&Page=0",
+                      "messages": [],
+                      "next_page_uri": null,
+                      "page": 0,
+                      "page_size": 25,
+                      "previous_page_uri": null,
+                      "start": 0,
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=Wed%2C+19+Jun+2019+22%3A04%3A00+-0000&PageSize=25&Page=0"
+                    }
+                  },
+                  "readEmptySentdateLess": {
+                    "value": {
+                      "end": 0,
+                      "first_page_uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3C=2008-01-02&PageSize=25&Page=0",
+                      "messages": [],
+                      "next_page_uri": null,
+                      "page": 0,
+                      "page_size": 25,
+                      "previous_page_uri": null,
+                      "start": 0,
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3C=2008-01-02&PageSize=25&Page=0"
+                    }
+                  },
+                  "readFullPage1": {
+                    "value": {
+                      "end": 1,
+                      "first_page_uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=2008-01-02&PageSize=2&Page=0",
+                      "messages": [
+                        {
+                          "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                          "api_version": "2010-04-01",
+                          "body": "testing",
+                          "date_created": "Fri, 24 May 2019 17:44:46 +0000",
+                          "date_sent": "Fri, 24 May 2019 17:44:50 +0000",
+                          "date_updated": "Fri, 24 May 2019 17:44:50 +0000",
+                          "direction": "outbound-api",
+                          "error_code": null,
+                          "error_message": null,
+                          "from": "+12019235161",
+                          "messaging_service_sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                          "num_media": "0",
+                          "num_segments": "1",
+                          "price": "-0.00750",
+                          "price_unit": "USD",
+                          "sid": "SMded05904ccb347238880ca9264e8fe1c",
+                          "status": "sent",
+                          "subresource_uris": {
+                            "feedback": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMded05904ccb347238880ca9264e8fe1c/Feedback.json",
+                            "media": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMded05904ccb347238880ca9264e8fe1c/Media.json"
+                          },
+                          "to": "+18182008801",
+                          "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMded05904ccb347238880ca9264e8fe1c.json"
+                        },
+                        {
+                          "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                          "api_version": "2010-04-01",
+                          "body": "look mom I have media!",
+                          "date_created": "Fri, 24 May 2019 17:44:46 +0000",
+                          "date_sent": "Fri, 24 May 2019 17:44:49 +0000",
+                          "date_updated": "Fri, 24 May 2019 17:44:49 +0000",
+                          "direction": "inbound",
+                          "error_code": 30004,
+                          "error_message": "Message blocked",
+                          "from": "+12019235161",
+                          "messaging_service_sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                          "num_media": "3",
+                          "num_segments": "1",
+                          "price": "-0.00750",
+                          "price_unit": "USD",
+                          "sid": "MMc26223853f8c46b4ab7dfaa6abba0a26",
+                          "status": "received",
+                          "subresource_uris": {
+                            "feedback": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/MMc26223853f8c46b4ab7dfaa6abba0a26/Feedback.json",
+                            "media": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/MMc26223853f8c46b4ab7dfaa6abba0a26/Media.json"
+                          },
+                          "to": "+18182008801",
+                          "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/MMc26223853f8c46b4ab7dfaa6abba0a26.json"
+                        }
+                      ],
+                      "next_page_uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=2008-01-02&PageSize=2&Page=1&PageToken=PAMMc26223853f8c46b4ab7dfaa6abba0a26",
+                      "page": 0,
+                      "page_size": 2,
+                      "previous_page_uri": null,
+                      "start": 0,
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json?To=%2B123456789&From=%2B987654321&DateSent%3E=2008-01-02&PageSize=2&Page=0"
+                    }
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "end": {
+                      "type": "integer"
+                    },
+                    "first_page_uri": {
+                      "format": "uri",
+                      "type": "string"
+                    },
+                    "messages": {
+                      "items": {
+                        "$ref": "#/components/schemas/api.v2010.account.message"
+                      },
+                      "type": "array"
+                    },
+                    "next_page_uri": {
+                      "format": "uri",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "previous_page_uri": {
+                      "format": "uri",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "integer"
+                    },
+                    "uri": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "title": "ListMessageResponse",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "example": "Content-Type, Authorization",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "example": "POST, OPTIONS",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "example": "*",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "example": "X-Custom-Header1, X-Custom-Header2",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "summary": "Retrieve a list of Message resources associated with a Twilio Account",
+        "tags": [
+          "Api20100401Message"
+        ]
+      },
+      "post": {
+        "description": "Send a message",
+        "operationId": "CreateMessage",
+        "parameters": [
+          {
+            "description": "The SID of the [Account](https://www.twilio.com/docs/iam/api/account) creating the Message resource.",
+            "in": "path",
+            "name": "AccountSid",
+            "required": true,
+            "schema": {
+              "maxLength": 34,
+              "minLength": 34,
+              "pattern": "^AC[0-9a-fA-F]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "examples": {
+                "create": {
+                  "value": {
+                    "ApplicationSid": "APaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "Body": "Hello! \ud83d\udc4d",
+                    "From": "+14155552345",
+                    "MediaUrl": [
+                      "https://c1.staticflickr.com/3/2899/14341091933_1e92e62d12_b.jpg"
+                    ],
+                    "PersistentAction": [
+                      "mailto:test@example.com"
+                    ],
+                    "StatusCallback": "https://example.com",
+                    "Tags": "{\"campaign_name\": \"Spring Sale 2022\",\"message_type\": \"cart_abandoned\"}",
+                    "To": "+14155552345"
+                  }
+                },
+                "createScheduledMessageMms": {
+                  "value": {
+                    "Body": "Hello! \ud83d\udc4d",
+                    "MediaUrl": [
+                      "https://example.com"
+                    ],
+                    "MessagingServiceSid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "ScheduleType": "fixed",
+                    "StatusCallback": "https://example.com",
+                    "To": "+15558675310"
+                  }
+                },
+                "createScheduledMessageSms": {
+                  "value": {
+                    "Body": "Hello! \ud83d\udc4d",
+                    "MessagingServiceSid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "ScheduleType": "fixed",
+                    "StatusCallback": "https://example.com",
+                    "To": "+15558675310"
+                  }
+                },
+                "createScheduledMessageWhatsapp": {
+                  "value": {
+                    "Body": "Hello! \ud83d\udc4d",
+                    "MessagingServiceSid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "ScheduleType": "fixed",
+                    "StatusCallback": "https://example.com",
+                    "To": "94287277+15558675310"
+                  }
+                },
+                "createWithMessagingService": {
+                  "value": {
+                    "ApplicationSid": "APaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "Body": "Hello! \ud83d\udc4d",
+                    "ContentSid": "HXaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "MediaUrl": [
+                      "https://example.com"
+                    ],
+                    "MessagingServiceSid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "PersistentAction": [
+                      "mailto:test@example.com"
+                    ],
+                    "StatusCallback": "https://example.com",
+                    "To": "+14155552345"
+                  }
+                },
+                "createWithQueuedStatus": {
+                  "value": {
+                    "ApplicationSid": "APaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "Body": "Hello! \ud83d\udc4d",
+                    "From": "+14155552345",
+                    "MediaUrl": [
+                      "https://example.com"
+                    ],
+                    "PersistentAction": [
+                      "mailto:test@example.com"
+                    ],
+                    "StatusCallback": "https://example.com",
+                    "To": "+14155552345"
+                  }
+                },
+                "createWoService": {
+                  "value": {
+                    "ApplicationSid": "APaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "Body": "Hello! \ud83d\udc4d",
+                    "From": "+14155552345",
+                    "MediaUrl": [
+                      "https://example.com"
+                    ],
+                    "PersistentAction": [
+                      "mailto:test@example.com"
+                    ],
+                    "StatusCallback": "https://example.com",
+                    "To": "+14155552345"
+                  }
+                }
+              },
+              "schema": {
+                "properties": {
+                  "AddressRetention": {
+                    "$ref": "#/components/schemas/message_enum_address_retention"
+                  },
+                  "ApplicationSid": {
+                    "description": "The SID of the associated [TwiML Application](https://www.twilio.com/docs/usage/api/applications). [Message status callback requests](https://www.twilio.com/docs/sms/api/message-resource#twilios-request-to-the-statuscallback-url) are sent to the TwiML App's `message_status_callback` URL. Note that the `status_callback` parameter of a request takes priority over the `application_sid` parameter; if both are included `application_sid` is ignored.",
+                    "maxLength": 34,
+                    "minLength": 34,
+                    "pattern": "^AP[0-9a-fA-F]{32}$",
+                    "type": "string"
+                  },
+                  "Attempt": {
+                    "description": "Total number of attempts made (including this request) to send the message regardless of the provider used",
+                    "type": "integer"
+                  },
+                  "Body": {
+                    "description": "The text content of the outgoing message. Can be up to 1,600 characters in length. SMS only: If the `body` contains more than 160 [GSM-7](https://www.twilio.com/docs/glossary/what-is-gsm-7-character-encoding) characters (or 70 [UCS-2](https://www.twilio.com/docs/glossary/what-is-ucs-2-character-encoding) characters), the message is segmented and charged accordingly. For long `body` text, consider using the [send_as_mms parameter](https://www.twilio.com/blog/mms-for-long-text-messages).",
+                    "type": "string"
+                  },
+                  "ContentRetention": {
+                    "$ref": "#/components/schemas/message_enum_content_retention"
+                  },
+                  "ContentSid": {
+                    "description": "For [Content Editor/API](https://www.twilio.com/docs/content) only: The SID of the Content Template to be used with the Message, e.g., `HXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`. If this parameter is not provided, a Content Template is not used. Find the SID in the Console on the Content Editor page. For Content API users, the SID is found in Twilio's response when [creating the Template](https://www.twilio.com/docs/content/content-api-resources#create-templates) or by [fetching your Templates](https://www.twilio.com/docs/content/content-api-resources#fetch-all-content-resources).",
+                    "maxLength": 34,
+                    "minLength": 34,
+                    "pattern": "^HX[0-9a-fA-F]{32}$",
+                    "type": "string"
+                  },
+                  "ContentVariables": {
+                    "description": "For [Content Editor/API](https://www.twilio.com/docs/content) only: Key-value pairs of [Template variables](https://www.twilio.com/docs/content/using-variables-with-content-api) and their substitution values. `content_sid` parameter must also be provided. If values are not defined in the `content_variables` parameter, the [Template's default placeholder values](https://www.twilio.com/docs/content/content-api-resources#create-templates) are used.",
+                    "type": "string"
+                  },
+                  "FallbackFrom": {
+                    "description": "A fallback SMS sender to use when the recipient cannot be reached over RCS. This parameter may only be used when also providing a [Messaging Service](https://twilio.com/docs/messaging/services) containing an RCS sender. The fallback SMS sender must be either a Twilio phone number (in [E.164](https://en.wikipedia.org/wiki/E.164) format), [alphanumeric sender ID](https://www.twilio.com/docs/sms/quickstart), or [short code](https://www.twilio.com/en-us/messaging/channels/sms/short-codes), hosted within Twilio and belong to the Account creating the Message.",
+                    "format": "phone-number",
+                    "type": "string"
+                  },
+                  "ForceDelivery": {
+                    "description": "Reserved",
+                    "type": "boolean"
+                  },
+                  "From": {
+                    "description": "The sender's Twilio phone number (in [E.164](https://en.wikipedia.org/wiki/E.164) format), [alphanumeric sender ID](https://www.twilio.com/docs/sms/quickstart), [Wireless SIM](https://www.twilio.com/docs/iot/wireless/programmable-wireless-send-machine-machine-sms-commands), [short code](https://www.twilio.com/en-us/messaging/channels/sms/short-codes), or [channel address](https://www.twilio.com/docs/messaging/channels) (e.g., `whatsapp:+15554449999`). The value of the `from` parameter must be a sender that is hosted within Twilio and belongs to the Account creating the Message. If you are using `messaging_service_sid`, this parameter can be empty (Twilio assigns a `from` value from the Messaging Service's Sender Pool) or you can provide a specific sender from your Sender Pool.",
+                    "format": "phone-number",
+                    "type": "string"
+                  },
+                  "MaxPrice": {
+                    "description": "[OBSOLETE] This parameter will no longer have any effect as of 2024-06-03.",
+                    "type": "number"
+                  },
+                  "MediaUrl": {
+                    "description": "The URL of media to include in the Message content. `jpeg`, `jpg`, `gif`, and `png` file types are fully supported by Twilio and content is formatted for delivery on destination devices. The media size limit is 5 MB for supported file types (`jpeg`, `jpg`, `png`, `gif`) and 500 KB for [other types](https://www.twilio.com/docs/messaging/guides/accepted-mime-types) of accepted media. To send more than one image in the message, provide multiple `media_url` parameters in the POST request. You can include up to ten `media_url` parameters per message. [International](https://support.twilio.com/hc/en-us/articles/223179808-Sending-and-receiving-MMS-messages) and [carrier](https://support.twilio.com/hc/en-us/articles/223133707-Is-MMS-supported-for-all-carriers-in-US-and-Canada-) limits apply.",
+                    "items": {
+                      "format": "uri",
+                      "type": "string",
+                      "x-twilio": {
+                        "ignoreFormat": true
+                      }
+                    },
+                    "type": "array"
+                  },
+                  "MessageIntent": {
+                    "description": "Specifies the purpose or use case of the outbound communication. This parameter is used by Twilio's [Traffic Shaping](https://www.twilio.com/docs/messaging/features/traffic-shaping) and [Compliance Toolkit](https://www.twilio.com/docs/messaging/features/compliance-toolkit) products. Possible values include: `otp`, `notifications`, `marketing`, `fraud`, `security`, `customercare`, `delivery`, `education`, `polling`, `announcements`, and `events`.",
+                    "type": "string"
+                  },
+                  "MessagingServiceSid": {
+                    "description": "The SID of the [Messaging Service](https://www.twilio.com/docs/messaging/services) you want to associate with the Message. When this parameter is provided and the `from` parameter is omitted, Twilio selects the optimal sender from the Messaging Service's Sender Pool. You may also provide a `from` parameter if you want to use a specific Sender from the Sender Pool.",
+                    "maxLength": 34,
+                    "minLength": 34,
+                    "pattern": "^MG[0-9a-fA-F]{32}$",
+                    "type": "string"
+                  },
+                  "PersistentAction": {
+                    "description": "Rich actions for non-SMS/MMS channels. Used for [sending location in WhatsApp messages](https://www.twilio.com/docs/whatsapp/message-features#location-messages-with-whatsapp).",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "ProvideFeedback": {
+                    "description": "Boolean indicating whether or not you intend to provide delivery confirmation feedback to Twilio (used in conjunction with the [Message Feedback subresource](https://www.twilio.com/docs/sms/api/message-feedback-resource)). Default value is `false`.",
+                    "type": "boolean"
+                  },
+                  "RiskCheck": {
+                    "$ref": "#/components/schemas/message_enum_risk_check"
+                  },
+                  "ScheduleType": {
+                    "$ref": "#/components/schemas/message_enum_schedule_type"
+                  },
+                  "SendAsMms": {
+                    "description": "If set to `true`, Twilio delivers the message as a single MMS message, regardless of the presence of media.",
+                    "type": "boolean"
+                  },
+                  "SendAt": {
+                    "description": "The time that Twilio will send the message. Must be in ISO 8601 format.",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "ShortenUrls": {
+                    "description": "For Messaging Services with [Link Shortening configured](https://www.twilio.com/docs/messaging/features/link-shortening) only: A Boolean indicating whether or not Twilio should shorten links in the `body` of the Message. Default value is `false`. If `true`, the `messaging_service_sid` parameter must also be provided.",
+                    "type": "boolean"
+                  },
+                  "SmartEncoded": {
+                    "description": "Whether to detect Unicode characters that have a similar GSM-7 character and replace them. Can be: `true` or `false`.",
+                    "type": "boolean"
+                  },
+                  "StatusCallback": {
+                    "description": "The URL of the endpoint to which Twilio sends [Message status callback requests](https://www.twilio.com/docs/sms/api/message-resource#twilios-request-to-the-statuscallback-url). URL must contain a valid hostname and underscores are not allowed. If you include this parameter with the `messaging_service_sid`, Twilio uses this URL instead of the Status Callback URL of the [Messaging Service](https://www.twilio.com/docs/messaging/api/service-resource). ",
+                    "format": "uri",
+                    "type": "string"
+                  },
+                  "To": {
+                    "description": "The recipient's phone number in [E.164](https://www.twilio.com/docs/glossary/what-e164) format (for SMS/MMS) or [channel address](https://www.twilio.com/docs/messaging/channels), e.g. `whatsapp:+15552229999`.",
+                    "format": "phone-number",
+                    "type": "string"
+                  },
+                  "TrafficType": {
+                    "$ref": "#/components/schemas/message_enum_traffic_type"
+                  },
+                  "ValidityPeriod": {
+                    "description": "The maximum length in seconds that the Message can remain in Twilio's outgoing message queue. If a queued Message exceeds the `validity_period`, the Message is not sent. Accepted values are integers from `1` to `36000`. Default value is `36000`. A `validity_period` greater than `5` is recommended. [Learn more about the validity period](https://www.twilio.com/blog/take-more-control-of-outbound-messages-using-validity-period-html)",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "To"
+                ],
+                "title": "CreateMessageRequest",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "create": {
+                    "value": {
+                      "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "api_version": "2010-04-01",
+                      "body": "Hello! \ud83d\udc4d",
+                      "date_created": "Thu, 24 Aug 2023 05:01:45 +0000",
+                      "date_sent": "Thu, 24 Aug 2023 05:01:45 +0000",
+                      "date_updated": "Thu, 24 Aug 2023 05:01:45 +0000",
+                      "direction": "outbound-api",
+                      "error_code": null,
+                      "error_message": null,
+                      "from": "+14155552345",
+                      "messaging_service_sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "num_media": "0",
+                      "num_segments": "1",
+                      "price": null,
+                      "price_unit": null,
+                      "sid": "SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "status": "queued",
+                      "subresource_uris": {
+                        "media": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media.json"
+                      },
+                      "to": "+14155552345",
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+                    }
+                  },
+                  "createScheduledMessageMms": {
+                    "value": {
+                      "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "api_version": "2010-04-01",
+                      "body": "Hello! \ud83d\udc4d",
+                      "date_created": "Mon, 29 Nov 2021 22:40:10 +0000",
+                      "date_sent": null,
+                      "date_updated": "Mon, 29 Nov 2021 22:40:10 +0000",
+                      "direction": "outbound-api",
+                      "error_code": null,
+                      "error_message": null,
+                      "from": null,
+                      "messaging_service_sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "num_media": "1",
+                      "num_segments": "1",
+                      "price": null,
+                      "price_unit": null,
+                      "sid": "MMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "status": "accepted",
+                      "subresource_uris": {
+                        "media": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/MMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media.json"
+                      },
+                      "to": "+15558675310",
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/MMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+                    }
+                  },
+                  "createScheduledMessageSms": {
+                    "value": {
+                      "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "api_version": "2010-04-01",
+                      "body": "Hello! \ud83d\udc4d",
+                      "date_created": "Mon, 29 Nov 2021 22:40:10 +0000",
+                      "date_sent": null,
+                      "date_updated": "Mon, 29 Nov 2021 22:40:10 +0000",
+                      "direction": "outbound-api",
+                      "error_code": null,
+                      "error_message": null,
+                      "from": null,
+                      "messaging_service_sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "num_media": "0",
+                      "num_segments": "0",
+                      "price": null,
+                      "price_unit": null,
+                      "sid": "SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "status": "queued",
+                      "subresource_uris": {
+                        "media": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media.json"
+                      },
+                      "to": "+15558675310",
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+                    }
+                  },
+                  "createScheduledMessageWhatsapp": {
+                    "value": {
+                      "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "api_version": "2010-04-01",
+                      "body": "Hello! \ud83d\udc4d",
+                      "date_created": "Mon, 29 Nov 2021 22:40:10 +0000",
+                      "date_sent": null,
+                      "date_updated": "Mon, 29 Nov 2021 22:40:10 +0000",
+                      "direction": "outbound-api",
+                      "error_code": null,
+                      "error_message": null,
+                      "from": null,
+                      "messaging_service_sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "num_media": "0",
+                      "num_segments": "0",
+                      "price": null,
+                      "price_unit": null,
+                      "sid": "SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "status": "scheduled",
+                      "subresource_uris": {
+                        "media": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media.json"
+                      },
+                      "to": "whatsapp:+15558675310",
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+                    }
+                  },
+                  "createWithMessagingService": {
+                    "value": {
+                      "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "api_version": "2010-04-01",
+                      "body": "Hello! \ud83d\udc4d",
+                      "date_created": "Thu, 30 Jul 2015 20:12:31 +0000",
+                      "date_sent": "Thu, 30 Jul 2015 20:12:33 +0000",
+                      "date_updated": "Thu, 30 Jul 2015 20:12:33 +0000",
+                      "direction": "outbound-api",
+                      "error_code": null,
+                      "error_message": null,
+                      "from": null,
+                      "messaging_service_sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "num_media": "0",
+                      "num_segments": "1",
+                      "price": null,
+                      "price_unit": null,
+                      "sid": "SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "status": "queued",
+                      "subresource_uris": {
+                        "media": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media.json"
+                      },
+                      "to": "+14155552345",
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+                    }
+                  },
+                  "createWithQueuedStatus": {
+                    "value": {
+                      "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "api_version": "2010-04-01",
+                      "body": "Hello! \ud83d\udc4d",
+                      "date_created": "Thu, 30 Jul 2015 20:12:31 +0000",
+                      "date_sent": "Thu, 30 Jul 2015 20:12:33 +0000",
+                      "date_updated": "Thu, 30 Jul 2015 20:12:33 +0000",
+                      "direction": "outbound-api",
+                      "error_code": null,
+                      "error_message": null,
+                      "from": "+14155552345",
+                      "messaging_service_sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "num_media": "0",
+                      "num_segments": "1",
+                      "price": null,
+                      "price_unit": null,
+                      "sid": "SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "status": "queued",
+                      "subresource_uris": {
+                        "media": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media.json"
+                      },
+                      "to": "+14155552345",
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+                    }
+                  },
+                  "createWoService": {
+                    "value": {
+                      "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "api_version": "2010-04-01",
+                      "body": "Hello! \ud83d\udc4d",
+                      "date_created": "Thu, 30 Jul 2015 20:12:31 +0000",
+                      "date_sent": "Thu, 30 Jul 2015 20:12:33 +0000",
+                      "date_updated": "Thu, 30 Jul 2015 20:12:33 +0000",
+                      "direction": "outbound-api",
+                      "error_code": null,
+                      "error_message": null,
+                      "from": "+14155552345",
+                      "messaging_service_sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "num_media": "0",
+                      "num_segments": "1",
+                      "price": null,
+                      "price_unit": null,
+                      "sid": "SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "status": "queued",
+                      "subresource_uris": {
+                        "media": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media.json"
+                      },
+                      "to": "+14155552345",
+                      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/api.v2010.account.message"
+                }
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "example": "Content-Type, Authorization",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "example": "POST, OPTIONS",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "example": "*",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
+                "schema": {
+                  "example": "X-Custom-Header1, X-Custom-Header2",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accountSid_authToken": []
+          }
+        ],
+        "summary": "Send a message",
+        "tags": [
+          "Api20100401Message"
+        ],
+        "x-twilio": {
+          "conditional": [
+            [
+              "from",
+              "messaging_service_sid"
+            ],
+            [
+              "body",
+              "media_url",
+              "content_sid"
+            ]
+          ]
+        }
+      },
+      "servers": [
+        {
+          "url": "https://api.twilio.com"
+        }
+      ],
+      "x-twilio": {
+        "defaultOutputProperties": [
+          "sid",
+          "from",
+          "to",
+          "status",
+          "direction",
+          "date_sent"
+        ],
+        "dependentProperties": {
+          "feedback": {
+            "mapping": {
+              "account_sid": "account_sid",
+              "message_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Messages/{message_sid}/Feedback.json"
+          },
+          "media": {
+            "mapping": {
+              "account_sid": "account_sid",
+              "message_sid": "sid"
+            },
+            "resource_url": "/2010-04-01/Accounts/{account_sid}/Messages/{message_sid}/Media.json"
+          }
+        },
+        "parent": "/Accounts/{Sid}.json",
+        "pathType": "list"
+      }
+    }
+  },
+  "security": [
+    {
+      "accountSid_authToken": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.twilio.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Api20100401Account"
+    },
+    {
+      "name": "Api20100401AddOnResult"
+    },
+    {
+      "name": "Api20100401Address"
+    },
+    {
+      "name": "Api20100401AllTime"
+    },
+    {
+      "name": "Api20100401Application"
+    },
+    {
+      "name": "Api20100401AssignedAddOn"
+    },
+    {
+      "name": "Api20100401AssignedAddOnExtension"
+    },
+    {
+      "name": "Api20100401AuthCallsCredentialListMapping"
+    },
+    {
+      "name": "Api20100401AuthCallsIpAccessControlListMapping"
+    },
+    {
+      "name": "Api20100401AuthRegistrationsCredentialListMapping"
+    },
+    {
+      "name": "Api20100401AuthorizedConnectApp"
+    },
+    {
+      "name": "Api20100401AvailablePhoneNumberCountry"
+    },
+    {
+      "name": "Api20100401AvailablePhoneNumberTypeParameterized"
+    },
+    {
+      "name": "Api20100401Balance"
+    },
+    {
+      "name": "Api20100401Call"
+    },
+    {
+      "name": "Api20100401CallNotification"
+    },
+    {
+      "name": "Api20100401CallRecording"
+    },
+    {
+      "name": "Api20100401CallTranscription"
+    },
+    {
+      "name": "Api20100401Conference"
+    },
+    {
+      "name": "Api20100401ConferenceRecording"
+    },
+    {
+      "name": "Api20100401ConnectApp"
+    },
+    {
+      "name": "Api20100401Credential"
+    },
+    {
+      "name": "Api20100401CredentialList"
+    },
+    {
+      "name": "Api20100401CredentialListMapping"
+    },
+    {
+      "name": "Api20100401Daily"
+    },
+    {
+      "name": "Api20100401Data"
+    },
+    {
+      "name": "Api20100401DependentPhoneNumber"
+    },
+    {
+      "name": "Api20100401Domain"
+    },
+    {
+      "name": "Api20100401Event"
+    },
+    {
+      "name": "Api20100401Feedback"
+    },
+    {
+      "name": "Api20100401HealthCheck"
+    },
+    {
+      "name": "Api20100401IncomingPhoneNumber"
+    },
+    {
+      "name": "Api20100401IncomingPhoneNumberLocal"
+    },
+    {
+      "name": "Api20100401IncomingPhoneNumberMobile"
+    },
+    {
+      "name": "Api20100401IncomingPhoneNumberTollFree"
+    },
+    {
+      "name": "Api20100401IndexNode"
+    },
+    {
+      "name": "Api20100401IpAccessControlList"
+    },
+    {
+      "name": "Api20100401IpAccessControlListMapping"
+    },
+    {
+      "name": "Api20100401IpAddress"
+    },
+    {
+      "name": "Api20100401Key"
+    },
+    {
+      "name": "Api20100401LastMonth"
+    },
+    {
+      "name": "Api20100401Local"
+    },
+    {
+      "name": "Api20100401MachineToMachine"
+    },
+    {
+      "name": "Api20100401Media"
+    },
+    {
+      "name": "Api20100401MediaInstance"
+    },
+    {
+      "name": "Api20100401Member"
+    },
+    {
+      "name": "Api20100401Message"
+    },
+    {
+      "name": "Api20100401Mobile"
+    },
+    {
+      "name": "Api20100401Monthly"
+    },
+    {
+      "name": "Api20100401National"
+    },
+    {
+      "name": "Api20100401NewKey"
+    },
+    {
+      "name": "Api20100401NewSigningKey"
+    },
+    {
+      "name": "Api20100401Notification"
+    },
+    {
+      "name": "Api20100401OutgoingCallerId"
+    },
+    {
+      "name": "Api20100401Participant"
+    },
+    {
+      "name": "Api20100401Payload"
+    },
+    {
+      "name": "Api20100401Payment"
+    },
+    {
+      "name": "Api20100401Queue"
+    },
+    {
+      "name": "Api20100401Record"
+    },
+    {
+      "name": "Api20100401Recording"
+    },
+    {
+      "name": "Api20100401RecordingTranscription"
+    },
+    {
+      "name": "Api20100401Region"
+    },
+    {
+      "name": "Api20100401SharedCost"
+    },
+    {
+      "name": "Api20100401ShortCode"
+    },
+    {
+      "name": "Api20100401SigningKey"
+    },
+    {
+      "name": "Api20100401Sip"
+    },
+    {
+      "name": "Api20100401SipIpAddress"
+    },
+    {
+      "name": "Api20100401Siprec"
+    },
+    {
+      "name": "Api20100401Sms"
+    },
+    {
+      "name": "Api20100401SmsVerification"
+    },
+    {
+      "name": "Api20100401SmsFeedback"
+    },
+    {
+      "name": "Api20100401SmsMessage"
+    },
+    {
+      "name": "Api20100401Stream"
+    },
+    {
+      "name": "Api20100401ThisMonth"
+    },
+    {
+      "name": "Api20100401Today"
+    },
+    {
+      "name": "Api20100401Token"
+    },
+    {
+      "name": "Api20100401TollFree"
+    },
+    {
+      "name": "Api20100401Transcription"
+    },
+    {
+      "name": "Api20100401Trigger"
+    },
+    {
+      "name": "Api20100401TwimlSession"
+    },
+    {
+      "name": "Api20100401TwimlProcess"
+    },
+    {
+      "name": "Api20100401Usage"
+    },
+    {
+      "name": "Api20100401UsageRecordTimeParameterized"
+    },
+    {
+      "name": "Api20100401UserDefinedMessage"
+    },
+    {
+      "name": "Api20100401UserDefinedMessageSubscription"
+    },
+    {
+      "name": "Api20100401ValidationRequest"
+    },
+    {
+      "name": "Api20100401VerificationCheck"
+    },
+    {
+      "name": "Api20100401VersionNode"
+    },
+    {
+      "name": "Api20100401Voip"
+    },
+    {
+      "name": "Api20100401Yearly"
+    },
+    {
+      "name": "Api20100401Yesterday"
+    }
+  ]
+}

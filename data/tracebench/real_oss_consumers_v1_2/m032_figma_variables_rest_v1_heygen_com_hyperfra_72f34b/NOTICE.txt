@@ -1,0 +1,4 @@
+Source: https://github.com/heygen-com/hyperframes | License: Apache-2.0 (LICENSE) | License Evidence: https://github.com/heygen-com/hyperframes/blob/main/LICENSE
+Spec Attribution: https://github.com/figma/rest-api-spec (MIT)
+Pinned Consumer Commit: 9825614d91de5ce9a8433aa09bc761e0d2cf369d
+Source File Path: packages/core/src/figma/client.ts (lines 348-375, full SHA-256=86609f980e0b46586df1317deb06cafe7225cbf74bd584f9ccff247cbca70c1e)

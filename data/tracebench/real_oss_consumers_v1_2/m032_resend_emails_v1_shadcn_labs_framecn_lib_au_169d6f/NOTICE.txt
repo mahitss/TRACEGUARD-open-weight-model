@@ -1,0 +1,4 @@
+Source: https://github.com/shadcn-labs/framecn | License: MIT (LICENSE) | License Evidence: https://github.com/shadcn-labs/framecn/blob/main/LICENSE
+Spec Attribution: https://github.com/resend/resend-openapi (MIT)
+Pinned Consumer Commit: d4d71d2ff5dfa2894a49ced331aa66be147f71f5
+Source File Path: lib/auth.ts (lines 31-68, full SHA-256=4b4ba0e27b2285c8ee46cd26bfe2323723727182a9ffd86d1235774ba681aba2)

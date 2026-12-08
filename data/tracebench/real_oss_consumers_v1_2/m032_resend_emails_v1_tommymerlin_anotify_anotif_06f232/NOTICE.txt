@@ -1,0 +1,4 @@
+Source: https://github.com/TommyMerlin/ANotify | License: MIT (LICENSE) | License Evidence: https://github.com/TommyMerlin/ANotify/blob/master/LICENSE
+Spec Attribution: https://github.com/resend/resend-openapi (MIT)
+Pinned Consumer Commit: c9e4621f6e371a64ba25a7656ffc153188b78b56
+Source File Path: ANotify/Nresend.py (lines 1-29, full SHA-256=2c89c2095efef80cf78d42ea8694b187a3888077cd6d20ca2cc550c4614b1267)

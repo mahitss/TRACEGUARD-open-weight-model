@@ -1,0 +1,4 @@
+Source: https://github.com/moazbuilds/claudeclaw | License: MIT (LICENSE) | License Evidence: https://github.com/moazbuilds/claudeclaw/blob/master/LICENSE
+Spec Attribution: https://github.com/discord/discord-api-spec (MIT)
+Pinned Consumer Commit: 3b7ea53b6d805296621375510e9be79be2d23501
+Source File Path: src/commands/send.ts (lines 1-103, full SHA-256=017c826f753142b80917adcb09a814353ca1c4794ce29052bd3af2b9a7df0704)

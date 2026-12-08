@@ -1,0 +1,4 @@
+Source: https://github.com/Axorax/tkforge | License: Apache-2.0 (LICENSE) | License Evidence: https://github.com/Axorax/tkforge/blob/main/LICENSE
+Spec Attribution: https://github.com/figma/rest-api-spec (MIT)
+Pinned Consumer Commit: 5f264c3e09088e6b39e5567ea2592e612dd6e8c5
+Source File Path: core.py (lines 1-22, full SHA-256=892440f3c28d88100278dabdb4ed19a06f7b109b7705362f12423b13d764d6a6)

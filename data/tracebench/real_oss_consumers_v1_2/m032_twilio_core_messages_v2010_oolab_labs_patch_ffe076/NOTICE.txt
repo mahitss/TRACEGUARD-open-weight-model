@@ -1,0 +1,4 @@
+Source: https://github.com/Oolab-labs/patchwork-os | License: MIT (LICENSE) | License Evidence: https://github.com/Oolab-labs/patchwork-os/blob/main/LICENSE
+Spec Attribution: https://github.com/twilio/twilio-oai (MIT)
+Pinned Consumer Commit: 13272f5429ecbcd6a7b5f5c585f73add25f9d2ba
+Source File Path: src/connectors/twilio.ts (lines 269-334, full SHA-256=a8091b4a90640a9a416e9e0b09e91be9f5d8ab1b142d77d5ba042a99136f292f)

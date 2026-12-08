@@ -1,0 +1,4 @@
+Source: https://github.com/tinbase/tinbase | License: MIT (LICENSE) | License Evidence: https://github.com/tinbase/tinbase/blob/main/LICENSE
+Spec Attribution: https://github.com/twilio/twilio-oai (MIT)
+Pinned Consumer Commit: 074a8bcef12ef69bcddf5f640f0796bb0bb67f14
+Source File Path: src/auth/sms.ts (lines 61-92, full SHA-256=045f6835ddadc51cfe0869c62d9dcd1b9be967d72d449d06d64f0643ecb49081)

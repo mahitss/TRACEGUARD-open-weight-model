@@ -1,0 +1,844 @@
+{
+  "components": {
+    "responses": {
+      "ForbiddenErrorResponseWithErrorBoolean": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ErrorResponsePayloadWithErrorBoolean"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "description": "Status code",
+                      "enum": [
+                        403
+                      ],
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        },
+        "description": "The request was valid, but the server is refusing action. The user might not have the necessary permissions for a resource, or may need an account of some sort."
+      },
+      "GetLocalVariablesResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "error": {
+                  "description": "For successful requests, this value is always `false`.",
+                  "enum": [
+                    false
+                  ],
+                  "type": "boolean"
+                },
+                "meta": {
+                  "properties": {
+                    "variableCollections": {
+                      "additionalProperties": {
+                        "$ref": "#/components/schemas/LocalVariableCollection"
+                      },
+                      "description": "A map of variable collection ids to variable collections",
+                      "type": "object"
+                    },
+                    "variables": {
+                      "additionalProperties": {
+                        "$ref": "#/components/schemas/LocalVariable"
+                      },
+                      "description": "A map of variable ids to variables",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "variables",
+                    "variableCollections"
+                  ],
+                  "type": "object"
+                },
+                "status": {
+                  "description": "The response status code.",
+                  "enum": [
+                    200
+                  ],
+                  "type": "number"
+                }
+              },
+              "required": [
+                "status",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Response from the GET /v1/files/{file_key}/variables/local endpoint."
+      },
+      "InternalServerErrorResponseWithErrorBoolean": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ErrorResponsePayloadWithErrorBoolean"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "description": "Status code",
+                      "enum": [
+                        500
+                      ],
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        },
+        "description": "An internal server error occurred."
+      },
+      "NotFoundErrorResponseWithErrorBoolean": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ErrorResponsePayloadWithErrorBoolean"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "description": "Status code",
+                      "enum": [
+                        404
+                      ],
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        },
+        "description": "The requested file or resource was not found."
+      },
+      "TooManyRequestsErrorResponseWithErrorBoolean": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ErrorResponsePayloadWithErrorBoolean"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "description": "Status code",
+                      "enum": [
+                        429
+                      ],
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        },
+        "description": "In some cases API requests may be throttled or rate limited. Please wait a while before attempting the request again (typically a minute)."
+      },
+      "UnauthorizedErrorResponseWithErrorBoolean": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ErrorResponsePayloadWithErrorBoolean"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "description": "Status code",
+                      "enum": [
+                        401
+                      ],
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        },
+        "description": "Token is missing or incorrect."
+      }
+    },
+    "schemas": {
+      "ErrorResponsePayloadWithErrorBoolean": {
+        "description": "A response indicating an error occurred.",
+        "properties": {
+          "error": {
+            "description": "For erroneous requests, this value is always `true`.",
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "message": {
+            "description": "A string describing the error",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status code",
+            "type": "number"
+          }
+        },
+        "required": [
+          "error",
+          "status",
+          "message"
+        ],
+        "type": "object"
+      },
+      "LocalVariable": {
+        "description": "A Variable is a single design token that defines values for each of the modes in its VariableCollection. These values can be applied to various kinds of design properties.",
+        "properties": {
+          "codeSyntax": {
+            "$ref": "#/components/schemas/VariableCodeSyntax"
+          },
+          "deletedButReferenced": {
+            "default": false,
+            "description": "Indicates that the variable was deleted in the editor, but the document may still contain references to the variable. References to the variable may exist through bound values or variable aliases.",
+            "type": "boolean"
+          },
+          "description": {
+            "description": "The description of this variable.",
+            "type": "string"
+          },
+          "hiddenFromPublishing": {
+            "description": "Whether this variable is hidden when publishing the current file as a library.\n\nIf the parent `VariableCollection` is marked as `hiddenFromPublishing`, then this variable will also be hidden from publishing via the UI. `hiddenFromPublishing` is independently toggled for a variable and collection. However, both must be true for a given variable to be publishable.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "The unique identifier of this variable.",
+            "type": "string"
+          },
+          "key": {
+            "description": "The key of this variable.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The name of this variable.",
+            "type": "string"
+          },
+          "remote": {
+            "description": "Whether this variable is remote.",
+            "type": "boolean"
+          },
+          "resolvedType": {
+            "$ref": "#/components/schemas/VariableResolvedDataType",
+            "description": "The resolved type of the variable."
+          },
+          "scopes": {
+            "description": "An array of scopes in the UI where this variable is shown. Setting this property will show/hide this variable in the variable picker UI for different fields.\n\nSetting scopes for a variable does not prevent that variable from being bound in other scopes (for example, via the Plugin API). This only limits the variables that are shown in pickers within the Figma UI.",
+            "items": {
+              "$ref": "#/components/schemas/VariableScope"
+            },
+            "type": "array"
+          },
+          "valuesByMode": {
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/components/schemas/RGBA"
+                },
+                {
+                  "$ref": "#/components/schemas/VariableAlias"
+                }
+              ]
+            },
+            "description": "The values for each mode of this variable.",
+            "type": "object"
+          },
+          "variableCollectionId": {
+            "description": "The id of the variable collection that contains this variable.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "key",
+          "variableCollectionId",
+          "resolvedType",
+          "valuesByMode",
+          "remote",
+          "description",
+          "hiddenFromPublishing",
+          "scopes",
+          "codeSyntax"
+        ],
+        "type": "object"
+      },
+      "LocalVariableCollection": {
+        "description": "A grouping of related Variable objects each with the same modes.",
+        "properties": {
+          "defaultModeId": {
+            "description": "The id of the default mode.",
+            "type": "string"
+          },
+          "hiddenFromPublishing": {
+            "default": false,
+            "description": "Whether this variable collection is hidden when publishing the current file as a library.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "The unique identifier of this variable collection.",
+            "type": "string"
+          },
+          "isExtension": {
+            "description": "Whether this variable collection is an extension of another variable collection.",
+            "type": "boolean"
+          },
+          "key": {
+            "description": "The key of this variable collection.",
+            "type": "string"
+          },
+          "modes": {
+            "description": "The modes of this variable collection.",
+            "items": {
+              "properties": {
+                "modeId": {
+                  "description": "The unique identifier of this mode.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "The name of this mode.",
+                  "type": "string"
+                },
+                "parentModeId": {
+                  "description": "The unique identifier of this mode's parent mode from the parent variable collection. This will be `undefined` if this mode does not inherit from a parent mode.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "modeId",
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "The name of this variable collection.",
+            "type": "string"
+          },
+          "parentVariableCollectionId": {
+            "description": "The id of the parent variable collection that this variable collection is an extension of. If this variable collection is not an extension, this value will be `undefined`.",
+            "type": "string"
+          },
+          "remote": {
+            "description": "Whether this variable collection is remote.",
+            "type": "boolean"
+          },
+          "rootVariableCollectionId": {
+            "description": "The id of the root variable collection in the extension chain. This is the ID of the original (non-extended) collection at the top of the parent chain. For example, if Collection C extends B which extends A (root), then `rootVariableCollectionId` is A's ID. If this variable collection is not an extension, this value will be `undefined`.",
+            "type": "string"
+          },
+          "variableIds": {
+            "description": "The ids of the variables in the collection. Note that the order of these variables is roughly the same as what is shown in Figma Design, however it does not account for groups. As a result, the order of these variables may not exactly reflect the exact ordering and grouping shown in the authoring UI.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "variableOverrides": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/VariableValue"
+              },
+              "type": "object"
+            },
+            "description": "The overrides for the variables in this variable collection as a map of variable ids to a map of mode ids to variable values.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "key",
+          "modes",
+          "defaultModeId",
+          "remote",
+          "hiddenFromPublishing",
+          "variableIds"
+        ],
+        "type": "object"
+      },
+      "RGB": {
+        "description": "An RGB color",
+        "properties": {
+          "b": {
+            "description": "Blue channel value, between 0 and 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "g": {
+            "description": "Green channel value, between 0 and 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "r": {
+            "description": "Red channel value, between 0 and 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "r",
+          "g",
+          "b"
+        ],
+        "type": "object"
+      },
+      "RGBA": {
+        "description": "An RGBA color",
+        "properties": {
+          "a": {
+            "description": "Alpha channel value, between 0 and 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "b": {
+            "description": "Blue channel value, between 0 and 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "g": {
+            "description": "Green channel value, between 0 and 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "r": {
+            "description": "Red channel value, between 0 and 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "r",
+          "g",
+          "b",
+          "a"
+        ],
+        "type": "object"
+      },
+      "VariableAlias": {
+        "description": "Contains a variable alias",
+        "properties": {
+          "id": {
+            "description": "The id of the variable that the current variable is aliased to. This variable can be a local or remote variable, and both can be retrieved via the GET /v1/files/:file_key/variables/local endpoint.",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "VARIABLE_ALIAS"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "type": "object"
+      },
+      "VariableCodeSyntax": {
+        "description": "An object containing platform-specific code syntax definitions for a variable. All platforms are optional.",
+        "properties": {
+          "ANDROID": {
+            "type": "string"
+          },
+          "WEB": {
+            "type": "string"
+          },
+          "iOS": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "VariableResolvedDataType": {
+        "description": "Defines the types of data a VariableData object can eventually equal",
+        "enum": [
+          "BOOLEAN",
+          "FLOAT",
+          "STRING",
+          "COLOR"
+        ],
+        "type": "string"
+      },
+      "VariableScope": {
+        "description": "Scopes allow a variable to be shown or hidden in the variable picker for various fields. This declutters the Figma UI if you have a large number of variables. Variable scopes are currently supported on `FLOAT`, `STRING`, and `COLOR` variables.\n\n`ALL_SCOPES` is a special scope that means that the variable will be shown in the variable picker for all variable fields. If `ALL_SCOPES` is set, no additional scopes can be set.\n\n`ALL_FILLS` is a special scope that means that the variable will be shown in the variable picker for all fill fields. If `ALL_FILLS` is set, no additional fill scopes can be set.\n\nValid scopes for `FLOAT` variables:\n- `ALL_SCOPES`\n- `TEXT_CONTENT`\n- `WIDTH_HEIGHT`\n- `GAP`\n- `STROKE_FLOAT`\n- `EFFECT_FLOAT`\n- `OPACITY`\n- `FONT_WEIGHT`\n- `FONT_SIZE`\n- `LINE_HEIGHT`\n- `LETTER_SPACING`\n- `PARAGRAPH_SPACING`\n- `PARAGRAPH_INDENT`\n\nValid scopes for `STRING` variables:\n- `ALL_SCOPES`\n- `TEXT_CONTENT`\n- `FONT_FAMILY`\n- `FONT_STYLE`\n\nValid scopes for `COLOR` variables:\n- `ALL_SCOPES`\n- `ALL_FILLS`\n- `FRAME_FILL`\n- `SHAPE_FILL`\n- `TEXT_FILL`\n- `STROKE_COLOR`\n- `EFFECT_COLOR`",
+        "enum": [
+          "ALL_SCOPES",
+          "TEXT_CONTENT",
+          "CORNER_RADIUS",
+          "WIDTH_HEIGHT",
+          "GAP",
+          "ALL_FILLS",
+          "FRAME_FILL",
+          "SHAPE_FILL",
+          "TEXT_FILL",
+          "STROKE_COLOR",
+          "STROKE_FLOAT",
+          "EFFECT_FLOAT",
+          "EFFECT_COLOR",
+          "OPACITY",
+          "FONT_FAMILY",
+          "FONT_STYLE",
+          "FONT_WEIGHT",
+          "FONT_SIZE",
+          "LINE_HEIGHT",
+          "LETTER_SPACING",
+          "PARAGRAPH_SPACING",
+          "PARAGRAPH_INDENT",
+          "FONT_VARIATIONS"
+        ],
+        "type": "string"
+      },
+      "VariableValue": {
+        "description": "The value for the variable. The value must match the variable's type. If setting to a variable alias, the alias must resolve to this type. If overriding a value, the value type must match the variable's type. If removing an overridden value, the value must be `null`.",
+        "oneOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/components/schemas/RGB"
+          },
+          {
+            "$ref": "#/components/schemas/RGBA"
+          },
+          {
+            "$ref": "#/components/schemas/VariableAlias"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "securitySchemes": {
+      "OAuth2": {
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://www.figma.com/oauth",
+            "refreshUrl": "https://api.figma.com/v1/oauth/refresh",
+            "scopes": {
+              "current_user:read": "Read your name, email, and profile image.",
+              "file_comments:read": "Read the comments for files.",
+              "file_comments:write": "Post and delete comments and comment reactions in files.",
+              "file_content:read": "Read the contents of files, such as nodes and the editor type.",
+              "file_dev_resources:read": "Read dev resources in files.",
+              "file_dev_resources:write": "Write to dev resources in files.",
+              "file_metadata:read": "Read metadata of files.",
+              "file_variables:read": "Read variables in Figma file. Note: this is only available to members in Enterprise organizations.",
+              "file_variables:write": "Write to variables in Figma file. Note: this is only available to members in Enterprise organizations.",
+              "file_versions:read": "Read the version history for files you can access.",
+              "files:read": "Deprecated. Read files, projects, users, versions, comments, components & styles, and webhooks.",
+              "library_analytics:read": "Read library analytics data.",
+              "library_assets:read": "Read data of individual published components and styles.",
+              "library_content:read": "Read published components and styles of files.",
+              "project_metadata:read": "Read metadata of projects.",
+              "projects:read": "List projects and files in projects.",
+              "team_library_content:read": "Read published components and styles of teams.",
+              "webhooks:read": "Read metadata of webhooks.",
+              "webhooks:write": "Create and manage webhooks."
+            },
+            "tokenUrl": "https://api.figma.com/v1/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "OrgOAuth2": {
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://www.figma.com/oauth",
+            "refreshUrl": "https://api.figma.com/v1/oauth/refresh",
+            "scopes": {
+              "org:activity_log_read": "Read activity logs in the organization."
+            },
+            "tokenUrl": "https://api.figma.com/v1/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "PersonalAccessToken": {
+        "in": "header",
+        "name": "X-Figma-Token",
+        "type": "apiKey"
+      },
+      "PlanAccessToken": {
+        "in": "header",
+        "name": "X-Figma-Token",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@figma.com"
+    },
+    "description": "This is the OpenAPI specification for the [Figma REST API](https://developers.figma.com/docs/rest-api/).\n\nNote: we are releasing the OpenAPI specification as a beta given the large surface area and complexity of the REST API. If you notice any inaccuracies with the specification, please [file an issue](https://github.com/figma/rest-api-spec/issues).",
+    "termsOfService": "https://www.figma.com/developer-terms/",
+    "title": "Figma API",
+    "version": "0.41.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/files/{file_key}/variables/local": {
+      "get": {
+        "description": "**This API is available to full members of Enterprise orgs.**\n\nThe `GET /v1/files/:file_key/variables/local` endpoint lets you enumerate local variables created in the file and remote variables used in the file. Remote variables are referenced by their `subscribed_id`.\n\nAs a part of the Variables related API additions, the `GET /v1/files/:file_key` endpoint now returns a `boundVariables` property, containing the `variableId` of the bound variable. The `GET /v1/files/:file_key/variables/local` endpoint can be used to get the full variable or variable collection object.\n\nNote that `GET /v1/files/:file_key/variables/published` does not return modes. Instead, you will need to use the `GET /v1/files/:file_key/variables/local` endpoint, in the same file, to examine the mode values.\n        ",
+        "operationId": "getLocalVariables",
+        "parameters": [
+          {
+            "description": "File to get variables from. This can be a file key or branch key. Use `GET /v1/files/:key` with the `branch_data` query param to get the branch key.",
+            "in": "path",
+            "name": "file_key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/GetLocalVariablesResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedErrorResponseWithErrorBoolean"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenErrorResponseWithErrorBoolean"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundErrorResponseWithErrorBoolean"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsErrorResponseWithErrorBoolean"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerErrorResponseWithErrorBoolean"
+          }
+        },
+        "security": [
+          {
+            "PersonalAccessToken": []
+          },
+          {
+            "OAuth2": [
+              "file_variables:read"
+            ]
+          }
+        ],
+        "summary": "Get local variables",
+        "tags": [
+          "Variables"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.figma.com"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Get file JSON, images, and other file-related content.",
+      "externalDocs": {
+        "description": "File endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/file-endpoints/"
+      },
+      "name": "Files"
+    },
+    {
+      "description": "Interact with file comments.",
+      "externalDocs": {
+        "description": "Comment endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/comments-endpoints/"
+      },
+      "name": "Comments"
+    },
+    {
+      "description": "Interact with reactions to file comments.",
+      "externalDocs": {
+        "description": "Comment endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/comments-endpoints/"
+      },
+      "name": "Comment Reactions"
+    },
+    {
+      "description": "Get information about projects and files in teams.",
+      "externalDocs": {
+        "description": "Project endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/projects-endpoints/"
+      },
+      "name": "Projects"
+    },
+    {
+      "description": "Get information about the currently authenticated user.",
+      "externalDocs": {
+        "description": "User endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/users-endpoints/"
+      },
+      "name": "Users"
+    },
+    {
+      "description": "Get information about published components.",
+      "externalDocs": {
+        "description": "Component endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/component-endpoints/"
+      },
+      "name": "Components"
+    },
+    {
+      "description": "Get information about published component sets.",
+      "externalDocs": {
+        "description": "Component endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/component-endpoints/"
+      },
+      "name": "Component Sets"
+    },
+    {
+      "description": "Get information about published styles.",
+      "externalDocs": {
+        "description": "Component endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/component-endpoints/"
+      },
+      "name": "Styles"
+    },
+    {
+      "description": "Interact with team webhooks as a team admin.",
+      "externalDocs": {
+        "description": "Webhook endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/webhooks-endpoints/"
+      },
+      "name": "Webhooks"
+    },
+    {
+      "description": "Get activity logs as an organization admin.",
+      "externalDocs": {
+        "description": "Activity log endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/activity-logs-endpoints/"
+      },
+      "name": "Activity Logs"
+    },
+    {
+      "description": "Get developer logs for REST API and MCP server requests in an organization.",
+      "externalDocs": {
+        "description": "Developer log endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/developer-logs-endpoints/"
+      },
+      "name": "Developer Logs"
+    },
+    {
+      "description": "Get per-user, per-day AI credit usage for a plan.",
+      "externalDocs": {
+        "description": "AI usage endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/ai-usage-endpoints/"
+      },
+      "name": "AI Usage"
+    },
+    {
+      "description": "Get purchase information for your Community resources.",
+      "externalDocs": {
+        "description": "Payment endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/payments-endpoints/"
+      },
+      "name": "Payments"
+    },
+    {
+      "description": "Interact with variables in an Enterprise organization.",
+      "externalDocs": {
+        "description": "Variables endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/variables-endpoints/"
+      },
+      "name": "Variables"
+    },
+    {
+      "description": "Interact with dev resources in Figma Dev Mode.",
+      "externalDocs": {
+        "description": "Dev resource endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/dev-resources-endpoints/"
+      },
+      "name": "Dev Resources"
+    },
+    {
+      "description": "Get analytics data for your published libraries.",
+      "externalDocs": {
+        "description": "Library analytics endpoints documentation",
+        "url": "https://developers.figma.com/docs/rest-api/library-analytics-endpoints/"
+      },
+      "name": "Library Analytics"
+    },
+    {
+      "description": "Get oEmbed data for Figma files and published Makes.",
+      "externalDocs": {
+        "description": "oEmbed endpoint documentation",
+        "url": "https://developers.figma.com/docs/rest-api/oembed-endpoints/"
+      },
+      "name": "oEmbed"
+    }
+  ]
+}

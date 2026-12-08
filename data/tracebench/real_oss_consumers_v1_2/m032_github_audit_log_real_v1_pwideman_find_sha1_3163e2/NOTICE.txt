@@ -1,0 +1,4 @@
+Source: https://github.com/pwideman/find-sha1-hulud-activity | License: MIT (LICENSE) | License Evidence: https://github.com/pwideman/find-sha1-hulud-activity/blob/main/LICENSE
+Spec Attribution: https://github.com/github/rest-api-description (MIT)
+Pinned Consumer Commit: 2a487e180068418aad8e622a9d021885d3951d8e
+Source File Path: src/audit-log.ts (lines 30-112, full SHA-256=f29e8d04328cf02f1bf87c5959bbf7c310fe832af921b38758a43b985bb26d4a)

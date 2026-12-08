@@ -1,0 +1,4 @@
+Source: https://github.com/primer/react | License: MIT (LICENSE) | License Evidence: https://github.com/primer/react/blob/main/LICENSE
+Spec Attribution: https://github.com/figma/rest-api-spec (MIT)
+Pinned Consumer Commit: 83386f40641920406c6f780b60fc676d8640f024
+Source File Path: packages/react/script/figma-connect-icons.ts (lines 83-109, full SHA-256=1e06d62ba6d2ac24c266643e99d1a608572884ba6894f46a563ea7dcc128599a)

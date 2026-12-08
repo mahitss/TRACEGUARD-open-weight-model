@@ -1,0 +1,4 @@
+Source: https://github.com/badchars/github-security-mcp | License: MIT (LICENSE) | License Evidence: https://github.com/badchars/github-security-mcp/blob/main/LICENSE
+Spec Attribution: https://github.com/github/rest-api-description (MIT)
+Pinned Consumer Commit: 4197b5cd59334e668d3ec7330a52279dac57b6db
+Source File Path: src/org/audit-log.ts (lines 1-105, full SHA-256=d38ce53aa0d82ac7879dee69894ed3f3f625a35e35f28bf52826552e2e0a18b0)
