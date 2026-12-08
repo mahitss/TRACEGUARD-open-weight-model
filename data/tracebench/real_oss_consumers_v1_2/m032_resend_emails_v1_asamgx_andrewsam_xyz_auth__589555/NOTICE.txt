@@ -1,0 +1,4 @@
+Source: https://github.com/asamgx/andrewsam.xyz | License: MIT (LICENSE) | License Evidence: https://github.com/asamgx/andrewsam.xyz/blob/main/LICENSE
+Spec Attribution: https://github.com/resend/resend-openapi (MIT)
+Pinned Consumer Commit: 5a163e4214fe22d353f636b5447443d443429d23
+Source File Path: auth.ts (lines 1-40, full SHA-256=c43942f3ecc82ba0777800487f9a3449c29f8ae1e484f732a23b3f26989d5820)

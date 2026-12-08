@@ -1,0 +1,4 @@
+Source: https://github.com/openameba/spindle | License: MIT (LICENSE) | License Evidence: https://github.com/openameba/spindle/blob/main/LICENSE
+Spec Attribution: https://github.com/figma/rest-api-spec (MIT)
+Pinned Consumer Commit: b2925ae01a12de41992b35e497bbd1b2d096ebe1
+Source File Path: packages/spindle-tokens/lib/figma.ts (lines 1-19, full SHA-256=62e5d993c43ca97ca8057d0a15bd2d4c043b6ea8d0cb23dcfb71527df7e60a9d)

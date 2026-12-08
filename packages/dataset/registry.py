@@ -7,10 +7,26 @@ from datetime import UTC, datetime
 import httpx
 
 from packages.domain.errors import SecurityViolationError
-from packages.domain.models import SourceLicenseRecord
+from packages.domain.models import PERMISSIVE_LICENSE_SPDX, SourceLicenseRecord
 
-PERMISSIVE_SPDX_ALLOWLIST = frozenset(
-    {"MIT", "Apache-2.0", "CC0-1.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0", "CC-BY-3.0"}
+PERMISSIVE_SPDX_ALLOWLIST = PERMISSIVE_LICENSE_SPDX
+BLOCKED_OR_AMBIGUOUS_SPDX = frozenset(
+    {
+        "",
+        "NOASSERTION",
+        "NONE",
+        "UNKNOWN",
+        "GPL-2.0",
+        "GPL-2.0-only",
+        "GPL-3.0",
+        "GPL-3.0-only",
+        "AGPL-3.0",
+        "AGPL-3.0-only",
+        "LGPL-2.1",
+        "LGPL-3.0",
+        "MPL-2.0",
+        "SSPL-1.0",
+    }
 )
 
 EXCLUDED_OR_RESTRICTED_SOURCES: tuple[dict[str, str], ...] = (
@@ -264,6 +280,131 @@ CANDIDATE_SOURCES: tuple[SourceLicenseRecord, ...] = (
         ),
     ),
 )
+
+# M003.2 Versioned OpenAPI Specification Repositories (all verified permissive)
+V1_2_SPEC_SOURCES: tuple[SourceLicenseRecord, ...] = (
+    *CANDIDATE_SOURCES,
+    SourceLicenseRecord(
+        source_id="resend-openapi",
+        repo_slug="resend/resend-openapi",
+        repo_url="https://github.com/resend/resend-openapi",
+        canonical_url="https://github.com/resend/resend-openapi/tree/v1.5.0",
+        role="spec_repo",
+        api_family_id="resend_email_v1",
+        license_spdx="MIT",
+        license_file_path="LICENSE",
+        license_first_line="MIT License",
+        pinned_commit_sha="e5119cefd970",
+        pinned_tag="v1.1.0 -> v1.5.0",
+        retrieved_at="2026-12-08",
+        redistributable=True,
+        verified_at="2026-12-08",
+        attribution_notes="Copyright (c) Resend, Inc. (MIT LICENSE).",
+        normalization_notes="Versioned resend.yaml OpenAPI 3.0.x specifications.",
+        notes="Versioned Resend Email API OpenAPI specifications (v1.1.0 -> v1.5.0).",
+    ),
+    SourceLicenseRecord(
+        source_id="figma-rest-api-spec",
+        repo_slug="figma/rest-api-spec",
+        repo_url="https://github.com/figma/rest-api-spec",
+        canonical_url="https://github.com/figma/rest-api-spec/tree/v0.47.0",
+        role="spec_repo",
+        api_family_id="figma_rest_v1",
+        license_spdx="MIT",
+        license_file_path="LICENSE",
+        license_first_line="MIT License",
+        pinned_commit_sha="9becbe47085e",
+        pinned_tag="v0.41.0 -> v0.47.0",
+        retrieved_at="2026-12-08",
+        redistributable=True,
+        verified_at="2026-12-08",
+        attribution_notes="Copyright (c) Figma, Inc. (MIT LICENSE).",
+        normalization_notes="Single-file openapi/openapi.yaml with BREAKING & UNCERTAIN evolution.",
+        notes="Official Figma REST OpenAPI 3.x specification tags v0.41.0 -> v0.47.0.",
+    ),
+    SourceLicenseRecord(
+        source_id="discord-api-spec",
+        repo_slug="discord/discord-api-spec",
+        repo_url="https://github.com/discord/discord-api-spec",
+        canonical_url="https://github.com/discord/discord-api-spec/tree/654230017d4f",
+        role="spec_repo",
+        api_family_id="discord_rest_v10",
+        license_spdx="MIT",
+        license_file_path="LICENSE",
+        license_first_line="MIT License",
+        pinned_commit_sha="654230017d4f",
+        pinned_tag="a5df5eb81ff1 -> 654230017d4f",
+        retrieved_at="2026-12-08",
+        redistributable=True,
+        verified_at="2026-12-08",
+        attribution_notes="Copyright (c) Discord, Inc. (MIT LICENSE).",
+        normalization_notes="specs/openapi.json with breaking response-property-became-optional.",
+        notes="Official Discord HTTP API OpenAPI 3.1.0 specification (MIT).",
+    ),
+)
+
+
+def verify_consumer_repo_license_and_origin(
+    repo_info: dict[str, object],
+    license_payload: dict[str, object] | None = None,
+) -> tuple[bool, str, str, str, bool, str, str]:
+    """Fail-closed license, fork, and attribution verification from GitHub API JSON.
+
+    Returns (allowed, spdx_id, evidence_url, attribution_notice, is_fork, fork_parent, reason).
+    Never drops or strips license information to let an ambiguous source pass.
+    """
+    full_name = str(repo_info.get("full_name") or "").strip()
+    is_fork = bool(repo_info.get("fork", False))
+    parent_obj = repo_info.get("parent")
+    fork_parent = (
+        str(parent_obj.get("full_name") or "").strip()
+        if isinstance(parent_obj, dict)
+        else ""
+    )
+
+    lic_block = (
+        (license_payload or {}).get("license")
+        or repo_info.get("license")
+        or {}
+    )
+    spdx = (
+        str(lic_block.get("spdx_id") or "MISSING").strip()
+        if isinstance(lic_block, dict)
+        else "MISSING"
+    )
+    html_url = (
+        str((license_payload or {}).get("html_url") or "").strip()
+        or (f"https://github.com/{full_name}" if full_name else "")
+    )
+    lic_path = str((license_payload or {}).get("path") or "LICENSE").strip()
+
+    if spdx in BLOCKED_OR_AMBIGUOUS_SPDX or spdx not in PERMISSIVE_SPDX_ALLOWLIST:
+        return (
+            False,
+            spdx,
+            html_url,
+            "",
+            is_fork,
+            fork_parent,
+            f"Non-allowlisted, ambiguous, or missing SPDX license: '{spdx}'",
+        )
+
+    if is_fork:
+        return (
+            False,
+            spdx,
+            html_url,
+            "",
+            True,
+            fork_parent,
+            f"Repository '{full_name}' is a GitHub fork (parent='{fork_parent}')",
+        )
+
+    attribution = (
+        f"Source: https://github.com/{full_name} | License: {spdx} ({lic_path}) | "
+        f"License Evidence: {html_url}"
+    )
+    return (True, spdx, html_url, attribution, False, "", "OK")
 
 
 def verify_github_repo_license(

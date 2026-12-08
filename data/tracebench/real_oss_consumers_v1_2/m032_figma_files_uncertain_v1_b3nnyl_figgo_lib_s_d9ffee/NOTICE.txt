@@ -1,0 +1,4 @@
+Source: https://github.com/B3nnyL/figgo | License: MIT (LICENSE) | License Evidence: https://github.com/B3nnyL/figgo/blob/master/LICENSE
+Spec Attribution: https://github.com/figma/rest-api-spec (MIT)
+Pinned Consumer Commit: f78cbc5d09f3c3a64c9140da3d6db0cdf8bb5c54
+Source File Path: lib/service.ts (lines 1-54, full SHA-256=5d4ee3d30dafc986b0f3a3d009ad6da2d134c88aae1201696c6b4c8a92bc4a2e)

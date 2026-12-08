@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from collections import Counter, defaultdict
 from itertools import combinations
 from typing import Any, Literal
@@ -10,8 +11,11 @@ from typing import Any, Literal
 from packages.domain.errors import LeakageDetectedError
 from packages.domain.models import (
     ChangeCategory,
+    ConsumerOriginClassification,
     DatasetQualitySummary,
     ExecutionOracleStatus,
+    GroundTruthStatus,
+    MiningCandidateOutcome,
     ProvenanceAttribute,
     TraceBenchRecord,
 )
@@ -198,18 +202,311 @@ def audit_no_leakage(records: list[TraceBenchRecord]) -> dict[str, object]:
     }
 
 
+_COMMENT_LINE_RE = re.compile(r"(?m)//.*$|#.*$")
+_BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+_TOKEN_RE = re.compile(r"[A-Za-z0-9_]+")
+_GH_SLUG_RE = re.compile(r"github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)")
+
+
+def compute_near_duplicate_fingerprint(source_text: str) -> str:
+    """Compute whitespace- and comment-insensitive token SHA-256 fingerprint."""
+    no_block = _BLOCK_COMMENT_RE.sub(" ", source_text)
+    no_line = _COMMENT_LINE_RE.sub(" ", no_block)
+    tokens = [tok.lower() for tok in _TOKEN_RE.findall(no_line)]
+    canonical = " ".join(tokens)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _extract_spec_repo_slug(rec: TraceBenchRecord) -> str:
+    if rec.api_spec_repository.strip():
+        return rec.api_spec_repository.strip().lower()
+    if rec.is_synthetic:
+        return f"synthetic://{rec.api_family_id}"
+    m = _GH_SLUG_RE.search(rec.source_url) or _GH_SLUG_RE.search(rec.old_spec_uri)
+    if m:
+        return m.group(1).lower()
+    return f"family://{rec.api_family_id}"
+
+
+def assign_splits_v1_2_conservative(
+    records: list[TraceBenchRecord],
+    *,
+    test_spec_repos: set[str],
+    val_spec_repos: set[str],
+    quarantined_families: set[str] | None = None,
+    val_families: set[str] | None = None,
+    near_dup_fingerprints: dict[str, str] | None = None,
+) -> list[TraceBenchRecord]:
+    """Assign v1.2 splits via conservative connected-component union-find across leakage keys."""
+    n = len(records)
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    key_owner: dict[str, int] = {}
+    nd_map = near_dup_fingerprints or {}
+    for idx, rec in enumerate(records):
+        keys: list[str] = [
+            f"fam:{rec.api_family_id}",
+            f"spec_repo:{_extract_spec_repo_slug(rec)}",
+        ]
+        norm_c = normalize_consumer_repo_id(rec.consumer_repo_id)
+        if norm_c is not None:
+            keys.append(f"cons:{norm_c}")
+        if rec.consumer_fork_parent.strip():
+            keys.append(f"fork_parent:{rec.consumer_fork_parent.strip().lower()}")
+        if rec.migration_commit.strip():
+            keys.append(f"mig:{rec.migration_commit.strip().lower()}")
+        if rec.consumer_file_sha256.strip():
+            keys.append(f"cfile:{rec.consumer_file_sha256.strip().lower()}")
+        if rec.excerpt_sha256.strip():
+            keys.append(f"excerpt:{rec.excerpt_sha256.strip().lower()}")
+        if rec.consumer_commit_sha.strip():
+            keys.append(f"ccommit:{rec.consumer_commit_sha.strip().lower()}")
+        if rec.old_spec_sha256.strip():
+            keys.append(f"shash:{rec.old_spec_sha256.strip().lower()}")
+        if rec.new_spec_sha256.strip():
+            keys.append(f"shash:{rec.new_spec_sha256.strip().lower()}")
+        nd_fp = nd_map.get(rec.record_id, "")
+        if nd_fp:
+            keys.append(f"neardup:{nd_fp}")
+        for key in keys:
+            prev = key_owner.get(key)
+            if prev is None:
+                key_owner[key] = idx
+            else:
+                union(prev, idx)
+
+    comps: dict[int, list[int]] = defaultdict(list)
+    for idx in range(n):
+        comps[find(idx)].append(idx)
+
+    q_fams = {f.lower() for f in (quarantined_families or set())}
+    v_fams = {f.lower() for f in (val_families or set())}
+    t_repos = {r.lower() for r in test_spec_repos}
+    v_repos = {r.lower() for r in val_spec_repos}
+
+    comp_split: dict[int, Literal["dev_train", "dev_val", "test_quarantined"]] = {}
+    for root, idxs in comps.items():
+        has_test = False
+        has_val = False
+        has_unverified = False
+        for i in idxs:
+            r = records[i]
+            srepo = _extract_spec_repo_slug(r)
+            if (
+                srepo in t_repos
+                or r.api_family_id.lower() in q_fams
+                or r.split == "test_quarantined"
+            ):
+                has_test = True
+            if srepo in v_repos or r.api_family_id.lower() in v_fams:
+                has_val = True
+            if (
+                r.ground_truth_status == GroundTruthStatus.UNVERIFIED
+                or (
+                    not r.is_synthetic
+                    and not r.is_spec_only
+                    and r.consumer_origin_classification
+                    == ConsumerOriginClassification.UNVERIFIED_ORIGIN
+                )
+            ):
+                has_unverified = True
+        if has_test or has_unverified:
+            comp_split[root] = "test_quarantined"
+        elif has_val:
+            comp_split[root] = "dev_val"
+        else:
+            comp_split[root] = "dev_train"
+
+    return [
+        records[i].model_copy(update={"split": comp_split[find(i)]})
+        for i in range(n)
+    ]
+
+
+def audit_no_leakage_v1_2(
+    records: list[TraceBenchRecord],
+    *,
+    near_dup_fingerprints: dict[str, str] | None = None,
+) -> dict[str, object]:
+    """Enforce 9-dimension leakage separation across splits and synthetic-vs-real origin."""
+    split_families: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_spec_repos: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_consumers: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_forks: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_migrations: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_file_hashes: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_near_dups: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_commits: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_spec_hashes: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_spec_pairs: dict[str, set[tuple[str, str]]] = {s: set() for s in SPLIT_ORDER}
+    split_templates: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_counts: dict[str, int] = {s: 0 for s in SPLIT_ORDER}
+
+    syn_spec_hashes: set[str] = set()
+    real_spec_hashes: set[str] = set()
+    syn_cons_repos: set[str] = set()
+    real_cons_repos: set[str] = set()
+    syn_file_hashes: set[str] = set()
+    real_file_hashes: set[str] = set()
+    syn_near_dups: set[str] = set()
+    real_near_dups: set[str] = set()
+
+    nd_map = near_dup_fingerprints or {}
+    for rec in records:
+        sp = rec.split
+        split_counts[sp] = split_counts.get(sp, 0) + 1
+        split_families[sp].add(rec.api_family_id)
+        spec_repo = _extract_spec_repo_slug(rec)
+        split_spec_repos[sp].add(spec_repo)
+
+        norm_c = normalize_consumer_repo_id(rec.consumer_repo_id)
+        if norm_c is not None:
+            split_consumers[sp].add(norm_c)
+            split_forks[sp].add(
+                rec.consumer_fork_parent.strip().lower() or norm_c
+            )
+        if rec.consumer_fork_parent.strip():
+            split_forks[sp].add(rec.consumer_fork_parent.strip().lower())
+        if rec.migration_commit.strip():
+            split_migrations[sp].add(rec.migration_commit.strip().lower())
+        for fh in (rec.consumer_file_sha256.strip().lower(), rec.excerpt_sha256.strip().lower()):
+            if fh:
+                split_file_hashes[sp].add(fh)
+        nd_fp = nd_map.get(rec.record_id, "")
+        if nd_fp:
+            split_near_dups[sp].add(nd_fp)
+        for commit_sha in (
+            rec.consumer_commit_sha.strip().lower(),
+            rec.api_spec_commit_old.strip().lower(),
+            rec.api_spec_commit_new.strip().lower(),
+        ):
+            if commit_sha:
+                split_commits[sp].add(commit_sha)
+        if rec.old_spec_sha256.strip():
+            split_spec_hashes[sp].add(rec.old_spec_sha256.strip().lower())
+        if rec.new_spec_sha256.strip():
+            split_spec_hashes[sp].add(rec.new_spec_sha256.strip().lower())
+        split_spec_pairs[sp].add((rec.old_spec_sha256, rec.new_spec_sha256))
+        tpl = _normalized_pointer_signature(rec)
+        if tpl is not None:
+            split_templates[sp].add(tpl)
+
+        # Track synthetic vs real-source provenance isolation
+        target_sh = syn_spec_hashes if rec.is_synthetic else real_spec_hashes
+        target_cr = syn_cons_repos if rec.is_synthetic else real_cons_repos
+        target_fh = syn_file_hashes if rec.is_synthetic else real_file_hashes
+        target_nd = syn_near_dups if rec.is_synthetic else real_near_dups
+        for sh in (rec.old_spec_sha256.strip().lower(), rec.new_spec_sha256.strip().lower()):
+            if sh:
+                target_sh.add(sh)
+        if norm_c is not None:
+            target_cr.add(norm_c)
+        for fh in (rec.consumer_file_sha256.strip().lower(), rec.excerpt_sha256.strip().lower()):
+            if fh:
+                target_fh.add(fh)
+        if nd_fp:
+            target_nd.add(nd_fp)
+
+    pairwise_overlap: dict[str, dict[str, list[str]]] = {}
+    violations: dict[str, dict[str, list[str]]] = {}
+
+    for left, right in combinations(SPLIT_ORDER, 2):
+        pair_key = f"{left}_vs_{right}"
+        pair_result = {
+            "api_family_overlap": sorted(split_families[left] & split_families[right]),
+            "spec_repo_overlap": sorted(split_spec_repos[left] & split_spec_repos[right]),
+            "consumer_repo_overlap": sorted(split_consumers[left] & split_consumers[right]),
+            "consumer_fork_family_overlap": sorted(split_forks[left] & split_forks[right]),
+            "migration_commit_overlap": sorted(split_migrations[left] & split_migrations[right]),
+            "source_file_hash_overlap": sorted(split_file_hashes[left] & split_file_hashes[right]),
+            "near_duplicate_snippet_overlap": sorted(
+                split_near_dups[left] & split_near_dups[right]
+            ),
+            "shared_source_commit_overlap": sorted(split_commits[left] & split_commits[right]),
+            "spec_hash_overlap": sorted(split_spec_hashes[left] & split_spec_hashes[right]),
+            "spec_pair_overlap": sorted(
+                f"{a}:{b}" for a, b in (split_spec_pairs[left] & split_spec_pairs[right])
+            ),
+            "template_overlap": sorted(split_templates[left] & split_templates[right]),
+        }
+        pairwise_overlap[pair_key] = pair_result
+        if any(pair_result.values()):
+            violations[pair_key] = pair_result
+
+    syn_vs_real = {
+        "spec_hash_overlap": sorted(syn_spec_hashes & real_spec_hashes),
+        "consumer_repo_overlap": sorted(syn_cons_repos & real_cons_repos),
+        "source_file_hash_overlap": sorted(syn_file_hashes & real_file_hashes),
+        "near_duplicate_snippet_overlap": sorted(syn_near_dups & real_near_dups),
+    }
+    if any(syn_vs_real.values()):
+        violations["synthetic_vs_real_provenance"] = syn_vs_real
+
+    if violations:
+        raise LeakageDetectedError(
+            "Dataset split or provenance leakage detected across v1.2 audit dimensions",
+            details={"pairwise_overlaps": violations},
+        )
+
+    return {
+        "status": "PASS",
+        "audit_version": "v1.2_nine_dimension",
+        "total_records": len(records),
+        "dev_train_count": split_counts["dev_train"],
+        "dev_val_count": split_counts["dev_val"],
+        "test_quarantined_count": split_counts["test_quarantined"],
+        "splits_checked": list(SPLIT_ORDER),
+        "pairs_checked": list(pairwise_overlap.keys()),
+        "dimensions_enforced": [
+            "api_family_overlap",
+            "spec_repo_overlap",
+            "consumer_repo_overlap",
+            "consumer_fork_family_overlap",
+            "migration_commit_overlap",
+            "source_file_hash_overlap",
+            "near_duplicate_snippet_overlap",
+            "shared_source_commit_overlap",
+            "synthetic_vs_real_provenance",
+        ],
+        "dev_train_families": sorted(split_families["dev_train"]),
+        "dev_val_families": sorted(split_families["dev_val"]),
+        "test_families": sorted(split_families["test_quarantined"]),
+        "dev_train_spec_repos": sorted(split_spec_repos["dev_train"]),
+        "dev_val_spec_repos": sorted(split_spec_repos["dev_val"]),
+        "test_spec_repos": sorted(split_spec_repos["test_quarantined"]),
+        "pairwise_overlap": pairwise_overlap,
+        "synthetic_vs_real_overlap": syn_vs_real,
+    }
+
+
 def compute_dataset_quality_summary(
     records: list[TraceBenchRecord],
     *,
     dataset_version: str = "v1.1",
     excluded_or_skipped: list[dict[str, str]] | None = None,
+    candidate_outcomes: list[MiningCandidateOutcome] | None = None,
 ) -> DatasetQualitySummary:
-    """Compute strictly separated provenance, origin, pairing, oracle, and split counts."""
+    """Compute strictly separated provenance, origin, pairing, ground-truth, and split counts."""
     lang_counts: Counter[str] = Counter()
     cat_counts: Counter[str] = Counter()
     prov_counts: Counter[str] = Counter()
     spec_origin_counts: Counter[str] = Counter()
     cons_origin_counts: Counter[str] = Counter()
+    gt_counts: Counter[str] = Counter()
+    fam_counts: Counter[str] = Counter()
+    cons_repo_counts: Counter[str] = Counter()
+    lic_counts: Counter[str] = Counter()
     exec_artifacts: list[dict[str, Any]] = []
 
     synthetic_n = 0
@@ -219,6 +516,11 @@ def compute_dataset_quality_summary(
     real_static_n = 0
     real_spec_only_n = 0
     real_exec_n = 0
+    real_obs_break_n = 0
+    real_obs_mig_n = 0
+    real_poss_break_n = 0
+    real_uncertain_unver_n = 0
+    direct_cons_n = 0
     spec_only_n = 0
     paired_n = 0
     human_rev_n = 0
@@ -257,6 +559,22 @@ def compute_dataset_quality_summary(
                 real_static_n += 1
             if has_exec:
                 real_exec_n += 1
+            if rec.ground_truth_status == GroundTruthStatus.CONFIRMED_BREAKING:
+                real_obs_break_n += 1
+            elif rec.ground_truth_status == GroundTruthStatus.CONFIRMED_MIGRATION:
+                real_obs_mig_n += 1
+            elif rec.ground_truth_status == GroundTruthStatus.POSSIBLE_BREAKING:
+                real_poss_break_n += 1
+            elif rec.ground_truth_status in (
+                GroundTruthStatus.UNCERTAIN,
+                GroundTruthStatus.UNVERIFIED,
+            ):
+                real_uncertain_unver_n += 1
+
+        if rec.consumer_origin_classification == ConsumerOriginClassification.DIRECT_SOURCE_EXTRACT:
+            direct_cons_n += 1
+        if rec.ground_truth_status is not None:
+            gt_counts[rec.ground_truth_status.value] += 1
 
         if (
             ProvenanceAttribute.HUMAN_REVIEWED in attrs
@@ -291,10 +609,20 @@ def compute_dataset_quality_summary(
 
         lang_counts[rec.consumer_language] += 1
         cat_counts[rec.evolution_category_tag or rec.expected_change_category.value] += 1
+        fam_counts[rec.api_family_id] += 1
+        if norm_c is not None:
+            cons_repo_counts[norm_c] += 1
+        if rec.license_spdx:
+            lic_counts[rec.license_spdx] += 1
         for a in attrs:
             prov_counts[a.value] += 1
         spec_origin_counts[rec.spec_origin_classification.value] += 1
         cons_origin_counts[rec.consumer_origin_classification.value] += 1
+
+    cand_list = list(candidate_outcomes or [])
+    rej_counts: Counter[str] = Counter(
+        c.outcome for c in cand_list if c.outcome != "ACCEPTED"
+    )
 
     return DatasetQualitySummary(
         dataset_version=dataset_version,
@@ -306,6 +634,11 @@ def compute_dataset_quality_summary(
         real_source_derived_static_records=real_static_n,
         real_source_spec_only_records=real_spec_only_n,
         real_source_derived_execution_verified_records=real_exec_n,
+        real_source_observed_breakage_records=real_obs_break_n,
+        real_source_observed_migration_records=real_obs_mig_n,
+        real_source_possible_breaking_records=real_poss_break_n,
+        real_source_uncertain_or_unverified_records=real_uncertain_unver_n,
+        direct_source_consumer_records=direct_cons_n,
         spec_only_records=spec_only_n,
         consumer_paired_records=paired_n,
         human_reviewed_records=human_rev_n,
@@ -321,6 +654,12 @@ def compute_dataset_quality_summary(
         by_provenance_attribute=dict(sorted(prov_counts.items())),
         by_spec_origin=dict(sorted(spec_origin_counts.items())),
         by_consumer_origin=dict(sorted(cons_origin_counts.items())),
+        by_ground_truth_status=dict(sorted(gt_counts.items())),
+        by_api_family=dict(sorted(fam_counts.items())),
+        by_consumer_repository=dict(sorted(cons_repo_counts.items())),
+        by_license_spdx=dict(sorted(lic_counts.items())),
+        discovered_candidates_total=len(cand_list),
+        rejected_or_quarantined_candidates=dict(sorted(rej_counts.items())),
         execution_evidence_artifacts=sorted(
             exec_artifacts, key=lambda item: str(item["record_id"])
         ),

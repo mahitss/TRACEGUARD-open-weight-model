@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import re
+from datetime import date, datetime
 from typing import Any
 
 from packages.domain.models import OpenAPIVersion
@@ -34,6 +35,8 @@ def canonicalize_value(value: Any) -> Any:
         }
     if isinstance(value, list):
         return [canonicalize_value(item) for item in value]
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
     return value
 
 

@@ -1,0 +1,4 @@
+Source: https://github.com/wanikua/danghuangshang | License: MIT (LICENSE) | License Evidence: https://github.com/wanikua/danghuangshang/blob/main/LICENSE
+Spec Attribution: https://github.com/discord/discord-api-spec (MIT)
+Pinned Consumer Commit: 1e8be461e7c24846ad5643ca4d10b05fe049a948
+Source File Path: gui/server/index.js (lines 1714-1833, full SHA-256=c2b1821e9ecb2a55233a808fddc8d084b48d9b0ff2a19993e8335709a3c5907d)

@@ -1,0 +1,4 @@
+Source: https://github.com/andrewyng/openworker | License: MIT (LICENSE) | License Evidence: https://github.com/andrewyng/openworker/blob/main/LICENSE
+Spec Attribution: https://github.com/stripe/openapi (MIT)
+Pinned Consumer Commit: 176764f77bfcce65bac4ef56c1f47a029c4dc84c
+Source File Path: coworker/connectors/integration_tools.py (lines 372-398, full SHA-256=729ecbf841482cbdf06516366056217b3b221b1b2890001c231e580ff437409a)

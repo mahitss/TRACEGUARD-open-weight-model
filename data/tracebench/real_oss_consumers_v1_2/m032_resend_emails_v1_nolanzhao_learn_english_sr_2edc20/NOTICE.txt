@@ -1,0 +1,4 @@
+Source: https://github.com/nolanzhao/learn-english | License: MIT (LICENSE) | License Evidence: https://github.com/nolanzhao/learn-english/blob/main/LICENSE
+Spec Attribution: https://github.com/resend/resend-openapi (MIT)
+Pinned Consumer Commit: 1047e57a464a5160a578e43789b7b5705bf11fb1
+Source File Path: src/email.ts (lines 1-30, full SHA-256=9687a07605eeb1edf5e8349164177c0342c6074753169b0f412d8890df0908da)

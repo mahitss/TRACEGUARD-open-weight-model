@@ -1,0 +1,4 @@
+Source: https://github.com/George-iam/Midjourney_api | License: MIT (LICENSE) | License Evidence: https://github.com/George-iam/Midjourney_api/blob/main/LICENSE
+Spec Attribution: https://github.com/discord/discord-api-spec (MIT)
+Pinned Consumer Commit: 997527f453af622268561fc83e186c08dbe4d8fa
+Source File Path: receiver.py (lines 25-50, full SHA-256=c2c3af5789d0acd2ee9368c70368548c7f2d25e0e82c1cc3a0ad803f5062a64f)

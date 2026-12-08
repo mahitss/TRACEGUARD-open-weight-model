@@ -124,3 +124,26 @@ def test_normalize_path_template_positional() -> None:
         normalize_path_template("/users/{user_id}/orders/{oid}")
         == "/users/{param_1}/orders/{param_2}"
     )
+
+
+def test_parse_yaml_with_iso_dates_canonicalizes_cleanly() -> None:
+    yaml_spec = (
+        b"openapi: '3.0.3'\n"
+        b"info:\n"
+        b"  title: DateExampleSpec\n"
+        b"  version: 2026-12-08\n"
+        b"paths:\n"
+        b"  /emails:\n"
+        b"    post:\n"
+        b"      responses:\n"
+        b"        '200':\n"
+        b"          description: ok\n"
+        b"          content:\n"
+        b"            application/json:\n"
+        b"              example:\n"
+        b"                created_at: 2026-12-08T01:02:03Z\n"
+    )
+    doc = parse_openapi_bytes(yaml_spec, spec_id="date_yaml")
+    assert doc.endpoint_count == 1
+    assert doc.api_version == "2026-12-08"
+    assert len(doc.canonical_sha256) == 64

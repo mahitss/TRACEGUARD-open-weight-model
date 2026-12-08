@@ -48,7 +48,7 @@ markers = [
 target-version = "py311"
 line-length = 100
 src = ["apps", "packages", "scripts", "tests"]
-exclude = ["tests/fixtures"]
+exclude = ["tests/fixtures", "data/tracebench/real_oss_consumers_v1_2"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "RUF"]
@@ -62,4 +62,4 @@ python_version = "3.11"
 mypy_path = "."
 strict = true
 warn_unused_configs = true
-exclude = ["tests/fixtures"]
+exclude = ["tests/fixtures", "data/tracebench/real_oss_consumers_v1_2"]

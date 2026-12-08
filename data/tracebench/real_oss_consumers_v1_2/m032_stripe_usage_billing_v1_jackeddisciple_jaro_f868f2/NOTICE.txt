@@ -1,0 +1,4 @@
+Source: https://github.com/jackeddisciple/jaroku.app | License: Apache-2.0 (LICENSE) | License Evidence: https://github.com/jackeddisciple/jaroku.app/blob/main/LICENSE
+Spec Attribution: https://github.com/stripe/openapi (MIT)
+Pinned Consumer Commit: d08da12e8bc6e5c50725a42d82a492914b459df1
+Source File Path: server/src/billing/usageReporter.ts (lines 189-220, full SHA-256=602187635105fa75126814780abfaefd90d93410952edecc644821944c4fd010)

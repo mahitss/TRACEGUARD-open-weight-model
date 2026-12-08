@@ -1,0 +1,4 @@
+Source: https://github.com/terrazzoapp/terrazzo | License: MIT (LICENSE) | License Evidence: https://github.com/terrazzoapp/terrazzo/blob/main/LICENSE
+Spec Attribution: https://github.com/figma/rest-api-spec (MIT)
+Pinned Consumer Commit: 030973391499750363f56589823625632edbbf59
+Source File Path: packages/cli/src/shared.ts (lines 166-193, full SHA-256=d35f541bcfc3464326825cb4fa19c3b362bdd72e8cfbb135c2499ff404aa97e5)

@@ -1,0 +1,4 @@
+Source: https://github.com/WPLEVY/dottiedeeds | License: MIT (LICENSE) | License Evidence: https://github.com/WPLEVY/dottiedeeds/blob/main/LICENSE
+Spec Attribution: https://github.com/stripe/openapi (MIT)
+Pinned Consumer Commit: bd673c2365c18157d701322a5260db69837412fe
+Source File Path: stripe-worker.js (lines 34-65, full SHA-256=72d4558b8dbd5a6d3d99b3406cbb1bb912c1fbd43645cf8ad4e80697c22b1c50)

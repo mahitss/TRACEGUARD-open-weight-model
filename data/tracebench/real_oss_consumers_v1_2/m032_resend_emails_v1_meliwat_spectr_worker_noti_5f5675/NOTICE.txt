@@ -1,0 +1,4 @@
+Source: https://github.com/Meliwat/spectr | License: MIT (LICENSE) | License Evidence: https://github.com/Meliwat/spectr/blob/master/LICENSE
+Spec Attribution: https://github.com/resend/resend-openapi (MIT)
+Pinned Consumer Commit: 9ae35d1f5b8222510697fc95109731070aff6e0f
+Source File Path: worker/notify.py (lines 1-59, full SHA-256=713011971fb6a69d380a2a82ee359d813bea0c972f15fc7eb6390f2aa5df26e5)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,20 +16,24 @@ from packages.dataset.leakage import (
     compute_dataset_quality_summary,
     normalize_consumer_repo_id,
 )
-from packages.dataset.pipeline import DEFAULT_FIXTURE_ROOTS
+from packages.dataset.pipeline import DEFAULT_FIXTURE_ROOTS, DEFAULT_V1_2_REAL_CONSUMERS_ROOT
 from packages.diff_engine.engine import diff_specs
 from packages.domain.config import TraceGuardSettings, get_settings
 from packages.domain.errors import LeakageDetectedError
 from packages.domain.models import (
     CaseEvaluationDiagnostic,
     ChangeCategory,
+    CohortEvalSummary,
+    ConsumerOriginClassification,
     ConsumerScanResult,
     EvalMetricsReport,
     EvaluationEligibilityReport,
     ExecutionOracleStatus,
     Finding,
+    GroundTruthStatus,
     MetricCount,
     MetricEligibilitySummary,
+    MiningCandidateOutcome,
     ProvenanceAttribute,
     ReferenceStatus,
     TraceBenchRecord,
@@ -698,4 +703,202 @@ def evaluate_deterministic_pipeline(
         benchmark_limitations=limitations,
         pretrained_model_status=model_status,
         pretrained_model_metrics=None,
+    )
+
+
+def _cohort_key(rec: TraceBenchRecord) -> str:
+    attrs = set(rec.provenance_attributes)
+    if rec.is_synthetic:
+        if ProvenanceAttribute.EXECUTION_VERIFIED in attrs:
+            return "synthetic_execution_oracle"
+        return "synthetic_authored"
+    if (
+        rec.expected_abstain
+        or rec.expected_change_category == ChangeCategory.UNCERTAIN
+        or rec.ground_truth_status in (GroundTruthStatus.UNCERTAIN, GroundTruthStatus.UNVERIFIED)
+        or rec.consumer_origin_classification == ConsumerOriginClassification.UNVERIFIED_ORIGIN
+    ):
+        return "uncertain_and_unverified"
+    if rec.ground_truth_status == GroundTruthStatus.CONFIRMED_MIGRATION:
+        return "real_source_observed_migration"
+    if rec.ground_truth_status == GroundTruthStatus.CONFIRMED_BREAKING:
+        return "real_source_observed_breakage"
+    return "real_source_static"
+
+
+def evaluate_v1_2_pipeline(
+    records: list[TraceBenchRecord],
+    *,
+    fixtures_root: Path | None = None,
+    fixture_roots: tuple[Path, ...] = (*DEFAULT_FIXTURE_ROOTS, DEFAULT_V1_2_REAL_CONSUMERS_ROOT),
+    split_name: str = "all",
+    candidate_outcomes: list[MiningCandidateOutcome] | None = None,
+    settings: TraceGuardSettings | None = None,
+) -> EvalMetricsReport:
+    """Evaluate TraceBench v1.2 with strictly separated cohort, family, and repo metrics."""
+    base = evaluate_deterministic_pipeline(
+        records,
+        fixtures_root=fixtures_root,
+        fixture_roots=fixture_roots,
+        split_name=split_name,
+        dataset_version="v1.2",
+        settings=settings,
+    )
+
+    rec_by_id = {r.record_id: r for r in records}
+    diag_by_id = {d.record_id: d for d in base.case_diagnostics}
+
+    fam_counts: Counter[str] = Counter()
+    repo_counts: Counter[str] = Counter()
+    cohort_bins: dict[str, list[tuple[TraceBenchRecord, CaseEvaluationDiagnostic]]] = {
+        "synthetic_authored": [],
+        "synthetic_execution_oracle": [],
+        "real_source_static": [],
+        "real_source_observed_breakage": [],
+        "real_source_observed_migration": [],
+        "uncertain_and_unverified": [],
+    }
+    for rid, diag in diag_by_id.items():
+        rec = rec_by_id[rid]
+        fam_counts[rec.api_family_id] += 1
+        norm_c = normalize_consumer_repo_id(rec.consumer_repo_id)
+        if norm_c is not None:
+            repo_counts[norm_c] += 1
+        cohort_bins[_cohort_key(rec)].append((rec, diag))
+
+    cohorts: dict[str, CohortEvalSummary] = {}
+    for cname, items in cohort_bins.items():
+        btp = bfp = bfn = ctp = cfp = cfn = atp = afp = afn = atn = 0
+        c_ver = c_tot = r_mat = r_tot = jval = 0
+        c_fams: Counter[str] = Counter()
+        c_repos: Counter[str] = Counter()
+        for rec, d in items:
+            c_fams[rec.api_family_id] += 1
+            nc = normalize_consumer_repo_id(rec.consumer_repo_id)
+            if nc is not None:
+                c_repos[nc] += 1
+            if d.predicted_breaking and d.expected_breaking:
+                btp += 1
+            elif d.predicted_breaking and not d.expected_breaking:
+                bfp += 1
+            elif not d.predicted_breaking and d.expected_breaking:
+                bfn += 1
+
+            exp_imp = d.expected_consumer_impact == ReferenceStatus.CONFIRMED_REFERENCE
+            if d.predicted_consumer_impact and exp_imp:
+                ctp += 1
+            elif d.predicted_consumer_impact and not exp_imp:
+                cfp += 1
+            elif not d.predicted_consumer_impact and exp_imp:
+                cfn += 1
+
+            if d.expected_abstain and d.predicted_abstain:
+                atp += 1
+            elif not d.expected_abstain and d.predicted_abstain:
+                afp += 1
+            elif d.expected_abstain and not d.predicted_abstain:
+                afn += 1
+            else:
+                atn += 1
+
+            c_tot += d.citations_total
+            c_ver += d.citations_verified
+            r_tot += d.required_pointers_count
+            r_mat += d.matched_pointers_count
+            if d.json_valid:
+                jval += 1
+
+        n_items = len(items)
+        warnings: list[str] = []
+        if n_items == 0:
+            warnings.append(f"Empty cohort '{cname}' (N=0) in split '{split_name}'.")
+        elif n_items < 30:
+            warnings.append(
+                f"Small-sample cohort (N={n_items} < 30); Wilson 95% CIs remain inconclusive."
+            )
+
+        ev_counts_sub: dict[str, MetricCount] = summarize_evidence_metrics(
+            citations_verified=c_ver,
+            citations_total=c_tot,
+            required_matched=r_mat,
+            required_total=r_tot,
+            json_valid_count=jval,
+            evaluated_cases=n_items,
+        )[1]
+
+        bf1_sub = (
+            metric_count(2 * btp, 2 * btp + bfp + bfn)
+            if (2 * btp + bfp + bfn) > 0
+            else metric_count(0, 0)
+        )
+        cohorts[cname] = CohortEvalSummary(
+            cohort_name=cname,
+            total_records=n_items,
+            structural_metric_counts={
+                "breaking_precision": metric_count(btp, btp + bfp),
+                "breaking_recall": metric_count(btp, btp + bfn),
+                "breaking_f1": bf1_sub,
+            },
+            static_consumer_metric_counts={
+                "consumer_impact_precision": metric_count(ctp, ctp + cfp),
+                "consumer_impact_recall": metric_count(ctp, ctp + cfn),
+                "abstention_accuracy": metric_count(atp + atn, n_items),
+            },
+            evidence_metric_counts=ev_counts_sub,
+            api_family_counts=dict(sorted(c_fams.items())),
+            consumer_repo_counts=dict(sorted(c_repos.items())),
+            small_sample_warnings=warnings,
+        )
+
+    quality_v1_2 = compute_dataset_quality_summary(
+        records,
+        dataset_version="v1.2",
+        excluded_or_skipped=base.excluded_records,
+        candidate_outcomes=candidate_outcomes,
+    )
+    obs_break_n = cohorts["real_source_observed_breakage"].total_records
+    obs_mig_n = cohorts["real_source_observed_migration"].total_records
+    real_stat_n = cohorts["real_source_static"].total_records
+    unc_n = cohorts["uncertain_and_unverified"].total_records
+    v1_2_limitations = [
+        (
+            f"Quantitative evaluation covers {base.total_records} local records on disk "
+            f"({base.eligibility.paired_consumer_evaluated_records if base.eligibility else 0} "
+            "consumer-paired + "
+            f"{base.eligibility.local_spec_only_evaluated_records if base.eligibility else 0} "
+            f"local spec-only controls); {base.skipped_unpaired_records} remote upstream spec-only "
+            "record(s) without local fixture directories were excluded cleanly."
+        ),
+        (
+            "Cohorts remain strictly separated: synthetic_authored "
+            f"(N={cohorts['synthetic_authored'].total_records}), synthetic_execution_oracle "
+            f"(N={cohorts['synthetic_execution_oracle'].total_records}), real_source_static "
+            f"(N={real_stat_n}), real_source_observed_breakage (N={obs_break_n}), "
+            f"real_source_observed_migration (N={obs_mig_n}), and uncertain_and_unverified "
+            f"(N={unc_n})."
+        ),
+        (
+            "Zero downloaded third-party consumer repositories or test suites were executed "
+            "(static Tree-sitter AST + oasdiff evidence only for M003.2 real consumers; "
+            "all execution-oracle transcripts remain confined to synthetic mock routes)."
+        ),
+        (
+            "All real OSS consumer cohorts remain below N=30 per stratum; Wilson 95% confidence "
+            "intervals remain wide and benchmark results must not be overclaimed as "
+            "statistically saturated or mixed with synthetic cohorts."
+        ),
+        (
+            "Pretrained open-weight LLM reasoning (Qwen/Qwen3.5-4B) was not executed during "
+            "M003.2 (strict zero-training, zero-Adaption-credit data milestone)."
+        ),
+    ]
+
+    return base.model_copy(
+        update={
+            "dataset_quality": quality_v1_2,
+            "cohort_breakdown": cohorts,
+            "api_family_counts": dict(sorted(fam_counts.items())),
+            "consumer_repo_counts": dict(sorted(repo_counts.items())),
+            "benchmark_limitations": v1_2_limitations,
+        }
     )
