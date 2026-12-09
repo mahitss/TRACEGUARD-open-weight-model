@@ -11,6 +11,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 _HEX_40_RE = re.compile(r"^[0-9a-f]{40}$")
 _HEX_64_RE = re.compile(r"^[0-9a-f]{64}$")
+_PATH_PARAM_RE = re.compile(r"\{[^}]+\}")
+_FULL_PLACEHOLDER_SEG_RE = re.compile(r"^\{[^}]+\}$")
+_MULTI_SLASH_RE = re.compile(r"/+")
+SUPPORTED_HTTP_METHODS = frozenset(
+    {"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "TRACE"}
+)
 PERMISSIVE_LICENSE_SPDX = frozenset(
     {
         "MIT",
@@ -120,6 +126,85 @@ class ConfidenceLevel(StrEnum):
     MEDIUM = "MEDIUM"
     LOW = "LOW"
     UNVERIFIED = "UNVERIFIED"
+
+
+class OperationIdentity(StrictModel):
+    """Canonical HTTP API operation identity defined strictly as (method, normalized_path)."""
+
+    method: str
+    path: str
+    normalized_path: str = ""
+    canonical_key: str = ""
+
+    @model_validator(mode="after")
+    def _normalize_and_validate_operation(self) -> OperationIdentity:
+        m = self.method.strip().upper()
+        if not m or m not in SUPPORTED_HTTP_METHODS:
+            raise ValueError(
+                f"Unsupported or empty HTTP method '{self.method}'; "
+                f"expected one of {sorted(SUPPORTED_HTTP_METHODS)}"
+            )
+        raw_p = self.path.strip()
+        if "?" in raw_p:
+            raw_p = raw_p.split("?", 1)[0]
+        if "#" in raw_p:
+            raw_p = raw_p.split("#", 1)[0]
+        clean_p = _MULTI_SLASH_RE.sub("/", raw_p)
+        if len(clean_p) > 1:
+            clean_p = clean_p.rstrip("/")
+        if (
+            not clean_p
+            or not clean_p.startswith("/")
+            or clean_p == "<dynamic>"
+            or any(ws in clean_p for ws in (" ", "\t", "\n", "\r"))
+        ):
+            raise ValueError(
+                f"Invalid API operation path '{self.path}'; must start with '/' and be resolved"
+            )
+        if "{" in clean_p or "}" in clean_p:
+            if clean_p.count("{") != clean_p.count("}"):
+                raise ValueError(f"Unbalanced path parameter braces in '{self.path}'")
+            for seg in clean_p.split("/"):
+                if ("{" in seg or "}" in seg) and seg != _PATH_PARAM_RE.sub(
+                    "{x}", seg
+                ) and not seg.startswith("{"):
+                    # Partial segment interpolation (e.g. /items-{id} ok, empty {} invalid)
+                    pass
+            if "{}" in clean_p:
+                raise ValueError(f"Empty path parameter '{{}}' in '{self.path}'")
+
+        cnt = 0
+
+        def _repl(_m: re.Match[str]) -> str:
+            nonlocal cnt
+            cnt += 1
+            return f"{{param_{cnt}}}"
+
+        norm_p = _PATH_PARAM_RE.sub(_repl, clean_p)
+        segs = [s for s in norm_p.split("/") if s]
+        if segs and all(_FULL_PLACEHOLDER_SEG_RE.match(s) for s in segs):
+            raise ValueError(
+                f"Unresolved placeholder-only path '{self.path}' lacks concrete operation identity"
+            )
+
+        expected_key = f"{m} {norm_p}"
+        if self.normalized_path.strip() and self.normalized_path.strip() != norm_p:
+            raise ValueError(
+                f"normalized_path '{self.normalized_path}' disagrees with canonical '{norm_p}'"
+            )
+        if self.canonical_key.strip() and self.canonical_key.strip() != expected_key:
+            raise ValueError(
+                f"canonical_key '{self.canonical_key}' disagrees with '{expected_key}'"
+            )
+        self.method = m
+        self.path = clean_p
+        self.normalized_path = norm_p
+        self.canonical_key = expected_key
+        return self
+
+    def as_tuple(self) -> tuple[str, str]:
+        """Return canonical comparison tuple (UPPER_METHOD, normalized_path)."""
+        return (self.method, self.normalized_path)
 
 
 class MigrationMapping(StrictModel):
@@ -326,6 +411,7 @@ class SpecDocument(StrictModel):
     endpoint_count: int = 0
     schema_count: int = 0
     endpoints: list[str] = Field(default_factory=list)
+    operations: list[OperationIdentity] = Field(default_factory=list)
     canonical_spec: dict[str, Any]
     normalized_openapi3_spec: dict[str, Any]
     warnings: list[str] = Field(default_factory=list)
@@ -340,6 +426,13 @@ class ContractChange(StrictModel):
     severity: Literal["error", "warn", "info"]
     endpoint: str
     method: str = ""
+    path: str = ""
+    normalized_path: str = ""
+    operation_identity: OperationIdentity | None = None
+    new_operation_identity: OperationIdentity | None = None
+    operation_change_kind: Literal["REMOVED", "ADDED", "MODIFIED", "MOVED", "NON_OPERATION"] = (
+        "NON_OPERATION"
+    )
     json_path: str = "$"
     old_ref: str = ""
     new_ref: str = ""
@@ -375,6 +468,12 @@ class ConsumerReference(StrictModel):
     excerpt: str
     http_method: str = ""
     endpoint_candidate: str = ""
+    operation_identity: OperationIdentity | None = None
+    method_confidence: Literal[
+        "EXACT", "DEFAULTED", "DYNAMIC", "MISSING", "UNSUPPORTED", "SDK"
+    ] = "MISSING"
+    path_confidence: Literal["EXACT", "TEMPLATE", "DYNAMIC", "SDK", "MISSING"] = "MISSING"
+    is_ambiguous: bool = False
     path_params: list[str] = Field(default_factory=list)
     query_params: list[str] = Field(default_factory=list)
     request_body_fields: list[str] = Field(default_factory=list)
@@ -427,6 +526,12 @@ class Finding(StrictModel):
     old_spec_ref: str
     new_spec_ref: str
     affected_endpoint: str
+    operation_id: str = ""
+    operation_identity: OperationIdentity | None = None
+    operation_change_kind: Literal["REMOVED", "ADDED", "MODIFIED", "MOVED", "NON_OPERATION"] = (
+        "NON_OPERATION"
+    )
+    method_mismatch_skipped_count: int = 0
     change_category: ChangeCategory
     evidence_location: str
     consumer_repo_id: str
@@ -451,6 +556,7 @@ class AnalysisReport(StrictModel):
     findings: list[Finding] = Field(default_factory=list)
     unsupported_files: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+    operation_summary: dict[str, int] = Field(default_factory=dict)
 
 
 class SourceLicenseRecord(StrictModel):
@@ -531,6 +637,7 @@ class TraceBenchRecord(StrictModel):
     expected_consumer_impact: ReferenceStatus
     expected_abstain: bool
     required_evidence_pointers: list[str] = Field(default_factory=list)
+    target_operations: list[OperationIdentity] = Field(default_factory=list)
     notes: str = ""
     # Optional v1.2 real OSS provenance fields (default empty/None for backward compatibility)
     api_spec_repository: str = ""
@@ -727,6 +834,7 @@ class RealConsumerBenchmarkRecord(StrictModel):
     expected_consumer_impact: ReferenceStatus
     expected_abstain: bool
     required_evidence_pointers: list[str] = Field(default_factory=list)
+    target_operations: list[OperationIdentity] = Field(default_factory=list)
     notes: str = ""
 
     @model_validator(mode="after")
@@ -1228,6 +1336,46 @@ class CaseEvaluationDiagnostic(StrictModel):
     matched_pointers: list[str] = Field(default_factory=list)
     missing_pointers: list[str] = Field(default_factory=list)
     json_valid: bool
+    target_operation_keys: list[str] = Field(default_factory=list)
+    predicted_operation_breaking_impact: bool | None = None
+    method_mismatch_skipped_count: int = 0
+    ambiguous_reference_count: int = 0
+    path_only_predicted_impact: bool | None = None
+    path_only_method_mismatch_fp: bool = False
+
+
+class OperationMatchingAuditEntry(StrictModel):
+    """Per-record audit of operation-level consumer reference resolution (M003.3)."""
+
+    record_id: str
+    target_operations: list[str] = Field(default_factory=list)
+    consumer_references_total: int = 0
+    operation_matched_refs: int = 0
+    method_mismatch_skipped_refs: int = 0
+    path_mismatch_refs: int = 0
+    ambiguous_or_dynamic_refs: int = 0
+    unsupported_refs: int = 0
+    duplicate_refs_deduped: int = 0
+    path_only_would_match_breaking: bool = False
+    operation_level_matches_breaking: bool = False
+    notes: str = ""
+
+
+class OperationMatchingAuditReport(StrictModel):
+    """Top-level audit log comparing consumer AST operation matching vs path-only matching."""
+
+    dataset_version: str = "v1.3"
+    generated_at: str
+    source_dataset_version: str = "v1.2.1"
+    source_manifest_hashes: dict[str, str] = Field(default_factory=dict)
+    total_records_audited: int = 0
+    consumer_paired_audited: int = 0
+    total_references_scanned: int = 0
+    method_mismatch_skipped_total: int = 0
+    ambiguous_reference_total: int = 0
+    unsupported_reference_total: int = 0
+    path_only_false_positive_risk_cases: list[str] = Field(default_factory=list)
+    entries: list[OperationMatchingAuditEntry] = Field(default_factory=list)
 
 
 class CohortEvalSummary(StrictModel):
@@ -1271,3 +1419,7 @@ class EvalMetricsReport(StrictModel):
     benchmark_limitations: list[str] = Field(default_factory=list)
     pretrained_model_status: str
     pretrained_model_metrics: dict[str, float] | None = None
+    operation_level_consumer_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    migration_evaluation_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    path_vs_operation_comparison: dict[str, Any] = Field(default_factory=dict)
+    source_manifest_hashes: dict[str, str] = Field(default_factory=dict)

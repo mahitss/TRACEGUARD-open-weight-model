@@ -6,7 +6,8 @@ import hashlib
 import json
 from typing import Literal
 
-from packages.consumer_analyzer.analyzer import match_change_to_references
+from packages.consumer_analyzer.analyzer import match_change_to_operations
+from packages.contracts.normalizer import extract_spec_server_base_paths
 from packages.domain.models import (
     ConsumerScanResult,
     DiffResult,
@@ -62,13 +63,30 @@ def build_findings(
     *,
     old_spec: SpecDocument | None = None,
     new_spec: SpecDocument | None = None,
+    resolve_server_base_paths: bool = True,
 ) -> list[Finding]:
     """Create evidence-backed Finding records linking diff changes to consumer citations."""
     source_doc_hash = f"{diff_result.old_spec_sha256}:{diff_result.new_spec_sha256}"
+    server_prefixes: list[str] = []
+    if resolve_server_base_paths:
+        for sp_doc in (old_spec, new_spec):
+            if sp_doc is not None:
+                for pfx in extract_spec_server_base_paths(sp_doc.normalized_openapi3_spec):
+                    if pfx not in server_prefixes:
+                        server_prefixes.append(pfx)
     findings: list[Finding] = []
 
     for idx, change in enumerate(diff_result.changes, start=1):
-        status, matched_refs, reason = match_change_to_references(change, consumer_scan)
+        match_out = match_change_to_operations(
+            change,
+            consumer_scan,
+            server_base_paths=tuple(server_prefixes),
+        )
+        status, matched_refs, reason = (
+            match_out.status,
+            match_out.matched_refs,
+            match_out.reason,
+        )
 
         citations: list[EvidenceCitation] = []
         for ref in matched_refs:
@@ -132,6 +150,12 @@ def build_findings(
                 old_spec_ref=change.old_ref or f"old:{change.json_path}",
                 new_spec_ref=change.new_ref or f"new:{change.json_path}",
                 affected_endpoint=change.endpoint,
+                operation_id=(
+                    change.operation_identity.canonical_key if change.operation_identity else ""
+                ),
+                operation_identity=change.operation_identity,
+                operation_change_kind=change.operation_change_kind,
+                method_mismatch_skipped_count=len(match_out.method_mismatch_skipped_refs),
                 change_category=change.category,
                 evidence_location=ev_loc,
                 consumer_repo_id=consumer_scan.consumer_repo_id,

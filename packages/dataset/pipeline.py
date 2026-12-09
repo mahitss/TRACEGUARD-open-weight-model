@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -11,11 +12,13 @@ from typing import Any, Literal
 import httpx
 
 from packages.consumer_analyzer.analyzer import analyze_consumer_workspace
+from packages.contracts.normalizer import try_build_operation_identity
 from packages.contracts.parser import parse_openapi_bytes
 from packages.dataset.leakage import (
     assign_splits_v1_2_conservative,
     audit_no_leakage,
     audit_no_leakage_v1_2,
+    audit_no_leakage_v1_3,
     compute_dataset_quality_summary,
     compute_near_duplicate_fingerprint,
     deduplicate_records,
@@ -37,9 +40,14 @@ from packages.domain.config import TraceGuardSettings, get_settings
 from packages.domain.errors import LeakageDetectedError
 from packages.domain.models import (
     ChangeCategory,
+    ConfidenceLevel,
     ConsumerOriginClassification,
     ExecutionOracleStatus,
+    GroundTruthEvidence,
+    GroundTruthStatus,
+    MigrationEvidenceAuditReport,
     MiningCandidateOutcome,
+    OperationIdentity,
     ProvenanceAttribute,
     ReferenceStatus,
     SourceLicenseRecord,
@@ -1031,6 +1039,272 @@ def build_tracebench_v1_2_1_corpus(
         "leakage_status": leakage_report["status"],
     }
     (manifests_dir / "tracebench_v1_2_1_manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return manifest
+
+
+def _lf_sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _derive_target_operations(rec: TraceBenchRecord) -> list[OperationIdentity]:
+    ops: list[OperationIdentity] = list(rec.target_operations)
+    seen = {op.as_tuple() for op in ops}
+    for ptr in rec.required_evidence_pointers:
+        parts = ptr.strip().split(None, 1)
+        if len(parts) == 2 and parts[1].strip().startswith("/"):
+            op = try_build_operation_identity(parts[0], parts[1])
+            if op is not None and op.as_tuple() not in seen:
+                seen.add(op.as_tuple())
+                ops.append(op)
+    if rec.migration_mapping is not None:
+        old_op = try_build_operation_identity(
+            rec.migration_mapping.old_operation_method,
+            rec.migration_mapping.old_operation_path,
+        )
+        if old_op is not None and old_op.as_tuple() not in seen:
+            seen.add(old_op.as_tuple())
+            ops.append(old_op)
+    return ops
+
+
+def build_tracebench_v1_3_corpus(
+    *,
+    v1_2_1_dev_jsonl: Path = Path("data/tracebench/tracebench_dev_v1_2_1.jsonl"),
+    v1_2_1_test_jsonl: Path = Path("data/tracebench/tracebench_test_quarantined_v1_2_1.jsonl"),
+    migration_audit_path: Path = Path("data/manifests/migration_evidence_audit_v1_2_1.json"),
+    candidates_log_path: Path = Path("data/manifests/real_consumer_candidates_v1_2.jsonl"),
+    manifests_root: Path = Path("data/manifests"),
+    output_dir: Path = Path("data"),
+) -> dict[str, Any]:
+    """Build operation-level TraceBench v1.3 splits & manifests from immutable v1.2.1 sources."""
+    source_files = [
+        manifests_root / "baseline_eval_report.json",
+        manifests_root / "baseline_eval_report_v1_1.json",
+        manifests_root / "baseline_eval_report_v1_2.json",
+        manifests_root / "baseline_eval_report_v1_2_1.json",
+        v1_2_1_dev_jsonl,
+        v1_2_1_test_jsonl,
+        migration_audit_path,
+    ]
+    source_hashes: dict[str, str] = {}
+    for sf in source_files:
+        if sf.exists():
+            source_hashes[sf.as_posix()] = _lf_sha256_file(sf)
+
+    raw_records: list[TraceBenchRecord] = []
+    for jp in (v1_2_1_dev_jsonl, v1_2_1_test_jsonl):
+        if jp.exists():
+            for line in jp.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    raw_records.append(TraceBenchRecord.model_validate_json(line))
+
+    seen_ids: set[str] = set()
+    dup_ids: set[str] = set()
+    for rec in raw_records:
+        if rec.record_id in seen_ids:
+            dup_ids.add(rec.record_id)
+        seen_ids.add(rec.record_id)
+    if dup_ids:
+        raise LeakageDetectedError(
+            "Duplicate record_id values detected during v1.3 build.",
+            details={"duplicate_record_ids": sorted(dup_ids)},
+        )
+
+    v1_3_records: list[TraceBenchRecord] = []
+    near_dups: dict[str, str] = {}
+    reclassified_cases: list[dict[str, str]] = []
+
+    for rec in raw_records:
+        ep = Path(rec.excerpt_file_path) if rec.excerpt_file_path else None
+        if ep is not None and ep.exists():
+            near_dups[rec.record_id] = compute_near_duplicate_fingerprint(
+                ep.read_text(encoding="utf-8", errors="replace")
+            )
+
+        target_ops = _derive_target_operations(rec)
+        if rec.record_id == "m032_twilio_core_messages_v2010_tinbase_tinbase__4ba1aa":
+            ev_old = rec.ground_truth_evidence
+            post_op = try_build_operation_identity(
+                "POST", "/2010-04-01/Accounts/{AccountSid}/Messages.json"
+            )
+            assert post_op is not None
+            updated_limits = [
+                *(list(ev_old.limitations) if ev_old else []),
+                (
+                    "M003.3 v1.3 operation-level reclassification: consumer invokes only "
+                    "POST /2010-04-01/Accounts/{AccountSid}/Messages.json (NON_BREAKING), "
+                    "decoupling sibling GET breakage at the same path."
+                ),
+            ]
+            new_ev = GroundTruthEvidence(
+                level_a_structural_change=(
+                    "oasdiff target operation POST "
+                    "/2010-04-01/Accounts/{AccountSid}/Messages.json: "
+                    "NON_BREAKING additive optional properties only (sibling GET is breaking)"
+                ),
+                level_b_consumer_impact=(
+                    "Tree-sitter AST verified 1 POST reference in sms.ts matching "
+                    "POST /2010-04-01/Accounts/{AccountSid}/Messages.json (0 GET references)."
+                ),
+                level_c_observed_breakage="",
+                level_d_observed_migration="",
+                evidence_level_achieved="A_PLUS_B_STATIC",
+                limitations=updated_limits,
+                analysis_complete=True,
+            )
+            updated = rec.model_copy(
+                update={
+                    "dataset_version": "v1.3",
+                    "target_operations": [post_op],
+                    "expected_breaking": False,
+                    "expected_change_category": ChangeCategory.NON_BREAKING,
+                    "expected_consumer_impact": ReferenceStatus.CONFIRMED_REFERENCE,
+                    "expected_abstain": False,
+                    "ground_truth_status": GroundTruthStatus.CONFIRMED_NON_BREAKING,
+                    "ground_truth_evidence": new_ev,
+                    "confidence_level": ConfidenceLevel.HIGH,
+                    "normalization_notes": (
+                        f"{rec.normalization_notes} "
+                        "[v1.3 op-level: reclassified POSSIBLE_BREAKING -> CONFIRMED_NON_BREAKING "
+                        "because sms.ts calls additive POST only.]"
+                    ).strip(),
+                }
+            )
+            reclassified_cases.append(
+                {
+                    "record_id": rec.record_id,
+                    "previous_status_v1_2_1": "POSSIBLE_BREAKING",
+                    "v1_3_status": "CONFIRMED_NON_BREAKING",
+                    "reason": "POST-only consumer decoupled from GET breakage on same path.",
+                }
+            )
+        elif rec.record_id == "m032_twilio_core_messages_v2010_oolab_labs_patch_ffe076":
+            get_op = try_build_operation_identity(
+                "GET", "/2010-04-01/Accounts/{AccountSid}/Messages.json"
+            )
+            post_op = try_build_operation_identity(
+                "POST", "/2010-04-01/Accounts/{AccountSid}/Messages.json"
+            )
+            assert get_op is not None and post_op is not None
+            updated_ptrs = sorted(
+                set(rec.required_evidence_pointers)
+                | {"GET /2010-04-01/Accounts/{AccountSid}/Messages.json"}
+            )
+            updated = rec.model_copy(
+                update={
+                    "dataset_version": "v1.3",
+                    "target_operations": [get_op, post_op],
+                    "required_evidence_pointers": updated_ptrs,
+                    "normalization_notes": (
+                        f"{rec.normalization_notes} "
+                        "[v1.3 op-level: twilio.ts calls BOTH POST (L13, non-breaking) and GET "
+                        "(L51, breaking); retains POSSIBLE_BREAKING via GET.]"
+                    ).strip(),
+                }
+            )
+            reclassified_cases.append(
+                {
+                    "record_id": rec.record_id,
+                    "previous_status_v1_2_1": "POSSIBLE_BREAKING",
+                    "v1_3_status": "POSSIBLE_BREAKING",
+                    "reason": (
+                        "Retained POSSIBLE_BREAKING with explicit GET + POST target_operations."
+                    ),
+                }
+            )
+        else:
+            updated = rec.model_copy(
+                update={
+                    "dataset_version": "v1.3",
+                    "target_operations": target_ops,
+                }
+            )
+        v1_3_records.append(updated)
+
+    leakage_report = audit_no_leakage_v1_3(v1_3_records, near_dup_fingerprints=near_dups)
+    migration_audit = (
+        MigrationEvidenceAuditReport.model_validate_json(
+            migration_audit_path.read_text(encoding="utf-8")
+        )
+        if migration_audit_path.exists()
+        else None
+    )
+    candidate_outcomes = _load_candidate_outcomes(candidates_log_path)
+    excluded_spec_only = [
+        {
+            "record_id": r.record_id,
+            "reason": (
+                "local_spec_only_unpaired_no_consumer_repo"
+                if r.old_spec_uri.startswith("fixture://")
+                else "remote_upstream_spec_only_no_local_fixture_or_consumer"
+            ),
+            "evaluated_in_structural_harness": (
+                "true" if r.old_spec_uri.startswith("fixture://") else "false"
+            ),
+        }
+        for r in v1_3_records
+        if r.is_spec_only
+    ]
+    quality_summary = compute_dataset_quality_summary(
+        v1_3_records,
+        dataset_version="v1.3",
+        excluded_or_skipped=excluded_spec_only,
+        candidate_outcomes=candidate_outcomes,
+        migration_audit=migration_audit,
+    )
+
+    manifests_dir = output_dir / "manifests"
+    tb_dir = output_dir / "tracebench"
+    manifests_dir.mkdir(parents=True, exist_ok=True)
+    tb_dir.mkdir(parents=True, exist_ok=True)
+
+    dev_records = [r for r in v1_3_records if r.split in ("dev_train", "dev_val")]
+    test_records = [r for r in v1_3_records if r.split == "test_quarantined"]
+    (tb_dir / "tracebench_dev_v1_3.jsonl").write_text(
+        "\n".join(r.model_dump_json() for r in dev_records) + ("\n" if dev_records else ""),
+        encoding="utf-8",
+    )
+    (tb_dir / "tracebench_test_quarantined_v1_3.jsonl").write_text(
+        "\n".join(r.model_dump_json() for r in test_records) + ("\n" if test_records else ""),
+        encoding="utf-8",
+    )
+    (manifests_dir / "leakage_audit_v1_3.json").write_text(
+        json.dumps(leakage_report, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (manifests_dir / "dataset_quality_v1_3.json").write_text(
+        quality_summary.model_dump_json(indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    manifest = {
+        "dataset_version": "v1.3",
+        "derived_from_version": "v1.2.1",
+        "source_manifest_hashes": source_hashes,
+        "historical_artifacts_preserved": [
+            "data/manifests/baseline_eval_report.json",
+            "data/manifests/baseline_eval_report_v1_1.json",
+            "data/manifests/baseline_eval_report_v1_2.json",
+            "data/manifests/baseline_eval_report_v1_2_1.json",
+            "data/tracebench/tracebench_dev_v1_2_1.jsonl",
+            "data/tracebench/tracebench_test_quarantined_v1_2_1.jsonl",
+        ],
+        "generated_at": datetime.now(UTC).isoformat(),
+        "total_records": len(v1_3_records),
+        "operation_level_reclassifications": reclassified_cases,
+        "dataset_quality": quality_summary.model_dump(mode="json"),
+        "splits": {
+            "dev_train": leakage_report["dev_train_count"],
+            "dev_val": leakage_report["dev_val_count"],
+            "test_quarantined": leakage_report["test_quarantined_count"],
+        },
+        "leakage_status": leakage_report["status"],
+        "leakage_dimensions": leakage_report["dimensions_enforced"],
+    }
+    (manifests_dir / "tracebench_v1_3_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n",
         encoding="utf-8",
     )

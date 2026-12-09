@@ -3,15 +3,24 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from packages.consumer_analyzer.ast_extractor import extract_references_from_source
-from packages.contracts.normalizer import normalize_path_template
+from packages.contracts.normalizer import (
+    is_placeholder_only_path,
+    match_operation_paths,
+    normalize_path_template,
+    paths_match_ignoring_method,
+    try_build_operation_identity,
+)
 from packages.domain.config import TraceGuardSettings, get_settings
 from packages.domain.models import (
     ConsumerReference,
     ConsumerScanResult,
     ContractChange,
+    OperationIdentity,
     ReferenceStatus,
 )
 from packages.security.archive import iter_safe_workspace_files
@@ -32,45 +41,80 @@ _UNSUPPORTED_CODE_EXTS = frozenset(
 )
 
 
-def _endpoints_match(spec_endpoint: str, consumer_endpoint: str) -> tuple[bool, bool]:
-    """Return (exact_or_positional_match, partial_or_dynamic_match)."""
+@dataclass(frozen=True)
+class OperationMatchResult:
+    """Structured operation-level match audit output between ContractChange and consumer refs."""
+
+    status: ReferenceStatus
+    matched_refs: list[ConsumerReference]
+    reason: str
+    method_mismatch_skipped_refs: list[ConsumerReference]
+    ambiguous_refs: list[ConsumerReference]
+    unsupported_refs: list[ConsumerReference]
+    duplicate_refs_deduped: int = 0
+
+
+def _change_operation_identity(change: ContractChange) -> OperationIdentity | None:
+    if change.operation_identity is not None:
+        return change.operation_identity
+    raw_path = change.path.strip()
+    if not raw_path:
+        raw_path = (
+            change.endpoint.split(" ", 1)[1].strip()
+            if " " in change.endpoint
+            else change.endpoint.strip()
+        )
+    if not change.method.strip() or not raw_path.startswith("/"):
+        return None
+    return try_build_operation_identity(change.method, raw_path)
+
+
+def _endpoints_match(
+    spec_endpoint: str,
+    consumer_endpoint: str,
+    *,
+    server_base_paths: Sequence[str] = (),
+) -> tuple[bool, bool]:
+    """Return (exact_or_server_prefix_match, partial_or_dynamic_match)."""
     if not spec_endpoint or not consumer_endpoint:
         return False, False
     if consumer_endpoint == "<dynamic>":
         return False, True
 
-    # Strip HTTP method prefix if present on spec_endpoint ("GET /v1/users/{id}")
     spec_path = spec_endpoint.split(" ", 1)[1] if " " in spec_endpoint else spec_endpoint
     if not spec_path.startswith("/"):
         return False, False
 
     if consumer_endpoint.startswith("sdk://"):
-        # Heuristic match for SDK calls: check if resource token from spec path appears in SDK path
         tokens = [
             t.lower().rstrip("s") for t in spec_path.split("/") if t and not t.startswith("{")
         ]
         sdk_lower = consumer_endpoint.lower()
         return False, any(tok in sdk_lower for tok in tokens if len(tok) >= 3)
 
+    kind = paths_match_ignoring_method(
+        spec_path, consumer_endpoint, server_base_paths=server_base_paths
+    )
+    if kind in ("EXACT", "SERVER_PREFIX_EXACT"):
+        return True, False
+    if kind == "SUFFIX_POSSIBLE":
+        return False, True
+
     norm_spec = normalize_path_template(spec_path).rstrip("/") or "/"
     norm_cons = normalize_path_template(consumer_endpoint).rstrip("/") or "/"
-    if norm_spec == norm_cons:
-        return True, False
-
-    # Segment-by-segment check allowing concrete literal IDs to match {param_N}
     s_segs = [s for s in norm_spec.split("/") if s]
     c_segs = [s for s in norm_cons.split("/") if s]
-    if len(s_segs) == len(c_segs) and s_segs:
-        matched = all(
-            (ss == cs) or (ss.startswith("{") and bool(cs)) or (cs.startswith("{") and bool(ss))
+    if (
+        is_placeholder_only_path(norm_cons)
+        or (
+            len(s_segs) == len(c_segs)
+            and any(
+            cs.startswith("{") and not ss.startswith("{")
             for ss, cs in zip(s_segs, c_segs, strict=True)
         )
-        if matched:
-            return True, False
-
-    # Suffix/prefix check when consumer stores basePath separately (e.g. /orders vs /v1/orders)
-    if norm_spec.endswith(norm_cons) and len(norm_cons) > 1:
-        return False, True
+        )
+    ):
+        return False, False
     return False, False
 
 
@@ -79,34 +123,132 @@ def _extract_backtick_identifiers(message: str) -> list[str]:
     return [tok for tok in re.findall(r"`([A-Za-z0-9_.-]+)`", message) if tok not in ignored]
 
 
-def match_change_to_references(
+def match_change_to_operations(
     change: ContractChange,
     scan_result: ConsumerScanResult,
-) -> tuple[ReferenceStatus, list[ConsumerReference], str]:
-    """Match a deterministic ContractChange to statically extracted ConsumerReferences."""
+    *,
+    server_base_paths: Sequence[str] = (),
+) -> OperationMatchResult:
+    """Match a ContractChange to ConsumerReferences enforcing exact operation identity."""
     exact_matches: list[ConsumerReference] = []
     possible_matches: list[ConsumerReference] = []
-    unsupported_refs = [
-        r for r in scan_result.references if r.status == ReferenceStatus.ANALYSIS_UNSUPPORTED
-    ]
+    method_mismatch_skipped: list[ConsumerReference] = []
+    ambiguous_refs: list[ConsumerReference] = []
+    unsupported_refs: list[ConsumerReference] = []
 
+    seen_ref_keys: set[tuple[str, int, int, str, str]] = set()
+    unique_refs: list[ConsumerReference] = []
+    dup_count = 0
     for ref in scan_result.references:
-        if ref.status == ReferenceStatus.ANALYSIS_UNSUPPORTED:
-            continue
-        is_exact, is_partial = _endpoints_match(change.endpoint, ref.endpoint_candidate)
-        method_compatible = (
-            not change.method
-            or not ref.http_method
-            or ref.http_method == "SDK_CALL"
-            or change.method.upper() == ref.http_method.upper()
+        rk = (
+            ref.file_path,
+            ref.start_line,
+            ref.end_line,
+            ref.http_method,
+            ref.endpoint_candidate,
         )
-        if is_exact and method_compatible:
-            exact_matches.append(ref)
-        elif is_partial and method_compatible:
+        if rk in seen_ref_keys:
+            dup_count += 1
+            continue
+        seen_ref_keys.add(rk)
+        unique_refs.append(ref)
+
+    spec_op = _change_operation_identity(change)
+    if spec_op is None:
+        meta_unsupported = [
+            r
+            for r in unique_refs
+            if (
+                r.status == ReferenceStatus.ANALYSIS_UNSUPPORTED
+                and r.method_confidence != "UNSUPPORTED"
+            )
+        ]
+        if meta_unsupported or (scan_result.unsupported_files and scan_result.scanned_files == 0):
+            return OperationMatchResult(
+                status=ReferenceStatus.ANALYSIS_UNSUPPORTED,
+                matched_refs=meta_unsupported,
+                reason=(
+                    "Unsupported language files or dynamic metaprogramming "
+                    "prevent static verification"
+                ),
+                method_mismatch_skipped_refs=[],
+                ambiguous_refs=[],
+                unsupported_refs=meta_unsupported,
+                duplicate_refs_deduped=dup_count,
+            )
+        return OperationMatchResult(
+            status=ReferenceStatus.NO_REFERENCE_FOUND,
+            matched_refs=[],
+            reason="Non-operation contract metadata change does not map directly to HTTP calls",
+            method_mismatch_skipped_refs=[],
+            ambiguous_refs=[],
+            unsupported_refs=[],
+            duplicate_refs_deduped=dup_count,
+        )
+
+    for ref in unique_refs:
+        if ref.status == ReferenceStatus.ANALYSIS_UNSUPPORTED:
+            if ref.method_confidence == "UNSUPPORTED":
+                p_rel = paths_match_ignoring_method(
+                    spec_op.path, ref.endpoint_candidate, server_base_paths=server_base_paths
+                )
+                if p_rel != "NONE" or ref.endpoint_candidate == "<dynamic>":
+                    unsupported_refs.append(ref)
+            else:
+                unsupported_refs.append(ref)
+            continue
+
+        ref_op = ref.operation_identity or (
+            try_build_operation_identity(ref.http_method, ref.endpoint_candidate)
+            if ref.method_confidence in ("EXACT", "DEFAULTED")
+            and ref.path_confidence in ("EXACT", "TEMPLATE")
+            and not ref.is_ambiguous
+            else None
+        )
+        if ref_op is not None:
+            p_kind = paths_match_ignoring_method(
+                spec_op.path, ref_op.path, server_base_paths=server_base_paths
+            )
+            if ref_op.method != spec_op.method:
+                if p_kind != "NONE":
+                    method_mismatch_skipped.append(ref)
+                continue
+            op_kind = match_operation_paths(spec_op, ref_op, server_base_paths=server_base_paths)
+            if op_kind in ("EXACT", "SERVER_PREFIX_EXACT"):
+                exact_matches.append(ref)
+            elif op_kind == "SUFFIX_POSSIBLE":
+                possible_matches.append(ref)
+                ambiguous_refs.append(ref)
+            continue
+
+        # Ambiguous / dynamic / SDK reference handling
+        if ref.endpoint_candidate.startswith("sdk://"):
+            _, is_partial = _endpoints_match(
+                change.endpoint, ref.endpoint_candidate, server_base_paths=server_base_paths
+            )
+            if is_partial:
+                possible_matches.append(ref)
+                ambiguous_refs.append(ref)
+            continue
+
+        if (
+            ref.method_confidence in ("EXACT", "DEFAULTED")
+            and ref.http_method.upper() != spec_op.method
+        ):
+            method_mismatch_skipped.append(ref)
+            continue
+
+        _, is_partial = _endpoints_match(
+            change.endpoint, ref.endpoint_candidate, server_base_paths=server_base_paths
+        )
+        exact_path_only = paths_match_ignoring_method(
+            spec_op.path, ref.endpoint_candidate, server_base_paths=server_base_paths
+        )
+        if is_partial or exact_path_only != "NONE":
             possible_matches.append(ref)
+            ambiguous_refs.append(ref)
 
     if exact_matches:
-        # Refine with parameter / response / body identifier check when applicable
         target_ids = set(_extract_backtick_identifiers(change.message))
         if target_ids:
             field_confirmed: list[ConsumerReference] = []
@@ -120,36 +262,82 @@ def match_change_to_references(
                 if surface & target_ids:
                     field_confirmed.append(ref)
             if field_confirmed:
-                return (
-                    ReferenceStatus.CONFIRMED_REFERENCE,
-                    field_confirmed,
-                    f"Matched endpoint and identifier(s): {sorted(target_ids)}",
+                return OperationMatchResult(
+                    status=ReferenceStatus.CONFIRMED_REFERENCE,
+                    matched_refs=field_confirmed,
+                    reason=(
+                        f"Matched operation {spec_op.canonical_key} and "
+                        f"identifier(s): {sorted(target_ids)}"
+                    ),
+                    method_mismatch_skipped_refs=method_mismatch_skipped,
+                    ambiguous_refs=ambiguous_refs,
+                    unsupported_refs=unsupported_refs,
+                    duplicate_refs_deduped=dup_count,
                 )
-        return (
-            ReferenceStatus.CONFIRMED_REFERENCE,
-            exact_matches,
-            "Matched consumer endpoint and HTTP method statically",
+        return OperationMatchResult(
+            status=ReferenceStatus.CONFIRMED_REFERENCE,
+            matched_refs=exact_matches,
+            reason=f"Matched consumer operation {spec_op.canonical_key} statically",
+            method_mismatch_skipped_refs=method_mismatch_skipped,
+            ambiguous_refs=ambiguous_refs,
+            unsupported_refs=unsupported_refs,
+            duplicate_refs_deduped=dup_count,
         )
 
     if possible_matches:
-        return (
-            ReferenceStatus.POSSIBLE_REFERENCE,
-            possible_matches,
-            "Partial, SDK, or dynamic endpoint match requires manual inspection",
+        return OperationMatchResult(
+            status=ReferenceStatus.POSSIBLE_REFERENCE,
+            matched_refs=possible_matches,
+            reason="Ambiguous, dynamic, or SDK reference cannot verify exact operation identity",
+            method_mismatch_skipped_refs=method_mismatch_skipped,
+            ambiguous_refs=ambiguous_refs,
+            unsupported_refs=unsupported_refs,
+            duplicate_refs_deduped=dup_count,
         )
 
     if unsupported_refs or (scan_result.unsupported_files and scan_result.scanned_files == 0):
-        return (
-            ReferenceStatus.ANALYSIS_UNSUPPORTED,
-            unsupported_refs,
-            "Unsupported language files or dynamic metaprogramming prevent static verification",
+        return OperationMatchResult(
+            status=ReferenceStatus.ANALYSIS_UNSUPPORTED,
+            matched_refs=unsupported_refs,
+            reason=(
+                "Unsupported language files, unsupported HTTP verbs, or dynamic "
+                "metaprogramming prevent static verification"
+            ),
+            method_mismatch_skipped_refs=method_mismatch_skipped,
+            ambiguous_refs=ambiguous_refs,
+            unsupported_refs=unsupported_refs,
+            duplicate_refs_deduped=dup_count,
         )
 
-    return (
-        ReferenceStatus.NO_REFERENCE_FOUND,
-        [],
-        "No static reference found in scanned files (does not prove absence of runtime dependency)",
+    reason_no = (
+        f"No matching consumer reference for {spec_op.canonical_key} "
+        f"(excluded {len(method_mismatch_skipped)} same-path different-method call(s))"
+        if method_mismatch_skipped
+        else (
+            "No static reference found in scanned files "
+            "(does not prove absence of runtime dependency)"
+        )
     )
+    return OperationMatchResult(
+        status=ReferenceStatus.NO_REFERENCE_FOUND,
+        matched_refs=[],
+        reason=reason_no,
+        method_mismatch_skipped_refs=method_mismatch_skipped,
+        ambiguous_refs=ambiguous_refs,
+        unsupported_refs=unsupported_refs,
+        duplicate_refs_deduped=dup_count,
+    )
+
+
+def match_change_to_references(
+    change: ContractChange,
+    scan_result: ConsumerScanResult,
+    *,
+    server_base_paths: Sequence[str] = (),
+) -> tuple[ReferenceStatus, list[ConsumerReference], str]:
+    """Match a deterministic ContractChange to statically extracted ConsumerReferences."""
+    res = match_change_to_operations(change, scan_result, server_base_paths=server_base_paths)
+    return res.status, res.matched_refs, res.reason
 
 
 def analyze_consumer_workspace(

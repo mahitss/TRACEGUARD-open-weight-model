@@ -175,6 +175,25 @@ def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
             findings=findings,
             unsupported_files=scan_res.unsupported_files,
             warnings=old_doc.warnings + new_doc.warnings,
+            operation_summary={
+                "total_findings": len(findings),
+                "operation_findings": sum(1 for f in findings if f.operation_identity is not None),
+                "confirmed_breaking_operations": sum(
+                    1
+                    for f in findings
+                    if f.operation_identity is not None
+                    and f.change_category.value == "BREAKING"
+                    and f.confidence_status.value == "CONFIRMED_REFERENCE"
+                ),
+                "ambiguous_or_unsupported_findings": sum(
+                    1
+                    for f in findings
+                    if f.confidence_status.value in ("POSSIBLE_REFERENCE", "ANALYSIS_UNSUPPORTED")
+                ),
+                "method_mismatch_exclusions": sum(
+                    f.method_mismatch_skipped_count for f in findings
+                ),
+            },
         )
         repo.save_report(report)
         logger.info("Completed deterministic analysis run", extra={"run_id": run_id})

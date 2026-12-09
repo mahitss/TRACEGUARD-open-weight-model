@@ -6,10 +6,10 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from packages.contracts.normalizer import canonicalize_spec
+from packages.contracts.normalizer import canonicalize_spec, try_build_operation_identity
 from packages.domain.config import TraceGuardSettings, get_settings
 from packages.domain.errors import MalformedSpecError
-from packages.domain.models import OpenAPIVersion, SpecDocument
+from packages.domain.models import OpenAPIVersion, OperationIdentity, SpecDocument
 from packages.security.limits import parse_untrusted_spec_text, validate_spec_bytes
 from packages.security.secrets import scan_and_redact_secrets
 
@@ -116,20 +116,28 @@ def _audit_local_refs(spec: dict[str, Any]) -> list[str]:
     return warnings
 
 
-def _count_endpoints_and_schemas(oas3: dict[str, Any]) -> tuple[list[str], int]:
-    """Count HTTP method endpoints and component schemas in normalized OAS 3 spec."""
+def _count_endpoints_and_schemas(
+    oas3: dict[str, Any],
+) -> tuple[list[str], list[OperationIdentity], int]:
+    """Count HTTP method endpoints, canonical operations, and schemas in normalized OAS 3 spec."""
     http_methods = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
     endpoints: list[str] = []
+    operations: list[OperationIdentity] = []
+    seen_ops: set[tuple[str, str]] = set()
     for path_key, path_item in (oas3.get("paths") or {}).items():
         if not isinstance(path_item, dict):
             continue
         for method in sorted(path_item.keys()):
             if method.lower() in http_methods:
                 endpoints.append(f"{method.upper()} {path_key}")
+                op_id = try_build_operation_identity(method, str(path_key))
+                if op_id is not None and op_id.as_tuple() not in seen_ops:
+                    seen_ops.add(op_id.as_tuple())
+                    operations.append(op_id)
 
     schemas = (oas3.get("components") or {}).get("schemas") or {}
     schema_count = len(schemas) if isinstance(schemas, dict) else 0
-    return endpoints, schema_count
+    return endpoints, operations, schema_count
 
 
 def _redact_spec_secrets(obj: Any) -> tuple[Any, int]:
@@ -181,7 +189,7 @@ def parse_openapi_bytes(
         warnings.append(f"Redacted {redacted_count} potential secret literal(s) in spec content")
 
     canonical, oas3, canonical_sha256 = canonicalize_spec(cleaned_spec, norm_ver)
-    endpoints, schema_count = _count_endpoints_and_schemas(oas3)
+    endpoints, operations, schema_count = _count_endpoints_and_schemas(oas3)
     info = cleaned_spec.get("info") or {}
 
     return SpecDocument(
@@ -195,6 +203,7 @@ def parse_openapi_bytes(
         endpoint_count=len(endpoints),
         schema_count=schema_count,
         endpoints=endpoints,
+        operations=operations,
         canonical_spec=canonical,
         normalized_openapi3_spec=oas3,
         warnings=warnings,

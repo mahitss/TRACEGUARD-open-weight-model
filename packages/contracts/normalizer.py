@@ -6,12 +6,20 @@ import copy
 import hashlib
 import json
 import re
+from collections.abc import Sequence
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
+from urllib.parse import urlparse
 
-from packages.domain.models import OpenAPIVersion
+from packages.domain.models import (
+    SUPPORTED_HTTP_METHODS,
+    OpenAPIVersion,
+    OperationIdentity,
+)
 
 _PATH_PARAM_RE = re.compile(r"\{[^}]+\}")
+_FULL_PLACEHOLDER_SEG_RE = re.compile(r"^\{[^}]+\}$")
+_MULTI_SLASH_RE = re.compile(r"/+")
 
 
 def normalize_path_template(path: str) -> str:
@@ -24,6 +32,133 @@ def normalize_path_template(path: str) -> str:
         return f"{{param_{counter}}}"
 
     return _PATH_PARAM_RE.sub(_repl, path)
+
+
+def normalize_http_method(raw_method: str) -> str | None:
+    """Normalize HTTP method to uppercase if supported by OpenAPI, else return None."""
+    cleaned = raw_method.strip().upper()
+    return cleaned if cleaned in SUPPORTED_HTTP_METHODS else None
+
+
+def normalize_exact_path(raw_path: str) -> str:
+    """Collapse slashes and trim trailing slash while preserving parameters and root '/'."""
+    cleaned = raw_path.strip()
+    if "?" in cleaned:
+        cleaned = cleaned.split("?", 1)[0]
+    if "#" in cleaned:
+        cleaned = cleaned.split("#", 1)[0]
+    cleaned = _MULTI_SLASH_RE.sub("/", cleaned)
+    if len(cleaned) > 1:
+        cleaned = cleaned.rstrip("/")
+    return cleaned
+
+
+def is_placeholder_only_path(path: str) -> bool:
+    """Return True if every path segment is a brace placeholder (e.g. '/{endpoint}')."""
+    clean = normalize_exact_path(path)
+    segs = [s for s in clean.split("/") if s]
+    return bool(segs) and all(_FULL_PLACEHOLDER_SEG_RE.match(s) is not None for s in segs)
+
+
+def extract_spec_server_base_paths(spec_dict: dict[str, Any] | None) -> tuple[str, ...]:
+    """Extract normalized non-root path prefixes declared in OpenAPI `servers[].url`."""
+    if not isinstance(spec_dict, dict):
+        return ()
+    raw_servers = spec_dict.get("servers")
+    if not isinstance(raw_servers, list):
+        return ()
+    prefixes: list[str] = []
+    for srv in raw_servers:
+        if not isinstance(srv, dict):
+            continue
+        raw_url = str(srv.get("url") or "").strip()
+        if not raw_url:
+            continue
+        parsed_path = urlparse(raw_url).path if "://" in raw_url else raw_url
+        clean = normalize_exact_path(parsed_path)
+        if clean.startswith("/") and clean != "/" and "{" not in clean and clean not in prefixes:
+            prefixes.append(clean)
+    return tuple(sorted(prefixes, key=lambda p: (-len(p), p)))
+
+
+def build_operation_identity(method: str, path: str) -> OperationIdentity:
+    """Construct validated canonical OperationIdentity or raise ValueError."""
+    return OperationIdentity(method=method, path=path)
+
+
+def try_build_operation_identity(method: str, path: str) -> OperationIdentity | None:
+    """Return validated OperationIdentity or None when method/path is dynamic or invalid."""
+    try:
+        return OperationIdentity(method=method, path=path)
+    except ValueError:
+        return None
+
+
+def _segments_compatible(norm_spec: str, norm_cons: str) -> bool:
+    """Match spec template segments against consumer segments safely."""
+    s_segs = [s for s in norm_spec.split("/") if s]
+    c_segs = [s for s in norm_cons.split("/") if s]
+    if len(s_segs) != len(c_segs):
+        return False
+    for ss, cs in zip(s_segs, c_segs, strict=True):
+        if ss == cs:
+            continue
+        if _FULL_PLACEHOLDER_SEG_RE.match(ss) is not None and bool(cs):
+            continue
+        return False
+    return True
+
+
+def paths_match_ignoring_method(
+    spec_path: str,
+    consumer_path: str,
+    *,
+    server_base_paths: Sequence[str] = (),
+) -> Literal["EXACT", "SERVER_PREFIX_EXACT", "SUFFIX_POSSIBLE", "NONE"]:
+    """Compare normalized spec path vs consumer path deterministically."""
+    clean_spec = normalize_exact_path(spec_path)
+    clean_cons = normalize_exact_path(consumer_path)
+    if not clean_spec.startswith("/") or not clean_cons.startswith("/"):
+        return "NONE"
+    norm_spec = normalize_path_template(clean_spec)
+    norm_cons = normalize_path_template(clean_cons)
+    if norm_spec == norm_cons or _segments_compatible(norm_spec, norm_cons):
+        return "EXACT"
+
+    for base_p in sorted(server_base_paths, key=lambda p: (-len(p), p)):
+        bp = normalize_exact_path(base_p)
+        if not bp or bp == "/":
+            continue
+        if norm_cons == bp:
+            stripped = "/"
+        elif norm_cons.startswith(bp + "/"):
+            stripped = norm_cons[len(bp) :]
+        else:
+            continue
+        if norm_spec == stripped or _segments_compatible(norm_spec, stripped):
+            return "SERVER_PREFIX_EXACT"
+
+    if norm_spec.endswith(norm_cons) and len(norm_cons) > 1 and not is_placeholder_only_path(
+        norm_cons
+    ):
+        return "SUFFIX_POSSIBLE"
+    return "NONE"
+
+
+def match_operation_paths(
+    spec_op: OperationIdentity,
+    consumer_op: OperationIdentity,
+    *,
+    server_base_paths: Sequence[str] = (),
+) -> Literal["EXACT", "SERVER_PREFIX_EXACT", "SUFFIX_POSSIBLE", "NONE"]:
+    """Compare two OperationIdentities enforcing exact HTTP method + path compatibility."""
+    if spec_op.method != consumer_op.method:
+        return "NONE"
+    return paths_match_ignoring_method(
+        spec_op.path,
+        consumer_op.path,
+        server_base_paths=server_base_paths,
+    )
 
 
 def canonicalize_value(value: Any) -> Any:
