@@ -19,6 +19,7 @@ from packages.dataset.leakage import (
     audit_no_leakage,
     audit_no_leakage_v1_2,
     audit_no_leakage_v1_3,
+    audit_no_leakage_v1_4,
     compute_dataset_quality_summary,
     compute_near_duplicate_fingerprint,
     deduplicate_records,
@@ -62,6 +63,11 @@ DEFAULT_FIXTURE_ROOTS: tuple[Path, ...] = (
     Path("tests/fixtures/tracebench_cases"),
     Path("tests/fixtures/execution_oracles"),
     Path("tests/fixtures/real_derived_cases"),
+)
+
+V1_4_FIXTURE_ROOTS: tuple[Path, ...] = (
+    *DEFAULT_FIXTURE_ROOTS,
+    Path("tests/fixtures/tracebench_cases_v1_4"),
 )
 
 DEFAULT_V1_2_REAL_CONSUMERS_ROOT: Path = Path("data/tracebench/real_oss_consumers_v1_2")
@@ -545,11 +551,9 @@ def build_tracebench_corpus(
     dev_records = [r for r in split_records if r.split in ("dev_train", "dev_val")]
     test_records = [r for r in split_records if r.split == "test_quarantined"]
 
-    dev_jsonl = (
-        "\n".join(r.model_dump_json() for r in dev_records) + ("\n" if dev_records else "")
-    )
-    test_jsonl = (
-        "\n".join(r.model_dump_json() for r in test_records) + ("\n" if test_records else "")
+    dev_jsonl = "\n".join(r.model_dump_json() for r in dev_records) + ("\n" if dev_records else "")
+    test_jsonl = "\n".join(r.model_dump_json() for r in test_records) + (
+        "\n" if test_records else ""
     )
 
     (tb_dir / "tracebench_dev.jsonl").write_text(dev_jsonl, encoding="utf-8")
@@ -668,9 +672,11 @@ def _load_real_oss_consumers_v1_2(
                 )
                 tb = rc.to_tracebench_record()
                 records.append(tb)
-                ep = cdir / raw_meta.get("consumer_dir", "consumer") / Path(
-                    rc.consumer_file_path
-                ).name
+                ep = (
+                    cdir
+                    / raw_meta.get("consumer_dir", "consumer")
+                    / Path(rc.consumer_file_path).name
+                )
                 if ep.exists():
                     near_dups[tb.record_id] = compute_near_duplicate_fingerprint(
                         ep.read_text(encoding="utf-8", errors="replace")
@@ -1305,6 +1311,246 @@ def build_tracebench_v1_3_corpus(
         "leakage_dimensions": leakage_report["dimensions_enforced"],
     }
     (manifests_dir / "tracebench_v1_3_manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return manifest
+
+
+def _load_v1_4_authored_fixture(case_dir: Path) -> TraceBenchRecord:
+    meta = json.loads((case_dir / "metadata.json").read_text(encoding="utf-8"))
+    old_bytes = (case_dir / meta["old_spec_file"]).read_bytes()
+    new_bytes = (case_dir / meta["new_spec_file"]).read_bytes()
+    old_doc = parse_openapi_bytes(old_bytes, spec_id=meta["old_spec_file"])
+    new_doc = parse_openapi_bytes(new_bytes, spec_id=meta["new_spec_file"])
+
+    op_objs: list[OperationIdentity] = []
+    for ptr in meta.get("required_evidence_pointers", []):
+        parts = str(ptr).strip().split(None, 1)
+        if len(parts) == 2 and parts[1].strip().startswith("/"):
+            op = try_build_operation_identity(parts[0], parts[1])
+            if op is not None:
+                op_objs.append(op)
+
+    return TraceBenchRecord(
+        dataset_version="v1.4",
+        record_id=meta["record_id"],
+        split=meta["split"],
+        api_family_id=meta["api_family_id"],
+        provider_id=meta["provider_id"],
+        license_spdx=meta["license_spdx"],
+        label_provenance=meta["label_provenance"],
+        provenance_attributes=[
+            ProvenanceAttribute(a) for a in meta.get("provenance_attributes", [])
+        ],
+        is_synthetic=True,
+        is_spec_only=False,
+        spec_origin_classification=SpecOriginClassification.SYNTHETIC_AUTHORED,
+        consumer_origin_classification=ConsumerOriginClassification.SYNTHETIC_AUTHORED,
+        consumer_origin_notes=meta.get("consumer_origin_notes", ""),
+        execution_evidence_scope="none",
+        consumer_language=meta["consumer_language"],
+        human_review_status=meta.get("human_review_status", "REVIEWED"),
+        evolution_category_tag=meta.get("evolution_category_tag", ""),
+        uncertainty_reason=meta.get("uncertainty_reason", ""),
+        execution_oracle_status=ExecutionOracleStatus.NOT_RUN,
+        old_spec_uri=f"fixture://{meta['record_id']}/{meta['old_spec_file']}",
+        new_spec_uri=f"fixture://{meta['record_id']}/{meta['new_spec_file']}",
+        old_spec_sha256=old_doc.canonical_sha256,
+        new_spec_sha256=new_doc.canonical_sha256,
+        source_url="",
+        source_retrieved_at=datetime.now(UTC).isoformat(),
+        consumer_repo_id=meta["consumer_repo_id"],
+        consumer_license_spdx="MIT",
+        api_spec_repository="",
+        license_evidence_url="https://github.com/mahitss/TRACEGUARD-open-weight-model/blob/main/LICENSE",
+        attribution_notice=(
+            "Curated synthetic authored M003.4 fixture; MIT License; not a real-world observation."
+        ),
+        ground_truth_status=(
+            GroundTruthStatus.POSSIBLE_BREAKING
+            if (meta["expected_abstain"] or meta["expected_breaking"])
+            else GroundTruthStatus.CONFIRMED_NON_BREAKING
+        ),
+        ground_truth_evidence=GroundTruthEvidence(
+            level_a_structural_change="Pinned OpenAPI structural delta verified by oasdiff 1.42.0",
+            level_b_consumer_impact=meta.get("notes", ""),
+            evidence_level_achieved="A_PLUS_B_STATIC",
+            limitations=[
+                "Authored synthetic M003.4 semantic benchmark fixture (oracle NOT_RUN).",
+                "Must never be combined with real-source-derived observed breakages.",
+            ],
+            analysis_complete=True,
+        ),
+        confidence_level=ConfidenceLevel.HIGH
+        if not meta["expected_abstain"]
+        else ConfidenceLevel.LOW,
+        expected_breaking=bool(meta["expected_breaking"]),
+        expected_change_category=ChangeCategory(meta["expected_change_category"]),
+        expected_consumer_impact=ReferenceStatus(meta["expected_consumer_impact"]),
+        expected_abstain=bool(meta["expected_abstain"]),
+        required_evidence_pointers=list(meta.get("required_evidence_pointers", [])),
+        target_operations=op_objs,
+        notes=meta.get("notes", ""),
+    )
+
+
+def build_tracebench_v1_4_corpus(
+    *,
+    v1_3_dev_jsonl: Path = Path("data/tracebench/tracebench_dev_v1_3.jsonl"),
+    v1_3_test_jsonl: Path = Path("data/tracebench/tracebench_test_quarantined_v1_3.jsonl"),
+    v1_4_fixtures_root: Path = Path("tests/fixtures/tracebench_cases_v1_4"),
+    candidates_log_path: Path = Path("data/manifests/real_consumer_candidates_v1_2.jsonl"),
+    migration_audit_path: Path = Path("data/manifests/migration_evidence_audit_v1_2_1.json"),
+    output_dir: Path = Path("data"),
+) -> dict[str, Any]:
+    """Build TraceBench v1.4 while keeping v1.0-v1.3 artifacts completely immutable."""
+    historical_paths = [
+        Path("data/manifests/baseline_eval_report.json"),
+        Path("data/manifests/baseline_eval_report_v1_1.json"),
+        Path("data/manifests/baseline_eval_report_v1_2.json"),
+        Path("data/manifests/baseline_eval_report_v1_2_1.json"),
+        Path("data/manifests/operation_level_eval_report_v1_3.json"),
+        Path("data/manifests/tracebench_v1_3_manifest.json"),
+        v1_3_dev_jsonl,
+        v1_3_test_jsonl,
+    ]
+    source_hashes = {p.as_posix(): _lf_sha256_file(p) for p in historical_paths if p.exists()}
+
+    prior_records: list[TraceBenchRecord] = []
+    for jp in (v1_3_dev_jsonl, v1_3_test_jsonl):
+        if jp.exists():
+            for line in jp.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    rec = TraceBenchRecord.model_validate_json(line)
+                    prior_records.append(rec.model_copy(update={"dataset_version": "v1.4"}))
+
+    authored_v14: list[TraceBenchRecord] = []
+    if v1_4_fixtures_root.exists():
+        for cdir in sorted(v1_4_fixtures_root.iterdir()):
+            if cdir.is_dir() and (cdir / "metadata.json").exists():
+                authored_v14.append(_load_v1_4_authored_fixture(cdir))
+
+    combined = prior_records + authored_v14
+    seen_ids: set[str] = set()
+    dup_ids: set[str] = set()
+    for rec in combined:
+        if rec.record_id in seen_ids:
+            dup_ids.add(rec.record_id)
+        seen_ids.add(rec.record_id)
+    if dup_ids:
+        raise LeakageDetectedError(
+            "Duplicate record_id values detected during TraceBench v1.4 build.",
+            details={"duplicate_record_ids": sorted(dup_ids)},
+        )
+
+    near_dups: dict[str, str] = {}
+    v1_4_case_dirs = {
+        p.name: p
+        for r in V1_4_FIXTURE_ROOTS
+        if r.exists()
+        for p in sorted(r.iterdir())
+        if p.is_dir() and (p / "metadata.json").exists()
+    }
+    if DEFAULT_V1_2_REAL_CONSUMERS_ROOT.exists():
+        for p in sorted(DEFAULT_V1_2_REAL_CONSUMERS_ROOT.iterdir()):
+            if p.is_dir() and (p / "metadata.json").exists():
+                v1_4_case_dirs[p.name] = p
+
+    for rec in combined:
+        ep = Path(rec.excerpt_file_path) if rec.excerpt_file_path else None
+        if ep is not None and ep.exists():
+            near_dups[rec.record_id] = compute_near_duplicate_fingerprint(
+                ep.read_text(encoding="utf-8", errors="replace")
+            )
+        elif rec.record_id in v1_4_case_dirs:
+            csub = v1_4_case_dirs[rec.record_id] / "consumer"
+            if csub.exists():
+                code_blobs = "\n".join(
+                    f.read_text(encoding="utf-8", errors="replace")
+                    for f in sorted(csub.rglob("*"))
+                    if f.is_file()
+                )
+                if code_blobs.strip():
+                    near_dups[rec.record_id] = compute_near_duplicate_fingerprint(code_blobs)
+
+    leakage_report = audit_no_leakage_v1_4(combined, near_dup_fingerprints=near_dups)
+    migration_audit = (
+        MigrationEvidenceAuditReport.model_validate_json(
+            migration_audit_path.read_text(encoding="utf-8")
+        )
+        if migration_audit_path.exists()
+        else None
+    )
+    candidate_outcomes = _load_candidate_outcomes(candidates_log_path)
+    excluded_spec_only = [
+        {
+            "record_id": r.record_id,
+            "reason": (
+                "local_spec_only_unpaired_no_consumer_repo"
+                if r.old_spec_uri.startswith("fixture://")
+                else "remote_upstream_spec_only_no_local_fixture_or_consumer"
+            ),
+            "evaluated_in_structural_harness": (
+                "true" if r.old_spec_uri.startswith("fixture://") else "false"
+            ),
+        }
+        for r in combined
+        if r.is_spec_only
+    ]
+    quality_summary = compute_dataset_quality_summary(
+        combined,
+        dataset_version="v1.4",
+        excluded_or_skipped=excluded_spec_only,
+        candidate_outcomes=candidate_outcomes,
+        migration_audit=migration_audit,
+    )
+
+    manifests_dir = output_dir / "manifests"
+    tb_dir = output_dir / "tracebench"
+    manifests_dir.mkdir(parents=True, exist_ok=True)
+    tb_dir.mkdir(parents=True, exist_ok=True)
+
+    dev_records = [r for r in combined if r.split in ("dev_train", "dev_val")]
+    test_records = [r for r in combined if r.split == "test_quarantined"]
+    (tb_dir / "tracebench_dev_v1_4.jsonl").write_text(
+        "\n".join(r.model_dump_json() for r in dev_records) + ("\n" if dev_records else ""),
+        encoding="utf-8",
+    )
+    (tb_dir / "tracebench_test_quarantined_v1_4.jsonl").write_text(
+        "\n".join(r.model_dump_json() for r in test_records) + ("\n" if test_records else ""),
+        encoding="utf-8",
+    )
+    (manifests_dir / "leakage_audit_v1_4.json").write_text(
+        json.dumps(leakage_report, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (manifests_dir / "dataset_quality_v1_4.json").write_text(
+        quality_summary.model_dump_json(indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    manifest = {
+        "dataset_version": "v1.4",
+        "derived_from_version": "v1.3",
+        "source_manifest_hashes": source_hashes,
+        "historical_artifacts_preserved": [p.as_posix() for p in historical_paths if p.exists()],
+        "generated_at": datetime.now(UTC).isoformat(),
+        "total_records": len(combined),
+        "carried_over_from_v1_3": len(prior_records),
+        "new_authored_v1_4_semantic_fixtures": len(authored_v14),
+        "new_authored_v1_4_record_ids": [r.record_id for r in authored_v14],
+        "new_real_repositories_mined": 0,
+        "dataset_quality": quality_summary.model_dump(mode="json"),
+        "splits": {
+            "dev_train": leakage_report["dev_train_count"],
+            "dev_val": leakage_report["dev_val_count"],
+            "test_quarantined": leakage_report["test_quarantined_count"],
+        },
+        "leakage_status": leakage_report["status"],
+        "leakage_dimensions": leakage_report["dimensions_enforced"],
+    }
+    (manifests_dir / "tracebench_v1_4_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n",
         encoding="utf-8",
     )

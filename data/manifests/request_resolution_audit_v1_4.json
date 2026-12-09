@@ -1,0 +1,3465 @@
+{
+  "dataset_version": "v1.4",
+  "generated_at": "2026-12-09T19:55:26.853589+00:00",
+  "total_records_audited": 72,
+  "andrewyng_openworker_retained_dynamic": {
+    "expected_breaking": true,
+    "predicted_structural_breaking": true,
+    "predicted_semantic_consumer_breaking": false,
+    "predicted_op_breaking_impact": false,
+    "confirmed": false,
+    "abstain": true
+  },
+  "entries": [
+    {
+      "record_id": "case_01_removed_endpoint_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-8b103f1acd43",
+          "language": "python",
+          "file_path": "src/payments.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "\"https://api.example.com/v1/charges\"",
+          "resolved_url": "https://api.example.com/v1/charges",
+          "resolved_path": "/v1/charges",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/charges",
+            "normalized_path": "/v1/charges",
+            "canonical_key": "POST /v1/charges"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    resp = requests.post(\"https://api.example.com/v1/charges\", json={\"amount\": amount})",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "case_02_removed_required_param_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-1993202b71a9",
+          "language": "python",
+          "file_path": "client.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"/v1/users\"",
+          "resolved_url": "/v1/users",
+          "resolved_path": "/v1/users",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/users",
+            "normalized_path": "/v1/users",
+            "canonical_key": "GET /v1/users"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "httpx",
+          "excerpt": "    r = httpx.get(\"/v1/users\", params={\"tenant_id\": tid})",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "case_04_response_field_removed_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-ec3e9df3a8ad",
+          "language": "python",
+          "file_path": "billing/invoices.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "f\"/v1/invoices/{invoice_id}\"",
+          "resolved_url": "/v1/invoices/{invoice_id}",
+          "resolved_path": "/v1/invoices/{invoice_id}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/invoices/{invoice_id}",
+            "normalized_path": "/v1/invoices/{param_1}",
+            "canonical_key": "GET /v1/invoices/{param_1}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "requests",
+          "excerpt": "    resp = requests.get(f\"/v1/invoices/{invoice_id}\")",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "case_05_type_change_ts",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-2a2cb0392081",
+          "language": "typescript",
+          "file_path": "web/inventory.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "`/v1/items/${id}`",
+          "resolved_url": "/v1/items/{id}",
+          "resolved_path": "/v1/items/{id}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/items/{id}",
+            "normalized_path": "/v1/items/{param_1}",
+            "canonical_key": "GET /v1/items/{param_1}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "axios",
+          "excerpt": "  const res = await axios.get(`/v1/items/${id}`);",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "case_06_enum_narrowing_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-0b99e047830f",
+          "language": "python",
+          "file_path": "shipper.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "\"/v1/shipments\"",
+          "resolved_url": "/v1/shipments",
+          "resolved_path": "/v1/shipments",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/shipments",
+            "normalized_path": "/v1/shipments",
+            "canonical_key": "POST /v1/shipments"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    return requests.post(\"/v1/shipments\", json={\"tier\": \"overnight\"})",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/shipments",
+            "normalized_path": "/v1/shipments",
+            "canonical_key": "POST /v1/shipments"
+          },
+          "parameter_identity": "tier",
+          "parameter_location": "body",
+          "old_constraint": "line 18",
+          "new_constraint": "<absent>",
+          "consumer_supplied_evidence": [
+            "shipper.py:L4 body:tier=overnight"
+          ],
+          "compatibility_status": "INCOMPATIBLE",
+          "confidence": "CONFIRMED",
+          "abstention_reason": "",
+          "file_path": "shipper.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "record_id": "case_08_schema_ref_change_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-01cf212a8e5b",
+          "language": "python",
+          "file_path": "profile_client.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"/v1/profile\"",
+          "resolved_url": "/v1/profile",
+          "resolved_path": "/v1/profile",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/profile",
+            "normalized_path": "/v1/profile",
+            "canonical_key": "GET /v1/profile"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "httpx",
+          "excerpt": "    data = httpx.get(\"/v1/profile\").json()",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "case_09_description_only",
+      "cohort": "spec_only",
+      "resolved_requests": [],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "case_10_exact_noop",
+      "cohort": "spec_only",
+      "resolved_requests": [],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "case_12_ambiguous_dynamic_abstention",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-a5849d06bc4a",
+          "language": "python",
+          "file_path": "hooks.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "build_url(target)",
+          "resolved_url": "",
+          "resolved_path": "<dynamic>",
+          "path_confidence": "DYNAMIC",
+          "base_url_provenance": "UNKNOWN_HELPER",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [
+            "Unknown helper call 'build_url' cannot be statically evaluated"
+          ],
+          "operation_identity": null,
+          "ambiguity_status": "UNKNOWN_HELPER",
+          "client_library": "requests",
+          "excerpt": "    return requests.post(build_url(target), json={\"callback_url\": target})",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "case_13_false_negative_optional_prop_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-57ac24d448b8",
+          "language": "python",
+          "file_path": "rates_client.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"/v1/rates\"",
+          "resolved_url": "/v1/rates",
+          "resolved_path": "/v1/rates",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/rates",
+            "normalized_path": "/v1/rates",
+            "canonical_key": "GET /v1/rates"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    data = requests.get(\"/v1/rates\").json()",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_01_removed_endpoint_py",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-1b163b3b67b3",
+          "language": "python",
+          "file_path": "src/sessions.py",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"TRACEGUARD_ORACLE_BASE_URL\"",
+          "resolved_url": "TRACEGUARD_ORACLE_BASE_URL",
+          "resolved_path": "TRACEGUARD_ORACLE_BASE_URL",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "EXACT",
+          "client_library": "os",
+          "excerpt": "BASE_URL = os.environ.get(\"TRACEGUARD_ORACLE_BASE_URL\", \"https://api.example.com\")",
+          "evidence_references": [
+            "L2"
+          ]
+        },
+        {
+          "request_id": "req-90c5654761ad",
+          "language": "python",
+          "file_path": "src/sessions.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "DELETE",
+          "method_confidence": "EXACT",
+          "url_expression": "f\"{BASE_URL}/v1/sessions/{session_id}\"",
+          "resolved_url": "https://api.example.com/v1/sessions/{session_id}",
+          "resolved_path": "/v1/sessions/{session_id}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "BASE_URL"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "DELETE",
+            "path": "/v1/sessions/{session_id}",
+            "normalized_path": "/v1/sessions/{param_1}",
+            "canonical_key": "DELETE /v1/sessions/{param_1}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "urllib",
+          "excerpt": "    req = urllib.request.Request(f\"{BASE_URL}/v1/sessions/{session_id}\", method=\"DELETE\")",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_02_optional_to_required_js",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-5148927f4617",
+          "language": "javascript",
+          "file_path": "src/projects.js",
+          "start_line": 3,
+          "end_line": 3,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`${baseUrl}/v1/projects`",
+          "resolved_url": "{baseUrl}/v1/projects",
+          "resolved_path": "/v1/projects",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "baseUrl"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (binary_expression)"
+          ],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/projects",
+            "normalized_path": "/v1/projects",
+            "canonical_key": "GET /v1/projects"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${baseUrl}/v1/projects`);",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/projects",
+            "normalized_path": "/v1/projects",
+            "canonical_key": "GET /v1/projects"
+          },
+          "parameter_identity": "workspace_id",
+          "parameter_location": "query",
+          "old_constraint": "line 14",
+          "new_constraint": "line 14",
+          "consumer_supplied_evidence": [],
+          "compatibility_status": "UNCERTAIN",
+          "confidence": "UNCERTAIN",
+          "abstention_reason": "Dynamic query container or wrapper prevents proving absence of 'workspace_id'",
+          "file_path": "",
+          "start_line": null,
+          "end_line": null
+        }
+      ]
+    },
+    {
+      "record_id": "ora_03_response_field_removed_py",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-65a426ddad61",
+          "language": "python",
+          "file_path": "payouts.py",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"TRACEGUARD_ORACLE_BASE_URL\"",
+          "resolved_url": "TRACEGUARD_ORACLE_BASE_URL",
+          "resolved_path": "TRACEGUARD_ORACLE_BASE_URL",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "EXACT",
+          "client_library": "os",
+          "excerpt": "BASE_URL = os.environ.get(\"TRACEGUARD_ORACLE_BASE_URL\", \"https://api.example.com\")",
+          "evidence_references": [
+            "L2"
+          ]
+        },
+        {
+          "request_id": "req-40c8f01257fa",
+          "language": "python",
+          "file_path": "payouts.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "f\"{BASE_URL}/v1/payouts/{payout_id}\"",
+          "resolved_url": "https://api.example.com/v1/payouts/{payout_id}",
+          "resolved_path": "/v1/payouts/{payout_id}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "BASE_URL"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/payouts/{payout_id}",
+            "normalized_path": "/v1/payouts/{param_1}",
+            "canonical_key": "GET /v1/payouts/{param_1}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "urllib",
+          "excerpt": "    req = urllib.request.Request(f\"{BASE_URL}/v1/payouts/{payout_id}\", method=\"GET\")",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_04_type_narrowing_ts",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-979d1e6563d8",
+          "language": "typescript",
+          "file_path": "src/ledgers.ts",
+          "start_line": 3,
+          "end_line": 3,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`${baseUrl}/v1/ledgers/${ledger_id}`",
+          "resolved_url": "{baseUrl}/v1/ledgers/{ledger_id}",
+          "resolved_path": "/v1/ledgers/{ledger_id}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "baseUrl"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (binary_expression)"
+          ],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/ledgers/{ledger_id}",
+            "normalized_path": "/v1/ledgers/{param_1}",
+            "canonical_key": "GET /v1/ledgers/{param_1}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${baseUrl}/v1/ledgers/${ledger_id}`);",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_05_enum_narrowing_js",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-fe3ac34ef32c",
+          "language": "javascript",
+          "file_path": "exports.js",
+          "start_line": 3,
+          "end_line": 7,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "`${baseUrl}/v1/exports`",
+          "resolved_url": "{baseUrl}/v1/exports",
+          "resolved_path": "/v1/exports",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "baseUrl"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (binary_expression)"
+          ],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/exports",
+            "normalized_path": "/v1/exports",
+            "canonical_key": "POST /v1/exports"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${baseUrl}/v1/exports`, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ format: \"parquet\" })\n  });",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 4,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/exports",
+            "normalized_path": "/v1/exports",
+            "canonical_key": "POST /v1/exports"
+          },
+          "parameter_identity": "format",
+          "parameter_location": "body",
+          "old_constraint": "line 19",
+          "new_constraint": "<absent>",
+          "consumer_supplied_evidence": [
+            "exports.js:L3 body:format=parquet"
+          ],
+          "compatibility_status": "INCOMPATIBLE",
+          "confidence": "CONFIRMED",
+          "abstention_reason": "",
+          "file_path": "exports.js",
+          "start_line": 3,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "record_id": "ora_06_auth_required_py",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-283aec4876f0",
+          "language": "python",
+          "file_path": "metrics.py",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"TRACEGUARD_ORACLE_BASE_URL\"",
+          "resolved_url": "TRACEGUARD_ORACLE_BASE_URL",
+          "resolved_path": "TRACEGUARD_ORACLE_BASE_URL",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "EXACT",
+          "client_library": "os",
+          "excerpt": "BASE_URL = os.environ.get(\"TRACEGUARD_ORACLE_BASE_URL\", \"https://api.example.com\")",
+          "evidence_references": [
+            "L2"
+          ]
+        },
+        {
+          "request_id": "req-5c40ec34d248",
+          "language": "python",
+          "file_path": "metrics.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "f\"{BASE_URL}/v1/metrics\"",
+          "resolved_url": "https://api.example.com/v1/metrics",
+          "resolved_path": "/v1/metrics",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "BASE_URL"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/metrics",
+            "normalized_path": "/v1/metrics",
+            "canonical_key": "GET /v1/metrics"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "urllib",
+          "excerpt": "    req = urllib.request.Request(f\"{BASE_URL}/v1/metrics\", method=\"GET\")",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/metrics",
+            "normalized_path": "/v1/metrics",
+            "canonical_key": "GET /v1/metrics"
+          },
+          "parameter_identity": "BearerAuth",
+          "parameter_location": "auth",
+          "old_constraint": "line 9",
+          "new_constraint": "line 38",
+          "consumer_supplied_evidence": [],
+          "compatibility_status": "UNCERTAIN",
+          "confidence": "UNCERTAIN",
+          "abstention_reason": "Dynamic auth container or wrapper prevents proving absence of 'BearerAuth'",
+          "file_path": "",
+          "start_line": null,
+          "end_line": null
+        }
+      ]
+    },
+    {
+      "record_id": "ora_07_schema_ref_breaking_ts",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-e444f4445cd9",
+          "language": "typescript",
+          "file_path": "src/account.ts",
+          "start_line": 3,
+          "end_line": 3,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`${baseUrl}/v1/accounts/me`",
+          "resolved_url": "{baseUrl}/v1/accounts/me",
+          "resolved_path": "/v1/accounts/me",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "baseUrl"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (binary_expression)"
+          ],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/accounts/me",
+            "normalized_path": "/v1/accounts/me",
+            "canonical_key": "GET /v1/accounts/me"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${baseUrl}/v1/accounts/me`);",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_08_non_breaking_additive_js",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-057d171eec00",
+          "language": "javascript",
+          "file_path": "products.js",
+          "start_line": 3,
+          "end_line": 3,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`${baseUrl}/v1/products`",
+          "resolved_url": "{baseUrl}/v1/products",
+          "resolved_path": "/v1/products",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "baseUrl"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (binary_expression)"
+          ],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/products",
+            "normalized_path": "/v1/products",
+            "canonical_key": "GET /v1/products"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${baseUrl}/v1/products`);",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_09_unused_endpoint_fp_py",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-2935f941fe43",
+          "language": "python",
+          "file_path": "health.py",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"TRACEGUARD_ORACLE_BASE_URL\"",
+          "resolved_url": "TRACEGUARD_ORACLE_BASE_URL",
+          "resolved_path": "TRACEGUARD_ORACLE_BASE_URL",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "EXACT",
+          "client_library": "os",
+          "excerpt": "BASE_URL = os.environ.get(\"TRACEGUARD_ORACLE_BASE_URL\", \"https://api.example.com\")",
+          "evidence_references": [
+            "L2"
+          ]
+        },
+        {
+          "request_id": "req-54fcb46289e4",
+          "language": "python",
+          "file_path": "health.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "f\"{BASE_URL}/v1/healthcheck\"",
+          "resolved_url": "https://api.example.com/v1/healthcheck",
+          "resolved_path": "/v1/healthcheck",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "BASE_URL"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/healthcheck",
+            "normalized_path": "/v1/healthcheck",
+            "canonical_key": "GET /v1/healthcheck"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "urllib",
+          "excerpt": "    req = urllib.request.Request(f\"{BASE_URL}/v1/healthcheck\", method=\"GET\")",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_10_removed_required_param_uncertain_ts",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-0d6cbda1f80e",
+          "language": "typescript",
+          "file_path": "src/events.ts",
+          "start_line": 3,
+          "end_line": 3,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`${baseUrl}/v1/events?cursor=c_1`",
+          "resolved_url": "{baseUrl}/v1/events?cursor=c_1",
+          "resolved_path": "/v1/events",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "baseUrl"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (binary_expression)"
+          ],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/events",
+            "normalized_path": "/v1/events",
+            "canonical_key": "GET /v1/events"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${baseUrl}/v1/events?cursor=c_1`);",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_11_non_breaking_additive_py",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-3a1c4409c328",
+          "language": "python",
+          "file_path": "features.py",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"TRACEGUARD_ORACLE_BASE_URL\"",
+          "resolved_url": "TRACEGUARD_ORACLE_BASE_URL",
+          "resolved_path": "TRACEGUARD_ORACLE_BASE_URL",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "EXACT",
+          "client_library": "os",
+          "excerpt": "BASE_URL = os.environ.get(\"TRACEGUARD_ORACLE_BASE_URL\", \"https://api.example.com\")",
+          "evidence_references": [
+            "L2"
+          ]
+        },
+        {
+          "request_id": "req-e68f852e0598",
+          "language": "python",
+          "file_path": "features.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "f\"{BASE_URL}/v1/features\"",
+          "resolved_url": "https://api.example.com/v1/features",
+          "resolved_path": "/v1/features",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "BASE_URL"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/features",
+            "normalized_path": "/v1/features",
+            "canonical_key": "GET /v1/features"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "urllib",
+          "excerpt": "    req = urllib.request.Request(f\"{BASE_URL}/v1/features\", method=\"GET\")",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "real_01_twilio_verify_type_py",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-a648093f5f32",
+          "language": "python",
+          "file_path": "src/verify_summary.py",
+          "start_line": 4,
+          "end_line": 8,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"https://verify.twilio.com/v2/Attempts/Summary\"",
+          "resolved_url": "https://verify.twilio.com/v2/Attempts/Summary",
+          "resolved_path": "/v2/Attempts/Summary",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v2/Attempts/Summary",
+            "normalized_path": "/v2/Attempts/Summary",
+            "canonical_key": "GET /v2/Attempts/Summary"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    resp = requests.get(\n        \"https://verify.twilio.com/v2/Attempts/Summary\",\n        params={\"Channel\": channel},\n        timeout=10,\n    )",
+          "evidence_references": [
+            "L5"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "real_02_twilio_video_status_ts",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-fdd1b1454470",
+          "language": "typescript",
+          "file_path": "src/video/compositionSettings.ts",
+          "start_line": 2,
+          "end_line": 5,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "\"https://video.twilio.com/v1/CompositionSettings/Default\"",
+          "resolved_url": "https://video.twilio.com/v1/CompositionSettings/Default",
+          "resolved_path": "/v1/CompositionSettings/Default",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/CompositionSettings/Default",
+            "normalized_path": "/v1/CompositionSettings/Default",
+            "canonical_key": "POST /v1/CompositionSettings/Default"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(\"https://video.twilio.com/v1/CompositionSettings/Default\", {\n    method: \"POST\",\n    body: JSON.stringify({ FriendlyName: friendlyName }),\n  });",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "real_03_twilio_conversations_enum_py",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-dadb84735712",
+          "language": "python",
+          "file_path": "src/conversations_addr.py",
+          "start_line": 4,
+          "end_line": 7,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "\"https://conversations.twilio.com/v1/Configuration/Addresses\"",
+          "resolved_url": "https://conversations.twilio.com/v1/Configuration/Addresses",
+          "resolved_path": "/v1/Configuration/Addresses",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/Configuration/Addresses",
+            "normalized_path": "/v1/Configuration/Addresses",
+            "canonical_key": "POST /v1/Configuration/Addresses"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "httpx",
+          "excerpt": "    resp = httpx.post(\n        \"https://conversations.twilio.com/v1/Configuration/Addresses\",\n        data={\"AutoCreation.WebhookMethod\": \"POST\", \"AutoCreation.WebhookUrl\": webhook_url},\n    )",
+          "evidence_references": [
+            "L5"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/Configuration/Addresses",
+            "normalized_path": "/v1/Configuration/Addresses",
+            "canonical_key": "POST /v1/Configuration/Addresses"
+          },
+          "parameter_identity": "AutoCreation.WebhookMethod",
+          "parameter_location": "body",
+          "old_constraint": "line 14",
+          "new_constraint": "<absent>",
+          "consumer_supplied_evidence": [
+            "src/conversations_addr.py:L4 body:AutoCreation.WebhookMethod=POST"
+          ],
+          "compatibility_status": "INCOMPATIBLE",
+          "confidence": "CONFIRMED",
+          "abstention_reason": "",
+          "file_path": "src/conversations_addr.py",
+          "start_line": 4,
+          "end_line": 7
+        },
+        {
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/Configuration/Addresses",
+            "normalized_path": "/v1/Configuration/Addresses",
+            "canonical_key": "POST /v1/Configuration/Addresses"
+          },
+          "parameter_identity": "AutoCreation.WebhookMethod",
+          "parameter_location": "body",
+          "old_constraint": "line 15",
+          "new_constraint": "<absent>",
+          "consumer_supplied_evidence": [
+            "src/conversations_addr.py:L4 body:AutoCreation.WebhookMethod=POST"
+          ],
+          "compatibility_status": "INCOMPATIBLE",
+          "confidence": "CONFIRMED",
+          "abstention_reason": "",
+          "file_path": "src/conversations_addr.py",
+          "start_line": 4,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "record_id": "real_04_twilio_messaging_vetting_uncertain_js",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-f747b0cb3ed1",
+          "language": "javascript",
+          "file_path": "src/brandVettings.js",
+          "start_line": 2,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`https://messaging.twilio.com/v1/a2p/BrandRegistrations/${brandSid}/Vettings?PageSize=50`",
+          "resolved_url": "https://messaging.twilio.com/v1/a2p/BrandRegistrations/{brandSid}/Vettings?PageSize=50",
+          "resolved_path": "/v1/a2p/BrandRegistrations/{brandSid}/Vettings",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/a2p/BrandRegistrations/{brandSid}/Vettings",
+            "normalized_path": "/v1/a2p/BrandRegistrations/{param_1}/Vettings",
+            "canonical_key": "GET /v1/a2p/BrandRegistrations/{param_1}/Vettings"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(\n    `https://messaging.twilio.com/v1/a2p/BrandRegistrations/${brandSid}/Vettings?PageSize=50`\n  );",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "real_05_stripe_credit_balance_py",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-112f93a1891b",
+          "language": "python",
+          "file_path": "src/credit_balance.py",
+          "start_line": 4,
+          "end_line": 7,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"https://api.stripe.com/v1/billing/credit_balance_summary\"",
+          "resolved_url": "https://api.stripe.com/v1/billing/credit_balance_summary",
+          "resolved_path": "/v1/billing/credit_balance_summary",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/billing/credit_balance_summary",
+            "normalized_path": "/v1/billing/credit_balance_summary",
+            "canonical_key": "GET /v1/billing/credit_balance_summary"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    resp = requests.get(\n        \"https://api.stripe.com/v1/billing/credit_balance_summary\",\n        params={\"customer\": customer_id},\n    )",
+          "evidence_references": [
+            "L5"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/billing/credit_balance_summary",
+            "normalized_path": "/v1/billing/credit_balance_summary",
+            "canonical_key": "GET /v1/billing/credit_balance_summary"
+          },
+          "parameter_identity": "customer/anyOf[subschema #2: Customer]/invoice_settings/default_payment_method/anyOf[subschema #2: PaymentMethod]/card/generated_from/anyOf[subschema #1: payment_method_card_generated_card]/setup_attempt/anyOf[subschema #2: PaymentFlowsSetupIntentSetupAttempt -> subschema #2: SetupAttempt]/setup_error/anyOf[subschema #1: APIErrors]/payment_intent/latest_charge/anyOf[subschema #2: Charge]/application_fee/anyOf[subschema #2: PlatformFee]/balance_transaction/anyOf[subschema #2: BalanceTransaction -> subschema #2: Balance Transaction]/balance_type",
+          "parameter_location": "body",
+          "old_constraint": "<present>",
+          "new_constraint": "line 2653",
+          "consumer_supplied_evidence": [],
+          "compatibility_status": "UNCERTAIN",
+          "confidence": "UNCERTAIN",
+          "abstention_reason": "Insufficient static evidence to verify 'customer/anyOf[subschema #2: Customer]/invoice_settings/default_payment_method/anyOf[subschema #2: PaymentMethod]/card/generated_from/anyOf[subschema #1: payment_method_card_generated_card]/setup_attempt/anyOf[subschema #2: PaymentFlowsSetupIntentSetupAttempt -> subschema #2: SetupAttempt]/setup_error/anyOf[subschema #1: APIErrors]/payment_intent/latest_charge/anyOf[subschema #2: Charge]/application_fee/anyOf[subschema #2: PlatformFee]/balance_transaction/anyOf[subschema #2: BalanceTransaction -> subschema #2: Balance Transaction]/balance_type' compatibility",
+          "file_path": "",
+          "start_line": null,
+          "end_line": null
+        },
+        {
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/billing/credit_balance_summary",
+            "normalized_path": "/v1/billing/credit_balance_summary",
+            "canonical_key": "GET /v1/billing/credit_balance_summary"
+          },
+          "parameter_identity": "error/payment_intent/customer/anyOf[subschema #2: Customer]/invoice_settings/default_payment_method/anyOf[subschema #2: PaymentMethod]/sepa_debit/generated_from/anyOf[subschema #1: sepa_debit_generated_from]/charge/anyOf[subschema #2: Charge]/application_fee/anyOf[subschema #2: PlatformFee]/balance_transaction/anyOf[subschema #2: BalanceTransaction -> subschema #2: Balance Transaction]/balance_type",
+          "parameter_location": "body",
+          "old_constraint": "<present>",
+          "new_constraint": "line 2653",
+          "consumer_supplied_evidence": [],
+          "compatibility_status": "UNCERTAIN",
+          "confidence": "UNCERTAIN",
+          "abstention_reason": "Insufficient static evidence to verify 'error/payment_intent/customer/anyOf[subschema #2: Customer]/invoice_settings/default_payment_method/anyOf[subschema #2: PaymentMethod]/sepa_debit/generated_from/anyOf[subschema #1: sepa_debit_generated_from]/charge/anyOf[subschema #2: Charge]/application_fee/anyOf[subschema #2: PlatformFee]/balance_transaction/anyOf[subschema #2: BalanceTransaction -> subschema #2: Balance Transaction]/balance_type' compatibility",
+          "file_path": "",
+          "start_line": null,
+          "end_line": null
+        }
+      ]
+    },
+    {
+      "record_id": "real_06_twilio_chat_sdk_uncertain_ts",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-fe7428e40586",
+          "language": "typescript",
+          "file_path": "src/chatSdkConsumer.ts",
+          "start_line": 3,
+          "end_line": 3,
+          "http_method": "SDK_CALL",
+          "method_confidence": "SDK",
+          "url_expression": "{ pageSize: 100 }",
+          "resolved_url": "",
+          "resolved_path": "<dynamic>",
+          "path_confidence": "DYNAMIC",
+          "base_url_provenance": "DYNAMIC",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "MISSING",
+          "client_library": "twilio",
+          "excerpt": "  return twilio.chat.v2.services.list({ pageSize: 100 });",
+          "evidence_references": []
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "real_07_twilio_messaging_oneof_js",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-45ad1a86aadc",
+          "language": "javascript",
+          "file_path": "src/usa2pCompliance.js",
+          "start_line": 4,
+          "end_line": 6,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "`https://messaging.twilio.com/v1/Services/${messagingServiceSid}/Compliance/Usa2p`",
+          "resolved_url": "https://messaging.twilio.com/v1/Services/{messagingServiceSid}/Compliance/Usa2p",
+          "resolved_path": "/v1/Services/{messagingServiceSid}/Compliance/Usa2p",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/Services/{messagingServiceSid}/Compliance/Usa2p",
+            "normalized_path": "/v1/Services/{param_1}/Compliance/Usa2p",
+            "canonical_key": "GET /v1/Services/{param_1}/Compliance/Usa2p"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "axios",
+          "excerpt": "  const res = await axios.get(\n    `https://messaging.twilio.com/v1/Services/${messagingServiceSid}/Compliance/Usa2p`\n  );",
+          "evidence_references": [
+            "L5"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "real_08_twilio_voice_unused_ts",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-a0236ea0ab83",
+          "language": "typescript",
+          "file_path": "src/archiveCleanup.ts",
+          "start_line": 2,
+          "end_line": 4,
+          "http_method": "DELETE",
+          "method_confidence": "EXACT",
+          "url_expression": "`https://voice.twilio.com/v1/Archives/${archiveDate}/Calls/${callSid}`",
+          "resolved_url": "https://voice.twilio.com/v1/Archives/{archiveDate}/Calls/{callSid}",
+          "resolved_path": "/v1/Archives/{archiveDate}/Calls/{callSid}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "DELETE",
+            "path": "/v1/Archives/{archiveDate}/Calls/{callSid}",
+            "normalized_path": "/v1/Archives/{param_1}/Calls/{param_2}",
+            "canonical_key": "DELETE /v1/Archives/{param_1}/Calls/{param_2}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "  return fetch(`https://voice.twilio.com/v1/Archives/${archiveDate}/Calls/${callSid}`, {\n    method: \"DELETE\",\n  });",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_mig_stripe_wplevy_dottiedeeds_js",
+      "cohort": "uncertain_and_unverified",
+      "resolved_requests": [
+        {
+          "request_id": "req-421cdebc81aa",
+          "language": "javascript",
+          "file_path": "stripe-worker.js",
+          "start_line": 13,
+          "end_line": 20,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`https://api.stripe.com/v1/${path}`",
+          "resolved_url": "https://api.stripe.com/v1/{path}",
+          "resolved_path": "/v1/{path}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/{path}",
+            "normalized_path": "/v1/{param_1}",
+            "canonical_key": "GET /v1/{param_1}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`https://api.stripe.com/v1/${path}`, {\n    method,\n    headers: {\n      Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,\n      \"Content-Type\": \"application/x-www-form-urlencoded\",\n    },\n    body: body ? formEncode(body) : undefined,\n  });",
+          "evidence_references": [
+            "L13"
+          ]
+        },
+        {
+          "request_id": "req-14b163ba6e61",
+          "language": "javascript",
+          "file_path": "stripe-worker.js",
+          "start_line": 29,
+          "end_line": 31,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`${env.SUPABASE_URL}/auth/v1/user`",
+          "resolved_url": "{env_SUPABASE_URL}/auth/v1/user",
+          "resolved_path": "/auth/v1/user",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/auth/v1/user",
+            "normalized_path": "/auth/v1/user",
+            "canonical_key": "GET /auth/v1/user"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {\n    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${token}` },\n  });",
+          "evidence_references": [
+            "L29"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 9,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_stripe_usage_billing_v1_jackeddisciple_jaro_f868f2",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-710edbba1d4a",
+          "language": "typescript",
+          "file_path": "usageReporter.ts",
+          "start_line": 13,
+          "end_line": 27,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "`${cfg.apiBase ?? \"https://api.stripe.com\"}/v1/subscription_items/${encodeURIComponent(batch.subscriptionItemId)}/usage_records`",
+          "resolved_url": "{cfg_apiBase_____https___api_stripe_com_}/v1/subscription_items/{batch_subscriptionItemId}/usage_records",
+          "resolved_path": "/v1/subscription_items/{batch_subscriptionItemId}/usage_records",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/subscription_items/{batch_subscriptionItemId}/usage_records",
+            "normalized_path": "/v1/subscription_items/{param_1}/usage_records",
+            "canonical_key": "POST /v1/subscription_items/{param_1}/usage_records"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(\n    `${cfg.apiBase ?? \"https://api.stripe.com\"}/v1/subscription_items/${encodeURIComponent(batch.subscriptionItemId)}/usage_records`,\n    {\n      method: \"POST\",\n      headers: {\n        authorization: `Bearer ${cfg.secretKey}`,\n        \"content-type\": \"application/x-www-form-urlencoded\",\n        // The batch's own contents, so a retry of the SAME report is the same report and a genuinely\n        // larger one is not.\n        \"idempotency-key\": `usage:${batch.workspaceId}:${batch.periodStart}:${batch.quantity.toFixed(6)}`,\n      },\n      body: body.toString(),\n      signal: AbortSignal.timeout(15_000),\n    },\n  );",
+          "evidence_references": [
+            "L14"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 7,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_stripe_payments_core_v1_andrewyng_openworke_0ad51a",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-e557c8aa62e9",
+          "language": "python",
+          "file_path": "integration_tools.py",
+          "start_line": 13,
+          "end_line": 15,
+          "http_method": "",
+          "method_confidence": "DYNAMIC",
+          "url_expression": "url",
+          "resolved_url": "",
+          "resolved_path": "<dynamic>",
+          "path_confidence": "DYNAMIC",
+          "base_url_provenance": "DYNAMIC",
+          "variable_chain": [
+            "url"
+          ],
+          "resolution_depth": 0,
+          "resolution_limitations": [
+            "Identifier 'url' has no statically resolvable constant binding"
+          ],
+          "operation_identity": null,
+          "ambiguity_status": "DYNAMIC_METHOD",
+          "client_library": "client",
+          "excerpt": "                resp = client.request(\n                    method, url, headers=headers, params=params, json=json, auth=auth\n                )",
+          "evidence_references": [
+            "L14"
+          ]
+        },
+        {
+          "request_id": "req-4f39cca7b5b6",
+          "language": "python",
+          "file_path": "integration_tools.py",
+          "start_line": 16,
+          "end_line": 16,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"content-type\"",
+          "resolved_url": "content-type",
+          "resolved_path": "content-type",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "EXACT",
+          "client_library": "resp",
+          "excerpt": "            ctype = resp.headers.get(\"content-type\", \"\")",
+          "evidence_references": [
+            "L16"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 5,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_twilio_core_messages_v2010_tinbase_tinbase__4ba1aa",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-0b5cf385149f",
+          "language": "typescript",
+          "file_path": "sms.ts",
+          "start_line": 13,
+          "end_line": 20,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "`${this.apiUrl}/2010-04-01/Accounts/${encodeURIComponent(this.cfg.accountSid)}/Messages.json`",
+          "resolved_url": "{this_apiUrl}/2010-04-01/Accounts/{this_cfg_accountSid}/Messages.json",
+          "resolved_path": "/2010-04-01/Accounts/{this_cfg_accountSid}/Messages.json",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/2010-04-01/Accounts/{this_cfg_accountSid}/Messages.json",
+            "normalized_path": "/2010-04-01/Accounts/{param_1}/Messages.json",
+            "canonical_key": "POST /2010-04-01/Accounts/{param_1}/Messages.json"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "this",
+          "excerpt": "    const res = await this.fetch(`${this.apiUrl}/2010-04-01/Accounts/${encodeURIComponent(this.cfg.accountSid)}/Messages.json`, {\n      method: 'POST',\n      headers: {\n        authorization: `Basic ${btoa(`${this.cfg.accountSid}:${this.cfg.authToken}`)}`,\n        'content-type': 'application/x-www-form-urlencoded',\n      },\n      body: form.toString(),\n    })",
+          "evidence_references": [
+            "L13"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 6,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_twilio_core_messages_v2010_oolab_labs_patch_ffe076",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-23a758250ac2",
+          "language": "typescript",
+          "file_path": "twilio.ts",
+          "start_line": 13,
+          "end_line": 23,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "`${BASE_URL}/2010-04-01/Accounts/${tokens.accountSid}/Messages.json`",
+          "resolved_url": "{BASE_URL}/2010-04-01/Accounts/{tokens_accountSid}/Messages.json",
+          "resolved_path": "/2010-04-01/Accounts/{tokens_accountSid}/Messages.json",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/2010-04-01/Accounts/{tokens_accountSid}/Messages.json",
+            "normalized_path": "/2010-04-01/Accounts/{param_1}/Messages.json",
+            "canonical_key": "POST /2010-04-01/Accounts/{param_1}/Messages.json"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "        const res = await fetch(\n          `${BASE_URL}/2010-04-01/Accounts/${tokens.accountSid}/Messages.json`,\n          {\n            method: \"POST\",\n            headers: {\n              ...this.buildHeaders(),\n              \"Content-Type\": \"application/x-www-form-urlencoded\",\n            },\n            body: formBody.toString(),\n          },\n        );",
+          "evidence_references": [
+            "L14"
+          ]
+        },
+        {
+          "request_id": "req-970226c93759",
+          "language": "typescript",
+          "file_path": "twilio.ts",
+          "start_line": 51,
+          "end_line": 54,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`${BASE_URL}/2010-04-01/Accounts/${tokens.accountSid}/Messages.json?${qs}`",
+          "resolved_url": "{BASE_URL}/2010-04-01/Accounts/{tokens_accountSid}/Messages.json?{qs}",
+          "resolved_path": "/2010-04-01/Accounts/{tokens_accountSid}/Messages.json",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "qs"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (new_expression)"
+          ],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/2010-04-01/Accounts/{tokens_accountSid}/Messages.json",
+            "normalized_path": "/2010-04-01/Accounts/{param_1}/Messages.json",
+            "canonical_key": "GET /2010-04-01/Accounts/{param_1}/Messages.json"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "      const res = await fetch(\n        `${BASE_URL}/2010-04-01/Accounts/${tokens.accountSid}/Messages.json?${qs}`,\n        { headers: this.buildHeaders() },\n      );",
+          "evidence_references": [
+            "L52"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 9,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_resend_emails_v1_tommymerlin_anotify_anotif_06f232",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-4c592bbe16e8",
+          "language": "python",
+          "file_path": "Nresend.py",
+          "start_line": 21,
+          "end_line": 21,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "url",
+          "resolved_url": "https://api.resend.com/emails",
+          "resolved_path": "/emails",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "url"
+          ],
+          "resolution_depth": 1,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/emails",
+            "normalized_path": "/emails",
+            "canonical_key": "POST /emails"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "http_transport",
+          "excerpt": "        response = http_transport.post(url, headers=headers, json=data)",
+          "evidence_references": [
+            "url@L9",
+            "L9"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 3,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_resend_emails_v1_skoruppa_stremio_community_be78cc",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-ed0442b219ff",
+          "language": "python",
+          "file_path": "email.py",
+          "start_line": 13,
+          "end_line": 13,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "'https://api.resend.com/emails'",
+          "resolved_url": "https://api.resend.com/emails",
+          "resolved_path": "/emails",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/emails",
+            "normalized_path": "/emails",
+            "canonical_key": "POST /emails"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "session",
+          "excerpt": "            async with session.post('https://api.resend.com/emails', json=payload, headers=headers) as response:",
+          "evidence_references": [
+            "L13"
+          ]
+        },
+        {
+          "request_id": "req-ec18bfdb70e6",
+          "language": "python",
+          "file_path": "email.py",
+          "start_line": 16,
+          "end_line": 16,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "'id'",
+          "resolved_url": "id",
+          "resolved_path": "id",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "EXACT",
+          "client_library": "data",
+          "excerpt": "                    current_app.logger.info(f\"Email sent via Resend. ID: {data.get('id')}\")",
+          "evidence_references": [
+            "L16"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 3,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_resend_emails_v1_meliwat_spectr_worker_noti_5f5675",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-9fde1c9662f8",
+          "language": "python",
+          "file_path": "notify.py",
+          "start_line": 24,
+          "end_line": 24,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "'RESEND_API_KEY'",
+          "resolved_url": "RESEND_API_KEY",
+          "resolved_path": "RESEND_API_KEY",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "EXACT",
+          "client_library": "os",
+          "excerpt": "    api_key = os.environ.get('RESEND_API_KEY')",
+          "evidence_references": [
+            "L24"
+          ]
+        },
+        {
+          "request_id": "req-5e5a1bbec1d5",
+          "language": "python",
+          "file_path": "notify.py",
+          "start_line": 32,
+          "end_line": 32,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "'RESEND_FROM'",
+          "resolved_url": "RESEND_FROM",
+          "resolved_path": "RESEND_FROM",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "EXACT",
+          "client_library": "os",
+          "excerpt": "    from_address = os.environ.get('RESEND_FROM') or 'spectr <onboarding@resend.dev>'",
+          "evidence_references": [
+            "L32"
+          ]
+        },
+        {
+          "request_id": "req-870fe9c18445",
+          "language": "python",
+          "file_path": "notify.py",
+          "start_line": 43,
+          "end_line": 56,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "'https://api.resend.com/emails'",
+          "resolved_url": "https://api.resend.com/emails",
+          "resolved_path": "/emails",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/emails",
+            "normalized_path": "/emails",
+            "canonical_key": "POST /emails"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "        response = requests.post(\n            'https://api.resend.com/emails',\n            headers={\n                'Content-Type': 'application/json',\n                'Authorization': f'Bearer {api_key}',\n            },\n            json={\n                'from': from_address,\n                'to': user_email,\n                'subject': 'Your Spectr spec is ready',\n                'html': html,\n            },\n            timeout=10,\n        )",
+          "evidence_references": [
+            "L44"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 9,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_resend_emails_v1_asamgx_andrewsam_xyz_auth__589555",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-44c1497679a3",
+          "language": "typescript",
+          "file_path": "auth.ts",
+          "start_line": 19,
+          "end_line": 32,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "\"https://api.resend.com/emails\"",
+          "resolved_url": "https://api.resend.com/emails",
+          "resolved_path": "/emails",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/emails",
+            "normalized_path": "/emails",
+            "canonical_key": "POST /emails"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "        await fetch(\"https://api.resend.com/emails\", {\n          method: \"POST\",\n          headers: {\n            Authorization: `Bearer ${provider.apiKey}`,\n            \"Content-Type\": \"application/json\",\n          },\n          body: JSON.stringify({\n            from: provider.from,\n            to: email,\n            subject: `Verify Email for Andrew Sam`,\n            html: render(VerifyUserEmailTemplate({ inviteLink: url })),\n            text: render(VerifyUserEmailTemplate({ inviteLink: url }), { plainText: true }),\n          }),\n        })",
+          "evidence_references": [
+            "L19"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 10,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_resend_emails_v1_shadcn_labs_framecn_lib_au_169d6f",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-98335da7d30d",
+          "language": "typescript",
+          "file_path": "auth.ts",
+          "start_line": 13,
+          "end_line": 26,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "\"https://api.resend.com/emails\"",
+          "resolved_url": "https://api.resend.com/emails",
+          "resolved_path": "/emails",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/emails",
+            "normalized_path": "/emails",
+            "canonical_key": "POST /emails"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const response = await fetch(\"https://api.resend.com/emails\", {\n    body: JSON.stringify({\n      from: process.env.EMAIL_FROM,\n      html: `<div style=\"background:#f5f4ef;padding:32px;font-family:Arial,sans-serif;color:#18181b\"><div style=\"border:1px solid #18181b;padding:32px;max-width:460px;margin:auto\"><p>SHADCN LABS / FRAMECN</p><h1>Your sign-in code</h1><p style=\"background:#f06292;padding:20px;font-size:36px;letter-spacing:8px\">${otp}</p><p>This code expires in 10 minutes. If you did not request it, you can safely ignore this email.</p></div></div>`,\n      subject: `${otp} is your framecn sign-in code`,\n      text: `Your framecn sign-in code is ${otp}. It expires in 10 minutes. If you did not request this code, ignore this email.\\n\\nframecn by Shadcn Labs`,\n      to: [email],\n    }),\n    headers: {\n      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,\n      \"Content-Type\": \"application/json\",\n    },\n    method: \"POST\",\n  });",
+          "evidence_references": [
+            "L13"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 10,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_resend_emails_v1_nolanzhao_learn_english_sr_2edc20",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-7b385deebb56",
+          "language": "typescript",
+          "file_path": "email.ts",
+          "start_line": 9,
+          "end_line": 13,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "\"https://api.resend.com/emails\"",
+          "resolved_url": "https://api.resend.com/emails",
+          "resolved_path": "/emails",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/emails",
+            "normalized_path": "/emails",
+            "canonical_key": "POST /emails"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const r = await fetch(\"https://api.resend.com/emails\", {\n    method: \"POST\",\n    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ from: env.EMAIL_FROM, to: [to], subject, html, text }),\n  });",
+          "evidence_references": [
+            "L9"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 10,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_figma_unused_icons_control_ts",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-d52b747d4201",
+          "language": "typescript",
+          "file_path": "figma-connect-icons.ts",
+          "start_line": 13,
+          "end_line": 15,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "url",
+          "resolved_url": "{apiUrl}{FIGMA_FILE_KEY}/components",
+          "resolved_path": "{apiUrl}{FIGMA_FILE_KEY}/components",
+          "path_confidence": "DYNAMIC",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "url"
+          ],
+          "resolution_depth": 1,
+          "resolution_limitations": [],
+          "operation_identity": null,
+          "ambiguity_status": "DYNAMIC_URL",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(url, {\n    headers: {'X-Figma-Token': process.env.FIGMA_ACCESS_TOKEN},\n  })",
+          "evidence_references": [
+            "url@L12",
+            "L12"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_heygen_com_hyperfra_72f34b",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-250741eb27f1",
+          "language": "typescript",
+          "file_path": "client.ts",
+          "start_line": 13,
+          "end_line": 16,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "`/v1/files/${fileKey}/variables/local`",
+          "resolved_url": "/v1/files/{fileKey}/variables/local",
+          "resolved_path": "/v1/files/{fileKey}/variables/local",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/files/{fileKey}/variables/local",
+            "normalized_path": "/v1/files/{param_1}/variables/local",
+            "canonical_key": "GET /v1/files/{param_1}/variables/local"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "get",
+          "excerpt": "      const body = await get(`/v1/files/${fileKey}/variables/local`, {\n        enterpriseGated: true,\n        endpoint: \"variables_local\",\n      });",
+          "evidence_references": [
+            "L13"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_openameba_spindle_p_6d18eb",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-7b986b781783",
+          "language": "typescript",
+          "file_path": "figma.ts",
+          "start_line": 2,
+          "end_line": 6,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`https://api.figma.com/v1/files/${fileKey}/variables/local`",
+          "resolved_url": "https://api.figma.com/v1/files/{fileKey}/variables/local",
+          "resolved_path": "/v1/files/{fileKey}/variables/local",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/files/{fileKey}/variables/local",
+            "normalized_path": "/v1/files/{param_1}/variables/local",
+            "canonical_key": "GET /v1/files/{param_1}/variables/local"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "  return fetch(`https://api.figma.com/v1/files/${fileKey}/variables/local`, {\n    headers: {\n      'X-Figma-Token': token,\n    },\n  })",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_terrazzoapp_terrazz_ce845a",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-8226ce4d0468",
+          "language": "typescript",
+          "file_path": "shared.ts",
+          "start_line": 13,
+          "end_line": 16,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "`https://api.figma.com/v1/files/${fileKey}/variables/local`",
+          "resolved_url": "https://api.figma.com/v1/files/{fileKey}/variables/local",
+          "resolved_path": "/v1/files/{fileKey}/variables/local",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/files/{fileKey}/variables/local",
+            "normalized_path": "/v1/files/{param_1}/variables/local",
+            "canonical_key": "GET /v1/files/{param_1}/variables/local"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "            const res = await fetch(`https://api.figma.com/v1/files/${fileKey}/variables/local`, {\n              method: 'GET',\n              headers,\n            });",
+          "evidence_references": [
+            "L13"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_figma_files_uncertain_v1_b3nnyl_figgo_lib_s_d9ffee",
+      "cohort": "uncertain_and_unverified",
+      "resolved_requests": [
+        {
+          "request_id": "req-38db6103d8a5",
+          "language": "typescript",
+          "file_path": "service.ts",
+          "start_line": 12,
+          "end_line": 15,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "url",
+          "resolved_url": "https://api.figma.com/v1/me",
+          "resolved_path": "/v1/me",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "url"
+          ],
+          "resolution_depth": 1,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/me",
+            "normalized_path": "/v1/me",
+            "canonical_key": "GET /v1/me"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "\t\tconst result = await fetch(url, {\n\t\t\theaders: { \"X-FIGMA-TOKEN\": token },\n\t\t\tmethod: \"get\"\n\t\t});",
+          "evidence_references": [
+            "url@L10",
+            "L10"
+          ]
+        },
+        {
+          "request_id": "req-4181e5282e4e",
+          "language": "typescript",
+          "file_path": "service.ts",
+          "start_line": 25,
+          "end_line": 28,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "url",
+          "resolved_url": "https://api.figma.com/v1/files/{board}",
+          "resolved_path": "/v1/files/{board}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "url"
+          ],
+          "resolution_depth": 1,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/files/{board}",
+            "normalized_path": "/v1/files/{param_1}",
+            "canonical_key": "GET /v1/files/{param_1}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "\t\tconst result = await fetch(url, {\n\t\t\theaders: { \"X-FIGMA-TOKEN\": token },\n\t\t\tmethod: \"get\"\n\t\t});",
+          "evidence_references": [
+            "url@L23",
+            "L23"
+          ]
+        },
+        {
+          "request_id": "req-9f17a612a941",
+          "language": "typescript",
+          "file_path": "service.ts",
+          "start_line": 39,
+          "end_line": 42,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "url",
+          "resolved_url": "https://api.figma.com/v1/files/{board}",
+          "resolved_path": "/v1/files/{board}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "url"
+          ],
+          "resolution_depth": 1,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/files/{board}",
+            "normalized_path": "/v1/files/{param_1}",
+            "canonical_key": "GET /v1/files/{param_1}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "\t\tresponse = await fetch(url, {\n\t\t\theaders: { \"X-FIGMA-TOKEN\": token },\n\t\t\tmethod: \"get\"\n\t\t});",
+          "evidence_references": [
+            "url@L36",
+            "L36"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 5,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_figma_files_uncertain_v1_axorax_tkforge_cor_86e8f8",
+      "cohort": "uncertain_and_unverified",
+      "resolved_requests": [
+        {
+          "request_id": "req-33f29cc836d3",
+          "language": "python",
+          "file_path": "core.py",
+          "start_line": 10,
+          "end_line": 10,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "f\"https://api.figma.com/v1/files/{file}\"",
+          "resolved_url": "https://api.figma.com/v1/files/{file}",
+          "resolved_path": "/v1/files/{file}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/files/{file}",
+            "normalized_path": "/v1/files/{param_1}",
+            "canonical_key": "GET /v1/files/{param_1}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "requests",
+          "excerpt": "    response = requests.get(f\"https://api.figma.com/v1/files/{file}\", headers={'X-FIGMA-TOKEN': token})",
+          "evidence_references": [
+            "L10"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "v14_case_01_base_url_chain_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-6ce3dd19773f",
+          "language": "python",
+          "file_path": "client.py",
+          "start_line": 9,
+          "end_line": 9,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "URL",
+          "resolved_url": "https://api.example.com/v1/shipments",
+          "resolved_path": "/v1/shipments",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "URL",
+            "BASE",
+            "ENDPOINT",
+            "PREFIX"
+          ],
+          "resolution_depth": 5,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/shipments",
+            "normalized_path": "/v1/shipments",
+            "canonical_key": "POST /v1/shipments"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    return requests.post(URL, json={\"weight\": weight}).json()",
+          "evidence_references": [
+            "URL@L6",
+            "L6"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "v14_case_02_template_concat_ts",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-7d0c377e3bd8",
+          "language": "typescript",
+          "file_path": "invoice.ts",
+          "start_line": 10,
+          "end_line": 10,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "endpoint",
+          "resolved_url": "https://billing.example.com/v1/invoices/{invId}/finalize",
+          "resolved_path": "/v1/invoices/{invId}/finalize",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "endpoint",
+            "API_BASE"
+          ],
+          "resolution_depth": 4,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/invoices/{invId}/finalize",
+            "normalized_path": "/v1/invoices/{param_1}/finalize",
+            "canonical_key": "POST /v1/invoices/{param_1}/finalize"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "  return fetch(endpoint, opts);",
+          "evidence_references": [
+            "endpoint@L4",
+            "L4",
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 6,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "v14_case_03_optional_chain_safe_ts",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-45016057b1b8",
+          "language": "typescript",
+          "file_path": "quotes.ts",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "\"/v1/quotes\"",
+          "resolved_url": "/v1/quotes",
+          "resolved_path": "/v1/quotes",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/quotes",
+            "normalized_path": "/v1/quotes",
+            "canonical_key": "GET /v1/quotes"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(\"/v1/quotes\");",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "v14_case_04_nested_destructure_breaking_js",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-db1a182890d6",
+          "language": "javascript",
+          "file_path": "acct.js",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`/v1/accounts/${id}`",
+          "resolved_url": "/v1/accounts/{id}",
+          "resolved_path": "/v1/accounts/{id}",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/accounts/{id}",
+            "normalized_path": "/v1/accounts/{param_1}",
+            "canonical_key": "GET /v1/accounts/{param_1}"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`/v1/accounts/${id}`);",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "v14_case_05_req_body_supplied_safe_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-fbbace51ce61",
+          "language": "python",
+          "file_path": "transfers.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "\"/v1/transfers\"",
+          "resolved_url": "/v1/transfers",
+          "resolved_path": "/v1/transfers",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/transfers",
+            "normalized_path": "/v1/transfers",
+            "canonical_key": "POST /v1/transfers"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    return requests.post(\"/v1/transfers\", json={\"amount\": 100, \"currency\": \"USD\"})",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 3,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/transfers",
+            "normalized_path": "/v1/transfers",
+            "canonical_key": "POST /v1/transfers"
+          },
+          "parameter_identity": "currency",
+          "parameter_location": "body",
+          "old_constraint": "<present>",
+          "new_constraint": "line 24",
+          "consumer_supplied_evidence": [
+            "transfers.py:L4 body:currency=USD"
+          ],
+          "compatibility_status": "COMPATIBLE",
+          "confidence": "NO_IMPACT",
+          "abstention_reason": "",
+          "file_path": "transfers.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "record_id": "v14_case_06_enum_removed_incompatible_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-e9cba95c0b04",
+          "language": "python",
+          "file_path": "jobs.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "\"/v1/jobs\"",
+          "resolved_url": "/v1/jobs",
+          "resolved_path": "/v1/jobs",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/jobs",
+            "normalized_path": "/v1/jobs",
+            "canonical_key": "POST /v1/jobs"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    return requests.post(\"/v1/jobs\", json={\"priority\": \"legacy\"})",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/jobs",
+            "normalized_path": "/v1/jobs",
+            "canonical_key": "POST /v1/jobs"
+          },
+          "parameter_identity": "priority",
+          "parameter_location": "body",
+          "old_constraint": "line 18",
+          "new_constraint": "<absent>",
+          "consumer_supplied_evidence": [
+            "jobs.py:L4 body:priority=legacy"
+          ],
+          "compatibility_status": "INCOMPATIBLE",
+          "confidence": "CONFIRMED",
+          "abstention_reason": "",
+          "file_path": "jobs.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "record_id": "v14_case_07_dynamic_env_abstain_ts",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-d1477dfc5123",
+          "language": "typescript",
+          "file_path": "alerts.ts",
+          "start_line": 3,
+          "end_line": 3,
+          "http_method": "DELETE",
+          "method_confidence": "EXACT",
+          "url_expression": "url",
+          "resolved_url": "",
+          "resolved_path": "/v1/alerts/{id}",
+          "path_confidence": "DYNAMIC",
+          "base_url_provenance": "ENV_VAR",
+          "variable_chain": [
+            "url"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Environment-dependent URL expression 'process.env.ALERTS_BASE' cannot be confirmed"
+          ],
+          "operation_identity": null,
+          "ambiguity_status": "ENV_DEPENDENT",
+          "client_library": "fetch",
+          "excerpt": "  return fetch(url, { method: \"DELETE\" });",
+          "evidence_references": [
+            "url@L2",
+            "L2",
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "v14_case_08_param_location_moved_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-52f9475b3b14",
+          "language": "python",
+          "file_path": "reports.py",
+          "start_line": 4,
+          "end_line": 4,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"/v1/reports\"",
+          "resolved_url": "/v1/reports",
+          "resolved_path": "/v1/reports",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/reports",
+            "normalized_path": "/v1/reports",
+            "canonical_key": "GET /v1/reports"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    return requests.get(\"/v1/reports\", params={\"x_tenant\": \"acme\"})",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/reports",
+            "normalized_path": "/v1/reports",
+            "canonical_key": "GET /v1/reports"
+          },
+          "parameter_identity": "x_tenant",
+          "parameter_location": "header",
+          "old_constraint": "<present>",
+          "new_constraint": "line 12",
+          "consumer_supplied_evidence": [
+            "reports.py:L4 supplies 'x_tenant' in old location 'query'"
+          ],
+          "compatibility_status": "INCOMPATIBLE",
+          "confidence": "CONFIRMED",
+          "abstention_reason": "",
+          "file_path": "reports.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "record_id": "v14_case_09_comment_string_unused_safe_py",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-d1511740c10a",
+          "language": "python",
+          "file_path": "metrics.py",
+          "start_line": 7,
+          "end_line": 7,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"/v1/metrics\"",
+          "resolved_url": "/v1/metrics",
+          "resolved_path": "/v1/metrics",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/metrics",
+            "normalized_path": "/v1/metrics",
+            "canonical_key": "GET /v1/metrics"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    raw = requests.get(\"/v1/metrics\").json()",
+          "evidence_references": [
+            "L7"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "case_03_optional_to_required_ts",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-888f3eba504d",
+          "language": "typescript",
+          "file_path": "src/orders.ts",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "\"https://api.example.com/v1/orders\"",
+          "resolved_url": "https://api.example.com/v1/orders",
+          "resolved_path": "/v1/orders",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/orders",
+            "normalized_path": "/v1/orders",
+            "canonical_key": "GET /v1/orders"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(\"https://api.example.com/v1/orders\");",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/orders",
+            "normalized_path": "/v1/orders",
+            "canonical_key": "GET /v1/orders"
+          },
+          "parameter_identity": "region",
+          "parameter_location": "query",
+          "old_constraint": "line 14",
+          "new_constraint": "line 14",
+          "consumer_supplied_evidence": [],
+          "compatibility_status": "UNCERTAIN",
+          "confidence": "UNCERTAIN",
+          "abstention_reason": "Dynamic query container or wrapper prevents proving absence of 'region'",
+          "file_path": "",
+          "start_line": null,
+          "end_line": null
+        }
+      ]
+    },
+    {
+      "record_id": "case_07_auth_change_ts",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-294660c96056",
+          "language": "typescript",
+          "file_path": "src/audit.ts",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "\"/v1/audit-logs\"",
+          "resolved_url": "/v1/audit-logs",
+          "resolved_path": "/v1/audit-logs",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/audit-logs",
+            "normalized_path": "/v1/audit-logs",
+            "canonical_key": "GET /v1/audit-logs"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  return fetch(\"/v1/audit-logs\");",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/audit-logs",
+            "normalized_path": "/v1/audit-logs",
+            "canonical_key": "GET /v1/audit-logs"
+          },
+          "parameter_identity": "BearerAuth",
+          "parameter_location": "auth",
+          "old_constraint": "line 17",
+          "new_constraint": "line 23",
+          "consumer_supplied_evidence": [],
+          "compatibility_status": "UNCERTAIN",
+          "confidence": "UNCERTAIN",
+          "abstention_reason": "Dynamic auth container or wrapper prevents proving absence of 'BearerAuth'",
+          "file_path": "",
+          "start_line": null,
+          "end_line": null
+        }
+      ]
+    },
+    {
+      "record_id": "case_11_false_positive_unused_endpoint",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-7194e126ef31",
+          "language": "javascript",
+          "file_path": "src/billing.js",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "\"/v1/invoices\"",
+          "resolved_url": "/v1/invoices",
+          "resolved_path": "/v1/invoices",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/invoices",
+            "normalized_path": "/v1/invoices",
+            "canonical_key": "GET /v1/invoices"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  return fetch(\"/v1/invoices\");",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_12_removed_endpoint_ts",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-e000a89d4c7d",
+          "language": "typescript",
+          "file_path": "src/tokens.ts",
+          "start_line": 3,
+          "end_line": 3,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "`${baseUrl}/v1/tokens/exchange`",
+          "resolved_url": "{baseUrl}/v1/tokens/exchange",
+          "resolved_path": "/v1/tokens/exchange",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "baseUrl"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (binary_expression)"
+          ],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/tokens/exchange",
+            "normalized_path": "/v1/tokens/exchange",
+            "canonical_key": "POST /v1/tokens/exchange"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${baseUrl}/v1/tokens/exchange`, { method: \"POST\" });",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_13_enum_narrowing_ts",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-ab4e643c58e8",
+          "language": "typescript",
+          "file_path": "src/alerts.ts",
+          "start_line": 3,
+          "end_line": 7,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "`${baseUrl}/v1/alerts`",
+          "resolved_url": "{baseUrl}/v1/alerts",
+          "resolved_path": "/v1/alerts",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "baseUrl"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (binary_expression)"
+          ],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/alerts",
+            "normalized_path": "/v1/alerts",
+            "canonical_key": "POST /v1/alerts"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${baseUrl}/v1/alerts`, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ channel: \"sms\" })\n  });",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 4,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/alerts",
+            "normalized_path": "/v1/alerts",
+            "canonical_key": "POST /v1/alerts"
+          },
+          "parameter_identity": "channel",
+          "parameter_location": "body",
+          "old_constraint": "line 18",
+          "new_constraint": "<absent>",
+          "consumer_supplied_evidence": [
+            "src/alerts.ts:L3 body:channel=sms"
+          ],
+          "compatibility_status": "INCOMPATIBLE",
+          "confidence": "CONFIRMED",
+          "abstention_reason": "",
+          "file_path": "src/alerts.ts",
+          "start_line": 3,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "record_id": "ora_14_unused_endpoint_fp_js",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-ee2a6ffd86ac",
+          "language": "javascript",
+          "file_path": "status.js",
+          "start_line": 3,
+          "end_line": 3,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`${baseUrl}/v1/status`",
+          "resolved_url": "{baseUrl}/v1/status",
+          "resolved_path": "/v1/status",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "baseUrl"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (binary_expression)"
+          ],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/status",
+            "normalized_path": "/v1/status",
+            "canonical_key": "GET /v1/status"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${baseUrl}/v1/status`);",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "ora_15_removed_required_param_uncertain_js",
+      "cohort": "synthetic_controlled_oracle",
+      "resolved_requests": [
+        {
+          "request_id": "req-c2b5d91b4533",
+          "language": "javascript",
+          "file_path": "regions.js",
+          "start_line": 3,
+          "end_line": 3,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`${baseUrl}/v1/regions?region_hint=us-east`",
+          "resolved_url": "{baseUrl}/v1/regions?region_hint=us-east",
+          "resolved_path": "/v1/regions",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "baseUrl"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (binary_expression)"
+          ],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/v1/regions",
+            "normalized_path": "/v1/regions",
+            "canonical_key": "GET /v1/regions"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`${baseUrl}/v1/regions?region_hint=us-east`);",
+          "evidence_references": [
+            "L3"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "real_09_github_audit_log_removed_ts",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-580c7ee35233",
+          "language": "typescript",
+          "file_path": "src/orgAudit.ts",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"GET /orgs/{org}/audit-log\"",
+          "resolved_url": "GET /orgs/{org}/audit-log",
+          "resolved_path": "GET /orgs/{org}/audit-log",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/orgs/{org}/audit-log",
+            "normalized_path": "/orgs/{param_1}/audit-log",
+            "canonical_key": "GET /orgs/{param_1}/audit-log"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "octokit",
+          "excerpt": "  return octokit.request(\"GET /orgs/{org}/audit-log\", { org });",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "real_10_github_codespaces_enum_js",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-2ebf6f0353a5",
+          "language": "javascript",
+          "file_path": "src/codespaces.js",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`https://api.github.com/repos/${owner}/${repo}/codespaces/machines`",
+          "resolved_url": "https://api.github.com/repos/{owner}/{repo}/codespaces/machines",
+          "resolved_path": "/repos/{owner}/{repo}/codespaces/machines",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/repos/{owner}/{repo}/codespaces/machines",
+            "normalized_path": "/repos/{param_1}/{param_2}/codespaces/machines",
+            "canonical_key": "GET /repos/{param_1}/{param_2}/codespaces/machines"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/codespaces/machines`);",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "real_11_github_grants_deprecated_py",
+      "cohort": "uncertain_and_unverified",
+      "resolved_requests": [
+        {
+          "request_id": "req-297b89f026c9",
+          "language": "python",
+          "file_path": "src/oauth_grants.py",
+          "start_line": 4,
+          "end_line": 7,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"https://api.github.com/applications/grants\"",
+          "resolved_url": "https://api.github.com/applications/grants",
+          "resolved_path": "/applications/grants",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/applications/grants",
+            "normalized_path": "/applications/grants",
+            "canonical_key": "GET /applications/grants"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "requests",
+          "excerpt": "    resp = requests.get(\n        \"https://api.github.com/applications/grants\",\n        headers={\"Authorization\": f\"Bearer {token}\"},\n    )",
+          "evidence_references": [
+            "L5"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "real_12_github_cred_auth_unused_ts",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-b69175cf12a6",
+          "language": "typescript",
+          "file_path": "src/zenCheck.ts",
+          "start_line": 2,
+          "end_line": 2,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"GET /zen\"",
+          "resolved_url": "GET /zen",
+          "resolved_path": "GET /zen",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/zen",
+            "normalized_path": "/zen",
+            "canonical_key": "GET /zen"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "octokit",
+          "excerpt": "  return octokit.request(\"GET /zen\");",
+          "evidence_references": [
+            "L2"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 0,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_badchars_github_se_579200",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-e76e34e6ded6",
+          "language": "typescript",
+          "file_path": "audit-log.ts",
+          "start_line": 29,
+          "end_line": 32,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "\"GET /orgs/{org}/audit-log\"",
+          "resolved_url": "GET /orgs/{org}/audit-log",
+          "resolved_path": "GET /orgs/{org}/audit-log",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/orgs/{org}/audit-log",
+            "normalized_path": "/orgs/{param_1}/audit-log",
+            "canonical_key": "GET /orgs/{param_1}/audit-log"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "client",
+          "excerpt": "    const { data: entries } = await client.rest().request(\n      \"GET /orgs/{org}/audit-log\",\n      { org, per_page: 50, include: \"all\" },\n    );",
+          "evidence_references": [
+            "L30"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 1,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_pwideman_find_sha1_3163e2",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-e627ab93f66f",
+          "language": "typescript",
+          "file_path": "audit-log.ts",
+          "start_line": 13,
+          "end_line": 18,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "'GET /orgs/{org}/audit-log'",
+          "resolved_url": "GET /orgs/{org}/audit-log",
+          "resolved_path": "GET /orgs/{org}/audit-log",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/orgs/{org}/audit-log",
+            "normalized_path": "/orgs/{param_1}/audit-log",
+            "canonical_key": "GET /orgs/{param_1}/audit-log"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "octokit",
+          "excerpt": "    const response = await octokit.request('GET /orgs/{org}/audit-log', {\n      org,\n      phrase,\n      per_page: PAGE_SIZE,\n      after: cursor,\n    });",
+          "evidence_references": [
+            "L13"
+          ]
+        },
+        {
+          "request_id": "req-c7ae39d794bf",
+          "language": "typescript",
+          "file_path": "audit-log.ts",
+          "start_line": 66,
+          "end_line": 71,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "'GET /orgs/{org}/audit-log'",
+          "resolved_url": "GET /orgs/{org}/audit-log",
+          "resolved_path": "GET /orgs/{org}/audit-log",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/orgs/{org}/audit-log",
+            "normalized_path": "/orgs/{param_1}/audit-log",
+            "canonical_key": "GET /orgs/{param_1}/audit-log"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "octokit",
+          "excerpt": "    const response = await octokit.request('GET /orgs/{org}/audit-log', {\n      org,\n      phrase,\n      per_page: PAGE_SIZE,\n      after: cursor,\n    });",
+          "evidence_references": [
+            "L66"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 2,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_moazbuilds_claude_8b8e25",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-18fde00265c8",
+          "language": "typescript",
+          "file_path": "send.ts",
+          "start_line": 43,
+          "end_line": 50,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "`https://api.telegram.org/bot${token}/sendMessage`",
+          "resolved_url": "https://api.telegram.org/bot{token}/sendMessage",
+          "resolved_path": "/bot{token}/sendMessage",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "token"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [
+            "Unsupported or runtime URL expression (member_expression)"
+          ],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/bot{token}/sendMessage",
+            "normalized_path": "/bot{param_1}/sendMessage",
+            "canonical_key": "POST /bot{param_1}/sendMessage"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "      const res = await fetch(\n        `https://api.telegram.org/bot${token}/sendMessage`,\n        {\n          method: \"POST\",\n          headers: { \"Content-Type\": \"application/json\" },\n          body: JSON.stringify({ chat_id: userId, text }),\n        }\n      );",
+          "evidence_references": [
+            "L44"
+          ]
+        },
+        {
+          "request_id": "req-6cc6868c3d5b",
+          "language": "typescript",
+          "file_path": "send.ts",
+          "start_line": 74,
+          "end_line": 81,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "\"https://discord.com/api/v10/users/@me/channels\"",
+          "resolved_url": "https://discord.com/api/v10/users/@me/channels",
+          "resolved_path": "/api/v10/users/@me/channels",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "LITERAL_URL",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/api/v10/users/@me/channels",
+            "normalized_path": "/api/v10/users/@me/channels",
+            "canonical_key": "POST /api/v10/users/@me/channels"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "      const dmRes = await fetch(\"https://discord.com/api/v10/users/@me/channels\", {\n        method: \"POST\",\n        headers: {\n          Authorization: `Bot ${dToken}`,\n          \"Content-Type\": \"application/json\",\n        },\n        body: JSON.stringify({ recipient_id: userId }),\n      });",
+          "evidence_references": [
+            "L74"
+          ]
+        },
+        {
+          "request_id": "req-ed20daa8fd4d",
+          "language": "typescript",
+          "file_path": "send.ts",
+          "start_line": 87,
+          "end_line": 94,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "`https://discord.com/api/v10/channels/${channelId}/messages`",
+          "resolved_url": "https://discord.com/api/v10/channels/{channelId}/messages",
+          "resolved_path": "/api/v10/channels/{channelId}/messages",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/api/v10/channels/{channelId}/messages",
+            "normalized_path": "/api/v10/channels/{param_1}/messages",
+            "canonical_key": "POST /api/v10/channels/{param_1}/messages"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "      const msgRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {\n        method: \"POST\",\n        headers: {\n          Authorization: `Bot ${dToken}`,\n          \"Content-Type\": \"application/json\",\n        },\n        body: JSON.stringify({ content: dText.slice(0, 2000) }),\n      });",
+          "evidence_references": [
+            "L87"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 19,
+      "request_compatibility": []
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_george_iam_midjou_153763",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-9ff7a8342740",
+          "language": "python",
+          "file_path": "receiver.py",
+          "start_line": 13,
+          "end_line": 14,
+          "http_method": "GET",
+          "method_confidence": "EXACT",
+          "url_expression": "f'https://discord.com/api/v10/channels/{self.channelid}/messages?limit={100}'",
+          "resolved_url": "https://discord.com/api/v10/channels/{self_channelid}/messages?limit={100}",
+          "resolved_path": "/api/v10/channels/{self_channelid}/messages",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/api/v10/channels/{self_channelid}/messages",
+            "normalized_path": "/api/v10/channels/{param_1}/messages",
+            "canonical_key": "GET /api/v10/channels/{param_1}/messages"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "requests",
+          "excerpt": "        r = requests.get(\n            f'https://discord.com/api/v10/channels/{self.channelid}/messages?limit={100}', headers=self.headers)",
+          "evidence_references": [
+            "L14"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 4,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "GET",
+            "path": "/channels/{channel_id}/messages",
+            "normalized_path": "/channels/{param_1}/messages",
+            "canonical_key": "GET /channels/{param_1}/messages"
+          },
+          "parameter_identity": "OAuth2",
+          "parameter_location": "auth",
+          "old_constraint": "<present>",
+          "new_constraint": "line 7339",
+          "consumer_supplied_evidence": [],
+          "compatibility_status": "UNCERTAIN",
+          "confidence": "UNCERTAIN",
+          "abstention_reason": "Insufficient static evidence to verify 'OAuth2' compatibility",
+          "file_path": "",
+          "start_line": null,
+          "end_line": null
+        }
+      ]
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_wanikua_danghuang_beb775",
+      "cohort": "real_source_static",
+      "resolved_requests": [
+        {
+          "request_id": "req-77ca66fcb94c",
+          "language": "javascript",
+          "file_path": "index.js",
+          "start_line": 13,
+          "end_line": 15,
+          "http_method": "GET",
+          "method_confidence": "DEFAULTED",
+          "url_expression": "`https://discord.com/api/v10/channels/${channelId}/messages?limit=${limit}`",
+          "resolved_url": "https://discord.com/api/v10/channels/{channelId}/messages?limit={limit}",
+          "resolved_path": "/api/v10/channels/{channelId}/messages",
+          "path_confidence": "TEMPLATE",
+          "base_url_provenance": "NONE",
+          "variable_chain": [],
+          "resolution_depth": 0,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "GET",
+            "path": "/api/v10/channels/{channelId}/messages",
+            "normalized_path": "/api/v10/channels/{param_1}/messages",
+            "canonical_key": "GET /api/v10/channels/{param_1}/messages"
+          },
+          "ambiguity_status": "TEMPLATE",
+          "client_library": "fetch",
+          "excerpt": "    const r = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages?limit=${limit}`, {\n      headers: { 'Authorization': `Bot ${token}` }\n    });",
+          "evidence_references": [
+            "L13"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 5,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "GET",
+            "path": "/channels/{channel_id}/messages",
+            "normalized_path": "/channels/{param_1}/messages",
+            "canonical_key": "GET /channels/{param_1}/messages"
+          },
+          "parameter_identity": "OAuth2",
+          "parameter_location": "auth",
+          "old_constraint": "<present>",
+          "new_constraint": "line 7339",
+          "consumer_supplied_evidence": [],
+          "compatibility_status": "UNCERTAIN",
+          "confidence": "UNCERTAIN",
+          "abstention_reason": "Insufficient static evidence to verify 'OAuth2' compatibility",
+          "file_path": "",
+          "start_line": null,
+          "end_line": null
+        }
+      ]
+    },
+    {
+      "record_id": "v14_case_10_quarantined_nullable_and_req_body_ts",
+      "cohort": "synthetic_authored",
+      "resolved_requests": [
+        {
+          "request_id": "req-e10484c23e8d",
+          "language": "typescript",
+          "file_path": "subs.ts",
+          "start_line": 4,
+          "end_line": 8,
+          "http_method": "POST",
+          "method_confidence": "EXACT",
+          "url_expression": "`${API_HOST}/v1/subscriptions`",
+          "resolved_url": "https://billing.example.com/v1/subscriptions",
+          "resolved_path": "/v1/subscriptions",
+          "path_confidence": "EXACT",
+          "base_url_provenance": "STATIC_CONSTANT",
+          "variable_chain": [
+            "API_HOST"
+          ],
+          "resolution_depth": 2,
+          "resolution_limitations": [],
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/subscriptions",
+            "normalized_path": "/v1/subscriptions",
+            "canonical_key": "POST /v1/subscriptions"
+          },
+          "ambiguity_status": "EXACT",
+          "client_library": "fetch",
+          "excerpt": "  return fetch(`${API_HOST}/v1/subscriptions`, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ customer_id: customerId }),\n  });",
+          "evidence_references": [
+            "L4"
+          ]
+        }
+      ],
+      "request_parameter_usages_count": 4,
+      "request_compatibility": [
+        {
+          "operation_identity": {
+            "method": "POST",
+            "path": "/v1/subscriptions",
+            "normalized_path": "/v1/subscriptions",
+            "canonical_key": "POST /v1/subscriptions"
+          },
+          "parameter_identity": "plan_id",
+          "parameter_location": "body",
+          "old_constraint": "<present>",
+          "new_constraint": "line 24",
+          "consumer_supplied_evidence": [
+            "subs.ts:L4 statically closed request arguments omit 'plan_id'"
+          ],
+          "compatibility_status": "INCOMPATIBLE",
+          "confidence": "CONFIRMED",
+          "abstention_reason": "",
+          "file_path": "subs.ts",
+          "start_line": 4,
+          "end_line": 8
+        }
+      ]
+    }
+  ]
+}

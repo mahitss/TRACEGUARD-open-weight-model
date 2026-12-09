@@ -20,9 +20,11 @@ from packages.domain.models import (
     AnalysisReport,
     ConsumerScanResult,
     Finding,
+    SemanticConfidenceLevel,
     SpecEvidenceSource,
 )
 from packages.evidence.builder import build_findings
+from packages.evidence.graph import build_and_verify_evidence_graph
 from packages.evidence.validator import (
     spec_evidence_from_document,
     validate_report_citations,
@@ -156,16 +158,32 @@ def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
             if consumer_zip is not None:
                 await consumer_zip.close()
 
+        old_ev = spec_evidence_from_document(old_doc)
+        new_ev = spec_evidence_from_document(new_doc)
         findings = validate_report_citations(
-            build_findings(diff_res, scan_res, files_map, old_spec=old_doc, new_spec=new_doc),
+            build_findings(
+                diff_res,
+                scan_res,
+                files_map,
+                old_spec=old_doc,
+                new_spec=new_doc,
+                max_schema_ref_depth=cfg.max_schema_ref_depth,
+            ),
             files_map,
-            old_spec=spec_evidence_from_document(old_doc),
-            new_spec=spec_evidence_from_document(new_doc),
+            old_spec=old_ev,
+            new_spec=new_ev,
             strict=False,
+        )
+        ev_graph, findings = build_and_verify_evidence_graph(
+            findings,
+            files_map,
+            old_spec=old_ev,
+            new_spec=new_ev,
         )
         provider = create_inference_provider(cfg)
         run_id = f"run-{uuid.uuid4().hex[:12]}"
         report = AnalysisReport(
+            schema_version="1.4",
             run_id=run_id,
             old_spec_sha256=old_doc.canonical_sha256,
             new_spec_sha256=new_doc.canonical_sha256,
@@ -174,7 +192,7 @@ def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
             inference_mode=provider.mode,
             findings=findings,
             unsupported_files=scan_res.unsupported_files,
-            warnings=old_doc.warnings + new_doc.warnings,
+            warnings=old_doc.warnings + new_doc.warnings + scan_res.resource_warnings,
             operation_summary={
                 "total_findings": len(findings),
                 "operation_findings": sum(1 for f in findings if f.operation_identity is not None),
@@ -194,6 +212,51 @@ def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
                     f.method_mismatch_skipped_count for f in findings
                 ),
             },
+            semantic_summary={
+                "confirmed_findings": sum(
+                    1
+                    for f in findings
+                    if f.semantic_confidence == SemanticConfidenceLevel.CONFIRMED
+                ),
+                "possible_findings": sum(
+                    1 for f in findings if f.semantic_confidence == SemanticConfidenceLevel.POSSIBLE
+                ),
+                "uncertain_findings": sum(
+                    1
+                    for f in findings
+                    if f.semantic_confidence == SemanticConfidenceLevel.UNCERTAIN
+                ),
+                "unsupported_findings": sum(
+                    1
+                    for f in findings
+                    if f.semantic_confidence == SemanticConfidenceLevel.UNSUPPORTED
+                ),
+                "no_impact_findings": sum(
+                    1
+                    for f in findings
+                    if f.semantic_confidence == SemanticConfidenceLevel.NO_IMPACT
+                ),
+                "consumer_breaking_findings": sum(
+                    1
+                    for f in findings
+                    if f.schema_assessment is not None and f.schema_assessment.consumer_breaking
+                ),
+                "structurally_breaking_findings": sum(
+                    1
+                    for f in findings
+                    if f.schema_assessment is not None and f.schema_assessment.structurally_breaking
+                ),
+                "request_expressions_resolved": len(scan_res.resolved_requests),
+                "response_usages_consumed": sum(
+                    1 for u in scan_res.response_usages if u.actually_consumed
+                ),
+                "evidence_unique_files": ev_graph.unique_source_files,
+                "evidence_unique_hashes": ev_graph.unique_source_hashes,
+                "evidence_unique_pointers": ev_graph.unique_json_pointers,
+                "evidence_duplicate_citations": ev_graph.duplicate_citations_count,
+                "evidence_orphan_nodes": len(ev_graph.orphan_node_ids),
+            },
+            evidence_graph=ev_graph,
         )
         repo.save_report(report)
         logger.info("Completed deterministic analysis run", extra={"run_id": run_id})

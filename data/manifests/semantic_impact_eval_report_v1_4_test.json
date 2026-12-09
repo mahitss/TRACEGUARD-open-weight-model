@@ -1,0 +1,2544 @@
+{
+  "generated_at": "2026-12-09T19:56:33.129643Z",
+  "dataset_version": "v1.4",
+  "split_evaluated": "test",
+  "total_records": 17,
+  "skipped_unpaired_records": 0,
+  "evaluated_record_ids": [
+    "case_03_optional_to_required_ts",
+    "case_07_auth_change_ts",
+    "case_11_false_positive_unused_endpoint",
+    "ora_12_removed_endpoint_ts",
+    "ora_13_enum_narrowing_ts",
+    "ora_14_unused_endpoint_fp_js",
+    "ora_15_removed_required_param_uncertain_js",
+    "real_09_github_audit_log_removed_ts",
+    "real_10_github_codespaces_enum_js",
+    "real_11_github_grants_deprecated_py",
+    "real_12_github_cred_auth_unused_ts",
+    "m032_github_audit_log_real_v1_badchars_github_se_579200",
+    "m032_github_audit_log_real_v1_pwideman_find_sha1_3163e2",
+    "m032_discord_messages_real_v10_moazbuilds_claude_8b8e25",
+    "m032_discord_messages_real_v10_george_iam_midjou_153763",
+    "m032_discord_messages_real_v10_wanikua_danghuang_beb775",
+    "v14_case_10_quarantined_nullable_and_req_body_ts"
+  ],
+  "excluded_records": [],
+  "evaluated_provenance_counts": {
+    "human_reviewed_execution_unverified": 4,
+    "human_reviewed_execution_verified": 4,
+    "real_source_static_verified": 9
+  },
+  "eligibility": {
+    "dataset_version": "v1.4",
+    "split_evaluated": "test",
+    "eligibility_rule": "Evaluate every deduplicated TraceBench v1.4 record whose local fixture and OpenAPI specs exist on disk; exclude remote upstream spec-only records missing local specs.",
+    "same_eligibility_rule_across_dev_and_test": true,
+    "duplicate_record_ids_rejected": true,
+    "total_input_records": 17,
+    "eligible_evaluated_records": 17,
+    "paired_consumer_evaluated_records": 17,
+    "local_spec_only_evaluated_records": 0,
+    "excluded_records_count": 0,
+    "total_spec_only_records": 0,
+    "evaluated_record_ids": [
+      "case_03_optional_to_required_ts",
+      "case_07_auth_change_ts",
+      "case_11_false_positive_unused_endpoint",
+      "ora_12_removed_endpoint_ts",
+      "ora_13_enum_narrowing_ts",
+      "ora_14_unused_endpoint_fp_js",
+      "ora_15_removed_required_param_uncertain_js",
+      "real_09_github_audit_log_removed_ts",
+      "real_10_github_codespaces_enum_js",
+      "real_11_github_grants_deprecated_py",
+      "real_12_github_cred_auth_unused_ts",
+      "m032_github_audit_log_real_v1_badchars_github_se_579200",
+      "m032_github_audit_log_real_v1_pwideman_find_sha1_3163e2",
+      "m032_discord_messages_real_v10_moazbuilds_claude_8b8e25",
+      "m032_discord_messages_real_v10_george_iam_midjou_153763",
+      "m032_discord_messages_real_v10_wanikua_danghuang_beb775",
+      "v14_case_10_quarantined_nullable_and_req_body_ts"
+    ],
+    "local_spec_only_evaluated_ids": [],
+    "excluded_record_ids": [],
+    "excluded_records": [],
+    "paired_only_static_consumer_metrics": {},
+    "metric_accounting": [
+      {
+        "metric_name": "breaking_precision",
+        "numerator": 15,
+        "denominator": 15,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "breaking_recall",
+        "numerator": 15,
+        "denominator": 15,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "breaking_f1",
+        "numerator": 30,
+        "denominator": 30,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "operation_consumer_impact_precision",
+        "numerator": 14,
+        "denominator": 14,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "operation_consumer_impact_recall",
+        "numerator": 14,
+        "denominator": 14,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "operation_semantic_breaking_precision",
+        "numerator": 12,
+        "denominator": 12,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "operation_semantic_breaking_recall",
+        "numerator": 12,
+        "denominator": 12,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "request_resolution_precision",
+        "numerator": 14,
+        "denominator": 14,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "request_resolution_recall",
+        "numerator": 14,
+        "denominator": 14,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "dynamic_resolution_abstention_accuracy",
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "status": "UNDEFINED_ZERO_DENOMINATOR",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "response_usage_precision",
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "status": "UNDEFINED_ZERO_DENOMINATOR",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "response_usage_recall",
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "status": "UNDEFINED_ZERO_DENOMINATOR",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "schema_compatibility_precision",
+        "numerator": 17,
+        "denominator": 17,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "schema_compatibility_recall",
+        "numerator": 17,
+        "denominator": 17,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "request_param_compatibility_precision",
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "request_param_compatibility_recall",
+        "numerator": 2,
+        "denominator": 6,
+        "value": 0.3333,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "evidence_graph_unique_precision",
+        "numerator": 70,
+        "denominator": 70,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "evidence_pointer_recall",
+        "numerator": 31,
+        "denominator": 31,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "evidence_coverage",
+        "numerator": 101,
+        "denominator": 101,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "abstention_accuracy",
+        "numerator": 17,
+        "denominator": 17,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "unsupported_construct_rate",
+        "numerator": 0,
+        "denominator": 17,
+        "value": 0.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "false_positive_rate",
+        "numerator": 0,
+        "denominator": 17,
+        "value": 0.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "false_negative_rate",
+        "numerator": 0,
+        "denominator": 14,
+        "value": 0.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "evidence_precision",
+        "numerator": 70,
+        "denominator": 70,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "evidence_recall",
+        "numerator": 31,
+        "denominator": 31,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "json_validity",
+        "numerator": 17,
+        "denominator": 17,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "evidence_coverage",
+        "numerator": 101,
+        "denominator": 101,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "verified_real_source_migration_rate",
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "status": "UNDEFINED_ZERO_DENOMINATOR",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "real_source_migration_precision",
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "status": "UNDEFINED_ZERO_DENOMINATOR",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "real_source_migration_recall",
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "status": "UNDEFINED_ZERO_DENOMINATOR",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "verified_synthetic_migration_rate",
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "status": "UNDEFINED_ZERO_DENOMINATOR",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "synthetic_oracle_migrated_fix_pass_rate",
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "unverified_migration_candidate_rate",
+        "numerator": 11,
+        "denominator": 11,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "migration_abstention_rate",
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "status": "UNDEFINED_ZERO_DENOMINATOR",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      },
+      {
+        "metric_name": "operation_pair_evaluation_coverage",
+        "numerator": 0,
+        "denominator": 11,
+        "value": 0.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)",
+        "eligible_cases_count": 17
+      }
+    ]
+  },
+  "dataset_quality": {
+    "dataset_version": "v1.4",
+    "total_records": 17,
+    "synthetic_records": 8,
+    "synthetic_authored_static_records": 4,
+    "synthetic_execution_oracle_records": 4,
+    "real_source_derived_records": 9,
+    "real_source_derived_static_records": 9,
+    "real_source_spec_only_records": 0,
+    "real_source_derived_execution_verified_records": 0,
+    "spec_only_records": 0,
+    "consumer_paired_records": 17,
+    "human_reviewed_records": 17,
+    "execution_verified_records": 4,
+    "execution_unverified_records": 13,
+    "inconclusive_oracle_records": 1,
+    "abstain_uncertain_records": 1,
+    "dev_train_records": 0,
+    "dev_val_records": 0,
+    "test_quarantined_records": 17,
+    "by_language": {
+      "javascript": 5,
+      "python": 2,
+      "typescript": 10
+    },
+    "by_evolution_category": {
+      "auth_security_tightening": 1,
+      "deprecated_removal_non_breaking": 1,
+      "enum_narrowing": 1,
+      "enum_or_response_breaking": 1,
+      "optional_to_required": 1,
+      "quarantined_req_body_required_missing_field": 1,
+      "removed_endpoint": 4,
+      "removed_required_param": 1,
+      "response_property_became_optional": 3,
+      "unused_endpoint_false_positive": 3
+    },
+    "by_provenance_attribute": {
+      "execution_unverified": 13,
+      "execution_verified": 4,
+      "human_reviewed": 12,
+      "license_verified": 17,
+      "real_source_derived": 9,
+      "static_analysis_verified": 17,
+      "synthetic_authored": 8
+    },
+    "by_spec_origin": {
+      "DIRECT_SOURCE_EXTRACT": 9,
+      "SYNTHETIC_AUTHORED": 8
+    },
+    "by_consumer_origin": {
+      "ADAPTED_SOURCE_DERIVED": 3,
+      "AUTHORED_PATTERN_MODELED_ON_SOURCE": 3,
+      "DIRECT_SOURCE_EXTRACT": 2,
+      "SYNTHETIC_AUTHORED": 8,
+      "UNVERIFIED_ORIGIN": 1
+    },
+    "real_source_observed_breakage_records": 0,
+    "real_source_observed_migration_records": 0,
+    "real_source_possible_migration_records": 0,
+    "real_source_possible_breaking_records": 5,
+    "real_source_uncertain_or_unverified_records": 0,
+    "direct_source_consumer_records": 2,
+    "confidence_distribution": {
+      "HIGH": 1,
+      "MEDIUM": 5,
+      "UNSPECIFIED": 11
+    },
+    "migration_audit_summary": {
+      "total_migration_candidates_audited": 11,
+      "confirmed_migrations_count": 0,
+      "downgraded_count": 1,
+      "rejected_count": 10,
+      "uncertain_count": 0,
+      "possible_migrations_count": 0
+    },
+    "by_ground_truth_status": {
+      "POSSIBLE_BREAKING": 6
+    },
+    "by_api_family": {
+      "auth_gateway_v1": 1,
+      "billing_sdk_v1": 1,
+      "discord_messages_real_v10": 3,
+      "github_audit_log_real_v1": 2,
+      "github_codespaces_v1": 1,
+      "github_oauth_grants_v1": 1,
+      "github_org_audit_v1": 1,
+      "github_org_creds_v1": 1,
+      "ora12_tokens_v1": 1,
+      "ora13_alerts_v1": 1,
+      "ora14_audit_unused_v1": 1,
+      "ora15_regions_v1": 1,
+      "orders_api_v1": 1,
+      "v14_test_subscriptions_v1": 1
+    },
+    "by_consumer_repository": {
+      "badchars/github-security-mcp": 1,
+      "fixture-consumer-case_03_optional_to_required_ts": 1,
+      "fixture-consumer-case_07_auth_change_ts": 1,
+      "fixture-consumer-case_11_false_positive_unused_endpoint": 1,
+      "fixture-consumer-v14_case_10_quarantined_nullable_and_req_body_ts": 1,
+      "george-iam/midjourney_api": 1,
+      "moazbuilds/claudeclaw": 1,
+      "oracle-consumer-ora_12_removed_endpoint_ts": 1,
+      "oracle-consumer-ora_13_enum_narrowing_ts": 1,
+      "oracle-consumer-ora_14_unused_endpoint_fp_js": 1,
+      "oracle-consumer-ora_15_removed_required_param_uncertain_js": 1,
+      "pwideman/find-sha1-hulud-activity": 1,
+      "real-derived-real_09_github_audit_log_removed_ts": 1,
+      "real-derived-real_10_github_codespaces_enum_js": 1,
+      "real-derived-real_11_github_grants_deprecated_py": 1,
+      "real-derived-real_12_github_cred_auth_unused_ts": 1,
+      "wanikua/danghuangshang": 1
+    },
+    "by_license_spdx": {
+      "MIT": 17
+    },
+    "discovered_candidates_total": 165,
+    "rejected_or_quarantined_candidates": {
+      "QUARANTINED_LEAKAGE_RISK": 1,
+      "REJECTED_LICENSE": 63,
+      "REJECTED_NO_AST_MATCH": 61,
+      "REJECTED_SECRETS_OR_PII": 7,
+      "REJECTED_VENDORED_OR_GENERATED": 11
+    },
+    "execution_evidence_artifacts": [
+      {
+        "record_id": "ora_12_removed_endpoint_ts",
+        "artifact": "data/oracles/ora_12_removed_endpoint_ts.oracle.json",
+        "transcript_sha256": "77bd5d636af2c223485296238fd0eba47e45541f19e7534428e7bfb5a7779486",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_13_enum_narrowing_ts",
+        "artifact": "data/oracles/ora_13_enum_narrowing_ts.oracle.json",
+        "transcript_sha256": "8b6eaedda8bec9e1232780aa6ac2a34ec56c5144de901444c9d04036358b07b0",
+        "oracle_status": "MIGRATED_PASS",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_14_unused_endpoint_fp_js",
+        "artifact": "data/oracles/ora_14_unused_endpoint_fp_js.oracle.json",
+        "transcript_sha256": "933c1e7f5f51f51232cc124363a57086bdbc725426d9f00d974087689742b0f4",
+        "oracle_status": "PASS_COMPATIBLE",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      },
+      {
+        "record_id": "ora_15_removed_required_param_uncertain_js",
+        "artifact": "data/oracles/ora_15_removed_required_param_uncertain_js.oracle.json",
+        "transcript_sha256": "c285d45a29602b679950cb5878885e05ed2fc389f0438da3a13fe70facaf4bb0",
+        "oracle_status": "INCONCLUSIVE",
+        "execution_evidence_scope": "synthetic_controlled_mock",
+        "is_synthetic": true
+      }
+    ],
+    "excluded_or_skipped_records": []
+  },
+  "structural_rules_metrics": {
+    "breaking_precision": 1.0,
+    "breaking_recall": 1.0,
+    "breaking_f1": 1.0
+  },
+  "structural_metric_counts": {
+    "breaking_precision": {
+      "numerator": 15,
+      "denominator": 15,
+      "value": 1.0,
+      "ci_low": 0.7961,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "breaking_recall": {
+      "numerator": 15,
+      "denominator": 15,
+      "value": 1.0,
+      "ci_low": 0.7961,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "breaking_f1": {
+      "numerator": 30,
+      "denominator": 30,
+      "value": 1.0,
+      "ci_low": 0.8865,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    }
+  },
+  "static_consumer_metrics": {
+    "consumer_impact_precision": 1.0,
+    "consumer_impact_recall": 1.0,
+    "abstention_accuracy": 1.0
+  },
+  "static_consumer_metric_counts": {
+    "consumer_impact_precision": {
+      "numerator": 14,
+      "denominator": 14,
+      "value": 1.0,
+      "ci_low": 0.7847,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "consumer_impact_recall": {
+      "numerator": 14,
+      "denominator": 14,
+      "value": 1.0,
+      "ci_low": 0.7847,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "abstention_accuracy": {
+      "numerator": 17,
+      "denominator": 17,
+      "value": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "evidence_metrics": {
+    "evidence_precision": 1.0,
+    "evidence_recall": 1.0,
+    "json_validity": 1.0,
+    "evidence_coverage": 1.0
+  },
+  "evidence_metric_counts": {
+    "evidence_precision": {
+      "numerator": 70,
+      "denominator": 70,
+      "value": 1.0,
+      "ci_low": 0.948,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "evidence_recall": {
+      "numerator": 31,
+      "denominator": 31,
+      "value": 1.0,
+      "ci_low": 0.8897,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "json_validity": {
+      "numerator": 17,
+      "denominator": 17,
+      "value": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "evidence_coverage": {
+      "numerator": 101,
+      "denominator": 101,
+      "value": 1.0,
+      "ci_low": 0.9634,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    }
+  },
+  "execution_oracle_metrics": {
+    "oracle_transcript_verified_rate": 1.0,
+    "oracle_stage1_pass_rate": 1.0,
+    "oracle_decisive_agreement_rate": 1.0,
+    "oracle_migrated_fix_pass_rate": 1.0
+  },
+  "execution_oracle_metric_counts": {
+    "oracle_transcript_verified_rate": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0,
+      "ci_low": 0.5101,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "oracle_stage1_pass_rate": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0,
+      "ci_low": 0.5101,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "oracle_decisive_agreement_rate": {
+      "numerator": 3,
+      "denominator": 3,
+      "value": 1.0,
+      "ci_low": 0.4385,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "oracle_migrated_fix_pass_rate": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "ci_low": 0.3424,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "cohort_breakdown": {
+    "synthetic_authored": {
+      "cohort_name": "synthetic_authored",
+      "total_records": 4,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 17,
+          "denominator": 17,
+          "value": 1.0,
+          "ci_low": 0.8157,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {
+        "auth_gateway_v1": 1,
+        "billing_sdk_v1": 1,
+        "orders_api_v1": 1,
+        "v14_test_subscriptions_v1": 1
+      },
+      "consumer_repo_counts": {
+        "fixture-consumer-case_03_optional_to_required_ts": 1,
+        "fixture-consumer-case_07_auth_change_ts": 1,
+        "fixture-consumer-case_11_false_positive_unused_endpoint": 1,
+        "fixture-consumer-v14_case_10_quarantined_nullable_and_req_body_ts": 1
+      },
+      "small_sample_warnings": [
+        "Small sample size (n=4) yields wide Wilson 95% confidence intervals."
+      ]
+    },
+    "synthetic_controlled_oracle": {
+      "cohort_name": "synthetic_controlled_oracle",
+      "total_records": 4,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {
+        "ora12_tokens_v1": 1,
+        "ora13_alerts_v1": 1,
+        "ora14_audit_unused_v1": 1,
+        "ora15_regions_v1": 1
+      },
+      "consumer_repo_counts": {
+        "oracle-consumer-ora_12_removed_endpoint_ts": 1,
+        "oracle-consumer-ora_13_enum_narrowing_ts": 1,
+        "oracle-consumer-ora_14_unused_endpoint_fp_js": 1,
+        "oracle-consumer-ora_15_removed_required_param_uncertain_js": 1
+      },
+      "small_sample_warnings": [
+        "Small sample size (n=4) yields wide Wilson 95% confidence intervals."
+      ]
+    },
+    "real_source_static": {
+      "cohort_name": "real_source_static",
+      "total_records": 8,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 186,
+          "denominator": 186,
+          "value": 1.0,
+          "ci_low": 0.9798,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 15,
+          "denominator": 15,
+          "value": 1.0,
+          "ci_low": 0.7961,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {
+        "discord_messages_real_v10": 3,
+        "github_audit_log_real_v1": 2,
+        "github_codespaces_v1": 1,
+        "github_org_audit_v1": 1,
+        "github_org_creds_v1": 1
+      },
+      "consumer_repo_counts": {
+        "badchars/github-security-mcp": 1,
+        "george-iam/midjourney_api": 1,
+        "moazbuilds/claudeclaw": 1,
+        "pwideman/find-sha1-hulud-activity": 1,
+        "real-derived-real_09_github_audit_log_removed_ts": 1,
+        "real-derived-real_10_github_codespaces_enum_js": 1,
+        "real-derived-real_12_github_cred_auth_unused_ts": 1,
+        "wanikua/danghuangshang": 1
+      },
+      "small_sample_warnings": [
+        "Small sample size (n=8) yields wide Wilson 95% confidence intervals."
+      ]
+    },
+    "real_source_observed_breakage": {
+      "cohort_name": "real_source_observed_breakage",
+      "total_records": 0,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "breaking_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "consumer_impact_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "abstention_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "evidence_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "json_validity": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Cohort 'real_source_observed_breakage' contains 0 records (metrics stay UNDEFINED_ZERO_DENOMINATOR)."
+      ]
+    },
+    "real_source_observed_migration": {
+      "cohort_name": "real_source_observed_migration",
+      "total_records": 0,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "breaking_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "consumer_impact_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "abstention_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "evidence_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "json_validity": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Cohort 'real_source_observed_migration' contains 0 records (metrics stay UNDEFINED_ZERO_DENOMINATOR)."
+      ]
+    },
+    "uncertain_and_unverified": {
+      "cohort_name": "uncertain_and_unverified",
+      "total_records": 1,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "breaking_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {
+        "github_oauth_grants_v1": 1
+      },
+      "consumer_repo_counts": {
+        "real-derived-real_11_github_grants_deprecated_py": 1
+      },
+      "small_sample_warnings": [
+        "Small sample size (n=1) yields wide Wilson 95% confidence intervals."
+      ]
+    },
+    "spec_only": {
+      "cohort_name": "spec_only",
+      "total_records": 0,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "breaking_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "consumer_impact_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "abstention_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "evidence_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "json_validity": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Cohort 'spec_only' contains 0 records (metrics stay UNDEFINED_ZERO_DENOMINATOR)."
+      ]
+    }
+  },
+  "api_family_counts": {
+    "orders_api_v1": 1,
+    "auth_gateway_v1": 1,
+    "billing_sdk_v1": 1,
+    "ora12_tokens_v1": 1,
+    "ora13_alerts_v1": 1,
+    "ora14_audit_unused_v1": 1,
+    "ora15_regions_v1": 1,
+    "github_org_audit_v1": 1,
+    "github_codespaces_v1": 1,
+    "github_oauth_grants_v1": 1,
+    "github_org_creds_v1": 1,
+    "github_audit_log_real_v1": 2,
+    "discord_messages_real_v10": 3,
+    "v14_test_subscriptions_v1": 1
+  },
+  "consumer_repo_counts": {
+    "fixture-consumer-case_03_optional_to_required_ts": 1,
+    "fixture-consumer-case_07_auth_change_ts": 1,
+    "fixture-consumer-case_11_false_positive_unused_endpoint": 1,
+    "oracle-consumer-ora_12_removed_endpoint_ts": 1,
+    "oracle-consumer-ora_13_enum_narrowing_ts": 1,
+    "oracle-consumer-ora_14_unused_endpoint_fp_js": 1,
+    "oracle-consumer-ora_15_removed_required_param_uncertain_js": 1,
+    "real-derived-real_09_github_audit_log_removed_ts": 1,
+    "real-derived-real_10_github_codespaces_enum_js": 1,
+    "real-derived-real_11_github_grants_deprecated_py": 1,
+    "real-derived-real_12_github_cred_auth_unused_ts": 1,
+    "badchars/github-security-mcp": 1,
+    "pwideman/find-sha1-hulud-activity": 1,
+    "moazbuilds/claudeclaw": 1,
+    "george-iam/midjourney_api": 1,
+    "wanikua/danghuangshang": 1,
+    "fixture-consumer-v14_case_10_quarantined_nullable_and_req_body_ts": 1
+  },
+  "case_diagnostics": [
+    {
+      "record_id": "case_03_optional_to_required_ts",
+      "api_family_id": "orders_api_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/orders",
+        "src/orders.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /v1/orders"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "case_07_auth_change_ts",
+      "api_family_id": "auth_gateway_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/audit-logs",
+        "src/audit.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /v1/audit-logs"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "case_11_false_positive_unused_endpoint",
+      "api_family_id": "billing_sdk_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "DELETE /v1/admin/purge"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "DELETE /v1/admin/purge"
+      ],
+      "predicted_operation_breaking_impact": false,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "ora_12_removed_endpoint_ts",
+      "api_family_id": "ora12_tokens_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/tokens/exchange",
+        "src/tokens.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /v1/tokens/exchange"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "ora_13_enum_narrowing_ts",
+      "api_family_id": "ora13_alerts_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/alerts",
+        "src/alerts.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /v1/alerts"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "ora_14_unused_endpoint_fp_js",
+      "api_family_id": "ora14_audit_unused_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "PASS_COMPATIBLE",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 1,
+      "citations_verified": 1,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "DELETE /v1/audit/purge"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "DELETE /v1/audit/purge"
+      ],
+      "predicted_operation_breaking_impact": false,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "ora_15_removed_required_param_uncertain_js",
+      "api_family_id": "ora15_regions_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "INCONCLUSIVE",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/regions",
+        "regions.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /v1/regions"
+      ],
+      "predicted_operation_breaking_impact": false,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "real_09_github_audit_log_removed_ts",
+      "api_family_id": "github_org_audit_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "src/orgAudit.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "real_10_github_codespaces_enum_js",
+      "api_family_id": "github_codespaces_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 12,
+      "citations_verified": 12,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /repos/{owner}/{repo}/codespaces/machines",
+        "src/codespaces.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /repos/{param_1}/{param_2}/codespaces/machines"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "real_11_github_grants_deprecated_py",
+      "api_family_id": "github_oauth_grants_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /applications/grants",
+        "src/oauth_grants.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /applications/grants"
+      ],
+      "predicted_operation_breaking_impact": false,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "real_12_github_cred_auth_unused_ts",
+      "api_family_id": "github_org_creds_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "DELETE /orgs/{org}/credential-authorizations/{credential_id}"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "DELETE /orgs/{param_1}/credential-authorizations/{param_2}"
+      ],
+      "predicted_operation_breaking_impact": false,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_badchars_github_se_579200",
+      "api_family_id": "github_audit_log_real_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "audit-log.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_pwideman_find_sha1_3163e2",
+      "api_family_id": "github_audit_log_real_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "audit-log.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_moazbuilds_claude_8b8e25",
+      "api_family_id": "discord_messages_real_v10",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 56,
+      "citations_verified": 56,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /channels/{channel_id}/messages",
+        "send.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /channels/{param_1}/messages"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 10,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_george_iam_midjou_153763",
+      "api_family_id": "discord_messages_real_v10",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 54,
+      "citations_verified": 54,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /channels/{channel_id}/messages",
+        "receiver.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /channels/{param_1}/messages"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 12,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_wanikua_danghuang_beb775",
+      "api_family_id": "discord_messages_real_v10",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 54,
+      "citations_verified": 54,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /channels/{channel_id}/messages",
+        "index.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /channels/{param_1}/messages"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 12,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "v14_case_10_quarantined_nullable_and_req_body_ts",
+      "api_family_id": "v14_test_subscriptions_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/subscriptions",
+        "subs.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /v1/subscriptions"
+      ],
+      "predicted_operation_breaking_impact": true,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    }
+  ],
+  "benchmark_limitations": [
+    "case_13_false_negative_optional_prop_py remains structurally NON_BREAKING under oasdiff, while consumer semantics resolves subscript dependency as CONFIRMED.",
+    "m032_stripe_payments_core_v1_andrewyng_openworke_0ad51a remains dynamic (POSSIBLE_REFERENCE) because the excerpt uses client.request(method, url).",
+    "EvidenceGraph tracked 70/70 unique citations (deduped 145 vs raw 215); 0 orphans.",
+    "Real observed breakages=0, observed migrations=0; training remains NO-GO / FROZEN."
+  ],
+  "pretrained_model_status": "UNAVAILABLE_IN_ZERO_COST_CPU_ENV (deterministic_only: Deterministic-only mode active (zero LLM/GPU required)); deterministic semantic engine completed without model training or Adaption credits",
+  "pretrained_model_metrics": null,
+  "operation_level_consumer_metrics": {
+    "operation_consumer_impact_precision": {
+      "numerator": 14,
+      "denominator": 14,
+      "value": 1.0,
+      "ci_low": 0.7847,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "operation_consumer_impact_recall": {
+      "numerator": 14,
+      "denominator": 14,
+      "value": 1.0,
+      "ci_low": 0.7847,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "operation_semantic_breaking_precision": {
+      "numerator": 12,
+      "denominator": 12,
+      "value": 1.0,
+      "ci_low": 0.7575,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "operation_semantic_breaking_recall": {
+      "numerator": 12,
+      "denominator": 12,
+      "value": 1.0,
+      "ci_low": 0.7575,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "request_resolution_precision": {
+      "numerator": 14,
+      "denominator": 14,
+      "value": 1.0,
+      "ci_low": 0.7847,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "request_resolution_recall": {
+      "numerator": 14,
+      "denominator": 14,
+      "value": 1.0,
+      "ci_low": 0.7847,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "dynamic_resolution_abstention_accuracy": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "response_usage_precision": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "response_usage_recall": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "schema_compatibility_precision": {
+      "numerator": 17,
+      "denominator": 17,
+      "value": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "schema_compatibility_recall": {
+      "numerator": 17,
+      "denominator": 17,
+      "value": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "request_param_compatibility_precision": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "ci_low": 0.3424,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "request_param_compatibility_recall": {
+      "numerator": 2,
+      "denominator": 6,
+      "value": 0.3333,
+      "ci_low": 0.0968,
+      "ci_high": 0.7,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "evidence_graph_unique_precision": {
+      "numerator": 70,
+      "denominator": 70,
+      "value": 1.0,
+      "ci_low": 0.948,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "evidence_pointer_recall": {
+      "numerator": 31,
+      "denominator": 31,
+      "value": 1.0,
+      "ci_low": 0.8897,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "evidence_coverage": {
+      "numerator": 101,
+      "denominator": 101,
+      "value": 1.0,
+      "ci_low": 0.9634,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "abstention_accuracy": {
+      "numerator": 17,
+      "denominator": 17,
+      "value": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "unsupported_construct_rate": {
+      "numerator": 0,
+      "denominator": 17,
+      "value": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.1843,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "false_positive_rate": {
+      "numerator": 0,
+      "denominator": 17,
+      "value": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.1843,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "false_negative_rate": {
+      "numerator": 0,
+      "denominator": 14,
+      "value": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.2153,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "migration_evaluation_metrics": {
+    "verified_real_source_migration_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "real_source_migration_precision": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "real_source_migration_recall": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "verified_synthetic_migration_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "synthetic_oracle_migrated_fix_pass_rate": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "ci_low": 0.3424,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "unverified_migration_candidate_rate": {
+      "numerator": 11,
+      "denominator": 11,
+      "value": 1.0,
+      "ci_low": 0.7412,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "migration_abstention_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "operation_pair_evaluation_coverage": {
+      "numerator": 0,
+      "denominator": 11,
+      "value": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.2588,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "semantic_compatibility_metrics": {
+    "operation_consumer_impact_precision": {
+      "numerator": 14,
+      "denominator": 14,
+      "value": 1.0,
+      "ci_low": 0.7847,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "operation_consumer_impact_recall": {
+      "numerator": 14,
+      "denominator": 14,
+      "value": 1.0,
+      "ci_low": 0.7847,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "operation_semantic_breaking_precision": {
+      "numerator": 12,
+      "denominator": 12,
+      "value": 1.0,
+      "ci_low": 0.7575,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "operation_semantic_breaking_recall": {
+      "numerator": 12,
+      "denominator": 12,
+      "value": 1.0,
+      "ci_low": 0.7575,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "request_resolution_precision": {
+      "numerator": 14,
+      "denominator": 14,
+      "value": 1.0,
+      "ci_low": 0.7847,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "request_resolution_recall": {
+      "numerator": 14,
+      "denominator": 14,
+      "value": 1.0,
+      "ci_low": 0.7847,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "dynamic_resolution_abstention_accuracy": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "response_usage_precision": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "response_usage_recall": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "schema_compatibility_precision": {
+      "numerator": 17,
+      "denominator": 17,
+      "value": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "schema_compatibility_recall": {
+      "numerator": 17,
+      "denominator": 17,
+      "value": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "request_param_compatibility_precision": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "ci_low": 0.3424,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "request_param_compatibility_recall": {
+      "numerator": 2,
+      "denominator": 6,
+      "value": 0.3333,
+      "ci_low": 0.0968,
+      "ci_high": 0.7,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "evidence_graph_unique_precision": {
+      "numerator": 70,
+      "denominator": 70,
+      "value": 1.0,
+      "ci_low": 0.948,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "evidence_pointer_recall": {
+      "numerator": 31,
+      "denominator": 31,
+      "value": 1.0,
+      "ci_low": 0.8897,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "evidence_coverage": {
+      "numerator": 101,
+      "denominator": 101,
+      "value": 1.0,
+      "ci_low": 0.9634,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "abstention_accuracy": {
+      "numerator": 17,
+      "denominator": 17,
+      "value": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "unsupported_construct_rate": {
+      "numerator": 0,
+      "denominator": 17,
+      "value": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.1843,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "false_positive_rate": {
+      "numerator": 0,
+      "denominator": 17,
+      "value": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.1843,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "false_negative_rate": {
+      "numerator": 0,
+      "denominator": 14,
+      "value": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.2153,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "path_vs_operation_comparison": {},
+  "v1_3_vs_v1_4_comparison": {
+    "common_eligible_records_count": 16,
+    "v1_3_common_op_breaking_recall": {
+      "numerator": 11,
+      "denominator": 11,
+      "value": 1.0,
+      "ci_low": 0.7412,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "v1_4_common_op_breaking_recall": {
+      "numerator": 11,
+      "denominator": 11,
+      "value": 1.0,
+      "ci_low": 0.7412,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "improvements_from_new_semantic_analysis": [],
+    "retained_dynamic_false_negatives_for_safety": [],
+    "changes_from_v1_4_expansion_count": 1,
+    "regressions_on_common_records": []
+  },
+  "source_manifest_hashes": {
+    "data/manifests/baseline_eval_report.json": "f0f45c6e2c83a4de33621b2ad7519cba958345e3ee707e21189561c663ae92b1",
+    "data/manifests/baseline_eval_report_v1_1.json": "4e825961b9e8805f588a240e5cf289c2e938dadc7d532f707b0ad581b7f59e30",
+    "data/manifests/baseline_eval_report_v1_2.json": "ef0d7f9ab7ddc7ee363246ca9aeed09b7d16e5e184bcb1866a059c433bd531b7",
+    "data/manifests/baseline_eval_report_v1_2_1.json": "28d875a45e7527bba89420799ddc2d8894b4596daf264446504681dbb5027b77",
+    "data/manifests/operation_level_eval_report_v1_3.json": "df909f7a6430c6ed8f5107603a648845dbcf766be5ec93c7f05d654c0e9301fa",
+    "data/manifests/tracebench_v1_3_manifest.json": "b138265de73c811f02fbe8f09b00ed5c851344564e2ed78497cefa06d51e0c56",
+    "data/tracebench/tracebench_dev_v1_3.jsonl": "9165afd817dc9c44b4b9e8581e7a44af6607c097537c5f180d5568ca95bd59a1",
+    "data/tracebench/tracebench_test_quarantined_v1_3.jsonl": "37a35ac57d4b7952f4240344ff3c45aa144b1830f9f1990e454b50659099db9a"
+  }
+}

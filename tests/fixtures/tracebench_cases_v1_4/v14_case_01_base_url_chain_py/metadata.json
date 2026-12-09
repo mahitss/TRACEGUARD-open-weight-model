@@ -1,0 +1,39 @@
+{
+  "record_id": "v14_case_01_base_url_chain_py",
+  "split": "dev_train",
+  "api_family_id": "v14_shipments_base_v1",
+  "provider_id": "traceguard_v1_4_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "fixture-consumer-v14_case_01_base_url_chain_py",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "CONFIRMED_REFERENCE",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "POST /v1/shipments",
+    "client.py"
+  ],
+  "notes": "Authored v1.4 fixture testing bounded constant base_url + prefix + template chain resolution.",
+  "dataset_version": "v1.4",
+  "label_provenance": "human_reviewed_execution_unverified",
+  "provenance_attributes": [
+    "synthetic_authored",
+    "human_reviewed",
+    "static_analysis_verified",
+    "execution_unverified",
+    "license_verified"
+  ],
+  "is_synthetic": true,
+  "is_spec_only": false,
+  "consumer_language": "python",
+  "human_review_status": "REVIEWED",
+  "evolution_category_tag": "base_url_propagation_removed_endpoint",
+  "execution_oracle_status": "NOT_RUN",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic v1.4 semantic compatibility fixture authored explicitly for M003.4.",
+  "execution_evidence_scope": "none"
+}

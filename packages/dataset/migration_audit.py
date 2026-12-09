@@ -413,9 +413,7 @@ def audit_historical_real_record_migration(
     parent_commit_ok = bool(_HEX_40_RE.match(parent_commit))
     has_pinned_pair = mig_commit_ok and parent_commit_ok and mig_commit != parent_commit
     if not has_pinned_pair:
-        failure_reasons.append(
-            "missing or non-distinct 40-hex parent/migration commit SHA pair"
-        )
+        failure_reasons.append("missing or non-distinct 40-hex parent/migration commit SHA pair")
 
     before_sha_ok = before_bytes is not None and (
         not recorded_before_sha or computed_before_sha == recorded_before_sha
@@ -633,8 +631,10 @@ def audit_historical_real_record_migration(
     # Deduplicate reasons while preserving deterministic order
     failure_reasons = list(dict.fromkeys(failure_reasons))
 
-    top_old_ref = aligned_old_pairs[0][0] if aligned_old_pairs else (
-        before_op_matched[0] if before_op_matched else None
+    top_old_ref = (
+        aligned_old_pairs[0][0]
+        if aligned_old_pairs
+        else (before_op_matched[0] if before_op_matched else None)
     )
     top_new_ref = new_op_matched[0] if new_op_matched else None
 
@@ -704,9 +704,7 @@ def audit_historical_real_record_migration(
             lim
             for lim in (raw_ev.get("limitations") or [])
             if isinstance(lim, str) and "M003.2.1 audit:" not in lim and lim.strip()
-        ] or [
-            "Static real-consumer Level-D migration provenance only; no third-party test run."
-        ]
+        ] or ["Static real-consumer Level-D migration provenance only; no third-party test run."]
         verified_ev = GroundTruthEvidence(
             level_a_structural_change=(
                 str(raw_ev.get("level_a_structural_change") or "").strip()
@@ -1124,8 +1122,7 @@ def run_migration_evidence_audit(
                     operation_mapping=None,
                     verification_outcome=outcome_val,
                     reason=(
-                        f"Candidate excluded during mining ({outcome_raw}): "
-                        f"{cand.get('reason')}"
+                        f"Candidate excluded during mining ({outcome_raw}): {cand.get('reason')}"
                     ),
                     original_ground_truth_status="CANDIDATE_" + outcome_raw,
                     original_confidence_level="UNVERIFIED",

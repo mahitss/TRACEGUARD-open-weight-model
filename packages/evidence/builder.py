@@ -8,14 +8,17 @@ from typing import Literal
 
 from packages.consumer_analyzer.analyzer import match_change_to_operations
 from packages.contracts.normalizer import extract_spec_server_base_paths
+from packages.diff_engine.schema_compat import assess_change_compatibility
 from packages.domain.models import (
     ConsumerScanResult,
     DiffResult,
     EvidenceCitation,
     Finding,
     ReferenceStatus,
+    ResponsePropertyUsage,
     SpecDocument,
 )
+from packages.evidence.confidence import evaluate_confidence_policy
 from packages.evidence.validator import resolve_spec_pointer
 
 
@@ -40,9 +43,7 @@ def _build_spec_citation(
     if not excerpt.strip():
         return None
     cid = hashlib.sha256(f"{change_id}:{source_type}:{json_path}".encode()).hexdigest()[:12]
-    stype: Literal["spec_old", "spec_new"] = (
-        "spec_old" if source_type == "spec_old" else "spec_new"
-    )
+    stype: Literal["spec_old", "spec_new"] = "spec_old" if source_type == "spec_old" else "spec_new"
     return EvidenceCitation(
         citation_id=f"cit-{cid}",
         source_type=stype,
@@ -64,6 +65,7 @@ def build_findings(
     old_spec: SpecDocument | None = None,
     new_spec: SpecDocument | None = None,
     resolve_server_base_paths: bool = True,
+    max_schema_ref_depth: int = 32,
 ) -> list[Finding]:
     """Create evidence-backed Finding records linking diff changes to consumer citations."""
     source_doc_hash = f"{diff_result.old_spec_sha256}:{diff_result.new_spec_sha256}"
@@ -143,6 +145,37 @@ def build_findings(
             if c_new is not None:
                 spec_citations.append(c_new)
 
+        schema_assessment, req_compat_list = assess_change_compatibility(
+            change,
+            matched_status=status,
+            matched_refs=matched_refs,
+            scan_result=consumer_scan,
+            old_spec=old_spec,
+            new_spec=new_spec,
+            max_ref_depth=max_schema_ref_depth,
+        )
+        if (
+            schema_assessment.abstention_reason
+            and schema_assessment.abstention_reason not in uncertain_reasons
+        ):
+            uncertain_reasons.append(schema_assessment.abstention_reason)
+
+        matched_resp_usages: list[ResponsePropertyUsage] = []
+        op_key = change.operation_identity.canonical_key if change.operation_identity else ""
+        for mref in matched_refs:
+            for ru in mref.response_usages:
+                if ru.actually_consumed and (not op_key or ru.operation_key == op_key):
+                    matched_resp_usages.append(ru)
+
+        decision = evaluate_confidence_policy(
+            finding_id=f"fnd-{idx:04d}-{change.change_id}",
+            change_category=change.category,
+            reference_status=status,
+            schema_assessment=schema_assessment,
+            has_verified_consumer_citation=bool(citations),
+            has_verified_spec_citation=bool(spec_citations),
+        )
+
         findings.append(
             Finding(
                 finding_id=f"fnd-{idx:04d}-{change.change_id}",
@@ -150,9 +183,7 @@ def build_findings(
                 old_spec_ref=change.old_ref or f"old:{change.json_path}",
                 new_spec_ref=change.new_ref or f"new:{change.json_path}",
                 affected_endpoint=change.endpoint,
-                operation_id=(
-                    change.operation_identity.canonical_key if change.operation_identity else ""
-                ),
+                operation_id=op_key,
                 operation_identity=change.operation_identity,
                 operation_change_kind=change.operation_change_kind,
                 method_mismatch_skipped_count=len(match_out.method_mismatch_skipped_refs),
@@ -161,10 +192,15 @@ def build_findings(
                 consumer_repo_id=consumer_scan.consumer_repo_id,
                 consumer_citations=citations,
                 spec_citations=spec_citations,
-                analysis_method=f"{change.analysis_method}+tree_sitter_ast",
+                analysis_method=f"{change.analysis_method}+tree_sitter_ast+semantic_compat",
                 confidence_status=status,
                 summary=change.message,
                 uncertain_reasons=uncertain_reasons,
+                semantic_confidence=decision.status,
+                schema_assessment=schema_assessment,
+                request_compatibility=req_compat_list,
+                response_usages=matched_resp_usages,
+                confidence_decision_rule=decision.decision_rule_id,
             )
         )
     return findings

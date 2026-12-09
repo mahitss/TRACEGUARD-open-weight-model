@@ -88,8 +88,7 @@ def main() -> None:
                 for k, v in rep.operation_level_consumer_metrics.items()
             },
             "migration_metrics": {
-                k: v.model_dump(mode="json")
-                for k, v in rep.migration_evaluation_metrics.items()
+                k: v.model_dump(mode="json") for k, v in rep.migration_evaluation_metrics.items()
             },
             "path_vs_operation": rep.path_vs_operation_comparison,
         }

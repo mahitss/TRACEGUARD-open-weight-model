@@ -1,0 +1,39 @@
+{
+  "record_id": "v14_case_04_nested_destructure_breaking_js",
+  "split": "dev_train",
+  "api_family_id": "v14_accounts_destr_v1",
+  "provider_id": "traceguard_v1_4_fixtures",
+  "license_spdx": "MIT",
+  "old_spec_file": "v1.json",
+  "new_spec_file": "v2.json",
+  "consumer_dir": "consumer",
+  "consumer_repo_id": "fixture-consumer-v14_case_04_nested_destructure_breaking_js",
+  "expected_breaking": true,
+  "expected_change_category": "BREAKING",
+  "expected_consumer_impact": "CONFIRMED_REFERENCE",
+  "expected_abstain": false,
+  "required_evidence_pointers": [
+    "GET /v1/accounts/{param_1}",
+    "acct.js"
+  ],
+  "notes": "Authored v1.4 JS fixture: optional nested property customer.tier removed while consumer destructures { customer: { tier } } unconditionally.",
+  "dataset_version": "v1.4",
+  "label_provenance": "human_reviewed_execution_unverified",
+  "provenance_attributes": [
+    "synthetic_authored",
+    "human_reviewed",
+    "static_analysis_verified",
+    "execution_unverified",
+    "license_verified"
+  ],
+  "is_synthetic": true,
+  "is_spec_only": false,
+  "consumer_language": "javascript",
+  "human_review_status": "REVIEWED",
+  "evolution_category_tag": "nested_response_destructure_fn",
+  "execution_oracle_status": "NOT_RUN",
+  "spec_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_classification": "SYNTHETIC_AUTHORED",
+  "consumer_origin_notes": "Curated synthetic v1.4 semantic compatibility fixture authored explicitly for M003.4.",
+  "execution_evidence_scope": "none"
+}
