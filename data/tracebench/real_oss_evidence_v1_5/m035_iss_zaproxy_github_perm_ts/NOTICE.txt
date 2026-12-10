@@ -1,0 +1,4 @@
+Source Repository: https://github.com/zaproxy/action-full-scan
+License: Apache-2.0 (https://github.com/zaproxy/action-full-scan/blob/master/LICENSE)
+Commit: 9b3a8896c5036ce315a59b5be3f038fdc73d49d5
+Issue: https://github.com/zaproxy/action-full-scan/issues/134

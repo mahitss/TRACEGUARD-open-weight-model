@@ -1,0 +1,19 @@
+{
+  "case_id": "m035_mig_stripe_revealui_ts",
+  "consumer_repository": "RevealUIStudio/revealui",
+  "file_path": "apps/api/src/routes/billing.ts",
+  "basename": "billing.ts",
+  "before_commit": "00ff5a36663ed17f4d522c164532f7f7f359a147",
+  "after_commit": "c1de94adc61b43ae4bf962830705af45fe075caf",
+  "before_git_blob_sha1": "5949af71901711bd7786b2c9aeebc646ac1916d2",
+  "before_sha256": "9d207548baf2c68215eecd7f33e50401a5a3598d1fc4f364453a49c8d72afdb2",
+  "after_git_blob_sha1": "0ffe3a3d76d490ed27001f1ad517e7747e3fe692",
+  "after_sha256": "e4b15c1021a815fff13ead5424c4629cb005acd8f3d92d6046cb24ff4679cfc0",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/RevealUIStudio/revealui/blob/main/LICENSE",
+  "api_spec_repository": "stripe/openapi",
+  "api_spec_commit_old": "d4ef91673b29a5cd3c2c6dfd54cee23a646592c4",
+  "api_spec_commit_new": "7998bbf1cd3172e07d7a4ee2060d8f5e2bfa30fa",
+  "api_spec_full_sha256_old": "d3a613fd25b18b93e22d42f6e9d0a9dbff667043cd7941da5985f6a0d2c9cd92",
+  "api_spec_full_sha256_new": "da28f4daeb6f726ca150855079ec5e4041cd48139d1307a719891b2ed6d7ff38"
+}

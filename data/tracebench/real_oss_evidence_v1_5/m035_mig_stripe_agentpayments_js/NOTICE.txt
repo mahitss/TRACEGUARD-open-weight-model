@@ -1,0 +1,5 @@
+Source Repository: https://github.com/adambrzosko/AgentPayments
+License: MIT (https://github.com/adambrzosko/AgentPayments/blob/main/LICENSE)
+Before Commit: afd2f6890c9e81f9d34169f35275cbc319470475
+After Commit: 160f9799c9fd2d5f416ebd42965241705d368fdd
+File: api/stripe-billing.js

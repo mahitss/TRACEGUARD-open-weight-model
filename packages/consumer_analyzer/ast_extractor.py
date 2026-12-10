@@ -31,6 +31,11 @@ from packages.consumer_analyzer.request_resolver import (
     resolve_scope_bindings,
 )
 from packages.consumer_analyzer.response_analyzer import extract_response_usages_from_source
+from packages.consumer_analyzer.wrapper_and_sdk import (
+    extract_intrafile_http_wrappers,
+    extract_sdk_constructor_bindings,
+    unwrap_js_member_chain,
+)
 from packages.contracts.normalizer import (
     is_placeholder_only_path,
     normalize_http_method,
@@ -403,6 +408,8 @@ def _parse_python_calls(
     max_ast_depth: int = 128,
     max_resolution_depth: int = 8,
     warnings_out: list[str] | None = None,
+    resolve_wrappers: bool = False,
+    extra_sdk_names: frozenset[str] = frozenset(),
 ) -> tuple[
     list[ConsumerReference],
     list[ResolvedRequestExpression],
@@ -412,6 +419,16 @@ def _parse_python_calls(
     refs: list[ConsumerReference] = []
     resolved_reqs: list[ResolvedRequestExpression] = []
     all_param_usages: list[RequestParameterUsage] = []
+    active_sdks = _SDK_NAMES | extra_sdk_names
+    ctor_bindings = (
+        extract_sdk_constructor_bindings(
+            tree.root_node, src, "python", max_nodes=max_ast_nodes, max_depth=max_ast_depth
+        )
+        if resolve_wrappers
+        else {}
+    )
+    if resolve_wrappers and ctor_bindings:
+        active_sdks = active_sdks | frozenset(ctor_bindings.values())
 
     nodes, truncated, trunc_msg = walk_bounded_nodes(
         tree.root_node, max_nodes=max_ast_nodes, max_depth=max_ast_depth
@@ -454,6 +471,9 @@ def _parse_python_calls(
             continue
 
         parts = fn_text.split(".")
+        raw_root = parts[0]
+        if resolve_wrappers and raw_root in ctor_bindings:
+            parts = [ctor_bindings[raw_root], *parts[1:]]
         root_name = parts[0].lower()
         method_attr = parts[-1].lower()
         is_unsupported_client = (
@@ -466,7 +486,7 @@ def _parse_python_calls(
             or (method_attr == "request" and root_name in _HTTP_CLIENT_NAMES)
             or is_unsupported_client
         )
-        is_sdk_call = root_name in _SDK_NAMES and len(parts) >= 2
+        is_sdk_call = root_name in active_sdks and len(parts) >= 2
         if not (is_http_call or is_sdk_call):
             continue
 
@@ -744,6 +764,8 @@ def _parse_js_ts_calls(
     max_ast_depth: int = 128,
     max_resolution_depth: int = 8,
     warnings_out: list[str] | None = None,
+    resolve_wrappers: bool = False,
+    extra_sdk_names: frozenset[str] = frozenset(),
 ) -> tuple[
     list[ConsumerReference],
     list[ResolvedRequestExpression],
@@ -754,6 +776,23 @@ def _parse_js_ts_calls(
     resolved_reqs: list[ResolvedRequestExpression] = []
     all_param_usages: list[RequestParameterUsage] = []
     out_lang = supported_language_name(language)
+    active_sdks = _SDK_NAMES | extra_sdk_names
+    wrappers = (
+        extract_intrafile_http_wrappers(
+            tree.root_node, src, out_lang, max_nodes=max_ast_nodes, max_depth=max_ast_depth
+        )
+        if resolve_wrappers
+        else {}
+    )
+    ctor_bindings = (
+        extract_sdk_constructor_bindings(
+            tree.root_node, src, out_lang, max_nodes=max_ast_nodes, max_depth=max_ast_depth
+        )
+        if resolve_wrappers
+        else {}
+    )
+    if resolve_wrappers and ctor_bindings:
+        active_sdks = active_sdks | frozenset(ctor_bindings.values())
 
     nodes, truncated, trunc_msg = walk_bounded_nodes(
         tree.root_node, max_nodes=max_ast_nodes, max_depth=max_ast_depth
@@ -769,7 +808,11 @@ def _parse_js_ts_calls(
         if fn_node is None or args_node is None:
             continue
 
-        fn_text = _node_text(fn_node, src)
+        fn_text = (
+            unwrap_js_member_chain(fn_node, src)
+            if resolve_wrappers
+            else _node_text(fn_node, src)
+        )
         if fn_text in _DYNAMIC_CONSTRUCTS:
             s_line = node.start_point[0] + 1
             e_line = node.end_point[0] + 1
@@ -792,19 +835,28 @@ def _parse_js_ts_calls(
             continue
 
         parts = fn_text.split(".")
+        raw_root = parts[0]
+        if resolve_wrappers and raw_root in ctor_bindings:
+            parts = [ctor_bindings[raw_root], *parts[1:]]
         root_name = parts[0].lower()
         method_attr = parts[-1].lower()
         is_unsupported_client = root_name in UNSUPPORTED_CLIENT_NAMES
+        wrapper_def = wrappers.get(fn_text) if resolve_wrappers else None
         is_fetch = fn_text == "fetch" or method_attr == "fetch"
         is_direct_request_cfg = fn_text in ("axios", "ky", "got")
         is_http = (
             is_fetch
             or is_direct_request_cfg
+            or wrapper_def is not None
             or method_attr in _HTTP_VERBS
             or (method_attr == "request" and root_name in _HTTP_CLIENT_NAMES)
             or is_unsupported_client
         )
-        is_sdk = root_name in _SDK_NAMES and len(parts) >= 2
+        is_sdk = (
+            root_name in active_sdks
+            and len(parts) >= 2
+            and wrapper_def is None
+        )
         if not (is_http or is_sdk):
             continue
 
@@ -812,7 +864,19 @@ def _parse_js_ts_calls(
             node, src, out_lang, max_nodes=max_ast_nodes, max_depth=max_ast_depth
         )
         pos_args = [c for c in args_node.children if c.type not in ("(", ")", ",")]
-        if is_unsupported_client:
+        if wrapper_def is not None:
+            http_method = wrapper_def.default_method
+            method_source_kind = "EXACT" if http_method else "MISSING"
+            m_idx = wrapper_def.method_param_index
+            if m_idx is not None and len(pos_args) > m_idx:
+                mt, _, mi = _extract_js_string_template(pos_args[m_idx], src)
+                if mt and not mi:
+                    http_method = mt.upper()
+                    method_source_kind = "EXACT"
+                else:
+                    http_method = ""
+                    method_source_kind = "DYNAMIC"
+        elif is_unsupported_client:
             http_method = ""
             method_source_kind = "UNSUPPORTED"
         elif method_attr in _HTTP_VERBS:
@@ -842,7 +906,12 @@ def _parse_js_ts_calls(
             reason = f"Direct {root_name} SDK call"
         else:
             # Handle axios({ url, method }) / axios(configVar) / axios.request(opts)
-            if (is_direct_request_cfg or method_attr == "request") and pos_args:
+            if wrapper_def is not None:
+                if len(pos_args) > wrapper_def.path_param_index:
+                    url_arg_node = pos_args[wrapper_def.path_param_index]
+                else:
+                    url_arg_node = None
+            elif (is_direct_request_cfg or method_attr == "request") and pos_args:
                 cfg_obj = _resolve_js_options_object(pos_args[0], node, src, bindings)
                 if cfg_obj is not None:
                     resolved_opts_obj = cfg_obj
@@ -870,7 +939,34 @@ def _parse_js_ts_calls(
                 url_trace = resolve_js_url_expr(
                     url_arg_node, src, bindings, max_depth=max_resolution_depth
                 )
-                if parts[0] in client_bases:
+                if wrapper_def is not None:
+                    w_tail = (
+                        url_trace.resolved_path
+                        if url_trace.resolved_path != "<dynamic>"
+                        else ""
+                    )
+                    if w_tail:
+                        base_p = wrapper_def.url_base_prefix.rstrip("/")
+                        composed_w = f"{base_p}/{w_tail.lstrip('/')}"
+                        comp_p, comp_q = _normalize_endpoint_from_url(composed_w)
+                        is_tpl = url_trace.interpolated or ("{" in comp_p)
+                        w_tag = (
+                            f"wrapper:{wrapper_def.fn_name}@L{wrapper_def.declaration_line}"
+                        )
+                        url_trace = url_trace.__class__(
+                            resolved_url=composed_w,
+                            resolved_path=comp_p,
+                            path_vars=url_trace.path_vars,
+                            query_keys=sorted(set(url_trace.query_keys + comp_q)),
+                            interpolated=is_tpl,
+                            base_url_provenance="CLIENT_BASE_URL",
+                            ambiguity_status="TEMPLATE" if is_tpl else "EXACT",
+                            variable_chain=[w_tag, *url_trace.variable_chain],
+                            resolution_depth=url_trace.resolution_depth + 1,
+                            limitations=url_trace.limitations,
+                            evidence_refs=url_trace.evidence_refs,
+                        )
+                elif parts[0] in client_bases:
                     url_trace = apply_client_base_url(
                         url_trace,
                         parts[0],
@@ -1119,6 +1215,8 @@ def extract_semantic_consumer_artifacts(
     max_ast_nodes: int = 25_000,
     max_ast_depth: int = 128,
     max_resolution_depth: int = 8,
+    resolve_wrappers: bool = False,
+    extra_sdk_names: frozenset[str] = frozenset(),
 ) -> tuple[
     list[ConsumerReference],
     list[ResolvedRequestExpression],
@@ -1143,6 +1241,8 @@ def extract_semantic_consumer_artifacts(
             max_ast_depth=max_ast_depth,
             max_resolution_depth=max_resolution_depth,
             warnings_out=warnings_out,
+            resolve_wrappers=resolve_wrappers,
+            extra_sdk_names=extra_sdk_names,
         )
     else:
         refs, reqs, params = _parse_js_ts_calls(
@@ -1154,6 +1254,8 @@ def extract_semantic_consumer_artifacts(
             max_ast_depth=max_ast_depth,
             max_resolution_depth=max_resolution_depth,
             warnings_out=warnings_out,
+            resolve_wrappers=resolve_wrappers,
+            extra_sdk_names=extra_sdk_names,
         )
 
     op_by_line = {
@@ -1204,11 +1306,15 @@ def extract_references_from_source(
     *,
     file_path: str,
     language: str,
+    resolve_wrappers: bool = False,
+    extra_sdk_names: frozenset[str] = frozenset(),
 ) -> list[ConsumerReference]:
     """Parse source text with Tree-sitter (zero execution) and extract client references."""
     refs, _, _, _, _ = extract_semantic_consumer_artifacts(
         source_text,
         file_path=file_path,
         language=language,
+        resolve_wrappers=resolve_wrappers,
+        extra_sdk_names=extra_sdk_names,
     )
     return refs

@@ -1,0 +1,5 @@
+Source Repository: https://github.com/contentking-de/languagestory
+License: MIT (https://github.com/contentking-de/languagestory/blob/main/LICENSE)
+Before Commit: 76c1486acd72babc69bf45fbbe2b18853a93cf95
+After Commit: 66f260da41d10916d7bfd3033736f9850861d330
+File: lib/payments/stripe.ts

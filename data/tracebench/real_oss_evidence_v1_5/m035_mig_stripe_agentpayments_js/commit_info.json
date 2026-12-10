@@ -1,0 +1,64 @@
+{
+  "sha": "160f9799c9fd2d5f416ebd42965241705d368fdd",
+  "html_url": "https://github.com/adambrzosko/AgentPayments/commit/160f9799c9fd2d5f416ebd42965241705d368fdd",
+  "parents": [
+    {
+      "sha": "afd2f6890c9e81f9d34169f35275cbc319470475"
+    }
+  ],
+  "commit": {
+    "message": "Migrate platform API billing to Stripe's Billing Meters API\n\nStripe fully removed the legacy usage-records API (subscriptionItems.\ncreateUsageRecord / listUsageRecordSummaries) as of API version\n2025-03-31.basil. Any Stripe account created today would silently fail\non every key issuance \u2014 the metered billing this platform depends on\nnever actually worked.\n\n- stripe-billing.js: report usage via billing.meterEvents.create()\n  keyed on customerId (no longer needs a subscription-item id); read\n  usage via billing.meters.listEventSummaries() over a rolling 30-day\n  window instead of the now-relocated subscription.current_period_*\n  fields\n- Drop stripe_subscription_item_id everywhere it's no longer needed\n  (schema.sql, store-pg.js, store-json.js, server.js call sites)\n- Add HTTPS enforcement + trust proxy (matches the pattern already\n  used in sdk/node/index.js), rate limit /dashboard/login and the\n  public /v1/keys/verify endpoint (neither had any before)\n- Fix a real bug: /v1/keys/issue called .catch() directly on\n  store.incrementKeysIssued(), which throws for the JSON-store\n  backend since it's synchronous unlike the Postgres backend\n- Remove the false \"expires in 24 hours\" claim from the verification\n  email (tokens don't actually expire)\n- Add api/test/server.test.js \u2014 no test suite existed for this\n  service; covers the register -> issue -> verify -> usage flow,\n  auth/validation edge cases, the dashboard login flow, and the\n  Stripe no-op path\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>",
+    "committer": {
+      "name": "Adam Brzosko",
+      "email": "adambrz@outlook.com",
+      "date": "2026-08-26T15:59:26Z"
+    }
+  },
+  "files": [
+    {
+      "filename": "api/email.js",
+      "status": "modified",
+      "sha": "df8be0db0eb3d7d28f4bd4fa1a3b42433ac492c8"
+    },
+    {
+      "filename": "api/package-lock.json",
+      "status": "modified",
+      "sha": "eacaaf4293e34778343103a28867186ad04559af"
+    },
+    {
+      "filename": "api/package.json",
+      "status": "modified",
+      "sha": "088cb790c36b0223237a1a2a5dc8defe171ac4ff"
+    },
+    {
+      "filename": "api/schema.sql",
+      "status": "modified",
+      "sha": "87391fe39968715674bb8119b89f2ea782050d98"
+    },
+    {
+      "filename": "api/server.js",
+      "status": "modified",
+      "sha": "9c527bb60da5a8efc94abb13985a1e1d32eb65ec"
+    },
+    {
+      "filename": "api/store-json.js",
+      "status": "modified",
+      "sha": "b4b90b73daa7da7e61c44cc16e4136d49ef17d68"
+    },
+    {
+      "filename": "api/store-pg.js",
+      "status": "modified",
+      "sha": "2547f41f201b4ccee5aecccec7a3a16f722914fa"
+    },
+    {
+      "filename": "api/stripe-billing.js",
+      "status": "modified",
+      "sha": "bc6fffa486b793449513dbef991e1052ef2153c7"
+    },
+    {
+      "filename": "api/test/server.test.js",
+      "status": "added",
+      "sha": "bec9508bf1d756a2a1a611f94e34e72d39e0a016"
+    }
+  ]
+}

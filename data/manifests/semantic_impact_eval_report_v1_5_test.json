@@ -1,0 +1,4796 @@
+{
+  "generated_at": "2026-12-10T19:24:16.968032Z",
+  "dataset_version": "v1.5",
+  "split_evaluated": "test_quarantined",
+  "total_records": 24,
+  "skipped_unpaired_records": 0,
+  "evaluated_record_ids": [
+    "case_03_optional_to_required_ts",
+    "case_07_auth_change_ts",
+    "case_11_false_positive_unused_endpoint",
+    "ora_12_removed_endpoint_ts",
+    "ora_13_enum_narrowing_ts",
+    "ora_14_unused_endpoint_fp_js",
+    "ora_15_removed_required_param_uncertain_js",
+    "real_09_github_audit_log_removed_ts",
+    "real_10_github_codespaces_enum_js",
+    "real_11_github_grants_deprecated_py",
+    "real_12_github_cred_auth_unused_ts",
+    "m032_github_audit_log_real_v1_badchars_github_se_579200",
+    "m032_github_audit_log_real_v1_pwideman_find_sha1_3163e2",
+    "m032_discord_messages_real_v10_moazbuilds_claude_8b8e25",
+    "m032_discord_messages_real_v10_george_iam_midjou_153763",
+    "m032_discord_messages_real_v10_wanikua_danghuang_beb775",
+    "v14_case_10_quarantined_nullable_and_req_body_ts",
+    "m035_mig_github_austenstone_action_ts",
+    "m035_mig_github_ziku_refactor_ts",
+    "m035_mig_github_woocommerce_automations_js",
+    "m035_iss_slack_export_channels_py",
+    "m035_iss_slack_cli_channels_py",
+    "m035_iss_superset_slack_files_py",
+    "m035_iss_zaproxy_github_perm_ts"
+  ],
+  "excluded_records": [],
+  "evaluated_provenance_counts": {
+    "human_reviewed_execution_unverified": 4,
+    "human_reviewed_execution_verified": 4,
+    "real_source_static_verified": 16
+  },
+  "eligibility": {
+    "dataset_version": "v1.5",
+    "split_evaluated": "test_quarantined",
+    "eligibility_rule": "Include every TraceBench v1.5 record whose OpenAPI contract pair exists locally; exclude consumer-impact metrics on spec-only records.",
+    "same_eligibility_rule_across_dev_and_test": true,
+    "duplicate_record_ids_rejected": true,
+    "total_input_records": 24,
+    "eligible_evaluated_records": 24,
+    "paired_consumer_evaluated_records": 24,
+    "local_spec_only_evaluated_records": 0,
+    "excluded_records_count": 0,
+    "total_spec_only_records": 0,
+    "evaluated_record_ids": [
+      "case_03_optional_to_required_ts",
+      "case_07_auth_change_ts",
+      "case_11_false_positive_unused_endpoint",
+      "ora_12_removed_endpoint_ts",
+      "ora_13_enum_narrowing_ts",
+      "ora_14_unused_endpoint_fp_js",
+      "ora_15_removed_required_param_uncertain_js",
+      "real_09_github_audit_log_removed_ts",
+      "real_10_github_codespaces_enum_js",
+      "real_11_github_grants_deprecated_py",
+      "real_12_github_cred_auth_unused_ts",
+      "m032_github_audit_log_real_v1_badchars_github_se_579200",
+      "m032_github_audit_log_real_v1_pwideman_find_sha1_3163e2",
+      "m032_discord_messages_real_v10_moazbuilds_claude_8b8e25",
+      "m032_discord_messages_real_v10_george_iam_midjou_153763",
+      "m032_discord_messages_real_v10_wanikua_danghuang_beb775",
+      "v14_case_10_quarantined_nullable_and_req_body_ts",
+      "m035_mig_github_austenstone_action_ts",
+      "m035_mig_github_ziku_refactor_ts",
+      "m035_mig_github_woocommerce_automations_js",
+      "m035_iss_slack_export_channels_py",
+      "m035_iss_slack_cli_channels_py",
+      "m035_iss_superset_slack_files_py",
+      "m035_iss_zaproxy_github_perm_ts"
+    ],
+    "local_spec_only_evaluated_ids": [],
+    "excluded_record_ids": [],
+    "excluded_records": [],
+    "paired_only_static_consumer_metrics": {},
+    "metric_accounting": [
+      {
+        "metric_name": "breaking_f1",
+        "numerator": 34,
+        "denominator": 34,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": false,
+        "eligibility_scope": "all_evaluated_records",
+        "eligible_cases_count": 24
+      },
+      {
+        "metric_name": "consumer_impact_precision",
+        "numerator": 13,
+        "denominator": 13,
+        "value": 1.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "consumer_paired_only",
+        "eligible_cases_count": 24
+      },
+      {
+        "metric_name": "abstention_accuracy",
+        "numerator": 22,
+        "denominator": 24,
+        "value": 0.9167,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "consumer_paired_only",
+        "eligible_cases_count": 24
+      },
+      {
+        "metric_name": "level_d_confirmed_migration_rate",
+        "numerator": 6,
+        "denominator": 10,
+        "value": 0.6,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "level_d_migration_audit_cohort",
+        "eligible_cases_count": 10
+      },
+      {
+        "metric_name": "level_c_verified_rate",
+        "numerator": 0,
+        "denominator": 4,
+        "value": 0.0,
+        "status": "DEFINED",
+        "inconclusive": true,
+        "eligibility_scope": "level_c_issue_audit_cohort",
+        "eligible_cases_count": 4
+      }
+    ]
+  },
+  "dataset_quality": null,
+  "structural_rules_metrics": {
+    "breaking_precision": 1.0,
+    "breaking_recall": 1.0,
+    "breaking_f1": 1.0
+  },
+  "structural_metric_counts": {
+    "breaking_precision": {
+      "numerator": 17,
+      "denominator": 17,
+      "value": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "breaking_recall": {
+      "numerator": 17,
+      "denominator": 17,
+      "value": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "breaking_f1": {
+      "numerator": 34,
+      "denominator": 34,
+      "value": 1.0,
+      "ci_low": 0.8985,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    }
+  },
+  "static_consumer_metrics": {
+    "consumer_impact_precision": 1.0,
+    "consumer_impact_recall": 0.8125,
+    "abstention_accuracy": 0.9167
+  },
+  "static_consumer_metric_counts": {
+    "consumer_impact_precision": {
+      "numerator": 13,
+      "denominator": 13,
+      "value": 1.0,
+      "ci_low": 0.7719,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "consumer_impact_recall": {
+      "numerator": 13,
+      "denominator": 16,
+      "value": 0.8125,
+      "ci_low": 0.5699,
+      "ci_high": 0.9341,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "abstention_accuracy": {
+      "numerator": 22,
+      "denominator": 24,
+      "value": 0.9167,
+      "ci_low": 0.7415,
+      "ci_high": 0.9768,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "evidence_metrics": {
+    "evidence_precision": 1.0,
+    "evidence_recall": 1.0,
+    "json_validity": 1.0
+  },
+  "evidence_metric_counts": {
+    "evidence_precision": {
+      "numerator": 105,
+      "denominator": 105,
+      "value": 1.0,
+      "ci_low": 0.9647,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "evidence_recall": {
+      "numerator": 35,
+      "denominator": 35,
+      "value": 1.0,
+      "ci_low": 0.9011,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "json_validity": {
+      "numerator": 24,
+      "denominator": 24,
+      "value": 1.0,
+      "ci_low": 0.862,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "execution_oracle_metrics": {},
+  "execution_oracle_metric_counts": {},
+  "cohort_breakdown": {
+    "synthetic_authored": {
+      "cohort_name": "synthetic_authored",
+      "total_records": 4,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 17,
+          "denominator": 17,
+          "value": 1.0,
+          "ci_low": 0.8157,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Small sample (n=4) yields wide Wilson 95% confidence intervals."
+      ]
+    },
+    "synthetic_controlled_oracle": {
+      "cohort_name": "synthetic_controlled_oracle",
+      "total_records": 4,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Small sample (n=4) yields wide Wilson 95% confidence intervals."
+      ]
+    },
+    "real_source_static": {
+      "cohort_name": "real_source_static",
+      "total_records": 8,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 43,
+          "denominator": 43,
+          "value": 1.0,
+          "ci_low": 0.918,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 15,
+          "denominator": 15,
+          "value": 1.0,
+          "ci_low": 0.7961,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Small sample (n=8) yields wide Wilson 95% confidence intervals."
+      ]
+    },
+    "real_source_observed_breakage": {
+      "cohort_name": "real_source_observed_breakage",
+      "total_records": 0,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "breaking_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "consumer_impact_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "abstention_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "evidence_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Cohort 'real_source_observed_breakage' contains 0 records (metrics stay UNDEFINED_ZERO_DENOMINATOR)."
+      ]
+    },
+    "real_source_observed_migration": {
+      "cohort_name": "real_source_observed_migration",
+      "total_records": 0,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "breaking_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "consumer_impact_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "abstention_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "evidence_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Cohort 'real_source_observed_migration' contains 0 records (metrics stay UNDEFINED_ZERO_DENOMINATOR)."
+      ]
+    },
+    "uncertain_and_unverified": {
+      "cohort_name": "uncertain_and_unverified",
+      "total_records": 8,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 1,
+          "denominator": 3,
+          "value": 0.3333,
+          "ci_low": 0.0615,
+          "ci_high": 0.7923,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 6,
+          "denominator": 8,
+          "value": 0.75,
+          "ci_low": 0.4093,
+          "ci_high": 0.9285,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 38,
+          "denominator": 38,
+          "value": 1.0,
+          "ci_low": 0.9082,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Small sample (n=8) yields wide Wilson 95% confidence intervals."
+      ]
+    },
+    "spec_only": {
+      "cohort_name": "spec_only",
+      "total_records": 0,
+      "structural_metric_counts": {
+        "breaking_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "breaking_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "static_consumer_metric_counts": {
+        "consumer_impact_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "consumer_impact_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "abstention_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "evidence_metric_counts": {
+        "evidence_precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        },
+        "evidence_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR"
+        }
+      },
+      "api_family_counts": {},
+      "consumer_repo_counts": {},
+      "small_sample_warnings": [
+        "Cohort 'spec_only' contains 0 records (metrics stay UNDEFINED_ZERO_DENOMINATOR)."
+      ]
+    }
+  },
+  "api_family_counts": {
+    "orders_api_v1": 1,
+    "auth_gateway_v1": 1,
+    "billing_sdk_v1": 1,
+    "ora12_tokens_v1": 1,
+    "ora13_alerts_v1": 1,
+    "ora14_audit_unused_v1": 1,
+    "ora15_regions_v1": 1,
+    "github_org_audit_v1": 1,
+    "github_codespaces_v1": 1,
+    "github_oauth_grants_v1": 1,
+    "github_org_creds_v1": 1,
+    "github_audit_log_real_v1": 2,
+    "discord_messages_real_v10": 3,
+    "v14_test_subscriptions_v1": 1,
+    "github_issues_v3": 2,
+    "github_repos_v3": 2,
+    "slack_web_channels_v2": 2,
+    "slack_web_files_v2": 1
+  },
+  "consumer_repo_counts": {
+    "fixture-consumer-case_03_optional_to_required_ts": 1,
+    "fixture-consumer-case_07_auth_change_ts": 1,
+    "fixture-consumer-case_11_false_positive_unused_endpoint": 1,
+    "oracle-consumer-ora_12_removed_endpoint_ts": 1,
+    "oracle-consumer-ora_13_enum_narrowing_ts": 1,
+    "oracle-consumer-ora_14_unused_endpoint_fp_js": 1,
+    "oracle-consumer-ora_15_removed_required_param_uncertain_js": 1,
+    "real-derived-real_09_github_audit_log_removed_ts": 1,
+    "real-derived-real_10_github_codespaces_enum_js": 1,
+    "real-derived-real_11_github_grants_deprecated_py": 1,
+    "real-derived-real_12_github_cred_auth_unused_ts": 1,
+    "badchars/github-security-mcp": 1,
+    "pwideman/find-sha1-hulud-activity": 1,
+    "moazbuilds/claudeclaw": 1,
+    "george-iam/midjourney_api": 1,
+    "wanikua/danghuangshang": 1,
+    "fixture-consumer-v14_case_10_quarantined_nullable_and_req_body_ts": 1,
+    "austenstone/action-typescript": 1,
+    "tktcorporation/ziku": 1,
+    "woocommerce/automations": 1,
+    "zach-snell/slack-export": 1,
+    "regisb/slack-cli": 1,
+    "apache/superset": 1,
+    "zaproxy/action-full-scan": 1
+  },
+  "case_diagnostics": [
+    {
+      "record_id": "case_03_optional_to_required_ts",
+      "api_family_id": "orders_api_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/orders",
+        "src/orders.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /v1/orders"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "case_07_auth_change_ts",
+      "api_family_id": "auth_gateway_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/audit-logs",
+        "src/audit.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /v1/audit-logs"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "case_11_false_positive_unused_endpoint",
+      "api_family_id": "billing_sdk_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "DELETE /v1/admin/purge"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "DELETE /v1/admin/purge"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "ora_12_removed_endpoint_ts",
+      "api_family_id": "ora12_tokens_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/tokens/exchange",
+        "src/tokens.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /v1/tokens/exchange"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "ora_13_enum_narrowing_ts",
+      "api_family_id": "ora13_alerts_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "MIGRATED_PASS",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/alerts",
+        "src/alerts.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /v1/alerts"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "ora_14_unused_endpoint_fp_js",
+      "api_family_id": "ora14_audit_unused_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "PASS_COMPATIBLE",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 1,
+      "citations_verified": 1,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "DELETE /v1/audit/purge"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "DELETE /v1/audit/purge"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "ora_15_removed_required_param_uncertain_js",
+      "api_family_id": "ora15_regions_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_verified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_verified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "INCONCLUSIVE",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": false,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /v1/regions",
+        "regions.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /v1/regions"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "real_09_github_audit_log_removed_ts",
+      "api_family_id": "github_org_audit_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "src/orgAudit.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "real_10_github_codespaces_enum_js",
+      "api_family_id": "github_codespaces_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /repos/{owner}/{repo}/codespaces/machines",
+        "src/codespaces.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /repos/{param_1}/{param_2}/codespaces/machines"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "real_11_github_grants_deprecated_py",
+      "api_family_id": "github_oauth_grants_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /applications/grants",
+        "src/oauth_grants.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /applications/grants"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "real_12_github_cred_auth_unused_ts",
+      "api_family_id": "github_org_creds_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 1,
+      "matched_pointers_count": 1,
+      "matched_pointers": [
+        "DELETE /orgs/{org}/credential-authorizations/{credential_id}"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "DELETE /orgs/{param_1}/credential-authorizations/{param_2}"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_badchars_github_se_579200",
+      "api_family_id": "github_audit_log_real_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "audit-log.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_pwideman_find_sha1_3163e2",
+      "api_family_id": "github_audit_log_real_v1",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "audit-log.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_moazbuilds_claude_8b8e25",
+      "api_family_id": "discord_messages_real_v10",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /channels/{channel_id}/messages",
+        "send.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /channels/{param_1}/messages"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_george_iam_midjou_153763",
+      "api_family_id": "discord_messages_real_v10",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /channels/{channel_id}/messages",
+        "receiver.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /channels/{param_1}/messages"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_wanikua_danghuang_beb775",
+      "api_family_id": "discord_messages_real_v10",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /channels/{channel_id}/messages",
+        "index.js"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /channels/{param_1}/messages"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "v14_case_10_quarantined_nullable_and_req_body_ts",
+      "api_family_id": "v14_test_subscriptions_v1",
+      "split": "test_quarantined",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "provenance_attributes": [
+        "synthetic_authored",
+        "human_reviewed",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "POST /v1/subscriptions",
+        "subs.ts"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /v1/subscriptions"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m035_mig_github_austenstone_action_ts",
+      "api_family_id": "github_issues_v3",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 0,
+      "matched_pointers_count": 0,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /issues"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m035_mig_github_ziku_refactor_ts",
+      "api_family_id": "github_repos_v3",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 0,
+      "matched_pointers_count": 0,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /repos/{param_1}/{param_2}/contents/{param_3}"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m035_mig_github_woocommerce_automations_js",
+      "api_family_id": "github_repos_v3",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": true,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 0,
+      "matched_pointers_count": 0,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /repos/{param_1}/{param_2}/pulls"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m035_iss_slack_export_channels_py",
+      "api_family_id": "slack_web_channels_v2",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": true,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 12,
+      "citations_verified": 12,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /channels.list",
+        "slack_export.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /channels.list"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m035_iss_slack_cli_channels_py",
+      "api_family_id": "slack_web_channels_v2",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": true,
+      "predicted_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": true,
+      "citations_total": 8,
+      "citations_verified": 8,
+      "required_pointers_count": 2,
+      "matched_pointers_count": 2,
+      "matched_pointers": [
+        "GET /channels.list",
+        "messaging.py"
+      ],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "GET /channels.list"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m035_iss_superset_slack_files_py",
+      "api_family_id": "slack_web_files_v2",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": false,
+      "citations_total": 7,
+      "citations_verified": 7,
+      "required_pointers_count": 0,
+      "matched_pointers_count": 0,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /files.upload"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    },
+    {
+      "record_id": "m035_iss_zaproxy_github_perm_ts",
+      "api_family_id": "github_issues_v3",
+      "split": "test_quarantined",
+      "label_provenance": "real_source_static_verified",
+      "provenance_attributes": [
+        "real_source_derived",
+        "static_analysis_verified",
+        "execution_unverified",
+        "license_verified"
+      ],
+      "execution_oracle_status": "NOT_RUN",
+      "expected_breaking": false,
+      "predicted_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "predicted_consumer_impact": false,
+      "expected_abstain": false,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "required_pointers_count": 0,
+      "matched_pointers_count": 0,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "json_valid": true,
+      "target_operation_keys": [
+        "POST /repos/{param_1}/{param_2}/issues"
+      ],
+      "predicted_operation_breaking_impact": null,
+      "method_mismatch_skipped_count": 0,
+      "ambiguous_reference_count": 0,
+      "path_only_predicted_impact": null,
+      "path_only_method_mismatch_fp": false
+    }
+  ],
+  "benchmark_limitations": [
+    "Real verified Level-D migrations: 6/10 audited (all 6 confirmed in stripe_billing/dev_train; test_quarantined holds 0).",
+    "Real verified Level-C observed breakages: 0/4 audited (3 real Slack traceback/issue artifacts downgraded honestly due to upstream OpenAPI spec publication lag or archived spec lacking post-removal commits).",
+    "Pinned permissive SDK registry holds 1227/1227 verified mappings (all dynamic getattr/overloaded cases remain isolated).",
+    "Training gate stays NO-GO / FROZEN: zero fine-tuning or paid inference run."
+  ],
+  "pretrained_model_status": "NO-GO / FROZEN: deterministic_only (d_confirmed=6, c_verified=0, sdk=1227)",
+  "pretrained_model_metrics": null,
+  "operation_level_consumer_metrics": {},
+  "migration_evaluation_metrics": {},
+  "semantic_compatibility_metrics": {},
+  "level_c_evaluation_metrics": {
+    "verified_level_c_rate": {
+      "numerator": 0,
+      "denominator": 4,
+      "value": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.4899,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "downgraded_spec_lag_or_incomplete_rate": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0,
+      "ci_low": 0.5101,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "level_c_precision": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    }
+  },
+  "level_d_evaluation_metrics": {
+    "confirmed_migration_rate": {
+      "numerator": 6,
+      "denominator": 10,
+      "value": 0.6,
+      "ci_low": 0.3127,
+      "ci_high": 0.8318,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "partial_or_non_migration_rejection_rate": {
+      "numerator": 4,
+      "denominator": 10,
+      "value": 0.4,
+      "ci_low": 0.1682,
+      "ci_high": 0.6873,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "expected_confirmed_recall": {
+      "numerator": 6,
+      "denominator": 6,
+      "value": 1.0,
+      "ci_low": 0.6097,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "expected_confirmed_precision": {
+      "numerator": 6,
+      "denominator": 6,
+      "value": 1.0,
+      "ci_low": 0.6097,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "sdk_mapping_metrics": {
+    "verified_sdk_mapping_ratio": {
+      "numerator": 1227,
+      "denominator": 1227,
+      "value": 1.0,
+      "ci_low": 0.9969,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "ambiguous_sdk_exclusion_rate": {
+      "numerator": 0,
+      "denominator": 1227,
+      "value": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0031,
+      "inconclusive": false,
+      "status": "DEFINED"
+    }
+  },
+  "discovery_metrics": {
+    "curated_evidence_acceptance_rate": {
+      "numerator": 6,
+      "denominator": 14,
+      "value": 0.4286,
+      "ci_low": 0.2138,
+      "ci_high": 0.6741,
+      "inconclusive": true,
+      "status": "DEFINED"
+    },
+    "conservative_downgrade_or_rejection_rate": {
+      "numerator": 8,
+      "denominator": 14,
+      "value": 0.5714,
+      "ci_low": 0.3259,
+      "ci_high": 0.7862,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "language_breakdown": {
+    "javascript": {
+      "breaking_precision": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "ci_low": 0.5101,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "ci_low": 0.5101,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 2,
+        "denominator": 3,
+        "value": 0.6667,
+        "ci_low": 0.2077,
+        "ci_high": 0.9385,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 6,
+        "denominator": 6,
+        "value": 1.0,
+        "ci_low": 0.6097,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 21,
+        "denominator": 21,
+        "value": 1.0,
+        "ci_low": 0.8454,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 8,
+        "denominator": 8,
+        "value": 1.0,
+        "ci_low": 0.6756,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "python": {
+      "breaking_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 2,
+        "denominator": 4,
+        "value": 0.5,
+        "ci_low": 0.15,
+        "ci_high": 0.85,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 4,
+        "denominator": 5,
+        "value": 0.8,
+        "ci_low": 0.3755,
+        "ci_high": 0.9638,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 40,
+        "denominator": 40,
+        "value": 1.0,
+        "ci_low": 0.9124,
+        "ci_high": 1.0,
+        "inconclusive": false,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 8,
+        "denominator": 8,
+        "value": 1.0,
+        "ci_low": 0.6756,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "typescript": {
+      "breaking_precision": {
+        "numerator": 10,
+        "denominator": 10,
+        "value": 1.0,
+        "ci_low": 0.7225,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 10,
+        "denominator": 10,
+        "value": 1.0,
+        "ci_low": 0.7225,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 9,
+        "denominator": 9,
+        "value": 1.0,
+        "ci_low": 0.7008,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 9,
+        "denominator": 9,
+        "value": 1.0,
+        "ci_low": 0.7008,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 12,
+        "denominator": 13,
+        "value": 0.9231,
+        "ci_low": 0.6669,
+        "ci_high": 0.9863,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 44,
+        "denominator": 44,
+        "value": 1.0,
+        "ci_low": 0.9197,
+        "ci_high": 1.0,
+        "inconclusive": false,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 19,
+        "denominator": 19,
+        "value": 1.0,
+        "ci_low": 0.8318,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    }
+  },
+  "api_family_breakdown": {
+    "auth_gateway_v1": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 5,
+        "denominator": 5,
+        "value": 1.0,
+        "ci_low": 0.5655,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "billing_sdk_v1": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "discord_messages_real_v10": {
+      "breaking_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 30,
+        "denominator": 30,
+        "value": 1.0,
+        "ci_low": 0.8865,
+        "ci_high": 1.0,
+        "inconclusive": false,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 6,
+        "denominator": 6,
+        "value": 1.0,
+        "ci_low": 0.6097,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "github_audit_log_real_v1": {
+      "breaking_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 5,
+        "denominator": 5,
+        "value": 1.0,
+        "ci_low": 0.5655,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "ci_low": 0.5101,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "github_codespaces_v1": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "github_issues_v3": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5,
+        "ci_low": 0.0945,
+        "ci_high": 0.9055,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "ci_low": 0.5101,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      }
+    },
+    "github_oauth_grants_v1": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.7935,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "github_org_audit_v1": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "github_org_creds_v1": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "github_repos_v3": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "ci_low": 0.5101,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      }
+    },
+    "ora12_tokens_v1": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "ora13_alerts_v1": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "ora14_audit_unused_v1": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "ora15_regions_v1": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.7935,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "orders_api_v1": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 5,
+        "denominator": 5,
+        "value": 1.0,
+        "ci_low": 0.5655,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "slack_web_channels_v2": {
+      "breaking_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5,
+        "ci_low": 0.0945,
+        "ci_high": 0.9055,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5,
+        "ci_low": 0.0945,
+        "ci_high": 0.9055,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 20,
+        "denominator": 20,
+        "value": 1.0,
+        "ci_low": 0.8389,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "ci_low": 0.5101,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "slack_web_files_v2": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 7,
+        "denominator": 7,
+        "value": 1.0,
+        "ci_low": 0.6457,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      }
+    },
+    "v14_test_subscriptions_v1": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "ci_low": 0.5101,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    }
+  },
+  "repository_breakdown": {
+    "apache/superset": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 7,
+        "denominator": 7,
+        "value": 1.0,
+        "ci_low": 0.6457,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      }
+    },
+    "austenstone/action-typescript": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      }
+    },
+    "badchars/github-security-mcp": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "fixture-consumer-case_03_optional_to_required_ts": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 5,
+        "denominator": 5,
+        "value": 1.0,
+        "ci_low": 0.5655,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "fixture-consumer-case_07_auth_change_ts": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 5,
+        "denominator": 5,
+        "value": 1.0,
+        "ci_low": 0.5655,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "fixture-consumer-case_11_false_positive_unused_endpoint": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "fixture-consumer-v14_case_10_quarantined_nullable_and_req_body_ts": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "ci_low": 0.5101,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "george-iam/midjourney_api": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 10,
+        "denominator": 10,
+        "value": 1.0,
+        "ci_low": 0.7225,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "moazbuilds/claudeclaw": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 10,
+        "denominator": 10,
+        "value": 1.0,
+        "ci_low": 0.7225,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "oracle-consumer-ora_12_removed_endpoint_ts": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "oracle-consumer-ora_13_enum_narrowing_ts": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "oracle-consumer-ora_14_unused_endpoint_fp_js": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "oracle-consumer-ora_15_removed_required_param_uncertain_js": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.7935,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "pwideman/find-sha1-hulud-activity": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "real-derived-real_09_github_audit_log_removed_ts": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "real-derived-real_10_github_codespaces_enum_js": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "real-derived-real_11_github_grants_deprecated_py": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.7935,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "real-derived-real_12_github_cred_auth_unused_ts": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "regisb/slack-cli": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.7935,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.7935,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 8,
+        "denominator": 8,
+        "value": 1.0,
+        "ci_low": 0.6756,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "tktcorporation/ziku": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      }
+    },
+    "wanikua/danghuangshang": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 10,
+        "denominator": 10,
+        "value": 1.0,
+        "ci_low": 0.7225,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "woocommerce/automations": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      }
+    },
+    "zach-snell/slack-export": {
+      "breaking_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "breaking_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "consumer_impact_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "abstention_accuracy": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 12,
+        "denominator": 12,
+        "value": 1.0,
+        "ci_low": 0.7575,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "zaproxy/action-full-scan": {
+      "breaking_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "breaking_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "consumer_impact_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      },
+      "abstention_accuracy": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.7935,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_precision": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "evidence_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      }
+    }
+  },
+  "path_vs_operation_comparison": {},
+  "v1_3_vs_v1_4_comparison": {},
+  "v1_4_vs_v1_5_comparison": {
+    "v1_4_total_records": 72,
+    "v1_5_total_records": 24,
+    "v1_4_real_verified_migrations": 0,
+    "v1_5_real_verified_migrations": 6,
+    "v1_4_real_observed_breakages": 0,
+    "v1_5_real_observed_breakages": 0,
+    "v1_5_sdk_mappings_verified": 1227,
+    "note": "v1.4 remains strictly unchanged on disk; v1.5 expands real verified Level-D migrations (0 -> 6) and pinned official SDK mappings (0 -> 1227) while preserving conservative NO-GO training gate."
+  },
+  "source_manifest_hashes": {
+    "data/tracebench/tracebench_dev.jsonl": "9130bad8fcddc1be5a104753279d8a5301c3e0ca74284cf1bc8d253738ad0532",
+    "data/tracebench/tracebench_test_quarantined.jsonl": "513c81ba01d50fa2475e4445b1c8624da4bc444f0a11ac88ac4a6990c9f817e8",
+    "data/tracebench/tracebench_dev_v1_1.jsonl": "9130bad8fcddc1be5a104753279d8a5301c3e0ca74284cf1bc8d253738ad0532",
+    "data/tracebench/tracebench_test_quarantined_v1_1.jsonl": "513c81ba01d50fa2475e4445b1c8624da4bc444f0a11ac88ac4a6990c9f817e8",
+    "data/tracebench/tracebench_dev_v1_2.jsonl": "5f6bffd0b72cffeef5a8b0c1220f0e372a933c01737b331053998cddb7b76539",
+    "data/tracebench/tracebench_test_quarantined_v1_2.jsonl": "3cd2dbbe5fd38e7d1cfc1c10af3e6f085c1a37f15018f2fe2696d1270a9f9a5b",
+    "data/tracebench/tracebench_dev_v1_2_1.jsonl": "1e587b7c3b089331639503be268782158913ca851320f84e9e3bf622ebd0efef",
+    "data/tracebench/tracebench_test_quarantined_v1_2_1.jsonl": "01a4bffbab32de792b91d43169a33049716566f57f6b02929224e0e1d4f08ee0",
+    "data/tracebench/tracebench_dev_v1_3.jsonl": "c23e6da0236d5c575ae8f6722d875caaa399fac2ef37e80151159ddd15fa134c",
+    "data/tracebench/tracebench_test_quarantined_v1_3.jsonl": "e802fe7f5c410cadf29b53ae9836c9ffefa23f9d6689fac1fdf0aa9f7583a514",
+    "data/tracebench/tracebench_dev_v1_4.jsonl": "0098fdb0ab7f3f9b3f3eea443fc89c7417710fa17c1990edf313513afae32020",
+    "data/tracebench/tracebench_test_quarantined_v1_4.jsonl": "88816a0805bc969e0c7df1e8503b372b9d97fd9e7f3f370f93084bc09ac4e8ec",
+    "data/manifests/tracebench_v1_4_manifest.json": "206b6f9c690e2bdd2f0260ac43ce172c0c2dc7be84e91d9c2ac82a64f380e5c7",
+    "data/manifests/semantic_impact_eval_report_v1_4.json": "f7385dbc57027d15f83641a89c46a5bd1a1b804083441a6df44cc88dd85b851b",
+    "data/manifests/leakage_audit_v1_4.json": "d5ddd4e243d37e8873e3e0fee8b3bc5f2b80416ce9440f7ef27a7a04e9cb8518",
+    "data/manifests/migration_evidence_audit_v1_2_1.json": "15dad5e050fbe846b01757b5bd5d689f6bfb4315f6126431a8f05870ca7ad694"
+  }
+}

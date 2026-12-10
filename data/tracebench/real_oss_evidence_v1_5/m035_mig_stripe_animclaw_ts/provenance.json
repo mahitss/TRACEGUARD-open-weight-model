@@ -1,0 +1,19 @@
+{
+  "case_id": "m035_mig_stripe_animclaw_ts",
+  "consumer_repository": "floweralicee/animclaw_desktop",
+  "file_path": "apps/web/lib/usage.ts",
+  "basename": "usage.ts",
+  "before_commit": "447ce955712384dfc11c99644e08056e9aa43e29",
+  "after_commit": "4e5c8d78c439793c305bbb00923c4ec675616d3f",
+  "before_git_blob_sha1": "80e8e62c5f1ec90832b0a9042f958cacb5d58db7",
+  "before_sha256": "50fd36bd09b30b3eef534ac7841bcd71808d5db7162758141a3e47861f868930",
+  "after_git_blob_sha1": "5797ecfeb0b87f351e50c7fae15e4e763919f150",
+  "after_sha256": "2b37d06ab18656c7a62422b7928c5734d072e4e421f2d347ff8089f974968bcb",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/floweralicee/animclaw_desktop/blob/main/LICENSE",
+  "api_spec_repository": "stripe/openapi",
+  "api_spec_commit_old": "d4ef91673b29a5cd3c2c6dfd54cee23a646592c4",
+  "api_spec_commit_new": "7998bbf1cd3172e07d7a4ee2060d8f5e2bfa30fa",
+  "api_spec_full_sha256_old": "d3a613fd25b18b93e22d42f6e9d0a9dbff667043cd7941da5985f6a0d2c9cd92",
+  "api_spec_full_sha256_new": "da28f4daeb6f726ca150855079ec5e4041cd48139d1307a719891b2ed6d7ff38"
+}

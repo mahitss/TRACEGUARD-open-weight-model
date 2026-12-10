@@ -1,0 +1,19 @@
+{
+  "case_id": "m035_mig_github_ziku_refactor_ts",
+  "consumer_repository": "tktcorporation/ziku",
+  "file_path": "src/utils/github.ts",
+  "basename": "github.ts",
+  "before_commit": "6fc2e27ef14d13d44ee293377700881a06a50ce7",
+  "after_commit": "e526e906aa8dc4e64eb010c80d95f55e480da8f1",
+  "before_git_blob_sha1": "806232d3c1503388adedaaf5b78d96dd644b1b87",
+  "before_sha256": "e66f3fc0d00403fdf4a839a4c126ce6ee917823f99d5e85157d45cdd68cb576a",
+  "after_git_blob_sha1": "f2295c7ebd209b0dad3614cba96ca4d130171744",
+  "after_sha256": "328b74fc4b838a70b511dc1f6800410f5a349c1c5f4e5912d5109bd4c6949e92",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/tktcorporation/ziku/blob/main/LICENSE",
+  "api_spec_repository": "github/rest-api-description",
+  "api_spec_commit_old": "aa584423687d4c6d6d03fb5f75a6e34f7aba7b91",
+  "api_spec_commit_new": "c8142ac6c70bf74a638137deeecdae4b7fc8eb61",
+  "api_spec_full_sha256_old": "b47d0fc4348c4fdcc856b1003ee2da748823575affed4bda5118a5e034b1fff9",
+  "api_spec_full_sha256_new": "57708fb7c60f15949c1ae587eaf5aab215a0bf1ae2766a0ba83c096d6c261874"
+}

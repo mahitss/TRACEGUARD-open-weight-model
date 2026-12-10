@@ -1,0 +1,34 @@
+{
+  "sha": "c1de94adc61b43ae4bf962830705af45fe075caf",
+  "html_url": "https://github.com/RevealUIStudio/revealui/commit/c1de94adc61b43ae4bf962830705af45fe075caf",
+  "parents": [
+    {
+      "sha": "00ff5a36663ed17f4d522c164532f7f7f359a147"
+    }
+  ],
+  "commit": {
+    "message": "feat(billing): migrate agent task overage to Stripe Billing Meters API\n\nReplace deprecated createUsageRecord() (removed in Stripe SDK v20) with\nstripe.billing.meterEvents.create(). Simplifies the overage handler by\neliminating per-user license/subscription lookups \u2014 Meters API only needs\nstripe_customer_id. Adds 5 tests for the overage endpoint.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "committer": {
+      "name": "RevealUI Studio",
+      "email": "founder@revealui.com",
+      "date": "2026-03-08T00:53:44Z"
+    }
+  },
+  "files": [
+    {
+      "filename": ".env.template",
+      "status": "modified",
+      "sha": "fb8dc1057e69e302735c6c1a4b7673b67a662bf3"
+    },
+    {
+      "filename": "apps/api/src/routes/__tests__/billing.test.ts",
+      "status": "modified",
+      "sha": "732aca513bda2c0b1ed5114efba4f5e165eaea4c"
+    },
+    {
+      "filename": "apps/api/src/routes/billing.ts",
+      "status": "modified",
+      "sha": "0ffe3a3d76d490ed27001f1ad517e7747e3fe692"
+    }
+  ]
+}

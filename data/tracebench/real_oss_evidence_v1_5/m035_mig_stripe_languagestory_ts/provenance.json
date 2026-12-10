@@ -1,0 +1,19 @@
+{
+  "case_id": "m035_mig_stripe_languagestory_ts",
+  "consumer_repository": "contentking-de/languagestory",
+  "file_path": "lib/payments/stripe.ts",
+  "basename": "stripe.ts",
+  "before_commit": "76c1486acd72babc69bf45fbbe2b18853a93cf95",
+  "after_commit": "66f260da41d10916d7bfd3033736f9850861d330",
+  "before_git_blob_sha1": "feb6970d66356988e7d220fa523cbfc548d2ff21",
+  "before_sha256": "23dd3ff17865cde34e7e71f8fab224120cbe96196878210b4ca1f9319db6c411",
+  "after_git_blob_sha1": "13c97719f2a8c30bdcd96c99ddc40f7517857e9a",
+  "after_sha256": "e998b2184aa31220ef897682cce7a5555f1441c8c33fe5d5cebb456dfb308b8e",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/contentking-de/languagestory/blob/main/LICENSE",
+  "api_spec_repository": "stripe/openapi",
+  "api_spec_commit_old": "d4ef91673b29a5cd3c2c6dfd54cee23a646592c4",
+  "api_spec_commit_new": "7998bbf1cd3172e07d7a4ee2060d8f5e2bfa30fa",
+  "api_spec_full_sha256_old": "d3a613fd25b18b93e22d42f6e9d0a9dbff667043cd7941da5985f6a0d2c9cd92",
+  "api_spec_full_sha256_new": "da28f4daeb6f726ca150855079ec5e4041cd48139d1307a719891b2ed6d7ff38"
+}

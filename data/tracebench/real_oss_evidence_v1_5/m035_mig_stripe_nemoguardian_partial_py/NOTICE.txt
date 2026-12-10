@@ -1,0 +1,5 @@
+Source Repository: https://github.com/claudlos/nemoguardian
+License: Apache-2.0 (https://github.com/claudlos/nemoguardian/blob/main/LICENSE)
+Before Commit: 591e5317bbe5ca3f29539b75f133c3302857fd51
+After Commit: 039aaa50de04eb52d099c7694c5d4fbdde6b5e49
+File: nemoguardian/billing/metered.py

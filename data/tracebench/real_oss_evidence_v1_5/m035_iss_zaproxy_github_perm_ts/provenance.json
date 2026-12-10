@@ -1,0 +1,16 @@
+{
+  "case_id": "m035_iss_zaproxy_github_perm_ts",
+  "consumer_repository": "zaproxy/action-full-scan",
+  "commit_sha": "9b3a8896c5036ce315a59b5be3f038fdc73d49d5",
+  "file_path": "README.md",
+  "basename": "README.md",
+  "git_blob_sha1": "1d3d6989ae90ebdc4702d11da423f243daf59cbc",
+  "content_sha256": "f115e199458091f734339091160dd1fea6d0d38063baf63a02a2efbe81cdd2e6",
+  "license_spdx": "Apache-2.0",
+  "license_evidence_url": "https://github.com/zaproxy/action-full-scan/blob/master/LICENSE",
+  "api_spec_repository": "github/rest-api-description",
+  "api_spec_commit_old": "aa584423687d4c6d6d03fb5f75a6e34f7aba7b91",
+  "api_spec_commit_new": "c8142ac6c70bf74a638137deeecdae4b7fc8eb61",
+  "api_spec_full_sha256_old": "b47d0fc4348c4fdcc856b1003ee2da748823575affed4bda5118a5e034b1fff9",
+  "api_spec_full_sha256_new": "57708fb7c60f15949c1ae587eaf5aab215a0bf1ae2766a0ba83c096d6c261874"
+}

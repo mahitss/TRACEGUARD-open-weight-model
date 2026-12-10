@@ -1,0 +1,19 @@
+{
+  "case_id": "m032_mig_stripe_wplevy_dottiedeeds_js",
+  "consumer_repository": "WPLEVY/dottiedeeds",
+  "file_path": "stripe-worker.js",
+  "basename": "stripe-worker.js",
+  "before_commit": "bd673c2365c18157d701322a5260db69837412fe",
+  "after_commit": "c69299f6be88a55c16ba1b36cb9b31291ff47116",
+  "before_git_blob_sha1": "b1bac438d19530d436c28f68c7426aef6892726d",
+  "before_sha256": "72d4558b8dbd5a6d3d99b3406cbb1bb912c1fbd43645cf8ad4e80697c22b1c50",
+  "after_git_blob_sha1": "a17e865a9673e6a48c0ba9ff5f52c5f04c1f2fd7",
+  "after_sha256": "d61bb622ae84f571e0e42c9bdcd46adbd02eda952fa904b9b02ce814921c332f",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/WPLEVY/dottiedeeds/blob/main/LICENSE",
+  "api_spec_repository": "stripe/openapi",
+  "api_spec_commit_old": "d4ef91673b29a5cd3c2c6dfd54cee23a646592c4",
+  "api_spec_commit_new": "7998bbf1cd3172e07d7a4ee2060d8f5e2bfa30fa",
+  "api_spec_full_sha256_old": "d3a613fd25b18b93e22d42f6e9d0a9dbff667043cd7941da5985f6a0d2c9cd92",
+  "api_spec_full_sha256_new": "da28f4daeb6f726ca150855079ec5e4041cd48139d1307a719891b2ed6d7ff38"
+}

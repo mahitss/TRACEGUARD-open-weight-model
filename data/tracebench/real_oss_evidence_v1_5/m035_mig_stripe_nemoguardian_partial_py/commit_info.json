@@ -1,0 +1,49 @@
+{
+  "sha": "039aaa50de04eb52d099c7694c5d4fbdde6b5e49",
+  "html_url": "https://github.com/claudlos/nemoguardian/commit/039aaa50de04eb52d099c7694c5d4fbdde6b5e49",
+  "parents": [
+    {
+      "sha": "591e5317bbe5ca3f29539b75f133c3302857fd51"
+    }
+  ],
+  "commit": {
+    "message": "Reconcile: Stripe API drift + streaming billing/verdict fixes\n\n- billing/metered.py: prefer Billing Meter Events\n  (stripe.billing.MeterEvent, STRIPE_METER_EVENT_NAME) over the\n  create_usage_record API removed in stripe-python v12+; getattr-guarded\n  legacy fallback preserves the Subscription.list-before-item ordering the\n  existing tests assert.\n- billing/webhook.py: _on_subscription_change falls back to\n  items.data[0].current_period_* (Stripe API 2025-03+) and logs a warning\n  instead of silently skipping the subscription upsert when the period is\n  absent everywhere.\n- /v1/moderate/stream: bill in a finally after tokens are delivered (was\n  billed up front, charging even on immediate failure) and emit the worst\n  verdict seen across the stream in the terminal chunk (was hardcoded\n  safe/0.0). Immediate-error path still emits the safe terminal + no bill.\n- Tests: MeterEvent-preferred path, stream midway-error worst-verdict +\n  partial billing, webhook item-level period fallback; strengthened the\n  stream metered test to assert the terminal reflects the worst verdict.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>",
+    "committer": {
+      "name": "claudlos",
+      "email": "claudlos@agentmail.to",
+      "date": "2026-07-03T21:49:02Z"
+    }
+  },
+  "files": [
+    {
+      "filename": "nemoguardian/billing/metered.py",
+      "status": "modified",
+      "sha": "c1c3590795b5671efa97a6e4e4e40434ec7c59cf"
+    },
+    {
+      "filename": "nemoguardian/billing/webhook.py",
+      "status": "modified",
+      "sha": "f8815fa143306e22b08664da31daf0051586fac2"
+    },
+    {
+      "filename": "nemoguardian/server.py",
+      "status": "modified",
+      "sha": "a5209c279b8814472ca8f935bbf24cc63ee79754"
+    },
+    {
+      "filename": "tests/billing/test_billing_helpers.py",
+      "status": "modified",
+      "sha": "0b806f8325fa7491fcfc76cc68233eddd42e7c62"
+    },
+    {
+      "filename": "tests/test_api.py",
+      "status": "modified",
+      "sha": "d27df23680ffce9882980a475143f7653cb409fb"
+    },
+    {
+      "filename": "tests/test_coverage_gaps.py",
+      "status": "modified",
+      "sha": "b4546e4e871a376d8b5e843a0adb4c027e44d7a2"
+    }
+  ]
+}

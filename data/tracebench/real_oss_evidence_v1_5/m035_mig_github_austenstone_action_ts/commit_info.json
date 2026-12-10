@@ -1,0 +1,34 @@
+{
+  "sha": "b892203472a4dfe3b8a0d6906fd1b056580c44f3",
+  "html_url": "https://github.com/austenstone/action-typescript/commit/b892203472a4dfe3b8a0d6906fd1b056580c44f3",
+  "parents": [
+    {
+      "sha": "ce474d8cae1dbd686d155362ac5fefd04f501f52"
+    }
+  ],
+  "commit": {
+    "message": "Fix issues API: use listForRepo instead of list for repo-scoped GITHUB_TOKEN\n\nCo-authored-by: austenstone <22425467+austenstone@users.noreply.github.com>",
+    "committer": {
+      "name": "copilot-swe-agent[bot]",
+      "email": "198982749+Copilot@users.noreply.github.com",
+      "date": "2026-03-17T12:13:56Z"
+    }
+  },
+  "files": [
+    {
+      "filename": "dist/index.js",
+      "status": "modified",
+      "sha": "095ce5529d650a2b530cf16fdc208d2a047d4ede"
+    },
+    {
+      "filename": "dist/index.js.map",
+      "status": "modified",
+      "sha": "c154779b16fe9a77a4f971c86d78d2e6bba050b4"
+    },
+    {
+      "filename": "src/index.ts",
+      "status": "modified",
+      "sha": "9c79b1c2a5515a6337d08754d198c7e77afab4bd"
+    }
+  ]
+}

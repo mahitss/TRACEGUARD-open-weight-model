@@ -1,0 +1,5 @@
+Source Repository: https://github.com/floweralicee/animclaw_desktop
+License: MIT (https://github.com/floweralicee/animclaw_desktop/blob/main/LICENSE)
+Before Commit: 447ce955712384dfc11c99644e08056e9aa43e29
+After Commit: 4e5c8d78c439793c305bbb00923c4ec675616d3f
+File: apps/web/lib/usage.ts

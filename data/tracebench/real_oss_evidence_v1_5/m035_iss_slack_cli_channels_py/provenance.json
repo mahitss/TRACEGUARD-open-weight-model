@@ -1,0 +1,16 @@
+{
+  "case_id": "m035_iss_slack_cli_channels_py",
+  "consumer_repository": "regisb/slack-cli",
+  "commit_sha": "a9c9140e32e23de1c2add89a42ee6363b811b6f6",
+  "file_path": "slackcli/messaging.py",
+  "basename": "messaging.py",
+  "git_blob_sha1": "8c97ca280962b3e67669e830f3f17c180350ef96",
+  "content_sha256": "45de60a2760c955d8c67a560ea23463fa23486ba5df273598094d64c2bfeb22d",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/regisb/slack-cli/blob/master/LICENSE.txt",
+  "api_spec_repository": "slackapi/slack-api-specs",
+  "api_spec_commit_old": "3f1e8b4a03855cb29cffbfcaf60195e5867780ea",
+  "api_spec_commit_new": "dfea73e06d146c368d7f94b52ac90796dc4e27e1",
+  "api_spec_full_sha256_old": "b026c31dddfe96d9ff2d32832c0c18538eb9c94db66c824c8bcbac546032e856",
+  "api_spec_full_sha256_new": "742a5c977180a829df8767cf57bc417d99b3713583aee83741efb9c08ca731e7"
+}

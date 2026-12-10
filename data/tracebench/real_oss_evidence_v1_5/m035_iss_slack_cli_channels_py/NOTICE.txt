@@ -1,0 +1,4 @@
+Source Repository: https://github.com/regisb/slack-cli
+License: MIT (https://github.com/regisb/slack-cli/blob/master/LICENSE.txt)
+Commit: a9c9140e32e23de1c2add89a42ee6363b811b6f6
+Issue: https://github.com/regisb/slack-cli/issues/40

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
-from packages.domain.models import AnalysisReport
+from packages.domain.models import AnalysisReport, parse_report_forward_compatible
 from sqlalchemy import DateTime, String, Text, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
@@ -58,4 +58,4 @@ class RunRepository:
             row = session.get(AnalysisRunRecord, run_id)
             if row is None:
                 return None
-            return AnalysisReport.model_validate_json(row.report_json)
+            return parse_report_forward_compatible(row.report_json)
