@@ -1,0 +1,25 @@
+Github issue POST API is deprecated
+
+We have setup ZAProxy like this:
+
+https://github.com/PrivateBin/docker-nginx-fpm-alpine/blob/e1f63f3c479ef1600716f5b72b93d4844a73c9e6/.github/workflows/owasp.yml#L38-L55
+
+The scan completes like this:
+```
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 3	WARN-INPROG: 0	INFO: 0	IGNORE: 1	PASS: 133
+Scanning process completed, starting to analyze the results!
+GET /user - 403 with id 0400:34B137:2A2FB2A:8A141B5:6ADEEA7D in 151ms
+Using github-actions[bot] to search for issues.
+Ongoing open issue has been identified #236
+11 plugins will be ignored according to the rules configuration
+starting to filter the alerts for site: http://localhost:8080
+#5 alerts have been identified and #3 alerts have been ignored for the site.
+The current report is updated with the ignored alerts!
+Alerts present in the current report: true
+[@octokit/request] "POST https://api.github.com/repos/PrivateBin/docker-nginx-fpm-alpine/issues" is deprecated. It is scheduled to be removed on Fri, 10 Mar 2028 00:00:00 GMT. See https://docs.github.com/en/rest/about-the-rest-api/api-versions
+POST /repos/PrivateBin/docker-nginx-fpm-alpine/issues - 403 with id 0400:34B137:2A2FDDD:8A14AD4:6ADEEA7E in 151ms
+Error: Resource not accessible by integration - https://docs.github.com/rest/issues/issues#create-an-issue
+```
+
+https://github.com/PrivateBin/docker-nginx-fpm-alpine/actions/runs/40276277114/job/121419593454?pr=265
+

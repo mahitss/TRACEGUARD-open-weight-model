@@ -1,0 +1,5 @@
+Source Repository: https://github.com/WPLEVY/dottiedeeds
+License: MIT (https://github.com/WPLEVY/dottiedeeds/blob/main/LICENSE)
+Before Commit: bd673c2365c18157d701322a5260db69837412fe
+After Commit: c69299f6be88a55c16ba1b36cb9b31291ff47116
+File: stripe-worker.js

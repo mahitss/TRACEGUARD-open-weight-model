@@ -1,0 +1,19 @@
+{
+  "case_id": "m035_mig_github_woocommerce_automations_js",
+  "consumer_repository": "woocommerce/automations",
+  "file_path": "lib/automations/release/test/branch-create-handler.js",
+  "basename": "branch-create-handler.js",
+  "before_commit": "b5aaf55e4fe6e9be411ba9606ffc6ae7ea053695",
+  "after_commit": "2baa56370dcbd3d28b1ceac9137a22763008200f",
+  "before_git_blob_sha1": "1cc12cffc1923257091a7563645f84c3e680a124",
+  "before_sha256": "23b97e802e61fed7ef682a209ddb4c2162131610dbba22765df7414ce1a973b9",
+  "after_git_blob_sha1": "c57dddee105a774c4dc477235aa4093dc5abe669",
+  "after_sha256": "e5900dba8322897d3a34fc851b03e4d7f8133dd2bafed4cf651c5ca2a554be3c",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/woocommerce/automations/blob/trunk/LICENSE",
+  "api_spec_repository": "github/rest-api-description",
+  "api_spec_commit_old": "aa584423687d4c6d6d03fb5f75a6e34f7aba7b91",
+  "api_spec_commit_new": "c8142ac6c70bf74a638137deeecdae4b7fc8eb61",
+  "api_spec_full_sha256_old": "b47d0fc4348c4fdcc856b1003ee2da748823575affed4bda5118a5e034b1fff9",
+  "api_spec_full_sha256_new": "57708fb7c60f15949c1ae587eaf5aab215a0bf1ae2766a0ba83c096d6c261874"
+}

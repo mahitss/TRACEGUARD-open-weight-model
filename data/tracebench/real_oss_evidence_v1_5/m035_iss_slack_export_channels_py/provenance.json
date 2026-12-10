@@ -1,0 +1,16 @@
+{
+  "case_id": "m035_iss_slack_export_channels_py",
+  "consumer_repository": "zach-snell/slack-export",
+  "commit_sha": "acfe267f934bff20cb80e8c4c5e32bdf2f266b4d",
+  "file_path": "slack_export.py",
+  "basename": "slack_export.py",
+  "git_blob_sha1": "0084ad5422bd67cd9427de053230a26ca8e36c1e",
+  "content_sha256": "0243dcd1ca1f286183d55038e022b1dde6832779dbddd3f5bb65d7fe323a55f7",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/zach-snell/slack-export/blob/master/LICENSE",
+  "api_spec_repository": "slackapi/slack-api-specs",
+  "api_spec_commit_old": "3f1e8b4a03855cb29cffbfcaf60195e5867780ea",
+  "api_spec_commit_new": "dfea73e06d146c368d7f94b52ac90796dc4e27e1",
+  "api_spec_full_sha256_old": "b026c31dddfe96d9ff2d32832c0c18538eb9c94db66c824c8bcbac546032e856",
+  "api_spec_full_sha256_new": "742a5c977180a829df8767cf57bc417d99b3713583aee83741efb9c08ca731e7"
+}

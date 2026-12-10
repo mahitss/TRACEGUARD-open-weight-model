@@ -189,7 +189,7 @@ def canonical_json_sha256(spec: dict[str, Any]) -> str:
 
 
 def _rewrite_swagger2_refs(obj: Any) -> Any:
-    """Rewrite #/definitions/ and #/parameters/ refs to OAS 3 components locations."""
+    """Rewrite #/definitions/ refs and tuple-style array items to OAS 3 components."""
     if isinstance(obj, dict):
         updated: dict[str, Any] = {}
         for k, v in obj.items():
@@ -202,6 +202,15 @@ def _rewrite_swagger2_refs(obj: Any) -> Any:
                 elif ref.startswith("#/responses/"):
                     ref = "#/components/responses/" + ref[len("#/responses/") :]
                 updated[k] = ref
+            elif k == "items" and isinstance(v, list):
+                # Convert JSON Schema draft-04 tuple `items: [...]` to valid OAS 3.0 schema.
+                opts = [_rewrite_swagger2_refs(item) for item in v if isinstance(item, dict)]
+                if len(opts) == 1:
+                    updated[k] = opts[0]
+                elif opts:
+                    updated[k] = {"oneOf": opts}
+                else:
+                    updated[k] = {}
             else:
                 updated[k] = _rewrite_swagger2_refs(v)
         return updated

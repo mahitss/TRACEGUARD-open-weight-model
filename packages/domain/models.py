@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -184,6 +185,38 @@ class SchemaCompatibilityKind(StrEnum):
     OTHER_STRUCTURAL = "OTHER_STRUCTURAL"
 
 
+class EmpiricalEvidenceLevel(StrEnum):
+    """Formal M003.5 empirical evidence hierarchy (Section 2)."""
+
+    LEVEL_A_STATIC = "LEVEL_A_STATIC"
+    LEVEL_B_CORRELATED = "LEVEL_B_CORRELATED"
+    LEVEL_C_OBSERVED_BREAKAGE = "LEVEL_C_OBSERVED_BREAKAGE"
+    LEVEL_D_VERIFIED_MIGRATION = "LEVEL_D_VERIFIED_MIGRATION"
+    UNCERTAIN = "UNCERTAIN"
+    UNVERIFIED = "UNVERIFIED"
+
+
+class SdkMappingStatus(StrEnum):
+    """Explicit M003.5 SDK-to-operation mapping verification level (Workstream D)."""
+
+    VERIFIED_DIRECT = "VERIFIED_DIRECT"
+    VERIFIED_GENERATED = "VERIFIED_GENERATED"
+    DOCUMENTED_UNVERIFIED = "DOCUMENTED_UNVERIFIED"
+    AMBIGUOUS = "AMBIGUOUS"
+    UNSUPPORTED = "UNSUPPORTED"
+
+
+class FailureArtifactKind(StrEnum):
+    """Granular Level-C failure artifact classification (Workstream C)."""
+
+    CI_FAILURE = "CI_FAILURE"
+    CONSUMER_TEST_FAILURE = "CONSUMER_TEST_FAILURE"
+    RUNTIME_ERROR_ISSUE = "RUNTIME_ERROR_ISSUE"
+    API_PROVIDER_INCIDENT = "API_PROVIDER_INCIDENT"
+    COMPATIBILITY_REGRESSION_NOTE = "COMPATIBILITY_REGRESSION_NOTE"
+    UNVERIFIED_FAILURE_REPORT = "UNVERIFIED_FAILURE_REPORT"
+
+
 class OperationIdentity(StrictModel):
     """Canonical HTTP API operation identity defined strictly as (method, normalized_path)."""
 
@@ -265,6 +298,210 @@ class OperationIdentity(StrictModel):
         return (self.method, self.normalized_path)
 
 
+class SourceBlobProvenance(StrictModel):
+    """Cryptographic Git blob & SHA-256 source provenance (M003.5 Workstream G)."""
+
+    repo_slug: str
+    commit_sha: str = ""
+    file_path: str
+    git_blob_sha1: str = ""
+    content_sha256: str = ""
+    byte_length: int = 0
+    retrieval_mode: Literal[
+        "git_blob_api",
+        "authenticated_cache",
+        "unauthenticated_cache_rejected",
+        "injected_fetcher",
+        "missing",
+    ] = "missing"
+    authenticated_against_git_object: bool = False
+    notes: str = ""
+
+
+class SdkOperationMappingEntry(StrictModel):
+    """Deterministic verified or downgraded SDK-to-operation mapping record (Workstream D)."""
+
+    mapping_id: str
+    sdk_ecosystem: Literal["pypi", "npm", "other"]
+    sdk_package_name: str
+    sdk_language: Literal["python", "typescript", "javascript"]
+    sdk_version: str
+    sdk_method_symbol: str
+    http_method: str = ""
+    normalized_http_path: str = ""
+    operation_identity: OperationIdentity | None = None
+    api_family_id: str
+    source_repository: str
+    source_commit_sha: str
+    source_file_path: str
+    source_file_sha256: str
+    git_blob_sha1: str = ""
+    source_line_start: int = Field(ge=1)
+    source_line_end: int = Field(ge=1)
+    source_excerpt: str
+    mapping_method: Literal[
+        "sdk_source_implementation",
+        "generated_openapi_operation_def",
+        "official_sdk_resource_binding",
+        "documentation_example_only",
+    ]
+    confidence_level: ConfidenceLevel
+    verification_status: SdkMappingStatus
+    mapping_limitations: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _validate_sdk_mapping_integrity(self) -> SdkOperationMappingEntry:
+        if self.source_line_end < self.source_line_start:
+            raise ValueError(
+                f"{self.mapping_id}: source_line_end ({self.source_line_end}) "
+                f"< source_line_start ({self.source_line_start})"
+            )
+        is_verified = self.verification_status in (
+            SdkMappingStatus.VERIFIED_DIRECT,
+            SdkMappingStatus.VERIFIED_GENERATED,
+        )
+        if is_verified:
+            if not _HEX_40_RE.match(self.source_commit_sha.strip().lower()):
+                raise ValueError(
+                    f"{self.mapping_id}: VERIFIED SDK mapping requires 40-hex source_commit_sha"
+                )
+            if not _HEX_64_RE.match(self.source_file_sha256.strip().lower()):
+                raise ValueError(
+                    f"{self.mapping_id}: VERIFIED SDK mapping requires 64-hex source_file_sha256"
+                )
+            if not self.source_file_path.strip() or not self.source_excerpt.strip():
+                raise ValueError(
+                    f"{self.mapping_id}: VERIFIED SDK mapping requires file path and source excerpt"
+                )
+            if self.mapping_method == "documentation_example_only":
+                raise ValueError(
+                    f"{self.mapping_id}: documentation_example_only cannot claim "
+                    f"{self.verification_status.value}"
+                )
+            if self.operation_identity is None:
+                raise ValueError(
+                    f"{self.mapping_id}: VERIFIED SDK mapping requires resolved OperationIdentity"
+                )
+            if self.operation_identity.method != self.http_method.strip().upper():
+                raise ValueError(
+                    f"{self.mapping_id}: http_method '{self.http_method}' disagrees with "
+                    f"operation_identity '{self.operation_identity.canonical_key}'"
+                )
+            if self.confidence_level == ConfidenceLevel.UNVERIFIED:
+                raise ValueError(
+                    f"{self.mapping_id}: VERIFIED SDK mapping cannot have UNVERIFIED confidence"
+                )
+        return self
+
+
+class LevelCBreakageCandidate(StrictModel):
+    """Input evidence bundle for strict Level-C observed consumer breakage verification."""
+
+    candidate_id: str
+    record_id: str
+    api_family_id: str
+    old_api_spec_repository: str
+    old_api_spec_commit: str
+    old_spec_sha256: str
+    new_api_spec_commit: str
+    new_spec_sha256: str
+    consumer_repository: str
+    consumer_commit: str
+    consumer_file_path: str
+    consumer_file_sha256: str = ""
+    consumer_language: Literal["python", "typescript", "javascript"]
+    affected_operation: OperationIdentity | None = None
+    failure_artifact_kind: FailureArtifactKind
+    failure_artifact_url: str
+    failure_artifact_repo: str
+    failure_artifact_title: str = ""
+    failure_artifact_excerpt: str
+    failure_artifact_sha256: str = ""
+    failure_artifact_timestamp: str = ""
+    api_release_timestamp: str = ""
+    contract_change_evidence: str = ""
+    causal_explanation: str = ""
+    resolution_commit: str = ""
+    unrelated_cause_detected: str = ""
+    is_provider_self_test: bool = False
+    is_synthetic: bool = False
+    claimed_causally_linked: bool = False
+
+
+class LevelCBreakageVerificationResult(StrictModel):
+    """Output of deterministic Level-C observed breakage verification (Workstream C)."""
+
+    candidate_id: str
+    record_id: str
+    api_family_id: str = ""
+    consumer_repository: str = ""
+    affected_operation: OperationIdentity | None = None
+    old_contract_pinned: bool = False
+    new_contract_pinned: bool = False
+    consumer_source_pinned: bool = False
+    affected_operation_identifiable: bool = False
+    failure_artifact_accessible: bool = False
+    temporally_consistent: bool = False
+    concerns_changed_operation: bool = False
+    causally_linked: bool = False
+    fix_or_api_explanation_verified: bool = False
+    unrelated_causes_excluded: bool = False
+    reproducible_from_pinned: bool = False
+    is_provider_self_test: bool = False
+    is_synthetic: bool = False
+    failure_artifact_kind: FailureArtifactKind = FailureArtifactKind.UNVERIFIED_FAILURE_REPORT
+    failure_artifact_url: str = ""
+    failure_artifact_sha256: str = ""
+    evidence_graph_edges: list[dict[str, str]] = Field(default_factory=list)
+    final_level: EmpiricalEvidenceLevel = EmpiricalEvidenceLevel.UNCERTAIN
+    final_ground_truth_status: GroundTruthStatus = GroundTruthStatus.UNCERTAIN
+    final_confidence_level: ConfidenceLevel = ConfidenceLevel.LOW
+    verification_outcome: Literal["VERIFIED_LEVEL_C", "DOWNGRADED_UNCERTAIN", "REJECTED"] = (
+        "DOWNGRADED_UNCERTAIN"
+    )
+    rejection_or_downgrade_reason: str = ""
+
+
+class DiscoveryCandidateV2(StrictModel):
+    """Provenance-complete M003.5 candidate discovery audit record (Workstream A)."""
+
+    candidate_id: str
+    api_family_id: str
+    consumer_repository: str
+    repository_url: str = ""
+    license_spdx: str = ""
+    license_evidence_url: str = ""
+    is_fork: bool = False
+    fork_parent: str = ""
+    relevant_source_paths: list[str] = Field(default_factory=list)
+    relevant_commit_shas: list[str] = Field(default_factory=list)
+    api_spec_repository: str = ""
+    sdk_source_repository: str = ""
+    discovery_method: str
+    candidate_classification: EmpiricalEvidenceLevel = EmpiricalEvidenceLevel.UNVERIFIED
+    outcome: Literal[
+        "ACCEPTED",
+        "REJECTED_LICENSE",
+        "REJECTED_FORK_OR_MIRROR",
+        "REJECTED_SECRETS_OR_PII",
+        "REJECTED_NO_AST_MATCH",
+        "REJECTED_MISSING_PINNED_HASH",
+        "REJECTED_INVALID_MIGRATION",
+        "REJECTED_INVALID_LEVEL_C",
+        "REJECTED_FETCH_OR_LIMIT",
+        "REJECTED_RATE_LIMITED",
+        "REJECTED_VENDORED_OR_GENERATED",
+        "DOWNGRADED_UNCERTAIN",
+        "QUARANTINED_LEAKAGE_RISK",
+    ]
+    acceptance_or_rejection_reason: str
+    evidence_completeness: float = Field(default=0.0, ge=0.0, le=1.0)
+    source_hashes: dict[str, str] = Field(default_factory=dict)
+    retry_attempts: int = 0
+    rate_limit_remaining: int | None = None
+    checked_at: str
+
+
 class MigrationMapping(StrictModel):
     """Explicitly configured and reviewable API migration operation mapping (H-01)."""
 
@@ -297,8 +534,14 @@ class MigrationMapping(StrictModel):
         new_m = self.new_operation_method.strip().upper()
         old_p = self.old_operation_path.strip()
         new_p = self.new_operation_path.strip()
+        old_norm = _PATH_PARAM_RE.sub("{param}", _MULTI_SLASH_RE.sub("/", old_p).rstrip("/") or "/")
+        new_norm = _PATH_PARAM_RE.sub("{param}", _MULTI_SLASH_RE.sub("/", new_p).rstrip("/") or "/")
         target_fam = (self.new_api_family or self.old_api_family).strip()
-        if old_m == new_m and old_p == new_p and target_fam == self.old_api_family.strip():
+        if (
+            old_m == new_m
+            and (old_p == new_p or old_norm == new_norm)
+            and target_fam == self.old_api_family.strip()
+        ):
             raise ValueError(
                 f"MigrationMapping '{self.mapping_id}' is contradictory: "
                 "old and replacement operations are identical"
@@ -950,6 +1193,13 @@ class TraceBenchRecord(StrictModel):
     ground_truth_status: GroundTruthStatus | None = None
     ground_truth_evidence: GroundTruthEvidence | None = None
     confidence_level: ConfidenceLevel | None = None
+    # Optional M003.5 additive provenance & empirical evidence extensions (default empty/None)
+    empirical_evidence_level: EmpiricalEvidenceLevel | None = None
+    sdk_mapping_ids: list[str] = Field(default_factory=list)
+    sdk_mapping_statuses: list[SdkMappingStatus] = Field(default_factory=list)
+    level_c_verification: LevelCBreakageVerificationResult | None = None
+    before_blob_provenance: SourceBlobProvenance | None = None
+    after_blob_provenance: SourceBlobProvenance | None = None
 
     @model_validator(mode="after")
     def _validate_provenance_integrity(self) -> TraceBenchRecord:
@@ -1451,6 +1701,14 @@ class MigrationAuditEntry(StrictModel):
     original_confidence_level: str = ""
     final_ground_truth_status: GroundTruthStatus
     final_confidence_level: ConfidenceLevel
+    # Additive M003.5 commit-relationship, blob-authentication, and partial-migration fields
+    commit_relationship_verified: bool = False
+    merge_commit_parent_role: str = ""
+    is_partial_migration: bool = False
+    old_operation_absent_after: bool = False
+    before_blob_provenance: SourceBlobProvenance | None = None
+    after_blob_provenance: SourceBlobProvenance | None = None
+    sdk_mapping_id_used: str = ""
 
 
 class MigrationEvidenceAuditReport(StrictModel):
@@ -1542,6 +1800,10 @@ class DatasetQualitySummary(StrictModel):
     real_source_possible_migration_records: int = 0
     real_source_possible_breaking_records: int = 0
     real_source_uncertain_or_unverified_records: int = 0
+    sdk_mapping_verified_records: int = 0
+    level_c_by_artifact_kind: dict[str, int] = Field(default_factory=dict)
+    source_retrieval_failure_count: int = 0
+    incomplete_candidate_count: int = 0
     direct_source_consumer_records: int = 0
     confidence_distribution: dict[str, int] = Field(default_factory=dict)
     migration_audit_summary: dict[str, int] = Field(default_factory=dict)
@@ -1705,6 +1967,45 @@ class EvalMetricsReport(StrictModel):
     operation_level_consumer_metrics: dict[str, MetricCount] = Field(default_factory=dict)
     migration_evaluation_metrics: dict[str, MetricCount] = Field(default_factory=dict)
     semantic_compatibility_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    level_c_evaluation_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    level_d_evaluation_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    sdk_mapping_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    discovery_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    language_breakdown: dict[str, dict[str, MetricCount]] = Field(default_factory=dict)
+    api_family_breakdown: dict[str, dict[str, MetricCount]] = Field(default_factory=dict)
+    repository_breakdown: dict[str, dict[str, MetricCount]] = Field(default_factory=dict)
     path_vs_operation_comparison: dict[str, Any] = Field(default_factory=dict)
     v1_3_vs_v1_4_comparison: dict[str, Any] = Field(default_factory=dict)
+    v1_4_vs_v1_5_comparison: dict[str, Any] = Field(default_factory=dict)
     source_manifest_hashes: dict[str, str] = Field(default_factory=dict)
+
+
+def parse_report_forward_compatible(raw: str | dict[str, Any]) -> AnalysisReport:
+    """Parse AnalysisReport while safely ignoring unknown future fields (Workstream H).
+
+    Strict validation on known fields and provenance constraints remains enforced.
+    """
+    data: Any = json.loads(raw) if isinstance(raw, str) else dict(raw)
+    if not isinstance(data, dict):
+        return AnalysisReport.model_validate(data)
+    filtered = {k: v for k, v in data.items() if k in AnalysisReport.model_fields}
+    if isinstance(filtered.get("findings"), list):
+        clean_findings: list[Any] = []
+        for f_item in filtered["findings"]:
+            if isinstance(f_item, dict):
+                clean_findings.append(
+                    {k: v for k, v in f_item.items() if k in Finding.model_fields}
+                )
+            else:
+                clean_findings.append(f_item)
+        filtered["findings"] = clean_findings
+    return AnalysisReport.model_validate(filtered)
+
+
+def parse_tracebench_record_forward_compatible(raw: str | dict[str, Any]) -> TraceBenchRecord:
+    """Parse TraceBenchRecord safely ignoring unknown future fields while enforcing provenance."""
+    data: Any = json.loads(raw) if isinstance(raw, str) else dict(raw)
+    if not isinstance(data, dict):
+        return TraceBenchRecord.model_validate(data)
+    filtered = {k: v for k, v in data.items() if k in TraceBenchRecord.model_fields}
+    return TraceBenchRecord.model_validate(filtered)

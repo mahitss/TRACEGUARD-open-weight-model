@@ -1,0 +1,19 @@
+{
+  "case_id": "m035_mig_github_austenstone_action_ts",
+  "consumer_repository": "austenstone/action-typescript",
+  "file_path": "src/index.ts",
+  "basename": "index.ts",
+  "before_commit": "7bf82d8e1a79bd2ae185b28b34cb3ae463ad64ba",
+  "after_commit": "b892203472a4dfe3b8a0d6906fd1b056580c44f3",
+  "before_git_blob_sha1": "c3f7f543276ea705c4eec5b0290ba1df6602aca3",
+  "before_sha256": "bed638d62ed3b73e2540ce2f31822b72b826541001355ff257461ea51f5ab03f",
+  "after_git_blob_sha1": "9c79b1c2a5515a6337d08754d198c7e77afab4bd",
+  "after_sha256": "3eff33279e162db957a27f29004e043bc87f28ba23af57eabc9d6080a41be27d",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/austenstone/action-typescript/blob/main/LICENSE",
+  "api_spec_repository": "github/rest-api-description",
+  "api_spec_commit_old": "aa584423687d4c6d6d03fb5f75a6e34f7aba7b91",
+  "api_spec_commit_new": "c8142ac6c70bf74a638137deeecdae4b7fc8eb61",
+  "api_spec_full_sha256_old": "b47d0fc4348c4fdcc856b1003ee2da748823575affed4bda5118a5e034b1fff9",
+  "api_spec_full_sha256_new": "57708fb7c60f15949c1ae587eaf5aab215a0bf1ae2766a0ba83c096d6c261874"
+}

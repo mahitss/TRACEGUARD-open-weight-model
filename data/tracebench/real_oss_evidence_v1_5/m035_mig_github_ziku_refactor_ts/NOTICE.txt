@@ -1,0 +1,5 @@
+Source Repository: https://github.com/tktcorporation/ziku
+License: MIT (https://github.com/tktcorporation/ziku/blob/main/LICENSE)
+Before Commit: 6fc2e27ef14d13d44ee293377700881a06a50ce7
+After Commit: e526e906aa8dc4e64eb010c80d95f55e480da8f1
+File: src/utils/github.ts

@@ -618,6 +618,140 @@ def audit_no_leakage_v1_4(
     return base
 
 
+def audit_no_leakage_v1_5(
+    records: list[TraceBenchRecord],
+    *,
+    near_dup_fingerprints: dict[str, str] | None = None,
+) -> dict[str, object]:
+    """Enforce 18-dimension Workstream F leakage & empirical evidence independence."""
+    base = dict(audit_no_leakage_v1_4(records, near_dup_fingerprints=near_dup_fingerprints))
+
+    split_real_providers: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_content_hashes: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_commit_ancestry: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_op_identities: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_sdk_mappings: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_evidence_artifacts: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    synthetic_c_or_d_violations: list[str] = []
+
+    for rec in records:
+        sp = rec.split
+        if rec.is_synthetic and (
+            rec.ground_truth_status
+            in (GroundTruthStatus.CONFIRMED_BREAKING, GroundTruthStatus.CONFIRMED_MIGRATION)
+            or (
+                rec.level_c_verification is not None
+                and rec.level_c_verification.verification_outcome == "VERIFIED_LEVEL_C"
+            )
+        ):
+            synthetic_c_or_d_violations.append(rec.record_id)
+
+        if not rec.is_synthetic and rec.provider_id.strip():
+            split_real_providers[sp].add(rec.provider_id.strip().lower())
+
+        for hval in (
+            rec.consumer_file_sha256,
+            rec.excerpt_sha256,
+            rec.ground_truth_evidence.before_file_sha256 if rec.ground_truth_evidence else "",
+            rec.ground_truth_evidence.after_file_sha256 if rec.ground_truth_evidence else "",
+            rec.before_blob_provenance.git_blob_sha1 if rec.before_blob_provenance else "",
+            rec.after_blob_provenance.git_blob_sha1 if rec.after_blob_provenance else "",
+        ):
+            cleaned_h = hval.strip().lower()
+            if cleaned_h:
+                split_content_hashes[sp].add(cleaned_h)
+
+        for cval in (
+            rec.consumer_commit_sha,
+            rec.migration_commit,
+            rec.api_spec_commit_old,
+            rec.api_spec_commit_new,
+            rec.before_blob_provenance.commit_sha if rec.before_blob_provenance else "",
+            rec.after_blob_provenance.commit_sha if rec.after_blob_provenance else "",
+        ):
+            cleaned_c = cval.strip().lower()
+            if cleaned_c:
+                split_commit_ancestry[sp].add(cleaned_c)
+
+        srepo = _extract_spec_repo_slug(rec)
+        for op in _record_target_ops_for_leakage(rec):
+            split_op_identities[sp].add(f"{srepo}:{op.canonical_key}")
+
+        for sid in rec.sdk_mapping_ids:
+            if sid.strip():
+                split_sdk_mappings[sp].add(sid.strip())
+
+        if rec.level_c_verification is not None:
+            lc = rec.level_c_verification
+            if lc.failure_artifact_sha256.strip():
+                split_evidence_artifacts[sp].add(f"sha256:{lc.failure_artifact_sha256.lower()}")
+            if lc.failure_artifact_url.strip():
+                split_evidence_artifacts[sp].add(f"url:{lc.failure_artifact_url.lower()}")
+
+    if synthetic_c_or_d_violations:
+        raise LeakageDetectedError(
+            "Synthetic fixture falsely classified as real Level-C/D empirical evidence",
+            details={"synthetic_c_or_d_violations": synthetic_c_or_d_violations},
+        )
+
+    v15_pairwise: dict[str, dict[str, list[str]]] = {}
+    v15_violations: dict[str, dict[str, list[str]]] = {}
+    base_pairwise = base.get("pairwise_overlap")
+    assert isinstance(base_pairwise, dict)
+
+    for left, right in combinations(SPLIT_ORDER, 2):
+        pair_key = f"{left}_vs_{right}"
+        extra = {
+            "provider_overlap": sorted(split_real_providers[left] & split_real_providers[right]),
+            "source_content_hash_overlap": sorted(
+                split_content_hashes[left] & split_content_hashes[right]
+            ),
+            "commit_ancestry_overlap": sorted(
+                split_commit_ancestry[left] & split_commit_ancestry[right]
+            ),
+            "operation_identity_overlap": sorted(
+                split_op_identities[left] & split_op_identities[right]
+            ),
+            "sdk_mapping_overlap": sorted(split_sdk_mappings[left] & split_sdk_mappings[right]),
+            "evidence_artifact_overlap": sorted(
+                split_evidence_artifacts[left] & split_evidence_artifacts[right]
+            ),
+        }
+        v15_pairwise[pair_key] = {**dict(base_pairwise.get(pair_key, {})), **extra}
+        if any(extra.values()):
+            v15_violations[pair_key] = extra
+
+    if v15_violations:
+        raise LeakageDetectedError(
+            "Workstream F split leakage detected (provider/content/commit/operation/SDK/artifact)",
+            details={"pairwise_overlaps": v15_violations},
+        )
+
+    raw_dims = base.get("dimensions_enforced")
+    dims: list[str] = list(raw_dims) if isinstance(raw_dims, list) else []
+    dims.extend(
+        [
+            "provider_overlap",
+            "source_content_hash_overlap",
+            "commit_ancestry_overlap",
+            "operation_identity_overlap",
+            "sdk_mapping_overlap",
+            "evidence_artifact_overlap",
+            "synthetic_level_c_or_d_isolation",
+        ]
+    )
+    base.update(
+        {
+            "audit_version": "v1.5_twenty_dimension",
+            "dimensions_enforced": dims,
+            "pairwise_overlap": v15_pairwise,
+            "quarantine_independence_status": "STRICT_INDEPENDENT",
+            "synthetic_c_or_d_violations": [],
+        }
+    )
+    return base
+
+
 def compute_dataset_quality_summary(
     records: list[TraceBenchRecord],
     *,

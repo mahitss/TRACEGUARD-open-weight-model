@@ -1,0 +1,19 @@
+{
+  "case_id": "m035_mig_stripe_agentpayments_js",
+  "consumer_repository": "adambrzosko/AgentPayments",
+  "file_path": "api/stripe-billing.js",
+  "basename": "stripe-billing.js",
+  "before_commit": "afd2f6890c9e81f9d34169f35275cbc319470475",
+  "after_commit": "160f9799c9fd2d5f416ebd42965241705d368fdd",
+  "before_git_blob_sha1": "833875ecd894047321e3656e05035fc09e8b1fd5",
+  "before_sha256": "b5c0b15ced78bf210c6a9605abb9af55ee4c9cab281b998edf497f9cf839596a",
+  "after_git_blob_sha1": "bc6fffa486b793449513dbef991e1052ef2153c7",
+  "after_sha256": "42f341fb0b16d3c20604c4edac2318e0d816407c371e260461a3980c6d42a794",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/adambrzosko/AgentPayments/blob/main/LICENSE",
+  "api_spec_repository": "stripe/openapi",
+  "api_spec_commit_old": "d4ef91673b29a5cd3c2c6dfd54cee23a646592c4",
+  "api_spec_commit_new": "7998bbf1cd3172e07d7a4ee2060d8f5e2bfa30fa",
+  "api_spec_full_sha256_old": "d3a613fd25b18b93e22d42f6e9d0a9dbff667043cd7941da5985f6a0d2c9cd92",
+  "api_spec_full_sha256_new": "da28f4daeb6f726ca150855079ec5e4041cd48139d1307a719891b2ed6d7ff38"
+}

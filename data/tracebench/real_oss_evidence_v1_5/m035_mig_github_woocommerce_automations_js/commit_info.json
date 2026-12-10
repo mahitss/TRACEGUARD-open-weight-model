@@ -1,0 +1,29 @@
+{
+  "sha": "2baa56370dcbd3d28b1ceac9137a22763008200f",
+  "html_url": "https://github.com/woocommerce/automations/commit/2baa56370dcbd3d28b1ceac9137a22763008200f",
+  "parents": [
+    {
+      "sha": "b5aaf55e4fe6e9be411ba9606ffc6ae7ea053695"
+    }
+  ],
+  "commit": {
+    "message": "test(release): Mock octokit.request in branch create handler test\n\nSince 2022 the release branch handler fetches the latest WordPress and\nWooCommerce versions through octokit.request, writes readme.txt and the\nplugin files through repos.createOrUpdateFileContents, labels the PR,\nand closes and creates milestones. The shared octokit mock never grew\nthose methods, so two branch-create-handler tests fail with\n\"octokit.request is not a function\".\n\nThe build workflow runs npm test before rebuilding dist/index.js, so\nthese failures keep dependency fixes from reaching the shipped action.\n\nAdd the missing methods to the mock, with fixed version responses for\nthe two request routes, and assert the handler reaches them.",
+    "committer": {
+      "name": "Rafael Meneses",
+      "email": "meneses.tio@gmail.com",
+      "date": "2026-11-17T19:46:42Z"
+    }
+  },
+  "files": [
+    {
+      "filename": "lib/automations/release/test/branch-create-handler.js",
+      "status": "modified",
+      "sha": "c57dddee105a774c4dc477235aa4093dc5abe669"
+    },
+    {
+      "filename": "tests/helpers.js",
+      "status": "modified",
+      "sha": "1faa580926ec2fe39be1344e850e8691cd59318d"
+    }
+  ]
+}

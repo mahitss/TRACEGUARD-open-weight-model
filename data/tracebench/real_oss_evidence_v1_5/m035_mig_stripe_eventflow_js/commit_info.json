@@ -1,0 +1,29 @@
+{
+  "sha": "e175efd5773528ef4ffaeb9f71532aeca0ef1ed4",
+  "html_url": "https://github.com/rhysllwydlewis/EventFlow/commit/e175efd5773528ef4ffaeb9f71532aeca0ef1ed4",
+  "parents": [
+    {
+      "sha": "d2c1c0ce5aa24787a19bec35359ecc7f511587f1"
+    }
+  ],
+  "commit": {
+    "message": "Fix retrieveUpcoming\u2192createPreview (Stripe v20+) and add tests\n\nAgent-Logs-Url: https://github.com/rhysllwydlewis/EventFlow/sessions/04263079-c703-48d0-b532-0152a37b2ef5",
+    "committer": {
+      "name": "copilot-swe-agent[bot]",
+      "email": "198982749+Copilot@users.noreply.github.com",
+      "date": "2026-03-29T23:25:02Z"
+    }
+  },
+  "files": [
+    {
+      "filename": "routes/subscriptions-v2.js",
+      "status": "modified",
+      "sha": "39f9b18766012e8ddb2006eb7be4a012835fc645"
+    },
+    {
+      "filename": "tests/integration/subscriptions-v2.test.js",
+      "status": "modified",
+      "sha": "e120e5035cc09ff22b5080ce365a78ee57be3a4a"
+    }
+  ]
+}

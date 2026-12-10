@@ -1,0 +1,5 @@
+Source Repository: https://github.com/austenstone/action-typescript
+License: MIT (https://github.com/austenstone/action-typescript/blob/main/LICENSE)
+Before Commit: 7bf82d8e1a79bd2ae185b28b34cb3ae463ad64ba
+After Commit: b892203472a4dfe3b8a0d6906fd1b056580c44f3
+File: src/index.ts

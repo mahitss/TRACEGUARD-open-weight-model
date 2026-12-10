@@ -1,0 +1,19 @@
+{
+  "case_id": "m035_mig_stripe_nemoguardian_partial_py",
+  "consumer_repository": "claudlos/nemoguardian",
+  "file_path": "nemoguardian/billing/metered.py",
+  "basename": "metered.py",
+  "before_commit": "591e5317bbe5ca3f29539b75f133c3302857fd51",
+  "after_commit": "039aaa50de04eb52d099c7694c5d4fbdde6b5e49",
+  "before_git_blob_sha1": "7a4ee0b2c173fe869950201c2a1f67b95a4ecf3e",
+  "before_sha256": "c572dcbc62d7006bac50c08f4558acc3c839d985259a523b2d41858ce4ee1d88",
+  "after_git_blob_sha1": "c1c3590795b5671efa97a6e4e4e40434ec7c59cf",
+  "after_sha256": "349cd4fed809f5a597a996a78aebecd043717c36efcb45435122256ca42a7862",
+  "license_spdx": "Apache-2.0",
+  "license_evidence_url": "https://github.com/claudlos/nemoguardian/blob/main/LICENSE",
+  "api_spec_repository": "stripe/openapi",
+  "api_spec_commit_old": "d4ef91673b29a5cd3c2c6dfd54cee23a646592c4",
+  "api_spec_commit_new": "7998bbf1cd3172e07d7a4ee2060d8f5e2bfa30fa",
+  "api_spec_full_sha256_old": "d3a613fd25b18b93e22d42f6e9d0a9dbff667043cd7941da5985f6a0d2c9cd92",
+  "api_spec_full_sha256_new": "da28f4daeb6f726ca150855079ec5e4041cd48139d1307a719891b2ed6d7ff38"
+}

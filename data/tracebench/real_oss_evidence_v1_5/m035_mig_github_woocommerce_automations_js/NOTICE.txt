@@ -1,0 +1,5 @@
+Source Repository: https://github.com/woocommerce/automations
+License: MIT (https://github.com/woocommerce/automations/blob/trunk/LICENSE)
+Before Commit: b5aaf55e4fe6e9be411ba9606ffc6ae7ea053695
+After Commit: 2baa56370dcbd3d28b1ceac9137a22763008200f
+File: lib/automations/release/test/branch-create-handler.js

@@ -1,0 +1,24 @@
+{
+  "sha": "66f260da41d10916d7bfd3033736f9850861d330",
+  "html_url": "https://github.com/contentking-de/languagestory/commit/66f260da41d10916d7bfd3033736f9850861d330",
+  "parents": [
+    {
+      "sha": "76c1486acd72babc69bf45fbbe2b18853a93cf95"
+    }
+  ],
+  "commit": {
+    "message": "Fix Stripe API: use createPreview instead of deprecated retrieveUpcoming\n\nCo-authored-by: Cursor <cursoragent@cursor.com>",
+    "committer": {
+      "name": "Tasketeer",
+      "email": "nico@contentking.de",
+      "date": "2026-02-11T13:45:19Z"
+    }
+  },
+  "files": [
+    {
+      "filename": "lib/payments/stripe.ts",
+      "status": "modified",
+      "sha": "13c97719f2a8c30bdcd96c99ddc40f7517857e9a"
+    }
+  ]
+}

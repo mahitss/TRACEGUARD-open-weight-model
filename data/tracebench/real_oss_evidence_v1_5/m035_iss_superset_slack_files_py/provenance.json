@@ -1,0 +1,16 @@
+{
+  "case_id": "m035_iss_superset_slack_files_py",
+  "consumer_repository": "apache/superset",
+  "commit_sha": "8f0baa45b6848b9e49175b495544cd73a6bbf031",
+  "file_path": "superset/tasks/slack_util.py",
+  "basename": "slack_util.py",
+  "git_blob_sha1": "72a11b1e92c0c26e422322765858ed2626ca2233",
+  "content_sha256": "8cd762f347cc78c06a7576d92e0761ea53e3e9b200dad15dcfc293571f812918",
+  "license_spdx": "Apache-2.0",
+  "license_evidence_url": "https://github.com/apache/superset/blob/master/LICENSE.txt",
+  "api_spec_repository": "slackapi/slack-api-specs",
+  "api_spec_commit_old": "3f1e8b4a03855cb29cffbfcaf60195e5867780ea",
+  "api_spec_commit_new": "dfea73e06d146c368d7f94b52ac90796dc4e27e1",
+  "api_spec_full_sha256_old": "b026c31dddfe96d9ff2d32832c0c18538eb9c94db66c824c8bcbac546032e856",
+  "api_spec_full_sha256_new": "742a5c977180a829df8767cf57bc417d99b3713583aee83741efb9c08ca731e7"
+}

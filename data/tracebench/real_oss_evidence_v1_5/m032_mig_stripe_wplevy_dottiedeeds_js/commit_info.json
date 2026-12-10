@@ -1,0 +1,24 @@
+{
+  "sha": "c69299f6be88a55c16ba1b36cb9b31291ff47116",
+  "html_url": "https://github.com/WPLEVY/dottiedeeds/commit/c69299f6be88a55c16ba1b36cb9b31291ff47116",
+  "parents": [
+    {
+      "sha": "bd673c2365c18157d701322a5260db69837412fe"
+    }
+  ],
+  "commit": {
+    "message": "Fix usage reporting: use Billing Meter events (legacy usage_records removed in 2025-03-31.basil)",
+    "committer": {
+      "name": "William Plevy",
+      "email": "wplevy@gmail.com",
+      "date": "2026-07-12T04:41:30Z"
+    }
+  },
+  "files": [
+    {
+      "filename": "stripe-worker.js",
+      "status": "modified",
+      "sha": "a17e865a9673e6a48c0ba9ff5f52c5f04c1f2fd7"
+    }
+  ]
+}

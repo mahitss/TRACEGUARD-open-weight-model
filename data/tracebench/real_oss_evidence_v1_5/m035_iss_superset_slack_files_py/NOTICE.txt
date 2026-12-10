@@ -1,0 +1,4 @@
+Source Repository: https://github.com/apache/superset
+License: Apache-2.0 (https://github.com/apache/superset/blob/master/LICENSE.txt)
+Commit: 8f0baa45b6848b9e49175b495544cd73a6bbf031
+Issue: https://github.com/apache/superset/issues/29480

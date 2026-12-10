@@ -1,0 +1,34 @@
+{
+  "sha": "4e5c8d78c439793c305bbb00923c4ec675616d3f",
+  "html_url": "https://github.com/floweralicee/animclaw_desktop/commit/4e5c8d78c439793c305bbb00923c4ec675616d3f",
+  "parents": [
+    {
+      "sha": "447ce955712384dfc11c99644e08056e9aa43e29"
+    }
+  ],
+  "commit": {
+    "message": "fix(web): Vercel build \u2014 AI SDK v6 usage fields, Stripe meter events\n\n- Map generateText usage to inputTokens/outputTokens/totalTokens\n- Replace removed subscriptionItems.createUsageRecord with billing.meterEvents\n- Document STRIPE_USAGE_METER_EVENT_NAME in .env.local.example\n\nMade-with: Cursor",
+    "committer": {
+      "name": "Flower_alicee",
+      "email": "chenxi2699@gmail.com",
+      "date": "2026-03-25T20:09:58Z"
+    }
+  },
+  "files": [
+    {
+      "filename": "apps/web/.env.local.example",
+      "status": "modified",
+      "sha": "54dcdeea217b34571ffe450d91990b5fd05ccd36"
+    },
+    {
+      "filename": "apps/web/app/api/v1/chat/completions/route.ts",
+      "status": "modified",
+      "sha": "64b299f0799b478a61cdc31becce519026be5a00"
+    },
+    {
+      "filename": "apps/web/lib/usage.ts",
+      "status": "modified",
+      "sha": "5797ecfeb0b87f351e50c7fae15e4e763919f150"
+    }
+  ]
+}

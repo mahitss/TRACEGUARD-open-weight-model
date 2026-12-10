@@ -6,6 +6,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from packages.consumer_analyzer.ast_extractor import (
     extract_semantic_consumer_artifacts,
@@ -27,6 +28,7 @@ from packages.domain.models import (
     RequestParameterUsage,
     ResolvedRequestExpression,
     ResponsePropertyUsage,
+    SdkOperationMappingEntry,
 )
 from packages.security.archive import iter_safe_workspace_files
 from packages.security.secrets import scan_and_redact_secrets
@@ -130,6 +132,8 @@ def match_change_to_operations(
     scan_result: ConsumerScanResult,
     *,
     server_base_paths: Sequence[str] = (),
+    sdk_registry: list[SdkOperationMappingEntry] | None = None,
+    spec_dict: dict[str, Any] | None = None,
 ) -> OperationMatchResult:
     """Match a ContractChange to ConsumerReferences enforcing exact operation identity."""
     exact_matches: list[ConsumerReference] = []
@@ -223,8 +227,40 @@ def match_change_to_operations(
                 ambiguous_refs.append(ref)
             continue
 
-        # Ambiguous / dynamic / SDK reference handling
+        # Ambiguous / dynamic / SDK reference handling (resolves ONLY with verified registry)
         if ref.endpoint_candidate.startswith("sdk://"):
+            if sdk_registry:
+                from packages.dataset.sdk_registry import resolve_sdk_call_with_registry
+
+                sdk_res = resolve_sdk_call_with_registry(
+                    ref.endpoint_candidate,
+                    sdk_registry,
+                    spec_dict=spec_dict,
+                )
+                if sdk_res.resolved and sdk_res.operation_identity is not None:
+                    sdk_op = sdk_res.operation_identity
+                    p_kind = paths_match_ignoring_method(
+                        spec_op.path, sdk_op.path, server_base_paths=server_base_paths
+                    )
+                    if sdk_op.method != spec_op.method:
+                        if p_kind != "NONE":
+                            method_mismatch_skipped.append(ref)
+                        continue
+                    op_kind = match_operation_paths(
+                        spec_op, sdk_op, server_base_paths=server_base_paths
+                    )
+                    if op_kind in ("EXACT", "SERVER_PREFIX_EXACT"):
+                        exact_matches.append(ref)
+                        continue
+                    if op_kind == "SUFFIX_POSSIBLE":
+                        possible_matches.append(ref)
+                        ambiguous_refs.append(ref)
+                        continue
+                    continue
+                if sdk_res.mapping_status.value in ("AMBIGUOUS", "DOCUMENTED_UNVERIFIED"):
+                    possible_matches.append(ref)
+                    ambiguous_refs.append(ref)
+                    continue
             _, is_partial = _endpoints_match(
                 change.endpoint, ref.endpoint_candidate, server_base_paths=server_base_paths
             )
@@ -347,6 +383,8 @@ def analyze_consumer_workspace(
     *,
     consumer_repo_id: str | None = None,
     settings: TraceGuardSettings | None = None,
+    resolve_wrappers: bool = False,
+    extra_sdk_names: frozenset[str] = frozenset(),
 ) -> tuple[ConsumerScanResult, dict[str, str]]:
     """Safely scan a consumer repository directory with Tree-sitter without executing code.
 
@@ -399,6 +437,8 @@ def analyze_consumer_workspace(
             max_ast_nodes=cfg.max_ast_nodes,
             max_ast_depth=cfg.max_ast_depth,
             max_resolution_depth=cfg.max_resolution_depth,
+            resolve_wrappers=resolve_wrappers,
+            extra_sdk_names=extra_sdk_names,
         )
         references.extend(refs)
         resolved_requests.extend(reqs)

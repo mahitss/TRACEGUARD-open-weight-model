@@ -1,0 +1,46 @@
+{
+  "dataset_version": "v1.5",
+  "generated_at": "2026-12-10T19:22:12.223125+00:00",
+  "total_records": 89,
+  "dev_records": 65,
+  "test_quarantined_records": 24,
+  "sdk_mappings_total": 1227,
+  "sdk_mappings_counts": {
+    "VERIFIED_DIRECT": 148,
+    "VERIFIED_GENERATED": 1079,
+    "DOCUMENTED_UNVERIFIED": 0,
+    "AMBIGUOUS": 0,
+    "UNSUPPORTED": 0
+  },
+  "level_d_confirmed_migrations": 6,
+  "level_c_observed_breakages": 0,
+  "leakage_audit_passed": true,
+  "source_manifest_hashes": {
+    "data/tracebench/tracebench_dev.jsonl": "9130bad8fcddc1be5a104753279d8a5301c3e0ca74284cf1bc8d253738ad0532",
+    "data/tracebench/tracebench_test_quarantined.jsonl": "513c81ba01d50fa2475e4445b1c8624da4bc444f0a11ac88ac4a6990c9f817e8",
+    "data/tracebench/tracebench_dev_v1_1.jsonl": "9130bad8fcddc1be5a104753279d8a5301c3e0ca74284cf1bc8d253738ad0532",
+    "data/tracebench/tracebench_test_quarantined_v1_1.jsonl": "513c81ba01d50fa2475e4445b1c8624da4bc444f0a11ac88ac4a6990c9f817e8",
+    "data/tracebench/tracebench_dev_v1_2.jsonl": "5f6bffd0b72cffeef5a8b0c1220f0e372a933c01737b331053998cddb7b76539",
+    "data/tracebench/tracebench_test_quarantined_v1_2.jsonl": "3cd2dbbe5fd38e7d1cfc1c10af3e6f085c1a37f15018f2fe2696d1270a9f9a5b",
+    "data/tracebench/tracebench_dev_v1_2_1.jsonl": "1e587b7c3b089331639503be268782158913ca851320f84e9e3bf622ebd0efef",
+    "data/tracebench/tracebench_test_quarantined_v1_2_1.jsonl": "01a4bffbab32de792b91d43169a33049716566f57f6b02929224e0e1d4f08ee0",
+    "data/tracebench/tracebench_dev_v1_3.jsonl": "c23e6da0236d5c575ae8f6722d875caaa399fac2ef37e80151159ddd15fa134c",
+    "data/tracebench/tracebench_test_quarantined_v1_3.jsonl": "e802fe7f5c410cadf29b53ae9836c9ffefa23f9d6689fac1fdf0aa9f7583a514",
+    "data/tracebench/tracebench_dev_v1_4.jsonl": "0098fdb0ab7f3f9b3f3eea443fc89c7417710fa17c1990edf313513afae32020",
+    "data/tracebench/tracebench_test_quarantined_v1_4.jsonl": "88816a0805bc969e0c7df1e8503b372b9d97fd9e7f3f370f93084bc09ac4e8ec",
+    "data/manifests/tracebench_v1_4_manifest.json": "206b6f9c690e2bdd2f0260ac43ce172c0c2dc7be84e91d9c2ac82a64f380e5c7",
+    "data/manifests/semantic_impact_eval_report_v1_4.json": "f7385dbc57027d15f83641a89c46a5bd1a1b804083441a6df44cc88dd85b851b",
+    "data/manifests/leakage_audit_v1_4.json": "d5ddd4e243d37e8873e3e0fee8b3bc5f2b80416ce9440f7ef27a7a04e9cb8518",
+    "data/manifests/migration_evidence_audit_v1_2_1.json": "15dad5e050fbe846b01757b5bd5d689f6bfb4315f6126431a8f05870ca7ad694"
+  },
+  "output_hashes": {
+    "tracebench_dev_v1_5.jsonl": "5722cffdffb4917f75b85a398de3cc618e01d742f9e13040caf24b4a27c69eca",
+    "tracebench_test_quarantined_v1_5.jsonl": "4026ced21af271962fecebdd857a5676a010c7fef70a14ae4d519df8125da09b",
+    "sdk_operation_mappings_v1_5.json": "8e59f4a13f87c0330699c8c9e9b93fd520cd86732e3726c6c16608632ba5f1af",
+    "level_d_v2_audit_report_v1_5.json": "c9375e40cf36da7bbeb3b1df0df59d066420b0b4f8053ac8cd5fbcdbe7587a27",
+    "level_c_audit_report_v1_5.json": "5ef1529db5e40d7867101d64e3ffc978aa3262b3c0099e51b758b19e730fbfaa",
+    "dataset_quality_v1_5.json": "cdace9f92863584d9eeef365328298c4faaf76e803e46c96d1e3bcc36cfc705d",
+    "leakage_audit_v1_5.json": "d5488a395c5ce06ce8ff0733704ea7ab983ff09d27e3f27fc0360e388b2d641c"
+  },
+  "training_readiness_decision": "NO-GO / FROZEN"
+}

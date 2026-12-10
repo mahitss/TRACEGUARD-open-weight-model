@@ -16,6 +16,7 @@ from packages.domain.models import (
     Finding,
     ReferenceStatus,
     ResponsePropertyUsage,
+    SdkOperationMappingEntry,
     SpecDocument,
 )
 from packages.evidence.confidence import evaluate_confidence_policy
@@ -66,6 +67,7 @@ def build_findings(
     new_spec: SpecDocument | None = None,
     resolve_server_base_paths: bool = True,
     max_schema_ref_depth: int = 32,
+    sdk_registry: list[SdkOperationMappingEntry] | None = None,
 ) -> list[Finding]:
     """Create evidence-backed Finding records linking diff changes to consumer citations."""
     source_doc_hash = f"{diff_result.old_spec_sha256}:{diff_result.new_spec_sha256}"
@@ -78,11 +80,14 @@ def build_findings(
                         server_prefixes.append(pfx)
     findings: list[Finding] = []
 
+    old_spec_dict = old_spec.normalized_openapi3_spec if old_spec is not None else None
     for idx, change in enumerate(diff_result.changes, start=1):
         match_out = match_change_to_operations(
             change,
             consumer_scan,
             server_base_paths=tuple(server_prefixes),
+            sdk_registry=sdk_registry,
+            spec_dict=old_spec_dict,
         )
         status, matched_refs, reason = (
             match_out.status,
