@@ -111,9 +111,7 @@ def split_by_api_family(
 def _normalized_pointer_signature(rec: TraceBenchRecord) -> str | None:
     """Canonical fingerprint of target endpoint + category for near-duplicate template check."""
     ptrs = [
-        p.strip().lower()
-        for p in rec.required_evidence_pointers
-        if p.strip() and p.strip() != "$"
+        p.strip().lower() for p in rec.required_evidence_pointers if p.strip() and p.strip() != "$"
     ]
     if not ptrs:
         return None
@@ -314,14 +312,11 @@ def assign_splits_v1_2_conservative(
                 has_test = True
             if srepo in v_repos or r.api_family_id.lower() in v_fams:
                 has_val = True
-            if (
-                r.ground_truth_status == GroundTruthStatus.UNVERIFIED
-                or (
-                    not r.is_synthetic
-                    and not r.is_spec_only
-                    and r.consumer_origin_classification
-                    == ConsumerOriginClassification.UNVERIFIED_ORIGIN
-                )
+            if r.ground_truth_status == GroundTruthStatus.UNVERIFIED or (
+                not r.is_synthetic
+                and not r.is_spec_only
+                and r.consumer_origin_classification
+                == ConsumerOriginClassification.UNVERIFIED_ORIGIN
             ):
                 has_unverified = True
         if has_test or has_unverified:
@@ -331,10 +326,7 @@ def assign_splits_v1_2_conservative(
         else:
             comp_split[root] = "dev_train"
 
-    return [
-        records[i].model_copy(update={"split": comp_split[find(i)]})
-        for i in range(n)
-    ]
+    return [records[i].model_copy(update={"split": comp_split[find(i)]}) for i in range(n)]
 
 
 def audit_no_leakage_v1_2(
@@ -376,9 +368,7 @@ def audit_no_leakage_v1_2(
         norm_c = normalize_consumer_repo_id(rec.consumer_repo_id)
         if norm_c is not None:
             split_consumers[sp].add(norm_c)
-            split_forks[sp].add(
-                rec.consumer_fork_parent.strip().lower() or norm_c
-            )
+            split_forks[sp].add(rec.consumer_fork_parent.strip().lower() or norm_c)
         if rec.consumer_fork_parent.strip():
             split_forks[sp].add(rec.consumer_fork_parent.strip().lower())
         if rec.migration_commit.strip():
@@ -594,6 +584,40 @@ def audit_no_leakage_v1_3(
     return base
 
 
+def audit_no_leakage_v1_4(
+    records: list[TraceBenchRecord],
+    *,
+    near_dup_fingerprints: dict[str, str] | None = None,
+) -> dict[str, object]:
+    """Enforce v1.3 twelve-dimension isolation PLUS semantic fixture provenance verification."""
+    base = dict(audit_no_leakage_v1_3(records, near_dup_fingerprints=near_dup_fingerprints))
+
+    # Reject any record masquerading synthetic authorship as real-source provenance
+    provenance_violations: list[str] = []
+    for rec in records:
+        if rec.is_synthetic and ProvenanceAttribute.REAL_SOURCE_DERIVED in set(
+            rec.provenance_attributes
+        ):
+            provenance_violations.append(rec.record_id)
+    if provenance_violations:
+        raise LeakageDetectedError(
+            "Synthetic-to-real provenance violation detected in TraceBench v1.4",
+            details={"synthetic_to_real_violations": provenance_violations},
+        )
+
+    raw_dims = base.get("dimensions_enforced")
+    dims: list[str] = list(raw_dims) if isinstance(raw_dims, list) else []
+    dims.append("synthetic_to_real_provenance_integrity")
+    base.update(
+        {
+            "audit_version": "v1.4_thirteen_dimension",
+            "dimensions_enforced": dims,
+            "synthetic_to_real_violations": [],
+        }
+    )
+    return base
+
+
 def compute_dataset_quality_summary(
     records: list[TraceBenchRecord],
     *,
@@ -689,9 +713,9 @@ def compute_dataset_quality_summary(
         else:
             conf_counts["UNSPECIFIED"] += 1
 
-        if (
-            ProvenanceAttribute.HUMAN_REVIEWED in attrs
-            or rec.human_review_status in ("REVIEWED", "DISPUTED_RESOLVED")
+        if ProvenanceAttribute.HUMAN_REVIEWED in attrs or rec.human_review_status in (
+            "REVIEWED",
+            "DISPUTED_RESOLVED",
         ):
             human_rev_n += 1
         if has_exec:
@@ -733,9 +757,7 @@ def compute_dataset_quality_summary(
         cons_origin_counts[rec.consumer_origin_classification.value] += 1
 
     cand_list = list(candidate_outcomes or [])
-    rej_counts: Counter[str] = Counter(
-        c.outcome for c in cand_list if c.outcome != "ACCEPTED"
-    )
+    rej_counts: Counter[str] = Counter(c.outcome for c in cand_list if c.outcome != "ACCEPTED")
 
     return DatasetQualitySummary(
         dataset_version=dataset_version,

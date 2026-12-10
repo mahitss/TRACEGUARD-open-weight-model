@@ -12,6 +12,7 @@ from packages.domain.models import (
     EvidenceCitation,
     Finding,
     ReferenceStatus,
+    SemanticConfidenceLevel,
     SpecDocument,
     SpecEvidenceSource,
 )
@@ -324,16 +325,28 @@ def validate_report_citations(
         had_consumer_citations = any(
             c.source_type == "consumer_code" for c in finding.consumer_citations
         )
-        valid_consumer_remaining = any(
-            c.source_type == "consumer_code" for c in checked_consumer
-        )
+        valid_consumer_remaining = any(c.source_type == "consumer_code" for c in checked_consumer)
+        had_spec_citations = bool(finding.spec_citations)
+        valid_spec_remaining = bool(checked_spec)
         new_status = finding.confidence_status
+        new_sem_conf = finding.semantic_confidence
+        new_rule = finding.confidence_decision_rule
         if (
             (had_consumer_citations or finding.consumer_citations)
             and not valid_consumer_remaining
             and finding.confidence_status == ReferenceStatus.CONFIRMED_REFERENCE
         ):
             new_status = ReferenceStatus.POSSIBLE_REFERENCE
+            if new_sem_conf == SemanticConfidenceLevel.CONFIRMED:
+                new_sem_conf = SemanticConfidenceLevel.UNCERTAIN
+                new_rule = "POL-03-MISSING-VERIFIED-EVIDENCE"
+        if (
+            had_spec_citations
+            and not valid_spec_remaining
+            and new_sem_conf == SemanticConfidenceLevel.CONFIRMED
+        ):
+            new_sem_conf = SemanticConfidenceLevel.UNCERTAIN
+            new_rule = "POL-03-MISSING-VERIFIED-EVIDENCE"
 
         validated_findings.append(
             finding.model_copy(
@@ -341,6 +354,8 @@ def validate_report_citations(
                     "consumer_citations": checked_consumer,
                     "spec_citations": checked_spec,
                     "confidence_status": new_status,
+                    "semantic_confidence": new_sem_conf,
+                    "confidence_decision_rule": new_rule,
                     "uncertain_reasons": rejected_reasons,
                 }
             )

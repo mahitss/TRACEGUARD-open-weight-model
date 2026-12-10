@@ -8,26 +8,44 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import tree_sitter
-import tree_sitter_javascript
-import tree_sitter_python
-import tree_sitter_typescript
 from tree_sitter import Node
 
+from packages.consumer_analyzer.ast_utils import (
+    LANG_PARSERS,
+    walk_bounded_nodes,
+)
+from packages.consumer_analyzer.ast_utils import (
+    node_text as _node_text,
+)
+from packages.consumer_analyzer.request_compat import (
+    extract_js_request_params,
+    extract_python_request_params,
+    supported_language_name,
+)
+from packages.consumer_analyzer.request_resolver import (
+    UNSUPPORTED_CLIENT_NAMES,
+    apply_client_base_url,
+    build_resolved_request_model,
+    resolve_js_url_expr,
+    resolve_python_url_expr,
+    resolve_scope_bindings,
+)
+from packages.consumer_analyzer.response_analyzer import extract_response_usages_from_source
 from packages.contracts.normalizer import (
     is_placeholder_only_path,
     normalize_http_method,
     try_build_operation_identity,
 )
-from packages.domain.models import ConsumerReference, OperationIdentity, ReferenceStatus
+from packages.domain.models import (
+    ConsumerReference,
+    OperationIdentity,
+    ReferenceStatus,
+    RequestParameterUsage,
+    ResolvedRequestExpression,
+    ResponsePropertyUsage,
+)
 
-_LANG_PARSERS: dict[str, tree_sitter.Parser] = {
-    "python": tree_sitter.Parser(tree_sitter.Language(tree_sitter_python.language())),
-    "typescript": tree_sitter.Parser(
-        tree_sitter.Language(tree_sitter_typescript.language_typescript())
-    ),
-    "tsx": tree_sitter.Parser(tree_sitter.Language(tree_sitter_typescript.language_tsx())),
-    "javascript": tree_sitter.Parser(tree_sitter.Language(tree_sitter_javascript.language())),
-}
+_LANG_PARSERS = LANG_PARSERS
 
 _HTTP_VERBS = frozenset({"get", "post", "put", "delete", "patch", "head", "options"})
 _HTTP_CLIENT_NAMES = frozenset(
@@ -65,10 +83,8 @@ def _strip_leading_base_var(path_str: str) -> tuple[str, set[str]]:
     return path_str, removed
 
 
-def _node_text(node: Node | None, src: bytes) -> str:
-    if node is None:
-        return ""
-    return src[node.start_byte : node.end_byte].decode("utf-8", errors="replace")
+def _node_text_unused_removed() -> None:
+    return None
 
 
 def _walk_nodes(root: Node) -> list[Node]:
@@ -270,8 +286,10 @@ def _build_http_operation_fields(
 
     if not endpoint:
         path_conf = "MISSING"
-    elif endpoint == "<dynamic>" or not endpoint.startswith("/") or is_placeholder_only_path(
-        endpoint
+    elif (
+        endpoint == "<dynamic>"
+        or not endpoint.startswith("/")
+        or is_placeholder_only_path(endpoint)
     ):
         path_conf = "DYNAMIC"
     elif path_interpolated or "{" in endpoint:
@@ -377,13 +395,31 @@ def _extract_js_response_fields(scope: Node, src: bytes, after_line: int) -> lis
 
 
 def _parse_python_calls(
-    tree: tree_sitter.Tree, src: bytes, file_path: str
-) -> list[ConsumerReference]:
+    tree: tree_sitter.Tree,
+    src: bytes,
+    file_path: str,
+    *,
+    max_ast_nodes: int = 25_000,
+    max_ast_depth: int = 128,
+    max_resolution_depth: int = 8,
+    warnings_out: list[str] | None = None,
+) -> tuple[
+    list[ConsumerReference],
+    list[ResolvedRequestExpression],
+    list[RequestParameterUsage],
+]:
     lines = src.decode("utf-8", errors="replace").splitlines()
-    var_env = _collect_python_var_strings(tree.root_node, src)
     refs: list[ConsumerReference] = []
+    resolved_reqs: list[ResolvedRequestExpression] = []
+    all_param_usages: list[RequestParameterUsage] = []
 
-    for node in _walk_nodes(tree.root_node):
+    nodes, truncated, trunc_msg = walk_bounded_nodes(
+        tree.root_node, max_nodes=max_ast_nodes, max_depth=max_ast_depth
+    )
+    if truncated and warnings_out is not None and trunc_msg:
+        warnings_out.append(f"{file_path}: {trunc_msg}")
+
+    for node in nodes:
         if node.type != "call":
             continue
         fn_node = node.child_by_field_name("function")
@@ -420,9 +456,15 @@ def _parse_python_calls(
         parts = fn_text.split(".")
         root_name = parts[0].lower()
         method_attr = parts[-1].lower()
-
-        is_http_call = method_attr in _HTTP_VERBS or (
-            method_attr == "request" and root_name in _HTTP_CLIENT_NAMES
+        is_unsupported_client = (
+            root_name in UNSUPPORTED_CLIENT_NAMES
+            or fn_text.lower() == "http.client"
+            or fn_text.lower().startswith("http.client.")
+        )
+        is_http_call = (
+            method_attr in _HTTP_VERBS
+            or (method_attr == "request" and root_name in _HTTP_CLIENT_NAMES)
+            or is_unsupported_client
         )
         is_sdk_call = root_name in _SDK_NAMES and len(parts) >= 2
         if not (is_http_call or is_sdk_call):
@@ -440,14 +482,18 @@ def _parse_python_calls(
                 pos_args.append(child)
 
         http_method = method_attr.upper() if method_attr in _HTTP_VERBS else ""
-        method_source_kind = "EXACT" if method_attr in _HTTP_VERBS else "MISSING"
+        method_source_kind = (
+            "UNSUPPORTED"
+            if is_unsupported_client
+            else ("EXACT" if method_attr in _HTTP_VERBS else "MISSING")
+        )
         url_node: Node | None = None
         if method_attr == "request" and len(pos_args) >= 2 and "method" not in kw_args:
             m_txt, _, m_interp = _extract_python_string_template(pos_args[0], src)
-            if m_txt and not m_interp:
+            if m_txt and not m_interp and not is_unsupported_client:
                 http_method = m_txt.upper()
                 method_source_kind = "EXACT"
-            else:
+            elif not is_unsupported_client:
                 http_method = ""
                 method_source_kind = "DYNAMIC"
             url_node = pos_args[1]
@@ -456,7 +502,7 @@ def _parse_python_calls(
         elif pos_args:
             url_node = pos_args[0]
 
-        if "method" in kw_args:
+        if "method" in kw_args and not is_unsupported_client:
             m_txt, _, m_interp = _extract_python_string_template(kw_args["method"], src)
             if m_txt and not m_interp:
                 http_method = m_txt.upper()
@@ -470,32 +516,82 @@ def _parse_python_calls(
         query_params: list[str] = []
         path_interp = False
         reason = "Static HTTP/SDK call detected"
+        url_trace = None
+        url_expr_text = _node_text(url_node, src) if url_node is not None else ""
 
         if is_sdk_call and method_attr not in _HTTP_VERBS:
             endpoint = f"sdk://{'.'.join(parts)}"
             http_method = http_method or "SDK_CALL"
             reason = f"Direct {root_name} SDK method call"
         elif url_node is not None:
-            raw_tpl, pvars, interp = _extract_python_string_template(url_node, src)
-            if not raw_tpl and url_node.type == "identifier":
-                vname = _node_text(url_node, src)
-                if vname in var_env:
-                    raw_tpl, pvars, interp = var_env[vname]
-            if raw_tpl:
-                _, stripped_vars = _strip_leading_base_var(raw_tpl.strip().strip("\"'`"))
-                endpoint, qkeys = _normalize_endpoint_from_url(raw_tpl)
-                filtered_pvars = [v for v in pvars if v not in stripped_vars]
-                path_params = sorted(set(filtered_pvars + _PATH_PLACEHOLDER_RE.findall(endpoint)))
-                query_params.extend(qkeys)
-                path_interp = interp
-                reason = (
-                    "Literal or template URL resolved statically"
-                    if not interp
-                    else "F-string endpoint template resolved statically"
+            bindings, client_bases = resolve_scope_bindings(
+                node, src, "python", max_nodes=max_ast_nodes, max_depth=max_ast_depth
+            )
+            url_trace = resolve_python_url_expr(
+                url_node, src, bindings, max_depth=max_resolution_depth
+            )
+            if root_name in client_bases:
+                url_trace = apply_client_base_url(
+                    url_trace,
+                    parts[0],
+                    client_bases,
+                    src,
+                    bindings,
+                    language="python",
+                    max_depth=max_resolution_depth,
                 )
+            elif parts[0] in client_bases:
+                url_trace = apply_client_base_url(
+                    url_trace,
+                    parts[0],
+                    client_bases,
+                    src,
+                    bindings,
+                    language="python",
+                    max_depth=max_resolution_depth,
+                )
+
+            if url_trace.ambiguity_status in ("EXACT", "TEMPLATE") and url_trace.resolved_path:
+                endpoint = url_trace.resolved_path
+                path_params = list(url_trace.path_vars)
+                query_params.extend(url_trace.query_keys)
+                path_interp = url_trace.interpolated or ("{" in endpoint)
+                if url_trace.variable_chain or url_trace.base_url_provenance in (
+                    "STATIC_CONSTANT",
+                    "CLIENT_BASE_URL",
+                ):
+                    reason = "Bounded variable/base-URL chain resolved statically: " + " -> ".join(
+                        url_trace.variable_chain or [url_trace.base_url_provenance]
+                    )
+                else:
+                    reason = (
+                        "Literal or template URL resolved statically"
+                        if not path_interp
+                        else "F-string endpoint template resolved statically"
+                    )
             else:
-                endpoint = "<dynamic>"
-                reason = "Dynamic URL expression could not be resolved statically"
+                # Preserve partial known path for ENV_DEPENDENT or unrooted template safely
+                endpoint = (
+                    url_trace.resolved_path
+                    if (
+                        url_trace.resolved_path
+                        and url_trace.resolved_path != "<dynamic>"
+                        and (
+                            url_trace.ambiguity_status == "ENV_DEPENDENT"
+                            or "{" in url_trace.resolved_path
+                        )
+                    )
+                    else "<dynamic>"
+                )
+                query_params.extend(url_trace.query_keys)
+                reason = (
+                    "; ".join(url_trace.limitations)
+                    if url_trace.limitations
+                    else "Dynamic URL expression could not be resolved statically"
+                )
+        else:
+            endpoint = "<dynamic>"
+            reason = "Missing URL expression"
 
         if "params" in kw_args:
             query_params.extend(_extract_dict_keys_python(kw_args["params"], src))
@@ -507,23 +603,51 @@ def _parse_python_calls(
                 if direct:
                     body_fields.extend(direct)
                 else:
-                    for sub in _walk_nodes(arg_node):
+                    sub_nodes, _, _ = walk_bounded_nodes(arg_node, max_nodes=250, max_depth=32)
+                    for sub in sub_nodes:
                         if sub.type in ("dictionary", "call"):
                             body_fields.extend(_extract_dict_keys_python(sub, src))
         if is_sdk_call and kw_args:
             body_fields.extend(sorted(kw_args.keys()))
+
+        # Map resolver-detected dynamic states strictly so negative controls NEVER confirm
+        effective_path_interp = path_interp
+        if url_trace is not None and url_trace.ambiguity_status in (
+            "ENV_DEPENDENT",
+            "UNKNOWN_HELPER",
+            "CONDITIONAL_BRANCH",
+            "CYCLE_DETECTED",
+            "DEPTH_EXCEEDED",
+            "DYNAMIC_URL",
+        ):
+            force_dynamic = True
+        else:
+            force_dynamic = False
 
         final_method, op_id, m_conf, p_conf, is_ambig, status, reason_ov = (
             _build_http_operation_fields(
                 is_sdk=(is_sdk_call and method_attr not in _HTTP_VERBS),
                 raw_method=http_method,
                 method_source_kind=method_source_kind,
-                endpoint=endpoint,
-                path_interpolated=path_interp,
+                endpoint="<dynamic>" if force_dynamic and endpoint == "<dynamic>" else endpoint,
+                path_interpolated=effective_path_interp,
             )
         )
-        if reason_ov:
+        if force_dynamic and not (is_sdk_call and method_attr not in _HTTP_VERBS):
+            op_id = None
+            p_conf = "DYNAMIC"
+            is_ambig = True
+            if status != ReferenceStatus.ANALYSIS_UNSUPPORTED:
+                status = ReferenceStatus.POSSIBLE_REFERENCE
+        if is_unsupported_client:
+            op_id = None
+            m_conf = "UNSUPPORTED"
+            status = ReferenceStatus.ANALYSIS_UNSUPPORTED
+            is_ambig = True
+            reason = f"Unsupported HTTP client library '{parts[0]}' requires manual review"
+        if reason_ov and not force_dynamic and not is_unsupported_client:
             reason = reason_ov
+
         s_line = node.start_point[0] + 1
         e_line = node.end_point[0] + 1
         scope = _enclosing_scope(node, ("function_definition", "module"))
@@ -532,6 +656,36 @@ def _parse_python_calls(
         rid = hashlib.sha256(
             f"{file_path}:{s_line}:{endpoint}:{final_method}".encode()
         ).hexdigest()[:12]
+
+        op_key_str = op_id.canonical_key if op_id is not None else ""
+        req_expr = build_resolved_request_model(
+            language="python",
+            file_path=file_path,
+            start_line=s_line,
+            end_line=e_line,
+            http_method=final_method,
+            method_confidence=m_conf,
+            url_expression=url_expr_text,
+            trace=url_trace,
+            client_library=parts[0],
+            excerpt=excerpt,
+            operation_identity=op_id,
+        )
+        resolved_reqs.append(req_expr)
+
+        url_qkeys = url_trace.query_keys if url_trace is not None else []
+        param_usages = extract_python_request_params(
+            file_path=file_path,
+            start_line=s_line,
+            end_line=e_line,
+            excerpt=excerpt,
+            src=src,
+            kw_args=kw_args,
+            path_params=sorted(set(path_params)),
+            url_query_params=url_qkeys,
+            op_key=op_key_str,
+        )
+        all_param_usages.extend(param_usages)
 
         refs.append(
             ConsumerReference(
@@ -554,9 +708,30 @@ def _parse_python_calls(
                 client_library=parts[0],
                 status=status,
                 reason=reason,
+                resolved_request=req_expr,
+                request_params_supplied=param_usages,
             )
         )
-    return refs
+    return refs, resolved_reqs, all_param_usages
+
+
+def _resolve_js_options_object(
+    arg_node: Node | None,
+    call_node: Node,
+    src: bytes,
+    bindings: dict[str, Any],
+) -> Node | None:
+    if arg_node is None:
+        return None
+    if arg_node.type == "object":
+        return arg_node
+    if arg_node.type == "identifier":
+        st = bindings.get(_node_text(arg_node, src))
+        if st is not None and not st.conditional and st.nodes:
+            last_node = st.nodes[-1]
+            if isinstance(last_node, Node) and last_node.type == "object":
+                return last_node
+    return None
 
 
 def _parse_js_ts_calls(
@@ -564,13 +739,29 @@ def _parse_js_ts_calls(
     src: bytes,
     file_path: str,
     language: str,
-) -> list[ConsumerReference]:
+    *,
+    max_ast_nodes: int = 25_000,
+    max_ast_depth: int = 128,
+    max_resolution_depth: int = 8,
+    warnings_out: list[str] | None = None,
+) -> tuple[
+    list[ConsumerReference],
+    list[ResolvedRequestExpression],
+    list[RequestParameterUsage],
+]:
     lines = src.decode("utf-8", errors="replace").splitlines()
-    var_env = _collect_js_var_strings(tree.root_node, src)
     refs: list[ConsumerReference] = []
-    out_lang: Any = "typescript" if language in ("typescript", "tsx") else "javascript"
+    resolved_reqs: list[ResolvedRequestExpression] = []
+    all_param_usages: list[RequestParameterUsage] = []
+    out_lang = supported_language_name(language)
 
-    for node in _walk_nodes(tree.root_node):
+    nodes, truncated, trunc_msg = walk_bounded_nodes(
+        tree.root_node, max_nodes=max_ast_nodes, max_depth=max_ast_depth
+    )
+    if truncated and warnings_out is not None and trunc_msg:
+        warnings_out.append(f"{file_path}: {trunc_msg}")
+
+    for node in nodes:
         if node.type != "call_expression":
             continue
         fn_node = node.child_by_field_name("function")
@@ -603,6 +794,7 @@ def _parse_js_ts_calls(
         parts = fn_text.split(".")
         root_name = parts[0].lower()
         method_attr = parts[-1].lower()
+        is_unsupported_client = root_name in UNSUPPORTED_CLIENT_NAMES
         is_fetch = fn_text == "fetch" or method_attr == "fetch"
         is_direct_request_cfg = fn_text in ("axios", "ky", "got")
         is_http = (
@@ -610,13 +802,20 @@ def _parse_js_ts_calls(
             or is_direct_request_cfg
             or method_attr in _HTTP_VERBS
             or (method_attr == "request" and root_name in _HTTP_CLIENT_NAMES)
+            or is_unsupported_client
         )
         is_sdk = root_name in _SDK_NAMES and len(parts) >= 2
         if not (is_http or is_sdk):
             continue
 
+        bindings, client_bases = resolve_scope_bindings(
+            node, src, out_lang, max_nodes=max_ast_nodes, max_depth=max_ast_depth
+        )
         pos_args = [c for c in args_node.children if c.type not in ("(", ")", ",")]
-        if method_attr in _HTTP_VERBS:
+        if is_unsupported_client:
+            http_method = ""
+            method_source_kind = "UNSUPPORTED"
+        elif method_attr in _HTTP_VERBS:
             http_method = method_attr.upper()
             method_source_kind = "EXACT"
         elif is_fetch:
@@ -633,102 +832,138 @@ def _parse_js_ts_calls(
         path_interp = False
         reason = "Static JS/TS HTTP call detected"
         url_arg_node: Node | None = pos_args[0] if pos_args else None
+        resolved_opts_obj: Node | None = None
+        direct_body_obj: Node | None = None
+        url_trace = None
 
         if is_sdk and method_attr not in _HTTP_VERBS and method_attr != "request":
             endpoint = f"sdk://{'.'.join(parts)}"
             http_method = "SDK_CALL"
             reason = f"Direct {root_name} SDK call"
         else:
-            # Handle axios({ url: ..., method: ... }) / axios.request({ url: ..., method: ... })
-            if (
-                (is_direct_request_cfg or method_attr == "request")
-                and pos_args
-                and pos_args[0].type == "object"
-            ):
-                url_arg_node = None
-                for child in pos_args[0].children:
-                    if child.type == "pair":
-                        ck = _node_text(child.child_by_field_name("key"), src).strip("\"'")
-                        cv = child.child_by_field_name("value")
-                        if ck == "url" and cv is not None:
-                            url_arg_node = cv
-                        elif ck == "method" and cv is not None:
-                            mt, _, mi = _extract_js_string_template(cv, src)
-                            if mt and not mi:
-                                http_method = mt.upper()
-                                method_source_kind = "EXACT"
-                            else:
+            # Handle axios({ url, method }) / axios(configVar) / axios.request(opts)
+            if (is_direct_request_cfg or method_attr == "request") and pos_args:
+                cfg_obj = _resolve_js_options_object(pos_args[0], node, src, bindings)
+                if cfg_obj is not None:
+                    resolved_opts_obj = cfg_obj
+                    url_arg_node = None
+                    for child in cfg_obj.children:
+                        if child.type == "pair":
+                            ck = _node_text(child.child_by_field_name("key"), src).strip("\"'")
+                            cv = child.child_by_field_name("value")
+                            if ck == "url" and cv is not None:
+                                url_arg_node = cv
+                            elif ck == "method" and cv is not None:
+                                mt, _, mi = _extract_js_string_template(cv, src)
+                                if mt and not mi:
+                                    http_method = mt.upper()
+                                    method_source_kind = "EXACT"
+                                else:
+                                    http_method = ""
+                                    method_source_kind = "DYNAMIC"
+                        elif child.type == "spread_element":
+                            if method_source_kind in ("MISSING", "DEFAULTED"):
                                 http_method = ""
                                 method_source_kind = "DYNAMIC"
-                    elif child.type == "spread_element":
-                        if method_source_kind == "MISSING":
-                            method_source_kind = "DYNAMIC"
 
             if url_arg_node is not None:
-                raw_tpl, pvars, interp = _extract_js_string_template(url_arg_node, src)
-                if not raw_tpl and url_arg_node.type == "identifier":
-                    vname = _node_text(url_arg_node, src)
-                    if vname in var_env:
-                        raw_tpl, pvars, interp = var_env[vname]
+                url_trace = resolve_js_url_expr(
+                    url_arg_node, src, bindings, max_depth=max_resolution_depth
+                )
+                if parts[0] in client_bases:
+                    url_trace = apply_client_base_url(
+                        url_trace,
+                        parts[0],
+                        client_bases,
+                        src,
+                        bindings,
+                        language=out_lang,
+                        max_depth=max_resolution_depth,
+                    )
 
-                if raw_tpl:
+                if url_trace.ambiguity_status in ("EXACT", "TEMPLATE") and url_trace.resolved_path:
+                    raw_tpl = url_trace.resolved_path
                     parts_space = raw_tpl.strip().split(" ", 1)
                     if (
                         len(parts_space) == 2
                         and not parts_space[0].startswith("/")
                         and (
                             parts_space[0].upper()
-                            in {
-                                "GET",
-                                "POST",
-                                "PUT",
-                                "DELETE",
-                                "PATCH",
-                                "HEAD",
-                                "OPTIONS",
-                                "TRACE",
-                            }
+                            in {"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "TRACE"}
                             or parts_space[0].isalpha()
                         )
                     ):
                         http_method = parts_space[0].upper()
                         method_source_kind = "EXACT"
                         raw_tpl = parts_space[1]
-                    _, stripped_vars = _strip_leading_base_var(raw_tpl.strip().strip("\"'`"))
-                    endpoint, qkeys = _normalize_endpoint_from_url(raw_tpl)
-                    filtered_pvars = [v for v in pvars if v not in stripped_vars]
-                    all_pvars = filtered_pvars + _PATH_PLACEHOLDER_RE.findall(endpoint)
-                    path_params = sorted(set(all_pvars))
-                    query_params.extend(qkeys)
-                    path_interp = interp
-                    reason = (
-                        "Literal or template URL resolved statically"
-                        if not interp
-                        else "Template literal endpoint resolved statically"
-                    )
+                    endpoint = raw_tpl
+                    path_params = list(url_trace.path_vars)
+                    query_params.extend(url_trace.query_keys)
+                    path_interp = url_trace.interpolated or ("{" in endpoint)
+                    if url_trace.variable_chain or url_trace.base_url_provenance in (
+                        "STATIC_CONSTANT",
+                        "CLIENT_BASE_URL",
+                    ):
+                        reason = (
+                            "Bounded JS/TS variable/base-URL chain resolved statically: "
+                            + " -> ".join(
+                                url_trace.variable_chain or [url_trace.base_url_provenance]
+                            )
+                        )
+                    else:
+                        reason = (
+                            "Literal or template URL resolved statically"
+                            if not path_interp
+                            else "Template literal endpoint resolved statically"
+                        )
                 else:
-                    endpoint = "<dynamic>"
-                    reason = "Dynamic URL argument could not be resolved statically"
+                    endpoint = (
+                        url_trace.resolved_path
+                        if (
+                            url_trace.resolved_path
+                            and url_trace.resolved_path != "<dynamic>"
+                            and (
+                                url_trace.ambiguity_status == "ENV_DEPENDENT"
+                                or "{" in url_trace.resolved_path
+                            )
+                        )
+                        else "<dynamic>"
+                    )
+                    query_params.extend(url_trace.query_keys)
+                    reason = (
+                        "; ".join(url_trace.limitations)
+                        if url_trace.limitations
+                        else "Dynamic URL argument could not be resolved statically"
+                    )
             else:
                 endpoint = "<dynamic>"
                 reason = "Missing or dynamic URL argument could not be resolved statically"
 
-        # Inspect options/payload arguments (2nd/3rd arg objects or dynamic init expressions)
-        if is_fetch and len(pos_args) >= 2 and pos_args[1].type != "object":
+        # Inspect options/payload arguments (inline or constant-propagated variable object)
+        second_opts = (
+            _resolve_js_options_object(pos_args[1], node, src, bindings)
+            if len(pos_args) >= 2
+            else None
+        )
+        if is_fetch and len(pos_args) >= 2 and second_opts is None:
             http_method = ""
             method_source_kind = "DYNAMIC"
         elif (
             len(pos_args) >= 2
             and method_attr == "request"
-            and pos_args[1].type != "object"
+            and second_opts is None
             and method_source_kind == "MISSING"
         ):
             method_source_kind = "DYNAMIC"
 
+        if second_opts is not None:
+            resolved_opts_obj = resolved_opts_obj or second_opts
+
         for arg in pos_args[1:]:
-            if arg.type == "object":
-                obj_keys = _extract_object_keys_js(arg, src)
-                for child in arg.children:
+            opt_arg = _resolve_js_options_object(arg, node, src, bindings) or arg
+            if opt_arg.type == "object":
+                obj_keys = _extract_object_keys_js(opt_arg, src)
+                for child in opt_arg.children:
                     if (
                         child.type == "spread_element"
                         and is_fetch
@@ -739,7 +974,7 @@ def _parse_js_ts_calls(
                     elif child.type == "pair":
                         k = _node_text(child.child_by_field_name("key"), src).strip("\"'")
                         v = child.child_by_field_name("value")
-                        if k == "method" and v is not None:
+                        if k == "method" and v is not None and not is_unsupported_client:
                             m_txt, _, m_interp = _extract_js_string_template(v, src)
                             if m_txt and not m_interp:
                                 http_method = m_txt.upper()
@@ -766,20 +1001,44 @@ def _parse_js_ts_calls(
                     and "headers" not in obj_keys
                 ):
                     body_fields.extend(obj_keys)
+                    direct_body_obj = opt_arg
                 elif is_sdk:
                     body_fields.extend(obj_keys)
 
+        force_dynamic = url_trace is not None and url_trace.ambiguity_status in (
+            "ENV_DEPENDENT",
+            "UNKNOWN_HELPER",
+            "CONDITIONAL_BRANCH",
+            "CYCLE_DETECTED",
+            "DEPTH_EXCEEDED",
+            "DYNAMIC_URL",
+        )
         final_method, op_id, m_conf, p_conf, is_ambig, status, reason_ov = (
             _build_http_operation_fields(
                 is_sdk=(is_sdk and method_attr not in _HTTP_VERBS and method_attr != "request"),
                 raw_method=http_method,
                 method_source_kind=method_source_kind,
-                endpoint=endpoint,
+                endpoint="<dynamic>" if force_dynamic and endpoint == "<dynamic>" else endpoint,
                 path_interpolated=path_interp,
             )
         )
-        if reason_ov:
+        if force_dynamic and not (
+            is_sdk and method_attr not in _HTTP_VERBS and method_attr != "request"
+        ):
+            op_id = None
+            p_conf = "DYNAMIC"
+            is_ambig = True
+            if status != ReferenceStatus.ANALYSIS_UNSUPPORTED:
+                status = ReferenceStatus.POSSIBLE_REFERENCE
+        if is_unsupported_client:
+            op_id = None
+            m_conf = "UNSUPPORTED"
+            status = ReferenceStatus.ANALYSIS_UNSUPPORTED
+            is_ambig = True
+            reason = f"Unsupported JS/TS HTTP client library '{parts[0]}' requires manual review"
+        if reason_ov and not force_dynamic and not is_unsupported_client:
             reason = reason_ov
+
         s_line = node.start_point[0] + 1
         e_line = node.end_point[0] + 1
         scope = _enclosing_scope(
@@ -791,6 +1050,38 @@ def _parse_js_ts_calls(
         rid = hashlib.sha256(
             f"{file_path}:{s_line}:{endpoint}:{final_method}".encode()
         ).hexdigest()[:12]
+
+        url_expr_text = _node_text(url_arg_node, src) if url_arg_node is not None else ""
+        op_key_str = op_id.canonical_key if op_id is not None else ""
+        req_expr = build_resolved_request_model(
+            language=out_lang,
+            file_path=file_path,
+            start_line=s_line,
+            end_line=e_line,
+            http_method=final_method,
+            method_confidence=m_conf,
+            url_expression=url_expr_text,
+            trace=url_trace,
+            client_library=parts[0],
+            excerpt=excerpt,
+            operation_identity=op_id,
+        )
+        resolved_reqs.append(req_expr)
+
+        url_qkeys = url_trace.query_keys if url_trace is not None else []
+        param_usages = extract_js_request_params(
+            file_path=file_path,
+            start_line=s_line,
+            end_line=e_line,
+            excerpt=excerpt,
+            src=src,
+            options_node=resolved_opts_obj,
+            direct_data_node=direct_body_obj,
+            path_params=sorted(set(path_params)),
+            url_query_params=url_qkeys,
+            op_key=op_key_str,
+        )
+        all_param_usages.extend(param_usages)
 
         refs.append(
             ConsumerReference(
@@ -813,9 +1104,99 @@ def _parse_js_ts_calls(
                 client_library=parts[0],
                 status=status,
                 reason=reason,
+                resolved_request=req_expr,
+                request_params_supplied=param_usages,
             )
         )
-    return refs
+    return refs, resolved_reqs, all_param_usages
+
+
+def extract_semantic_consumer_artifacts(
+    source_text: str,
+    *,
+    file_path: str,
+    language: str,
+    max_ast_nodes: int = 25_000,
+    max_ast_depth: int = 128,
+    max_resolution_depth: int = 8,
+) -> tuple[
+    list[ConsumerReference],
+    list[ResolvedRequestExpression],
+    list[ResponsePropertyUsage],
+    list[RequestParameterUsage],
+    list[str],
+]:
+    """Parse source text safely and extract references + request/response/param semantics."""
+    if language not in _LANG_PARSERS:
+        return [], [], [], [], []
+    parser = _LANG_PARSERS[language]
+    src_bytes = source_text.encode("utf-8", errors="replace")
+    tree = parser.parse(src_bytes)
+    warnings_out: list[str] = []
+
+    if language == "python":
+        refs, reqs, params = _parse_python_calls(
+            tree,
+            src_bytes,
+            file_path,
+            max_ast_nodes=max_ast_nodes,
+            max_ast_depth=max_ast_depth,
+            max_resolution_depth=max_resolution_depth,
+            warnings_out=warnings_out,
+        )
+    else:
+        refs, reqs, params = _parse_js_ts_calls(
+            tree,
+            src_bytes,
+            file_path,
+            language,
+            max_ast_nodes=max_ast_nodes,
+            max_ast_depth=max_ast_depth,
+            max_resolution_depth=max_resolution_depth,
+            warnings_out=warnings_out,
+        )
+
+    op_by_line = {
+        ref.start_line: ref.operation_identity.canonical_key
+        for ref in refs
+        if ref.operation_identity is not None
+    }
+    resp_usages = extract_response_usages_from_source(
+        source_text,
+        file_path=file_path,
+        language=supported_language_name(language),
+        operation_by_line=op_by_line,
+        max_ast_nodes=max_ast_nodes,
+        max_ast_depth=max_ast_depth,
+        max_resolution_depth=max_resolution_depth,
+    )
+
+    # Attach operation-matched response usages onto matching ConsumerReference entries
+    enriched_refs: list[ConsumerReference] = []
+    for ref in refs:
+        op_k = ref.operation_identity.canonical_key if ref.operation_identity is not None else ""
+        if op_k:
+            matched_resp = [u for u in resp_usages if u.operation_key == op_k]
+            merged_resp_fields = sorted(
+                set(ref.response_fields)
+                | {
+                    u.property_path
+                    for u in matched_resp
+                    if u.actually_consumed and u.property_path != "<none>"
+                }
+            )
+            enriched_refs.append(
+                ref.model_copy(
+                    update={
+                        "response_usages": matched_resp,
+                        "response_fields": merged_resp_fields,
+                    }
+                )
+            )
+        else:
+            enriched_refs.append(ref)
+
+    return enriched_refs, reqs, resp_usages, params, warnings_out
 
 
 def extract_references_from_source(
@@ -825,11 +1206,9 @@ def extract_references_from_source(
     language: str,
 ) -> list[ConsumerReference]:
     """Parse source text with Tree-sitter (zero execution) and extract client references."""
-    if language not in _LANG_PARSERS:
-        return []
-    parser = _LANG_PARSERS[language]
-    src_bytes = source_text.encode("utf-8", errors="replace")
-    tree = parser.parse(src_bytes)
-    if language == "python":
-        return _parse_python_calls(tree, src_bytes, file_path)
-    return _parse_js_ts_calls(tree, src_bytes, file_path, language)
+    refs, _, _, _, _ = extract_semantic_consumer_artifacts(
+        source_text,
+        file_path=file_path,
+        language=language,
+    )
+    return refs

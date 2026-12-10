@@ -207,8 +207,7 @@ def _build_tasks(
             [
                 '"/variables/local" "api.figma.com" language:TypeScript',
             ],
-            [
-            ],
+            [],
             [
                 CandidateTarget(
                     record_id="m032_figma_unused_icons_control_ts",
@@ -315,7 +314,9 @@ def _build_tasks(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Mine verified real OSS consumer records for v1.2.")  # noqa: E501
+    parser = argparse.ArgumentParser(
+        description="Mine verified real OSS consumer records for v1.2."
+    )
     parser.add_argument("--per-query", type=int, default=6)
     parser.add_argument("--max-per-family", type=int, default=8)
     args = parser.parse_args()
@@ -419,10 +420,7 @@ def main() -> None:
 
             excerpt_text = Path(rec.excerpt_file_path).read_text(encoding="utf-8")
             nd_fp = compute_near_duplicate_fingerprint(excerpt_text)
-            if (
-                rec.consumer_file_sha256 in seen_file_hashes
-                or nd_fp in seen_near_dups
-            ):
+            if rec.consumer_file_sha256 in seen_file_hashes or nd_fp in seen_near_dups:
                 outcomes.append(
                     MiningCandidateOutcome(
                         candidate_id=cand.record_id,

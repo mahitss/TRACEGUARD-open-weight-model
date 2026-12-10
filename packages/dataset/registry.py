@@ -95,10 +95,7 @@ CANDIDATE_SOURCES: tuple[SourceLicenseRecord, ...] = (
         normalization_notes=(
             "Scoped self-contained endpoint slices preserving full upstream SHA-256."
         ),
-        notes=(
-            "Tagged OpenAPI 3.0.0 releases (v1800 sha=9db020d19b15 -> "
-            "v2603 sha=3ecf9b6dc639)."
-        ),
+        notes=("Tagged OpenAPI 3.0.0 releases (v1800 sha=9db020d19b15 -> v2603 sha=3ecf9b6dc639)."),
     ),
     SourceLicenseRecord(
         source_id="stripe-python",
@@ -357,24 +354,17 @@ def verify_consumer_repo_license_and_origin(
     is_fork = bool(repo_info.get("fork", False))
     parent_obj = repo_info.get("parent")
     fork_parent = (
-        str(parent_obj.get("full_name") or "").strip()
-        if isinstance(parent_obj, dict)
-        else ""
+        str(parent_obj.get("full_name") or "").strip() if isinstance(parent_obj, dict) else ""
     )
 
-    lic_block = (
-        (license_payload or {}).get("license")
-        or repo_info.get("license")
-        or {}
-    )
+    lic_block = (license_payload or {}).get("license") or repo_info.get("license") or {}
     spdx = (
         str(lic_block.get("spdx_id") or "MISSING").strip()
         if isinstance(lic_block, dict)
         else "MISSING"
     )
-    html_url = (
-        str((license_payload or {}).get("html_url") or "").strip()
-        or (f"https://github.com/{full_name}" if full_name else "")
+    html_url = str((license_payload or {}).get("html_url") or "").strip() or (
+        f"https://github.com/{full_name}" if full_name else ""
     )
     lic_path = str((license_payload or {}).get("path") or "LICENSE").strip()
 

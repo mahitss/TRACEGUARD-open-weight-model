@@ -1,0 +1,2114 @@
+{
+  "dataset_version": "v1.4",
+  "generated_at": "2026-12-09T19:55:26.853589+00:00",
+  "total_records_audited": 72,
+  "raw_citations_verified": 14823,
+  "raw_citations_total": 14823,
+  "unique_citations_verified": 328,
+  "unique_citations_total": 328,
+  "duplicate_citations_deduped": 14495,
+  "unique_source_files_total": 186,
+  "unique_source_hashes_total": 185,
+  "unique_json_pointers_total": 170,
+  "orphan_nodes_total": 0,
+  "findings_without_sufficient_evidence_total": 1,
+  "coverage_by_cohort": {
+    "synthetic_authored": {
+      "numerator": 91,
+      "denominator": 91,
+      "value": 1.0,
+      "ci_low": 0.9595,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "synthetic_controlled_oracle": {
+      "numerator": 39,
+      "denominator": 39,
+      "value": 1.0,
+      "ci_low": 0.9103,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "real_source_static": {
+      "numerator": 14508,
+      "denominator": 14508,
+      "value": 1.0,
+      "ci_low": 0.9997,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "real_source_observed_breakage": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "real_source_observed_migration": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "ci_low": null,
+      "ci_high": null,
+      "inconclusive": true,
+      "status": "UNDEFINED_ZERO_DENOMINATOR"
+    },
+    "uncertain_and_unverified": {
+      "numerator": 181,
+      "denominator": 181,
+      "value": 1.0,
+      "ci_low": 0.9792,
+      "ci_high": 1.0,
+      "inconclusive": false,
+      "status": "DEFINED"
+    },
+    "spec_only": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0,
+      "ci_low": 0.5101,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "DEFINED"
+    }
+  },
+  "entries": [
+    {
+      "record_id": "case_01_removed_endpoint_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_02_removed_required_param_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "UNCERTAIN": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_04_response_field_removed_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 6,
+      "raw_citations_total": 6,
+      "total_nodes": 15,
+      "total_edges": 12,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 1,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 2,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_05_type_change_ts",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 5,
+      "raw_citations_total": 5,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_06_enum_narrowing_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_08_schema_ref_change_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 6,
+      "raw_citations_total": 6,
+      "total_nodes": 15,
+      "total_edges": 12,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 1,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 2,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_09_description_only",
+      "cohort": "spec_only",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "DESCRIPTION_ONLY": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_10_exact_noop",
+      "cohort": "spec_only",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 1,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NO_OP": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_12_ambiguous_dynamic_abstention",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 5,
+      "raw_citations_total": 5,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_13_false_negative_optional_prop_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        }
+      }
+    },
+    {
+      "record_id": "ora_01_removed_endpoint_py",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        }
+      }
+    },
+    {
+      "record_id": "ora_02_optional_to_required_js",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 3,
+      "raw_citations_total": 3,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 1,
+      "verified_citations": 3,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "ora_03_response_field_removed_py",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        }
+      }
+    },
+    {
+      "record_id": "ora_04_type_narrowing_ts",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 3,
+      "raw_citations_total": 3,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 1,
+      "verified_citations": 3,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        }
+      }
+    },
+    {
+      "record_id": "ora_05_enum_narrowing_js",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        }
+      }
+    },
+    {
+      "record_id": "ora_06_auth_required_py",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "ora_07_schema_ref_breaking_ts",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 5,
+      "raw_citations_total": 5,
+      "total_nodes": 15,
+      "total_edges": 12,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 1,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 2,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "ora_08_non_breaking_additive_js",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 2,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 2,
+          "verified_both": 2,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "ora_09_unused_endpoint_fp_py",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 1,
+      "raw_citations_total": 1,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 1,
+      "unique_source_hashes": 1,
+      "unique_json_pointers": 1,
+      "verified_citations": 1,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "ora_10_removed_required_param_uncertain_ts",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "UNCERTAIN": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "ora_11_non_breaking_additive_py",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 2,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 2,
+          "verified_both": 2,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_01_twilio_verify_type_py",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 20,
+      "raw_citations_total": 20,
+      "total_nodes": 40,
+      "total_edges": 32,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 1,
+      "verified_citations": 3,
+      "unverified_citations": 0,
+      "duplicate_citations": 17,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 7,
+          "verified_both": 7,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_02_twilio_video_status_ts",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 1,
+      "verified_citations": 3,
+      "unverified_citations": 0,
+      "duplicate_citations": 1,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_03_twilio_conversations_enum_py",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 18,
+      "raw_citations_total": 18,
+      "total_nodes": 45,
+      "total_edges": 36,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 13,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 4,
+          "verified_both": 2,
+          "confirmed_semantic": 2
+        },
+        "NON_BREAKING": {
+          "total": 5,
+          "verified_both": 5,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_04_twilio_messaging_vetting_uncertain_js",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 13,
+      "raw_citations_total": 13,
+      "total_nodes": 40,
+      "total_edges": 32,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 9,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 2,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "UNCERTAIN": {
+          "total": 3,
+          "verified_both": 3,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 3,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_05_stripe_credit_balance_py",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 1560,
+      "raw_citations_total": 1560,
+      "total_nodes": 3905,
+      "total_edges": 3124,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 3,
+      "verified_citations": 6,
+      "unverified_citations": 0,
+      "duplicate_citations": 1554,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 300,
+          "verified_both": 300,
+          "confirmed_semantic": 300
+        },
+        "NON_BREAKING": {
+          "total": 481,
+          "verified_both": 475,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_06_twilio_chat_sdk_uncertain_ts",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 46,
+      "raw_citations_total": 46,
+      "total_nodes": 90,
+      "total_edges": 72,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 41,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 2,
+          "verified_both": 2,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 16,
+          "verified_both": 16,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_07_twilio_messaging_oneof_js",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 10,
+      "raw_citations_total": 10,
+      "total_nodes": 35,
+      "total_edges": 28,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 6,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 3,
+          "verified_both": 2,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 4,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_08_twilio_voice_unused_ts",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_mig_stripe_wplevy_dottiedeeds_js",
+      "cohort": "uncertain_and_unverified",
+      "raw_citations_verified": 116,
+      "raw_citations_total": 116,
+      "total_nodes": 570,
+      "total_edges": 456,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 4,
+      "verified_citations": 6,
+      "unverified_citations": 0,
+      "duplicate_citations": 110,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 55,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 59,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_stripe_usage_billing_v1_jackeddisciple_jaro_f868f2",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 117,
+      "raw_citations_total": 117,
+      "total_nodes": 570,
+      "total_edges": 456,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 4,
+      "verified_citations": 7,
+      "unverified_citations": 0,
+      "duplicate_citations": 110,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 55,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 59,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_stripe_payments_core_v1_andrewyng_openworke_0ad51a",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 12174,
+      "raw_citations_total": 12174,
+      "total_nodes": 30420,
+      "total_edges": 24336,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 8,
+      "verified_citations": 16,
+      "unverified_citations": 0,
+      "duplicate_citations": 12158,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 2823,
+          "verified_both": 2823,
+          "confirmed_semantic": 0
+        },
+        "UNCERTAIN": {
+          "total": 2,
+          "verified_both": 2,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 3259,
+          "verified_both": 3252,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_twilio_core_messages_v2010_tinbase_tinbase__4ba1aa",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 3,
+      "raw_citations_total": 3,
+      "total_nodes": 25,
+      "total_edges": 20,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 1,
+      "unique_source_hashes": 1,
+      "unique_json_pointers": 0,
+      "verified_citations": 1,
+      "unverified_citations": 0,
+      "duplicate_citations": 2,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 2,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 3,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_twilio_core_messages_v2010_oolab_labs_patch_ffe076",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 25,
+      "total_edges": 20,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 1,
+      "unique_source_hashes": 1,
+      "unique_json_pointers": 0,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 2,
+      "findings_without_sufficient_evidence": [
+        "fnd-0002-chg-0002-f57333a2fd66"
+      ],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 2,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 3,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_resend_emails_v1_tommymerlin_anotify_anotif_06f232",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 49,
+      "raw_citations_total": 49,
+      "total_nodes": 190,
+      "total_edges": 152,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 6,
+      "verified_citations": 10,
+      "unverified_citations": 0,
+      "duplicate_citations": 39,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 38,
+          "verified_both": 10,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_resend_emails_v1_skoruppa_stremio_community_be78cc",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 49,
+      "raw_citations_total": 49,
+      "total_nodes": 190,
+      "total_edges": 152,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 6,
+      "verified_citations": 10,
+      "unverified_citations": 0,
+      "duplicate_citations": 39,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 38,
+          "verified_both": 10,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_resend_emails_v1_meliwat_spectr_worker_noti_5f5675",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 49,
+      "raw_citations_total": 49,
+      "total_nodes": 190,
+      "total_edges": 152,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 6,
+      "verified_citations": 10,
+      "unverified_citations": 0,
+      "duplicate_citations": 39,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 38,
+          "verified_both": 10,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_resend_emails_v1_asamgx_andrewsam_xyz_auth__589555",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 49,
+      "raw_citations_total": 49,
+      "total_nodes": 190,
+      "total_edges": 152,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 6,
+      "verified_citations": 10,
+      "unverified_citations": 0,
+      "duplicate_citations": 39,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 38,
+          "verified_both": 10,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_resend_emails_v1_shadcn_labs_framecn_lib_au_169d6f",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 49,
+      "raw_citations_total": 49,
+      "total_nodes": 190,
+      "total_edges": 152,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 6,
+      "verified_citations": 10,
+      "unverified_citations": 0,
+      "duplicate_citations": 39,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 38,
+          "verified_both": 10,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_resend_emails_v1_nolanzhao_learn_english_sr_2edc20",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 49,
+      "raw_citations_total": 49,
+      "total_nodes": 190,
+      "total_edges": 152,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 6,
+      "verified_citations": 10,
+      "unverified_citations": 0,
+      "duplicate_citations": 39,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 38,
+          "verified_both": 10,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_figma_unused_icons_control_ts",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 12,
+      "raw_citations_total": 12,
+      "total_nodes": 55,
+      "total_edges": 44,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 3,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 8,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 3,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 8,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_heygen_com_hyperfra_72f34b",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 15,
+      "raw_citations_total": 15,
+      "total_nodes": 55,
+      "total_edges": 44,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 3,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 10,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 3,
+          "verified_both": 3,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 8,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_openameba_spindle_p_6d18eb",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 15,
+      "raw_citations_total": 15,
+      "total_nodes": 55,
+      "total_edges": 44,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 3,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 10,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 3,
+          "verified_both": 3,
+          "confirmed_semantic": 3
+        },
+        "NON_BREAKING": {
+          "total": 8,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_terrazzoapp_terrazz_ce845a",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 15,
+      "raw_citations_total": 15,
+      "total_nodes": 55,
+      "total_edges": 44,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 3,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 10,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 3,
+          "verified_both": 3,
+          "confirmed_semantic": 3
+        },
+        "NON_BREAKING": {
+          "total": 8,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_figma_files_uncertain_v1_b3nnyl_figgo_lib_s_d9ffee",
+      "cohort": "uncertain_and_unverified",
+      "raw_citations_verified": 33,
+      "raw_citations_total": 33,
+      "total_nodes": 100,
+      "total_edges": 80,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 4,
+      "verified_citations": 7,
+      "unverified_citations": 0,
+      "duplicate_citations": 26,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "UNCERTAIN": {
+          "total": 8,
+          "verified_both": 4,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 12,
+          "verified_both": 2,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_figma_files_uncertain_v1_axorax_tkforge_cor_86e8f8",
+      "cohort": "uncertain_and_unverified",
+      "raw_citations_verified": 27,
+      "raw_citations_total": 27,
+      "total_nodes": 100,
+      "total_edges": 80,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 4,
+      "verified_citations": 6,
+      "unverified_citations": 0,
+      "duplicate_citations": 21,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "UNCERTAIN": {
+          "total": 8,
+          "verified_both": 4,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 12,
+          "verified_both": 2,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "v14_case_01_base_url_chain_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "v14_case_02_template_concat_ts",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "v14_case_03_optional_chain_safe_ts",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 2,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "v14_case_04_nested_destructure_breaking_js",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 2,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        }
+      }
+    },
+    {
+      "record_id": "v14_case_05_req_body_supplied_safe_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "v14_case_06_enum_removed_incompatible_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "v14_case_07_dynamic_env_abstain_ts",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "v14_case_08_param_location_moved_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 6,
+      "raw_citations_total": 6,
+      "total_nodes": 15,
+      "total_edges": 12,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 1,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "UNCERTAIN": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "v14_case_09_comment_string_unused_safe_py",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 2,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_03_optional_to_required_ts",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 5,
+      "raw_citations_total": 5,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_07_auth_change_ts",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 5,
+      "raw_citations_total": 5,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 5,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "case_11_false_positive_unused_endpoint",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 3,
+      "raw_citations_total": 3,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 2,
+      "verified_citations": 3,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "ora_12_removed_endpoint_ts",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        }
+      }
+    },
+    {
+      "record_id": "ora_13_enum_narrowing_ts",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        }
+      }
+    },
+    {
+      "record_id": "ora_14_unused_endpoint_fp_js",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 1,
+      "raw_citations_total": 1,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 1,
+      "unique_source_hashes": 1,
+      "unique_json_pointers": 1,
+      "verified_citations": 1,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "ora_15_removed_required_param_uncertain_js",
+      "cohort": "synthetic_controlled_oracle",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "UNCERTAIN": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_09_github_audit_log_removed_ts",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 3,
+      "raw_citations_total": 3,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 2,
+      "verified_citations": 3,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_10_github_codespaces_enum_js",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 12,
+      "raw_citations_total": 12,
+      "total_nodes": 30,
+      "total_edges": 24,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 1,
+      "verified_citations": 3,
+      "unverified_citations": 0,
+      "duplicate_citations": 9,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 2,
+          "verified_both": 2,
+          "confirmed_semantic": 2
+        },
+        "NON_BREAKING": {
+          "total": 4,
+          "verified_both": 4,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_11_github_grants_deprecated_py",
+      "cohort": "uncertain_and_unverified",
+      "raw_citations_verified": 5,
+      "raw_citations_total": 5,
+      "total_nodes": 20,
+      "total_edges": 16,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 2,
+      "verified_citations": 3,
+      "unverified_citations": 0,
+      "duplicate_citations": 2,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "NON_BREAKING": {
+          "total": 4,
+          "verified_both": 1,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "real_12_github_cred_auth_unused_ts",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 1,
+      "unique_source_hashes": 1,
+      "unique_json_pointers": 2,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_badchars_github_se_579200",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 2,
+      "raw_citations_total": 2,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 2,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        }
+      }
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_pwideman_find_sha1_3163e2",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 3,
+      "raw_citations_total": 3,
+      "total_nodes": 5,
+      "total_edges": 4,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 2,
+      "unique_source_hashes": 2,
+      "unique_json_pointers": 1,
+      "verified_citations": 3,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        }
+      }
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_moazbuilds_claude_8b8e25",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 56,
+      "raw_citations_total": 56,
+      "total_nodes": 220,
+      "total_edges": 176,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 5,
+      "verified_citations": 10,
+      "unverified_citations": 0,
+      "duplicate_citations": 46,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 4,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 40,
+          "verified_both": 11,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_george_iam_midjou_153763",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 54,
+      "raw_citations_total": 54,
+      "total_nodes": 220,
+      "total_edges": 176,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 5,
+      "verified_citations": 10,
+      "unverified_citations": 0,
+      "duplicate_citations": 44,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 4,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 40,
+          "verified_both": 9,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_wanikua_danghuang_beb775",
+      "cohort": "real_source_static",
+      "raw_citations_verified": 54,
+      "raw_citations_total": 54,
+      "total_nodes": 220,
+      "total_edges": 176,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 5,
+      "verified_citations": 10,
+      "unverified_citations": 0,
+      "duplicate_citations": 44,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 4,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 40,
+          "verified_both": 9,
+          "confirmed_semantic": 0
+        }
+      }
+    },
+    {
+      "record_id": "v14_case_10_quarantined_nullable_and_req_body_ts",
+      "cohort": "synthetic_authored",
+      "raw_citations_verified": 4,
+      "raw_citations_total": 4,
+      "total_nodes": 10,
+      "total_edges": 8,
+      "duplicate_node_ids": [],
+      "orphan_nodes": [],
+      "broken_edges": [],
+      "unique_source_files": 3,
+      "unique_source_hashes": 3,
+      "unique_json_pointers": 2,
+      "verified_citations": 4,
+      "unverified_citations": 0,
+      "duplicate_citations": 0,
+      "findings_without_sufficient_evidence": [],
+      "coverage_by_finding_category": {
+        "BREAKING": {
+          "total": 1,
+          "verified_both": 1,
+          "confirmed_semantic": 1
+        },
+        "NON_BREAKING": {
+          "total": 1,
+          "verified_both": 0,
+          "confirmed_semantic": 0
+        }
+      }
+    }
+  ]
+}

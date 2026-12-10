@@ -230,9 +230,7 @@ def extract_self_contained_spec_slice(
                     )
                 if ref not in visited_refs:
                     visited_refs.add(ref)
-                    parts = [
-                        p.replace("~1", "/").replace("~0", "~") for p in ref[2:].split("/")
-                    ]
+                    parts = [p.replace("~1", "/").replace("~0", "~") for p in ref[2:].split("/")]
                     if (
                         len(parts) >= 3
                         and parts[0] == "components"
@@ -428,8 +426,8 @@ def prepare_spec_task_context(
     try:
         spec_lic_payload = client.get_json(f"repos/{spec_task.api_spec_repository}/license")
         spec_repo_info = client.get_json(f"repos/{spec_task.api_spec_repository}")
-        spec_ok, spec_spdx, _, _, _, _, spec_lic_reason = (
-            verify_consumer_repo_license_and_origin(spec_repo_info, spec_lic_payload)
+        spec_ok, spec_spdx, _, _, _, _, spec_lic_reason = verify_consumer_repo_license_and_origin(
+            spec_repo_info, spec_lic_payload
         )
     except Exception as exc:
         spec_ok = False
@@ -893,11 +891,7 @@ def verify_migration_commit_evidence(
     v_status: Literal[
         "VERIFIED_STRICT_TRANSITION",
         "DOWNGRADED_INSUFFICIENT_OPERATION_EVIDENCE",
-    ] = (
-        "VERIFIED_STRICT_TRANSITION"
-        if strict_ok
-        else "DOWNGRADED_INSUFFICIENT_OPERATION_EVIDENCE"
-    )
+    ] = "VERIFIED_STRICT_TRANSITION" if strict_ok else "DOWNGRADED_INSUFFICIENT_OPERATION_EVIDENCE"
     summary = (
         f"Commit {clean_mig[:12]} (parent {parent_sha[:12]}) modified '{file_path}': "
         f"{msg_first!r}; "
@@ -1138,9 +1132,7 @@ def collect_and_verify_candidate(
             )
         resolved_commit = mig_res.parent_sha
         before_mig_sha = mig_res.parent_sha
-        mig_evidence_url = (
-            f"https://github.com/{candidate.consumer_repository}/commit/{mig_sha}"
-        )
+        mig_evidence_url = f"https://github.com/{candidate.consumer_repository}/commit/{mig_sha}"
         level_d_text = mig_res.summary
         raw_bytes = mig_res.before_bytes
         raw_text = mig_res.before_text
@@ -1211,9 +1203,7 @@ def collect_and_verify_candidate(
     for ref in all_refs:
         # Reject server route decorator definitions (@app.post / @router.get)
         ref_line_txt = (
-            raw_lines[ref.start_line - 1].lstrip()
-            if 1 <= ref.start_line <= len(raw_lines)
-            else ""
+            raw_lines[ref.start_line - 1].lstrip() if 1 <= ref.start_line <= len(raw_lines) else ""
         )
         if ref_line_txt.startswith("@") or re.match(
             r"^\s*(?:app|router|bp)\.(?:get|post|put|delete|patch)\(", ref_line_txt
@@ -1231,9 +1221,7 @@ def collect_and_verify_candidate(
     if not candidate.is_negative_unused_control and not matched_refs and level_d_text and all_refs:
         # Allow verified migration commits calling target paths through an intra-file wrapper
         for tp in spec_task.target_paths:
-            static_parts = [
-                p for p in tp.split("/") if p and not p.startswith("{") and len(p) >= 6
-            ]
+            static_parts = [p for p in tp.split("/") if p and not p.startswith("{") and len(p) >= 6]
             if static_parts and any(sp in raw_text for sp in static_parts):
                 matched_refs = [all_refs[0]]
                 matched_endpoint = tp
@@ -1251,8 +1239,7 @@ def collect_and_verify_candidate(
             license_spdx=spdx,
             outcome="REJECTED_NO_AST_MATCH",
             reason=(
-                "Negative unused control has 0 extracted HTTP/SDK API calls "
-                "to anchor client usage"
+                "Negative unused control has 0 extracted HTTP/SDK API calls to anchor client usage"
             ),
             checked_at=now_iso,
         )
@@ -1450,9 +1437,7 @@ def collect_and_verify_candidate(
         or matching_changes
     )
     primary_chg = (
-        preferred_changes[0]
-        if preferred_changes
-        else (diff.changes[0] if diff.changes else None)
+        preferred_changes[0] if preferred_changes else (diff.changes[0] if diff.changes else None)
     )
     req_ptrs: list[str] = []
     if primary_chg is not None and primary_chg.endpoint:
@@ -1646,7 +1631,7 @@ def discover_candidates_from_github(
                 )
             )
 
-    for cmq in (commit_queries or []):
+    for cmq in commit_queries or []:
         res = client.get_json(
             f"search/commits?q={urllib.parse.quote(cmq)}&per_page={per_query_limit}"
         )
@@ -1732,4 +1717,3 @@ def write_mining_artifacts(
     cand_lines = "\n".join(o.model_dump_json() for o in outcomes) + ("\n" if outcomes else "")
     tracebench_path.write_text(rec_lines, encoding="utf-8")
     candidates_log_path.write_text(cand_lines, encoding="utf-8")
-

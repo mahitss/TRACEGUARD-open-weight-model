@@ -128,6 +128,62 @@ class ConfidenceLevel(StrEnum):
     UNVERIFIED = "UNVERIFIED"
 
 
+class SemanticConfidenceLevel(StrEnum):
+    """M003.4 evidence-grounded confidence and abstention policy state."""
+
+    CONFIRMED = "CONFIRMED"
+    POSSIBLE = "POSSIBLE"
+    UNCERTAIN = "UNCERTAIN"
+    UNSUPPORTED = "UNSUPPORTED"
+    NO_IMPACT = "NO_IMPACT"
+
+
+class ResponseAccessKind(StrEnum):
+    """Bounded static classification of response property usage vs non-consumption."""
+
+    DIRECT_ACCESS = "DIRECT_ACCESS"
+    NESTED_ACCESS = "NESTED_ACCESS"
+    DICT_INDEX = "DICT_INDEX"
+    DESTRUCTURED = "DESTRUCTURED"
+    OPTIONAL_CHAIN = "OPTIONAL_CHAIN"
+    EXISTENCE_CHECK = "EXISTENCE_CHECK"
+    DICT_GET = "DICT_GET"
+    DYNAMIC_INDEX = "DYNAMIC_INDEX"
+    COMMENT_ONLY = "COMMENT_ONLY"
+    STRING_ONLY = "STRING_ONLY"
+    TYPE_ONLY = "TYPE_ONLY"
+    UNUSED_VARIABLE = "UNUSED_VARIABLE"
+    ALIASED_ACCESS = "ALIASED_ACCESS"
+
+
+class SchemaCompatibilityKind(StrEnum):
+    """Typed deterministic schema compatibility change taxonomy (M003.4 H-03)."""
+
+    REQUIRED_PROPERTY_REMOVED = "REQUIRED_PROPERTY_REMOVED"
+    OPTIONAL_PROPERTY_REMOVED = "OPTIONAL_PROPERTY_REMOVED"
+    OPTIONAL_PROPERTY_MADE_REQUIRED = "OPTIONAL_PROPERTY_MADE_REQUIRED"
+    REQUIRED_PROPERTY_MADE_OPTIONAL = "REQUIRED_PROPERTY_MADE_OPTIONAL"
+    PROPERTY_TYPE_WIDENED = "PROPERTY_TYPE_WIDENED"
+    PROPERTY_TYPE_NARROWED = "PROPERTY_TYPE_NARROWED"
+    ENUM_VALUES_REMOVED = "ENUM_VALUES_REMOVED"
+    ENUM_VALUES_ADDED = "ENUM_VALUES_ADDED"
+    ONE_OF_CHANGED = "ONE_OF_CHANGED"
+    ANY_OF_CHANGED = "ANY_OF_CHANGED"
+    ALL_OF_CHANGED = "ALL_OF_CHANGED"
+    REQUEST_PARAM_REQUIREDNESS_CHANGED = "REQUEST_PARAM_REQUIREDNESS_CHANGED"
+    REQUEST_PARAM_LOCATION_CHANGED = "REQUEST_PARAM_LOCATION_CHANGED"
+    REQUEST_BODY_REQUIREDNESS_CHANGED = "REQUEST_BODY_REQUIREDNESS_CHANGED"
+    RESPONSE_PROPERTY_TYPE_CHANGED = "RESPONSE_PROPERTY_TYPE_CHANGED"
+    RESPONSE_PROPERTY_REMOVED = "RESPONSE_PROPERTY_REMOVED"
+    RESPONSE_STATUS_REMOVED = "RESPONSE_STATUS_REMOVED"
+    AUTH_REQUIREMENT_CHANGED = "AUTH_REQUIREMENT_CHANGED"
+    REFERENCED_SCHEMA_CHANGED = "REFERENCED_SCHEMA_CHANGED"
+    NULLABLE_CHANGED = "NULLABLE_CHANGED"
+    ARRAY_ITEM_TYPE_CHANGED = "ARRAY_ITEM_TYPE_CHANGED"
+    ADDITIONAL_PROPERTIES_CHANGED = "ADDITIONAL_PROPERTIES_CHANGED"
+    OTHER_STRUCTURAL = "OTHER_STRUCTURAL"
+
+
 class OperationIdentity(StrictModel):
     """Canonical HTTP API operation identity defined strictly as (method, normalized_path)."""
 
@@ -165,9 +221,11 @@ class OperationIdentity(StrictModel):
             if clean_p.count("{") != clean_p.count("}"):
                 raise ValueError(f"Unbalanced path parameter braces in '{self.path}'")
             for seg in clean_p.split("/"):
-                if ("{" in seg or "}" in seg) and seg != _PATH_PARAM_RE.sub(
-                    "{x}", seg
-                ) and not seg.startswith("{"):
+                if (
+                    ("{" in seg or "}" in seg)
+                    and seg != _PATH_PARAM_RE.sub("{x}", seg)
+                    and not seg.startswith("{")
+                ):
                     # Partial segment interpolation (e.g. /items-{id} ok, empty {} invalid)
                     pass
             if "{}" in clean_p:
@@ -325,9 +383,7 @@ class GroundTruthEvidence(StrictModel):
                 == self.new_operation_method.strip().upper()
                 and self.old_operation_path.strip() == self.new_operation_path.strip()
             ):
-                raise ValueError(
-                    "A_B_D_MIGRATION requires distinct old and replacement operations"
-                )
+                raise ValueError("A_B_D_MIGRATION requires distinct old and replacement operations")
             b_sha = self.before_file_sha256.strip().lower()
             a_sha = self.after_file_sha256.strip().lower()
             if not _HEX_64_RE.match(b_sha) or not _HEX_64_RE.match(a_sha):
@@ -335,9 +391,7 @@ class GroundTruthEvidence(StrictModel):
                     "A_B_D_MIGRATION requires valid 64-hex before_file_sha256 and after_file_sha256"
                 )
             if b_sha == a_sha:
-                raise ValueError(
-                    "A_B_D_MIGRATION requires before_file_sha256 != after_file_sha256"
-                )
+                raise ValueError("A_B_D_MIGRATION requires before_file_sha256 != after_file_sha256")
             if (
                 self.before_reference_line_start is None
                 or self.before_reference_line_end is None
@@ -354,9 +408,7 @@ class GroundTruthEvidence(StrictModel):
                 )
         elif self.evidence_level_achieved == "A_B_C_BREAKAGE":
             if not self.level_c_observed_breakage.strip():
-                raise ValueError(
-                    "A_B_C_BREAKAGE requires non-empty level_c_observed_breakage"
-                )
+                raise ValueError("A_B_C_BREAKAGE requires non-empty level_c_observed_breakage")
         return self
 
 
@@ -457,6 +509,95 @@ class DiffResult(StrictModel):
     is_no_op: bool = False
 
 
+class ResolvedRequestExpression(StrictModel):
+    """Bounded static request-construction trace for Python/JS/TS calls (M003.4 H-01)."""
+
+    request_id: str
+    language: Literal["python", "typescript", "javascript", "unknown"]
+    file_path: str
+    start_line: int = Field(ge=1)
+    end_line: int = Field(ge=1)
+    http_method: str = ""
+    method_confidence: Literal["EXACT", "DEFAULTED", "DYNAMIC", "MISSING", "UNSUPPORTED", "SDK"] = (
+        "MISSING"
+    )
+    url_expression: str = ""
+    resolved_url: str = ""
+    resolved_path: str = ""
+    path_confidence: Literal["EXACT", "TEMPLATE", "DYNAMIC", "SDK", "MISSING"] = "MISSING"
+    base_url_provenance: Literal[
+        "NONE",
+        "LITERAL_URL",
+        "STATIC_CONSTANT",
+        "CLIENT_BASE_URL",
+        "ENV_VAR",
+        "UNKNOWN_HELPER",
+        "CONDITIONAL_BRANCH",
+        "CYCLE_OR_DEPTH_EXCEEDED",
+        "DYNAMIC",
+    ] = "NONE"
+    variable_chain: list[str] = Field(default_factory=list)
+    resolution_depth: int = Field(default=0, ge=0)
+    resolution_limitations: list[str] = Field(default_factory=list)
+    operation_identity: OperationIdentity | None = None
+    ambiguity_status: Literal[
+        "EXACT",
+        "TEMPLATE",
+        "PARTIAL_PREFIX",
+        "DYNAMIC_URL",
+        "DYNAMIC_METHOD",
+        "ENV_DEPENDENT",
+        "UNKNOWN_HELPER",
+        "CONDITIONAL_BRANCH",
+        "CYCLE_DETECTED",
+        "DEPTH_EXCEEDED",
+        "UNSUPPORTED_CLIENT",
+        "UNSUPPORTED_SYNTAX",
+        "MISSING",
+    ] = "MISSING"
+    client_library: str = ""
+    excerpt: str = ""
+    evidence_references: list[str] = Field(default_factory=list)
+
+
+class RequestParameterUsage(StrictModel):
+    """Consumer-supplied request parameter/header/body/auth/content-type artifact (M003.4 H-04)."""
+
+    param_usage_id: str
+    location: Literal["path", "query", "header", "body", "enum", "content_type", "auth"]
+    name: str
+    consumer_supplied: Literal["SUPPLIED", "ABSENT", "DYNAMIC", "UNKNOWN"] = "SUPPLIED"
+    supplied_value_literal: str | None = None
+    is_dynamic_container: bool = False
+    file_path: str
+    start_line: int = Field(ge=1)
+    end_line: int = Field(ge=1)
+    supporting_excerpt: str = ""
+    operation_key: str = ""
+
+
+class ResponsePropertyUsage(StrictModel):
+    """Bounded static analysis of consumer JSON response property consumption (M003.4 H-02)."""
+
+    usage_id: str
+    file_path: str
+    start_line: int = Field(ge=1)
+    end_line: int = Field(ge=1)
+    language: Literal["python", "typescript", "javascript", "unknown"]
+    response_variable: str
+    variable_provenance: str
+    operation_key: str = ""
+    property_path: str
+    access_kind: ResponseAccessKind
+    nullability_handled: bool = False
+    optional_parent_handled: bool = False
+    actually_consumed: bool = True
+    confidence: SemanticConfidenceLevel = SemanticConfidenceLevel.CONFIRMED
+    supporting_excerpt: str = ""
+    content_sha256: str = ""
+    resolution_limitations: list[str] = Field(default_factory=list)
+
+
 class ConsumerReference(StrictModel):
     """Statically extracted consumer code reference from Tree-sitter AST analysis."""
 
@@ -469,9 +610,9 @@ class ConsumerReference(StrictModel):
     http_method: str = ""
     endpoint_candidate: str = ""
     operation_identity: OperationIdentity | None = None
-    method_confidence: Literal[
-        "EXACT", "DEFAULTED", "DYNAMIC", "MISSING", "UNSUPPORTED", "SDK"
-    ] = "MISSING"
+    method_confidence: Literal["EXACT", "DEFAULTED", "DYNAMIC", "MISSING", "UNSUPPORTED", "SDK"] = (
+        "MISSING"
+    )
     path_confidence: Literal["EXACT", "TEMPLATE", "DYNAMIC", "SDK", "MISSING"] = "MISSING"
     is_ambiguous: bool = False
     path_params: list[str] = Field(default_factory=list)
@@ -481,6 +622,9 @@ class ConsumerReference(StrictModel):
     client_library: str = ""
     status: ReferenceStatus
     reason: str = ""
+    resolved_request: ResolvedRequestExpression | None = None
+    request_params_supplied: list[RequestParameterUsage] = Field(default_factory=list)
+    response_usages: list[ResponsePropertyUsage] = Field(default_factory=list)
 
 
 class ConsumerScanResult(StrictModel):
@@ -491,6 +635,10 @@ class ConsumerScanResult(StrictModel):
     unsupported_files: list[str] = Field(default_factory=list)
     redacted_secrets_count: int = 0
     references: list[ConsumerReference] = Field(default_factory=list)
+    resolved_requests: list[ResolvedRequestExpression] = Field(default_factory=list)
+    response_usages: list[ResponsePropertyUsage] = Field(default_factory=list)
+    request_parameter_usages: list[RequestParameterUsage] = Field(default_factory=list)
+    resource_warnings: list[str] = Field(default_factory=list)
 
 
 class EvidenceCitation(StrictModel):
@@ -518,6 +666,139 @@ class SpecEvidenceSource(StrictModel):
     raw_text: str = ""
 
 
+class RequestCompatibilityResult(StrictModel):
+    """Structured request parameter/body/auth/content-type compatibility judgment (M003.4 H-04)."""
+
+    operation_identity: OperationIdentity | None = None
+    parameter_identity: str
+    parameter_location: Literal["path", "query", "header", "body", "enum", "content_type", "auth"]
+    old_constraint: str = ""
+    new_constraint: str = ""
+    consumer_supplied_evidence: list[str] = Field(default_factory=list)
+    compatibility_status: Literal[
+        "COMPATIBLE", "INCOMPATIBLE", "POSSIBLY_INCOMPATIBLE", "UNCERTAIN", "UNSUPPORTED"
+    ]
+    confidence: SemanticConfidenceLevel
+    abstention_reason: str = ""
+    file_path: str = ""
+    start_line: int | None = Field(default=None, ge=1)
+    end_line: int | None = Field(default=None, ge=1)
+
+
+class SchemaCompatibilityAssessment(StrictModel):
+    """Separation of structural contract compatibility vs consumer-specific impact (M003.4 H-03)."""
+
+    rule_id: str
+    compatibility_kind: SchemaCompatibilityKind
+    operation_key: str = ""
+    target_surface: Literal[
+        "request_param",
+        "request_body",
+        "response_body",
+        "response_status",
+        "security",
+        "endpoint",
+        "other",
+    ] = "other"
+    location: str = ""
+    property_path: str = ""
+    old_constraint: str = ""
+    new_constraint: str = ""
+    direction: Literal[
+        "NARROWED_OR_REMOVED", "WIDENED_OR_RELAXED", "CONFLICTING", "CHANGED", "UNCHANGED"
+    ] = "CHANGED"
+    structurally_breaking: bool = False
+    consumer_use_status: Literal["CONFIRMED", "POSSIBLE", "NONE", "UNKNOWN"] = "NONE"
+    consumer_handles_change: bool | None = None
+    consumer_impact_status: SemanticConfidenceLevel = SemanticConfidenceLevel.NO_IMPACT
+    consumer_breaking: bool = False
+    evidence_summary: str = ""
+    abstention_reason: str = ""
+    structural_spec_pointers: list[str] = Field(default_factory=list)
+
+
+class EvidenceNode(StrictModel):
+    """Node in the verifiable M003.4 cross-layer evidence graph (H-05)."""
+
+    node_id: str
+    node_type: Literal[
+        "contract_change",
+        "operation_identity",
+        "consumer_use",
+        "compatibility_rule",
+        "finding",
+    ]
+    label: str
+    source_type: Literal["spec_old", "spec_new", "consumer_code", "derived_rule"]
+    source_reference: str
+    file_path: str = ""
+    json_path: str = ""
+    start_line: int | None = Field(default=None, ge=1)
+    end_line: int | None = Field(default=None, ge=1)
+    excerpt: str = ""
+    source_sha256: str = ""
+    verified: bool = False
+    verification_error: str = ""
+    confidence: SemanticConfidenceLevel = SemanticConfidenceLevel.UNCERTAIN
+    derivation_rule_id: str = ""
+
+
+class EvidenceEdge(StrictModel):
+    """Typed provenance edge in the M003.4 cross-layer evidence graph (H-05)."""
+
+    edge_id: str
+    source_node_id: str
+    target_node_id: str
+    relation: Literal[
+        "CHANGES_OPERATION",
+        "CONSUMES_OPERATION",
+        "EVALUATED_BY_RULE",
+        "SUPPORTS_FINDING",
+        "CITES_CONSUMER",
+        "CITES_SPEC",
+    ]
+    source_reference: str
+    file_path: str = ""
+    json_path: str = ""
+    start_line: int | None = Field(default=None, ge=1)
+    end_line: int | None = Field(default=None, ge=1)
+    source_sha256: str = ""
+    evidence_type: str
+    verified: bool = False
+    verification_error: str = ""
+    confidence: SemanticConfidenceLevel = SemanticConfidenceLevel.UNCERTAIN
+    derivation_rule_id: str
+
+
+class ConfidenceDecisionRecord(StrictModel):
+    """Transparent audit entry documenting how semantic confidence was derived (H-06)."""
+
+    finding_id: str
+    decision_rule_id: str
+    status: SemanticConfidenceLevel
+    inputs_summary: str
+    rationale: str
+    downgrade_applied: bool = False
+    downgrade_reason: str = ""
+
+
+class EvidenceGraph(StrictModel):
+    """Cross-layer evidence graph and non-inflating citation audit summary (H-05)."""
+
+    schema_version: str = "evidence_graph_v1"
+    nodes: list[EvidenceNode] = Field(default_factory=list)
+    edges: list[EvidenceEdge] = Field(default_factory=list)
+    decisions: list[ConfidenceDecisionRecord] = Field(default_factory=list)
+    orphan_node_ids: list[str] = Field(default_factory=list)
+    findings_without_sufficient_evidence: list[str] = Field(default_factory=list)
+    unique_source_files: int = 0
+    unique_source_hashes: int = 0
+    unique_json_pointers: int = 0
+    verified_citations_count: int = 0
+    unverified_citations_count: int = 0
+    duplicate_citations_count: int = 0
+
+
 class Finding(StrictModel):
     """Evidence-backed contract evolution and consumer impact finding."""
 
@@ -541,11 +822,18 @@ class Finding(StrictModel):
     confidence_status: ReferenceStatus
     summary: str = ""
     uncertain_reasons: list[str] = Field(default_factory=list)
+    semantic_confidence: SemanticConfidenceLevel | None = None
+    schema_assessment: SchemaCompatibilityAssessment | None = None
+    request_compatibility: list[RequestCompatibilityResult] = Field(default_factory=list)
+    response_usages: list[ResponsePropertyUsage] = Field(default_factory=list)
+    evidence_node_ids: list[str] = Field(default_factory=list)
+    confidence_decision_rule: str = ""
 
 
 class AnalysisReport(StrictModel):
     """Full structured analysis report produced by TRACEGUARD."""
 
+    schema_version: str = "1.0"
     run_id: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     old_spec_sha256: str
@@ -557,6 +845,8 @@ class AnalysisReport(StrictModel):
     unsupported_files: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     operation_summary: dict[str, int] = Field(default_factory=dict)
+    semantic_summary: dict[str, Any] = Field(default_factory=dict)
+    evidence_graph: EvidenceGraph | None = None
 
 
 class SourceLicenseRecord(StrictModel):
@@ -688,10 +978,7 @@ class TraceBenchRecord(StrictModel):
             raise ValueError(
                 f"{self.record_id}: synthetic record cannot claim DIRECT_SOURCE_EXTRACT spec"
             )
-        if (
-            self.is_synthetic
-            and self.execution_evidence_scope == "real_upstream_or_verified_mock"
-        ):
+        if self.is_synthetic and self.execution_evidence_scope == "real_upstream_or_verified_mock":
             raise ValueError(
                 f"{self.record_id}: synthetic record cannot claim real execution evidence scope"
             )
@@ -895,9 +1182,8 @@ class RealConsumerBenchmarkRecord(StrictModel):
             raise ValueError(
                 f"{self.record_id}: real consumer record cannot carry synthetic_controlled_mock"
             )
-        if (
-            self.before_migration_commit.strip()
-            and not _HEX_40_RE.match(self.before_migration_commit.strip().lower())
+        if self.before_migration_commit.strip() and not _HEX_40_RE.match(
+            self.before_migration_commit.strip().lower()
         ):
             raise ValueError(
                 f"{self.record_id}: before_migration_commit must be a 40-hex commit SHA"
@@ -911,8 +1197,7 @@ class RealConsumerBenchmarkRecord(StrictModel):
                 )
             if not _HEX_40_RE.match(self.before_migration_commit.strip().lower()):
                 raise ValueError(
-                    f"{self.record_id}: CONFIRMED_MIGRATION requires 40-hex "
-                    "before_migration_commit"
+                    f"{self.record_id}: CONFIRMED_MIGRATION requires 40-hex before_migration_commit"
                 )
             if (
                 self.before_migration_commit.strip().lower()
@@ -970,8 +1255,7 @@ class RealConsumerBenchmarkRecord(StrictModel):
                 )
             if ev.before_file_sha256.strip().lower() != self.consumer_file_sha256.strip().lower():
                 raise ValueError(
-                    f"{self.record_id}: before_file_sha256 must match pinned "
-                    "consumer_file_sha256"
+                    f"{self.record_id}: before_file_sha256 must match pinned consumer_file_sha256"
                 )
             if self.confidence_level != ConfidenceLevel.HIGH:
                 raise ValueError(
@@ -1019,10 +1303,9 @@ class RealConsumerBenchmarkRecord(StrictModel):
                     f"{self.record_id}: CONFIRMED_NON_BREAKING cannot coexist with "
                     "expected_breaking unless consumer impact is verified NO_REFERENCE_FOUND"
                 )
-            if (
-                not ev.analysis_complete
-                or self.expected_consumer_impact
-                in (ReferenceStatus.ANALYSIS_UNSUPPORTED, ReferenceStatus.POSSIBLE_REFERENCE)
+            if not ev.analysis_complete or self.expected_consumer_impact in (
+                ReferenceStatus.ANALYSIS_UNSUPPORTED,
+                ReferenceStatus.POSSIBLE_REFERENCE,
             ):
                 raise ValueError(
                     f"{self.record_id}: CONFIRMED_NON_BREAKING cannot be assigned when "
@@ -1421,5 +1704,7 @@ class EvalMetricsReport(StrictModel):
     pretrained_model_metrics: dict[str, float] | None = None
     operation_level_consumer_metrics: dict[str, MetricCount] = Field(default_factory=dict)
     migration_evaluation_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    semantic_compatibility_metrics: dict[str, MetricCount] = Field(default_factory=dict)
     path_vs_operation_comparison: dict[str, Any] = Field(default_factory=dict)
+    v1_3_vs_v1_4_comparison: dict[str, Any] = Field(default_factory=dict)
     source_manifest_hashes: dict[str, str] = Field(default_factory=dict)

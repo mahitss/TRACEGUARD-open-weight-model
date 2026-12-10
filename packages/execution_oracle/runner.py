@@ -65,7 +65,7 @@ ISOLATION_LIMITATIONS: Final[list[str]] = [
     ),
 ]
 
-_PY_WRAPPER = r'''
+_PY_WRAPPER = r"""
 import os, runpy, socket, sys
 from pathlib import Path
 
@@ -105,9 +105,9 @@ target = sys.argv[1]
 sys.argv = [target]
 sys.path.insert(0, str(Path(target).resolve().parent))
 runpy.run_path(target, run_name="__main__")
-'''
+"""
 
-_NODE_GUARD_PRELOAD = r'''
+_NODE_GUARD_PRELOAD = r"""
 const origFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = typeof input === "string" ? input : (input && input.url) || String(input);
@@ -124,7 +124,7 @@ globalThis.fetch = async (input, init) => {
   }
   return origFetch(input, init);
 };
-'''
+"""
 
 
 class OracleRouteRule(BaseModel):
@@ -240,11 +240,7 @@ def _resolve_approved_fixture_dir(fixture_dir: Path) -> Path:
     if "\x00" in str(fixture_dir):
         raise SecurityViolationError("Null byte rejected in fixture directory path")
     approved_root = _get_approved_oracle_root()
-    candidate = (
-        fixture_dir
-        if fixture_dir.is_absolute()
-        else (Path.cwd() / fixture_dir)
-    )
+    candidate = fixture_dir if fixture_dir.is_absolute() else (Path.cwd() / fixture_dir)
     if fixture_dir.is_symlink():
         raise SecurityViolationError(f"Symlink oracle fixture rejected: {fixture_dir}")
     target_resolved = candidate.resolve()
@@ -305,9 +301,7 @@ def _resolve_fixture_member(
         )
 
     if not cur.exists():
-        raise SecurityViolationError(
-            f"Declared fixture member file does not exist: {rel_path_str}"
-        )
+        raise SecurityViolationError(f"Declared fixture member file does not exist: {rel_path_str}")
     if require_regular_file:
         st = cur.lstat()
         if not stat.S_ISREG(st.st_mode):
@@ -560,9 +554,7 @@ def run_execution_oracle_fixture(
         resolved_dir, spec.consumer_entrypoint, require_regular_file=True
     )
     if spec.migrated_entrypoint.strip():
-        _resolve_fixture_member(
-            resolved_dir, spec.migrated_entrypoint, require_regular_file=True
-        )
+        _resolve_fixture_member(resolved_dir, spec.migrated_entrypoint, require_regular_file=True)
 
     consumer_sha = _sha256_bytes(consumer_file.read_bytes())
 

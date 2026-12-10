@@ -7,7 +7,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from packages.consumer_analyzer.ast_extractor import extract_references_from_source
+from packages.consumer_analyzer.ast_extractor import (
+    extract_semantic_consumer_artifacts,
+)
 from packages.contracts.normalizer import (
     is_placeholder_only_path,
     match_operation_paths,
@@ -22,6 +24,9 @@ from packages.domain.models import (
     ContractChange,
     OperationIdentity,
     ReferenceStatus,
+    RequestParameterUsage,
+    ResolvedRequestExpression,
+    ResponsePropertyUsage,
 )
 from packages.security.archive import iter_safe_workspace_files
 from packages.security.secrets import scan_and_redact_secrets
@@ -104,14 +109,11 @@ def _endpoints_match(
     norm_cons = normalize_path_template(consumer_endpoint).rstrip("/") or "/"
     s_segs = [s for s in norm_spec.split("/") if s]
     c_segs = [s for s in norm_cons.split("/") if s]
-    if (
-        is_placeholder_only_path(norm_cons)
-        or (
-            len(s_segs) == len(c_segs)
-            and any(
+    if is_placeholder_only_path(norm_cons) or (
+        len(s_segs) == len(c_segs)
+        and any(
             cs.startswith("{") and not ss.startswith("{")
             for ss, cs in zip(s_segs, c_segs, strict=True)
-        )
         )
     ):
         return False, False
@@ -353,6 +355,10 @@ def analyze_consumer_workspace(
     cfg = settings or get_settings()
     repo_id = consumer_repo_id or workspace_dir.name
     references: list[ConsumerReference] = []
+    resolved_requests: list[ResolvedRequestExpression] = []
+    response_usages: list[ResponsePropertyUsage] = []
+    request_params: list[RequestParameterUsage] = []
+    resource_warnings: list[str] = []
     unsupported_files: list[str] = []
     files_map: dict[str, str] = {}
     scanned_count = 0
@@ -370,6 +376,15 @@ def analyze_consumer_workspace(
         if suffix not in _EXT_TO_LANG:
             continue
 
+        file_size = file_path.stat().st_size
+        if file_size > cfg.max_consumer_file_bytes:
+            unsupported_files.append(rel_path)
+            resource_warnings.append(
+                f"Skipped '{rel_path}': file size {file_size} exceeds "
+                f"max_consumer_file_bytes={cfg.max_consumer_file_bytes}"
+            )
+            continue
+
         raw_text = file_path.read_text(encoding="utf-8", errors="replace")
         sec_res = scan_and_redact_secrets(raw_text)
         redacted_secrets += sec_res.findings_count
@@ -377,12 +392,19 @@ def analyze_consumer_workspace(
         files_map[rel_path] = clean_text
         scanned_count += 1
 
-        refs = extract_references_from_source(
+        refs, reqs, resps, prms, ast_warns = extract_semantic_consumer_artifacts(
             clean_text,
             file_path=rel_path,
             language=_EXT_TO_LANG[suffix],
+            max_ast_nodes=cfg.max_ast_nodes,
+            max_ast_depth=cfg.max_ast_depth,
+            max_resolution_depth=cfg.max_resolution_depth,
         )
         references.extend(refs)
+        resolved_requests.extend(reqs)
+        response_usages.extend(resps)
+        request_params.extend(prms)
+        resource_warnings.extend(ast_warns)
 
     return (
         ConsumerScanResult(
@@ -391,6 +413,10 @@ def analyze_consumer_workspace(
             unsupported_files=sorted(unsupported_files),
             redacted_secrets_count=redacted_secrets,
             references=references,
+            resolved_requests=resolved_requests,
+            response_usages=response_usages,
+            request_parameter_usages=request_params,
+            resource_warnings=resource_warnings,
         ),
         files_map,
     )

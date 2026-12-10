@@ -404,9 +404,7 @@ def evaluate_deterministic_pipeline(
                         rec.expected_breaking
                         and rec.expected_consumer_impact == ReferenceStatus.CONFIRMED_REFERENCE
                     )
-                    actual_stage2_fail = (
-                        tr.stage_new_contract_unchanged_consumer.outcome == "FAIL"
-                    )
+                    actual_stage2_fail = tr.stage_new_contract_unchanged_consumer.outcome == "FAIL"
                     if expect_stage2_fail == actual_stage2_fail:
                         oracle_decisive_match += 1
                 if tr.stage_new_contract_migrated_consumer is not None:
@@ -562,12 +560,8 @@ def evaluate_deterministic_pipeline(
         "oracle_migrated_fix_pass_rate": ora_mig_mc,
     }
 
-    local_scope = (
-        "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)"
-    )
-    oracle_scope = (
-        "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)"
-    )
+    local_scope = "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)"
+    oracle_scope = "synthetic_execution_oracle_cases_only (0 real-source-derived oracle cases)"
     metric_accounting: list[MetricEligibilitySummary] = []
     for name, mc in structural_counts.items():
         metric_accounting.append(
@@ -778,9 +772,9 @@ def _build_cohort_summaries(
         norm_c = normalize_consumer_repo_id(rec.consumer_repo_id)
         if norm_c is not None:
             repo_counts[norm_c] += 1
-        cohort_bins[
-            _cohort_key(rec, include_possible_migration=include_possible_migration)
-        ].append((rec, diag))
+        cohort_bins[_cohort_key(rec, include_possible_migration=include_possible_migration)].append(
+            (rec, diag)
+        )
 
     cohorts: dict[str, CohortEvalSummary] = {}
     for cname, items in cohort_bins.items():
@@ -1309,9 +1303,7 @@ def evaluate_operation_level_pipeline(
                         rec.expected_breaking
                         and rec.expected_consumer_impact == ReferenceStatus.CONFIRMED_REFERENCE
                     )
-                    actual_stage2_fail = (
-                        tr.stage_new_contract_unchanged_consumer.outcome == "FAIL"
-                    )
+                    actual_stage2_fail = tr.stage_new_contract_unchanged_consumer.outcome == "FAIL"
                     if expect_stage2_fail == actual_stage2_fail:
                         oracle_decisive_match += 1
                 if tr.stage_new_contract_migrated_consumer is not None:
@@ -1498,9 +1490,10 @@ def evaluate_operation_level_pipeline(
             if ref.status != ReferenceStatus.ANALYSIS_UNSUPPORTED
             and ref.endpoint_candidate != "<dynamic>"
         )
-        po_pred_brk_impact = any(
-            chg.category == ChangeCategory.BREAKING for chg in po_matched_changes
-        ) and po_pred_breaking
+        po_pred_brk_impact = (
+            any(chg.category == ChangeCategory.BREAKING for chg in po_matched_changes)
+            and po_pred_breaking
+        )
         if po_pred_impact and exp_impacted:
             po_c_tp += 1
         elif po_pred_impact and not exp_impacted:
@@ -1668,9 +1661,7 @@ def evaluate_operation_level_pipeline(
         migration_audit=migration_audit,
     )
 
-    local_scope = (
-        "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)"
-    )
+    local_scope = "local_fixtures_with_on_disk_specs (consumer-paired + local spec-only controls)"
     metric_accounting: list[MetricEligibilitySummary] = []
     for name, mc in (
         list(structural_counts.items())

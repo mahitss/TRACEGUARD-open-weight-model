@@ -138,8 +138,10 @@ def paths_match_ignoring_method(
         if norm_spec == stripped or _segments_compatible(norm_spec, stripped):
             return "SERVER_PREFIX_EXACT"
 
-    if norm_spec.endswith(norm_cons) and len(norm_cons) > 1 and not is_placeholder_only_path(
-        norm_cons
+    if (
+        norm_spec.endswith(norm_cons)
+        and len(norm_cons) > 1
+        and not is_placeholder_only_path(norm_cons)
     ):
         return "SUFFIX_POSSIBLE"
     return "NONE"
