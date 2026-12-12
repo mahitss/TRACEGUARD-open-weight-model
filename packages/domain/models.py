@@ -217,6 +217,97 @@ class FailureArtifactKind(StrEnum):
     UNVERIFIED_FAILURE_REPORT = "UNVERIFIED_FAILURE_REPORT"
 
 
+class ArtifactAuthenticityStatus(StrEnum):
+    """Source authenticity classification for external Level-C artifacts (M003.5.1 H-01)."""
+
+    AUTHENTICATED = "AUTHENTICATED"
+    AUTHENTICATED_WITH_LIMITATIONS = "AUTHENTICATED_WITH_LIMITATIONS"
+    UNAUTHENTICATED = "UNAUTHENTICATED"
+    UNAVAILABLE = "UNAVAILABLE"
+    CONTRADICTORY = "CONTRADICTORY"
+
+
+class LevelCArtifactProvenance(StrictModel):
+    """Cryptographic and source-identity provenance for an external failure artifact (H-01)."""
+
+    artifact_provider: str
+    repository_identity: str
+    artifact_type: FailureArtifactKind
+    artifact_url: str
+    canonical_api_url: str = ""
+    immutable_artifact_identity: str = ""
+    retrieval_method: str
+    retrieval_timestamp: str
+    raw_response_sha256: str = ""
+    canonical_extracted_content_sha256: str = ""
+    excerpt_sha256: str = ""
+    content_range_or_comment_id: str = ""
+    author_login: str = ""
+    http_status: int | None = None
+    source_revision: str = ""
+    excerpt_verified_in_retrieved_bytes: bool = False
+    authenticity_status: ArtifactAuthenticityStatus = ArtifactAuthenticityStatus.UNAUTHENTICATED
+    authenticity_reason: str = ""
+
+    @model_validator(mode="after")
+    def _enforce_authenticated_requirements(self) -> LevelCArtifactProvenance:
+        if self.authenticity_status in (
+            ArtifactAuthenticityStatus.AUTHENTICATED,
+            ArtifactAuthenticityStatus.AUTHENTICATED_WITH_LIMITATIONS,
+        ):
+            hex64_ok = (
+                len(self.raw_response_sha256) == 64
+                and len(self.canonical_extracted_content_sha256) == 64
+                and len(self.excerpt_sha256) == 64
+                and all(
+                    all(c in "0123456789abcdef" for c in h.lower())
+                    for h in (
+                        self.raw_response_sha256,
+                        self.canonical_extracted_content_sha256,
+                        self.excerpt_sha256,
+                    )
+                )
+            )
+            if self.retrieval_method.strip() == "local_text_only":
+                raise ValueError(
+                    "Local text/hash alone cannot carry AUTHENTICATED provenance status"
+                )
+            if self.http_status != 200:
+                raise ValueError(
+                    f"AUTHENTICATED artifact requires http_status=200, got {self.http_status}"
+                )
+            if (
+                not hex64_ok
+                or not self.canonical_api_url.startswith("https://api.github.com/")
+                or not self.immutable_artifact_identity.strip()
+                or not self.content_range_or_comment_id.strip()
+                or not self.excerpt_verified_in_retrieved_bytes
+            ):
+                raise ValueError(
+                    "AUTHENTICATED provenance requires pinned API URL, HTTP 200, SHA-256 digests, "
+                    "immutable identity, content range/comment ID, and verified excerpt containment"
+                )
+        return self
+
+
+class CausalEvidenceReference(StrictModel):
+    """Structured causal linkage node supporting Level-C API breakage claims (M003.5.1 H-02)."""
+
+    operation_key: str
+    evidence_kind: Literal[
+        "HTTP_OPERATION_MATCH",
+        "SCHEMA_PROPERTY_TRANSITION",
+        "CONSUMER_CALL_MATCH",
+        "ARTIFACT_CAUSAL_EXCERPT",
+        "UNRELATED_CAUSE_EXCLUSION",
+    ]
+    contract_pointer_or_property: str = ""
+    consumer_location: str = ""
+    artifact_location: str = ""
+    verified: bool = False
+    notes: str = ""
+
+
 class OperationIdentity(StrictModel):
     """Canonical HTTP API operation identity defined strictly as (method, normalized_path)."""
 
@@ -426,6 +517,14 @@ class LevelCBreakageCandidate(StrictModel):
     is_provider_self_test: bool = False
     is_synthetic: bool = False
     claimed_causally_linked: bool = False
+    artifact_provenance: LevelCArtifactProvenance | None = None
+    failure_artifact_run_id: str = ""
+    failure_artifact_job_id: str = ""
+    failure_artifact_commit_sha: str = ""
+    claimed_changed_schema_property: str = ""
+    old_spec_dict: dict[str, Any] = Field(default_factory=dict)
+    new_spec_dict: dict[str, Any] = Field(default_factory=dict)
+    consumer_source_text: str = ""
 
 
 class LevelCBreakageVerificationResult(StrictModel):
@@ -441,6 +540,10 @@ class LevelCBreakageVerificationResult(StrictModel):
     consumer_source_pinned: bool = False
     affected_operation_identifiable: bool = False
     failure_artifact_accessible: bool = False
+    authenticity_status: ArtifactAuthenticityStatus = ArtifactAuthenticityStatus.UNAUTHENTICATED
+    artifact_authenticity_verified: bool = False
+    artifact_provenance: LevelCArtifactProvenance | None = None
+    causal_evidence_refs: list[CausalEvidenceReference] = Field(default_factory=list)
     temporally_consistent: bool = False
     concerns_changed_operation: bool = False
     causally_linked: bool = False

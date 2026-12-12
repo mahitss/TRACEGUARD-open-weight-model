@@ -89,7 +89,7 @@ def compute_historical_hashes() -> dict[str, str]:
 def load_and_verify_bundled_sdk_registry(
     bundle_root: Path = DEFAULT_V1_5_REAL_EVIDENCE_ROOT,
     *,
-    output_manifest_path: Path | None = Path("data/manifests/sdk_operation_mappings_v1_5.json"),
+    output_manifest_path: Path | None = None,
 ) -> tuple[list[SdkOperationMappingEntry], dict[str, int]]:
     """Load pinned SDK source files from _sdk_sources, verify SHA-1/SHA-256, and extract."""
     sdk_dir = bundle_root / "_sdk_sources"

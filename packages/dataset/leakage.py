@@ -618,12 +618,36 @@ def audit_no_leakage_v1_4(
     return base
 
 
+V1_5_LEAKAGE_DIMENSIONS: tuple[str, ...] = (
+    "api_family_overlap",
+    "spec_repo_overlap",
+    "consumer_repo_overlap",
+    "consumer_fork_family_overlap",
+    "migration_commit_overlap",
+    "source_file_hash_overlap",
+    "near_duplicate_snippet_overlap",
+    "shared_source_commit_overlap",
+    "synthetic_vs_real_provenance",
+    "migration_mapping_id_overlap",
+    "migration_operation_pair_overlap",
+    "spec_operation_change_overlap",
+    "synthetic_to_real_provenance_integrity",
+    "provider_overlap",
+    "source_content_hash_overlap",
+    "commit_ancestry_overlap",
+    "operation_identity_overlap",
+    "sdk_mapping_overlap",
+    "evidence_artifact_overlap",
+    "synthetic_level_c_or_d_isolation",
+)
+
+
 def audit_no_leakage_v1_5(
     records: list[TraceBenchRecord],
     *,
     near_dup_fingerprints: dict[str, str] | None = None,
 ) -> dict[str, object]:
-    """Enforce 18-dimension Workstream F leakage & empirical evidence independence."""
+    """Enforce all 20 Workstream F leakage & empirical evidence independence dimensions."""
     base = dict(audit_no_leakage_v1_4(records, near_dup_fingerprints=near_dup_fingerprints))
 
     split_real_providers: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
