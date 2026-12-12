@@ -55,6 +55,15 @@ class GitHubRateLimitError(RuntimeError):
         self.reset_epoch = reset_epoch
 
 
+class GitHubHttpStatusError(RuntimeError):
+    """Raised when GitHub API returns an explicit HTTP error status (e.g. 403 or 404)."""
+
+    def __init__(self, status_code: int, api_path: str, message: str) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.api_path = api_path
+
+
 class CacheIntegrityError(SecurityViolationError):
     """Raised when cached bytes fail Git blob SHA-1 or SHA-256 authentication."""
 
@@ -337,8 +346,8 @@ class ResilientGitHubClient:
         if self._owns_client:
             self._client.close()
 
-    def get_json(self, path: str) -> Any:
-        """Perform bounded GET request against https://api.github.com with retries & rate guard."""
+    def get_raw_bytes_and_json(self, path: str) -> tuple[bytes, Any, int]:
+        """Perform bounded GET request against https://api.github.com returning raw bytes."""
         if self._offline_only:
             raise RuntimeError(f"Offline mode active; blocked network call to '{path}'")
         rel = validate_safe_github_api_path(path)
@@ -366,6 +375,20 @@ class ResilientGitHubClient:
             if rst_hdr is not None and rst_hdr.isdigit():
                 self.stats.last_rate_limit_reset = int(rst_hdr)
 
+            if resp.status_code in (301, 302, 303, 307, 308):
+                loc = str(resp.headers.get("Location") or "").strip()
+                parsed_loc = urllib.parse.urlparse(loc)
+                if loc.startswith("/") or (
+                    parsed_loc.scheme == "https" and parsed_loc.netloc.lower() == "api.github.com"
+                ):
+                    rel = validate_safe_github_api_path(loc)
+                    continue
+                self.stats.failed_requests += 1
+                raise SecurityViolationError(
+                    f"Blocked unsafe redirect from '{rel}' to '{loc}'",
+                    code="UNTRUSTED_REDIRECT",
+                )
+
             if resp.status_code in (403, 429) and (
                 self.stats.last_rate_limit_remaining == 0 or "rate limit" in resp.text.lower()
             ):
@@ -383,18 +406,43 @@ class ResilientGitHubClient:
                     time.sleep(0.5 * (2**attempt))
                     continue
                 self.stats.failed_requests += 1
-                raise RuntimeError(f"GitHub API server error for '{rel}': HTTP {resp.status_code}")
+                raise GitHubHttpStatusError(
+                    resp.status_code,
+                    rel,
+                    f"GitHub API server error for '{rel}': HTTP {resp.status_code}",
+                )
 
             if resp.status_code >= 400:
                 self.stats.failed_requests += 1
-                raise RuntimeError(
-                    f"GitHub API HTTP {resp.status_code} for '{rel}': {resp.text[:200]}"
+                raise GitHubHttpStatusError(
+                    resp.status_code,
+                    rel,
+                    f"GitHub API HTTP {resp.status_code} for '{rel}': {resp.text[:200]}",
                 )
 
-            return resp.json()
+            raw_bytes = bytes(resp.content)
+            if len(raw_bytes) > self._max_blob_bytes:
+                raise SecurityViolationError(
+                    f"API response size {len(raw_bytes)} exceeds max_blob_bytes="
+                    f"{self._max_blob_bytes}",
+                    code="SOURCE_BLOB_TOO_LARGE",
+                )
+            try:
+                parsed = json.loads(raw_bytes.decode("utf-8"))
+            except Exception as exc:
+                self.stats.failed_requests += 1
+                raise RuntimeError(
+                    f"Invalid JSON API response from '{rel}': {exc}"
+                ) from exc
+            return raw_bytes, parsed, int(resp.status_code)
 
         self.stats.failed_requests += 1
         raise RuntimeError(f"GitHub API exhausted retries for '{rel}': {last_exc}")
+
+    def get_json(self, path: str) -> Any:
+        """Perform bounded GET request against https://api.github.com with retries & rate guard."""
+        _, parsed, _ = self.get_raw_bytes_and_json(path)
+        return parsed
 
     def fetch_file_bytes_with_provenance(
         self,
