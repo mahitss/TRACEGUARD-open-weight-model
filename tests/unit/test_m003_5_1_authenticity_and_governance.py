@@ -11,6 +11,11 @@ from typing import Any
 
 import httpx
 import pytest
+from packages.dataset.attestation import (
+    CaptureSigner,
+    generate_ephemeral_test_signer,
+    sign_capture_attestation,
+)
 from packages.dataset.audit_v1_5_1 import (
     DEFAULT_V1_5_1_AUTH_CACHE_DIR,
     run_leakage_audit_v1_5_1,
@@ -38,6 +43,7 @@ from packages.dataset.sdk_registry import (
 from packages.domain.errors import LeakageDetectedError
 from packages.domain.models import (
     ArtifactAuthenticityStatus,
+    CaptureAttestationPayload,
     ChangeCategory,
     ConfidenceLevel,
     ConsumerOriginClassification,
@@ -85,9 +91,29 @@ def _make_auth_prov(
     repo: str = "downstream/user-app",
     url: str = "https://github.com/downstream/user-app/issues/42",
     kind: FailureArtifactKind = FailureArtifactKind.RUNTIME_ERROR_ISSUE,
+    signer: CaptureSigner | None = None,
 ) -> LevelCArtifactProvenance:
     raw = json.dumps({"number": 42, "html_url": url, "body": excerpt}).encode("utf-8")
     ex_sha = sha256_hex(excerpt.encode("utf-8"))
+    raw_sha = sha256_hex(raw)
+    if signer is None:
+        signer, _ = generate_ephemeral_test_signer()
+    pl = CaptureAttestationPayload(
+        artifact_provider="github_issue",
+        repository_identity=repo,
+        canonical_api_url=f"https://api.github.com/repos/{repo}/issues/42",
+        artifact_type=kind,
+        immutable_artifact_identity="issue:1001#42",
+        http_status=200,
+        retrieval_timestamp="2024-06-05T12:05:00Z",
+        raw_response_sha256=raw_sha,
+        comments_response_sha256="",
+        canonical_extracted_content_sha256=ex_sha,
+        verified_excerpt_sha256=ex_sha,
+        signer_identity=signer.signer_identity,
+        key_id=signer.key_id,
+    )
+    att = sign_capture_attestation(pl, signer)
     return LevelCArtifactProvenance(
         artifact_provider="github_issue",
         repository_identity=repo,
@@ -97,21 +123,34 @@ def _make_auth_prov(
         immutable_artifact_identity="issue:1001#42",
         retrieval_method="github_issue_rest_api",
         retrieval_timestamp="2024-06-05T12:05:00Z",
-        raw_response_sha256=sha256_hex(raw),
+        raw_response_sha256=raw_sha,
         canonical_extracted_content_sha256=ex_sha,
         excerpt_sha256=ex_sha,
         content_range_or_comment_id="issue_body",
         http_status=200,
         excerpt_verified_in_retrieved_bytes=True,
+        byte_integrity_verified=True,
+        source_identity_verified=True,
+        retrieval_authenticity_verified=True,
+        archive_custody_verified=True,
+        attestation_verified=True,
+        signer_key_id=signer.key_id,
+        signer_identity=signer.signer_identity,
+        attestation_algorithm=att.algorithm,
+        attestation=att,
         authenticity_status=ArtifactAuthenticityStatus.AUTHENTICATED,
-        authenticity_reason="Mocked GitHub REST API HTTP 200 verification",
+        authenticity_reason="Signed mocked GitHub REST API HTTP 200 verification",
     )
 
 
 def _base_lc_candidate(excerpt: str, **overrides: Any) -> tuple[LevelCBreakageCandidate, bytes]:
     url = str(overrides.pop("failure_artifact_url", "https://github.com/downstream/user-app/issues/42"))
     repo = str(overrides.pop("failure_artifact_repo", "downstream/user-app"))
-    prov = overrides.pop("artifact_provenance", _make_auth_prov(excerpt, repo=repo, url=url))
+    signer = overrides.pop("signer", None)
+    if "artifact_provenance" in overrides:
+        prov = overrides.pop("artifact_provenance")
+    else:
+        prov = _make_auth_prov(excerpt, repo=repo, url=url, signer=signer)
     ex_bytes = excerpt.encode("utf-8")
     defaults: dict[str, Any] = {
         "candidate_id": "lc_test_01",
@@ -173,6 +212,7 @@ def test_h01_authentic_issue_roundtrip_and_offline_cache(tmp_path: Path) -> None
             )
         return httpx.Response(404)
 
+    signer, policy = generate_ephemeral_test_signer()
     client = _mock_gh_client(handler)
     try:
         prov = authenticate_github_issue_artifact(
@@ -183,6 +223,8 @@ def test_h01_authentic_issue_roundtrip_and_offline_cache(tmp_path: Path) -> None
             cache_dir=tmp_path,
             cache_key="iss17",
             offline_only=False,
+            signer=signer,
+            trust_policy=policy,
         )
     finally:
         client.close()
@@ -191,6 +233,7 @@ def test_h01_authentic_issue_roundtrip_and_offline_cache(tmp_path: Path) -> None
     assert prov.http_status == 200
     assert prov.excerpt_verified_in_retrieved_bytes is True
     assert prov.content_range_or_comment_id == "issue_body"
+    assert prov.attestation_verified is True
 
     offline_prov = authenticate_github_issue_artifact(
         artifact_url=url,
@@ -199,9 +242,20 @@ def test_h01_authentic_issue_roundtrip_and_offline_cache(tmp_path: Path) -> None
         cache_dir=tmp_path,
         cache_key="iss17",
         offline_only=True,
+        trust_policy=policy,
     )
     assert offline_prov.authenticity_status == ArtifactAuthenticityStatus.AUTHENTICATED
     assert offline_prov.raw_response_sha256 == prov.raw_response_sha256
+
+    prod_rej = authenticate_github_issue_artifact(
+        artifact_url=url,
+        expected_repo="downstream/app",
+        claimed_excerpt=body,
+        cache_dir=tmp_path,
+        cache_key="iss17",
+        offline_only=True,
+    )
+    assert prod_rej.authenticity_status == ArtifactAuthenticityStatus.UNAUTHENTICATED
 
 
 def test_h01_local_bytes_only_and_schema_forgeries_blocked() -> None:
@@ -346,6 +400,7 @@ def test_h01_issue_authenticity_adversarial_failure_modes(tmp_path: Path) -> Non
             },
         )
 
+    signer_cm, policy_cm = generate_ephemeral_test_signer()
     c_cm = _mock_gh_client(comment_handler)
     try:
         p_cache_seed = authenticate_github_issue_artifact(
@@ -356,6 +411,8 @@ def test_h01_issue_authenticity_adversarial_failure_modes(tmp_path: Path) -> Non
             cache_dir=tmp_path,
             cache_key="iss5",
             offline_only=False,
+            signer=signer_cm,
+            trust_policy=policy_cm,
         )
         assert p_cache_seed.authenticity_status == ArtifactAuthenticityStatus.AUTHENTICATED
         p_cm_ok = authenticate_github_issue_artifact(
@@ -364,6 +421,8 @@ def test_h01_issue_authenticity_adversarial_failure_modes(tmp_path: Path) -> Non
             claimed_excerpt=excerpt,
             client=c_cm,
             offline_only=False,
+            signer=signer_cm,
+            trust_policy=policy_cm,
         )
         assert p_cm_ok.authenticity_status == ArtifactAuthenticityStatus.AUTHENTICATED
         assert p_cm_ok.content_range_or_comment_id == "comment:555"
@@ -543,6 +602,7 @@ def test_h01_bundled_offline_issue_archives_and_ci_run_auth(tmp_path: Path) -> N
         )
 
     c_ci = _mock_gh_client(ci_handler)
+    signer_ci, policy_ci = generate_ephemeral_test_signer()
     try:
         p_ci_ok = authenticate_github_ci_artifact(
             artifact_url=ci_url,
@@ -551,9 +611,24 @@ def test_h01_bundled_offline_issue_archives_and_ci_run_auth(tmp_path: Path) -> N
             claimed_excerpt=ci_ex,
             client=c_ci,
             offline_only=False,
+            signer=signer_ci,
+            trust_policy=policy_ci,
         )
         assert p_ci_ok.authenticity_status == ArtifactAuthenticityStatus.AUTHENTICATED
         assert p_ci_ok.source_revision == commit_ok
+
+        p_ci_unsigned = authenticate_github_ci_artifact(
+            artifact_url=ci_url,
+            expected_repo="downstream/user-app",
+            claimed_commit=commit_ok,
+            claimed_excerpt=ci_ex,
+            client=c_ci,
+            offline_only=False,
+        )
+        assert (
+            p_ci_unsigned.authenticity_status
+            == ArtifactAuthenticityStatus.AUTHENTICATED_WITH_LIMITATIONS
+        )
 
         p_ci_bad_sha = authenticate_github_ci_artifact(
             artifact_url=ci_url,
@@ -574,9 +649,12 @@ def test_h01_bundled_offline_issue_archives_and_ci_run_auth(tmp_path: Path) -> N
 
 
 def test_h02_causal_operation_method_property_and_exclusions() -> None:
+    signer, policy = generate_ephemeral_test_signer()
     # 1. Positive exact (METHOD, path) match with authenticated provenance -> VERIFIED_LEVEL_C
-    cand_ok, art_ok = _base_lc_candidate("Error 410 Gone calling GET /v1/legacy_users in client")
-    res_ok = verify_level_c_breakage(cand_ok, artifact_bytes=art_ok)
+    cand_ok, art_ok = _base_lc_candidate(
+        "Error 410 Gone calling GET /v1/legacy_users in client", signer=signer
+    )
+    res_ok = verify_level_c_breakage(cand_ok, artifact_bytes=art_ok, trust_policy=policy)
     assert res_ok.verification_outcome == "VERIFIED_LEVEL_C"
     assert res_ok.concerns_changed_operation is True
     assert any(
@@ -674,8 +752,11 @@ def test_h02_causal_operation_method_property_and_exclusions() -> None:
         claimed_changed_schema_property="currency",
         old_spec_dict=old_spec,
         new_spec_dict=new_spec_removed,
+        signer=signer,
     )
-    res_prop_ok = verify_level_c_breakage(cand_prop_ok, artifact_bytes=art_prop_ok)
+    res_prop_ok = verify_level_c_breakage(
+        cand_prop_ok, artifact_bytes=art_prop_ok, trust_policy=policy
+    )
     assert res_prop_ok.verification_outcome == "VERIFIED_LEVEL_C"
     assert any(
         r.evidence_kind == "SCHEMA_PROPERTY_TRANSITION" and r.verified
@@ -701,6 +782,7 @@ def test_h02_causal_operation_method_property_and_exclusions() -> None:
 
 
 def test_h03_level_c_re_audit_authenticates_all_four_and_confirms_zero(tmp_path: Path) -> None:
+    """Under M003.5.1.1 policy, legacy unsigned archives downgrade cleanly to UNAUTHENTICATED."""
     report, matrix = run_level_c_audit_v1_5_1(
         bundle_root=DEFAULT_V1_5_REAL_EVIDENCE_ROOT,
         auth_cache_dir=DEFAULT_V1_5_1_AUTH_CACHE_DIR,
@@ -709,9 +791,12 @@ def test_h03_level_c_re_audit_authenticates_all_four_and_confirms_zero(tmp_path:
     assert report.audit_version == "v1.5.1"
     assert report.total_candidates_audited == 4
     assert report.verified_level_c_count == 0
-    assert report.counts_by_authenticity_status["AUTHENTICATED"] == 4
+    assert report.counts_by_authenticity_status["AUTHENTICATED"] == 0
+    assert report.counts_by_authenticity_status["UNAUTHENTICATED"] == 4
     assert len(matrix) == 4
-    assert all(m.authenticity_status == "AUTHENTICATED" for m in matrix)
+    assert all(m.authenticity_status == "UNAUTHENTICATED" for m in matrix)
+    assert all(m.byte_integrity_verified is True for m in matrix)
+    assert all(m.archive_custody_verified is False for m in matrix)
     assert matrix[0].concerns_changed_operation is True  # slack-export channels.list matched!
 
 

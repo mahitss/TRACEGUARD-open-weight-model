@@ -15,6 +15,7 @@ from typing import Any
 
 from pydantic import Field
 
+from packages.dataset.attestation import DEFAULT_PRODUCTION_TRUST_POLICY
 from packages.dataset.github_client import git_blob_sha1_hex, sha256_hex
 from packages.dataset.leakage import V1_5_LEAKAGE_DIMENSIONS, audit_no_leakage_v1_5
 from packages.dataset.level_c_auth import authenticate_github_issue_artifact
@@ -35,6 +36,7 @@ from packages.dataset.pipeline_v1_5 import (
 from packages.dataset.sdk_registry import verify_sdk_entry_integrity
 from packages.domain.models import (
     ArtifactAuthenticityStatus,
+    CaptureTrustPolicy,
     EmpiricalEvidenceLevel,
     GroundTruthStatus,
     LevelCBreakageVerificationResult,
@@ -66,6 +68,26 @@ V1_5_IMMUTABLE_FILES: tuple[str, ...] = (
     "data/manifests/semantic_impact_eval_report_v1_5.json",
     "data/manifests/semantic_impact_eval_report_v1_5_dev.json",
     "data/manifests/semantic_impact_eval_report_v1_5_test.json",
+)
+
+V1_5_1_IMMUTABLE_FILES: tuple[str, ...] = (
+    "data/manifests/level_c_audit_report_v1_5_1.json",
+    "data/manifests/level_d_v2_audit_report_v1_5_1.json",
+    "data/manifests/sdk_registry_audit_v1_5_1.json",
+    "data/manifests/leakage_audit_v1_5_1.json",
+    "data/manifests/m003_5_1_readiness_report.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_slack_cli_channels_py.comments.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_slack_cli_channels_py.meta.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_slack_cli_channels_py.raw.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_slack_export_channels_py.comments.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_slack_export_channels_py.meta.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_slack_export_channels_py.raw.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_superset_slack_files_py.comments.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_superset_slack_files_py.meta.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_superset_slack_files_py.raw.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_zaproxy_github_perm_ts.comments.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_zaproxy_github_perm_ts.meta.json",
+    "data/tracebench/real_oss_evidence_v1_5_1/level_c_authenticated_artifacts/m035_iss_zaproxy_github_perm_ts.raw.json",
 )
 
 
@@ -146,6 +168,12 @@ class LevelCCaseMatrixEntry(StrictModel):
     artifact_http_status: int | None
     raw_response_sha256: str
     content_location: str
+    byte_integrity_verified: bool = False
+    source_identity_verified: bool = False
+    retrieval_authenticity_verified: bool = False
+    archive_custody_verified: bool = False
+    attestation_verified: bool = False
+    signer_key_id: str = ""
     old_contract_pinned: bool
     new_contract_pinned: bool
     consumer_source_pinned: bool
@@ -161,6 +189,7 @@ class M00351ReadinessReport(StrictModel):
     """Held-out empirical readiness, governance, and historical immutability report (H-05/H-09)."""
 
     report_version: str = "v1.5.1"
+    attestation_trust_policy_version: str = ""
     generated_at: str
     model_training_gate: str
     recommended_inference_mode: str
@@ -180,15 +209,18 @@ class M00351ReadinessReport(StrictModel):
     leakage_audit_version: str
     historical_sha256_digests: dict[str, str]
     v1_5_sha256_digests: dict[str, str]
+    v1_5_1_sha256_digests: dict[str, str] = Field(default_factory=dict)
 
 
 def run_level_c_audit_v1_5_1(
     *,
     bundle_root: Path = DEFAULT_V1_5_REAL_EVIDENCE_ROOT,
     auth_cache_dir: Path = DEFAULT_V1_5_1_AUTH_CACHE_DIR,
+    trust_policy: CaptureTrustPolicy = DEFAULT_PRODUCTION_TRUST_POLICY,
+    audit_version: str = "v1.5.1",
     output_path: Path | None = None,
 ) -> tuple[LevelCAuditReport, list[LevelCCaseMatrixEntry]]:
-    """Run H-01 + H-02 + H-03 Level-C re-audit over offline archived GitHub API responses."""
+    """Run Level-C re-audit under detached attestation & CaptureTrustPolicy verification."""
     raw_cands = _build_level_c_candidates(bundle_root)
     results: list[LevelCBreakageVerificationResult] = []
     matrix: list[LevelCCaseMatrixEntry] = []
@@ -210,6 +242,8 @@ def run_level_c_audit_v1_5_1(
             cache_dir=auth_cache_dir,
             cache_key=c.record_id,
             offline_only=True,
+            trust_policy=trust_policy,
+            require_attestation=trust_policy.require_signature,
         )
         enriched = c.model_copy(
             update={
@@ -219,19 +253,24 @@ def run_level_c_audit_v1_5_1(
                 "consumer_source_text": cons_src,
             }
         )
-        # Authenticity & excerpt containment were already cryptographically verified via
-        # authenticated upstream API cache in art_prov; omit local CRLF-sensitive .read_bytes().
-        res = verify_level_c_breakage(enriched, artifact_bytes=None)
+        res = verify_level_c_breakage(enriched, artifact_bytes=None, trust_policy=trust_policy)
         results.append(res)
+        resolved = res.artifact_provenance or art_prov
         matrix.append(
             LevelCCaseMatrixEntry(
                 record_id=c.record_id,
                 artifact_url=c.failure_artifact_url,
                 consumer_repository=c.consumer_repository,
                 authenticity_status=res.authenticity_status.value,
-                artifact_http_status=art_prov.http_status,
-                raw_response_sha256=art_prov.raw_response_sha256,
-                content_location=art_prov.content_range_or_comment_id,
+                artifact_http_status=resolved.http_status,
+                raw_response_sha256=resolved.raw_response_sha256,
+                content_location=resolved.content_range_or_comment_id,
+                byte_integrity_verified=res.byte_integrity_verified,
+                source_identity_verified=res.source_identity_verified,
+                retrieval_authenticity_verified=res.retrieval_authenticity_verified,
+                archive_custody_verified=res.archive_custody_verified,
+                attestation_verified=resolved.attestation_verified,
+                signer_key_id=resolved.signer_key_id,
                 old_contract_pinned=res.old_contract_pinned,
                 new_contract_pinned=res.new_contract_pinned,
                 consumer_source_pinned=res.consumer_source_pinned,
@@ -249,7 +288,7 @@ def run_level_c_audit_v1_5_1(
     kind_counts = Counter(r.failure_artifact_kind.value for r in results)
     auth_counts = Counter(r.authenticity_status.value for r in results)
     report = LevelCAuditReport(
-        audit_version="v1.5.1",
+        audit_version=audit_version,
         generated_at=datetime.now(UTC).isoformat(),
         total_candidates_audited=len(results),
         verified_level_c_count=sum(
@@ -271,9 +310,27 @@ def run_level_c_audit_v1_5_1(
     return report, matrix
 
 
+def run_level_c_audit_v1_5_2(
+    *,
+    bundle_root: Path = DEFAULT_V1_5_REAL_EVIDENCE_ROOT,
+    auth_cache_dir: Path = DEFAULT_V1_5_1_AUTH_CACHE_DIR,
+    trust_policy: CaptureTrustPolicy = DEFAULT_PRODUCTION_TRUST_POLICY,
+    output_path: Path | None = None,
+) -> tuple[LevelCAuditReport, list[LevelCCaseMatrixEntry]]:
+    """Run M003.5.1.1 v1.5.2 Level-C audit strictly requiring trusted capture attestation."""
+    return run_level_c_audit_v1_5_1(
+        bundle_root=bundle_root,
+        auth_cache_dir=auth_cache_dir,
+        trust_policy=trust_policy,
+        audit_version="v1.5.2",
+        output_path=output_path,
+    )
+
+
 def run_level_d_regression_audit_v1_5_1(
     *,
     bundle_root: Path = DEFAULT_V1_5_REAL_EVIDENCE_ROOT,
+    audit_version: str = "v1.5.1",
     output_path: Path | None = None,
 ) -> LevelDAuditV2Report:
     """Re-run strict M003.5 Level-D v2 regression audit cleanly under M003.5.1 (H-04)."""
@@ -294,7 +351,7 @@ def run_level_d_regression_audit_v1_5_1(
         buckets[bucket] += 1
 
     report = LevelDAuditV2Report(
-        audit_version="v1.5.1",
+        audit_version=audit_version,
         generated_at=datetime.now(UTC).isoformat(),
         total_candidates_audited=len(entries),
         confirmed_migrations_count=buckets["CONFIRMED"],
@@ -559,39 +616,57 @@ def _build_split_breakdown(
     )
 
 
-def run_all_m003_5_1_audits(
+def _run_governance_audit_bundle(
     *,
-    bundle_root: Path = DEFAULT_V1_5_REAL_EVIDENCE_ROOT,
-    auth_cache_dir: Path = DEFAULT_V1_5_1_AUTH_CACHE_DIR,
-    tracebench_dir: Path = Path("data/tracebench"),
-    manifests_dir: Path = Path("data/manifests"),
+    report_version: str,
+    file_tag: str,
+    readiness_filename: str,
+    bundle_root: Path,
+    auth_cache_dir: Path,
+    tracebench_dir: Path,
+    manifests_dir: Path,
+    output_manifests_dir: Path | None,
+    trust_policy: CaptureTrustPolicy,
+    include_v1_5_1_hashes: bool,
 ) -> M00351ReadinessReport:
-    """Execute H-03..H-07 + H-09 audits and emit all M003.5.1 manifests cleanly."""
+    out_dir = output_manifests_dir or manifests_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
     hist_hashes = _compute_file_hashes(HISTORICAL_FILES_TO_PIN)
     v15_hashes = _compute_file_hashes(V1_5_IMMUTABLE_FILES)
+    v151_hashes = _compute_file_hashes(V1_5_1_IMMUTABLE_FILES) if include_v1_5_1_hashes else {}
 
     c_report, c_matrix = run_level_c_audit_v1_5_1(
         bundle_root=bundle_root,
         auth_cache_dir=auth_cache_dir,
-        output_path=manifests_dir / "level_c_audit_report_v1_5_1.json",
+        trust_policy=trust_policy,
+        audit_version=report_version,
+        output_path=out_dir / f"level_c_audit_report_{file_tag}.json",
     )
     d_report = run_level_d_regression_audit_v1_5_1(
         bundle_root=bundle_root,
-        output_path=manifests_dir / "level_d_v2_audit_report_v1_5_1.json",
+        audit_version=report_version,
+        output_path=out_dir / f"level_d_v2_audit_report_{file_tag}.json",
     )
-    _sdk_report = run_sdk_registry_audit_v1_5_1(
+    sdk_input = manifests_dir / "sdk_operation_mappings_v1_5.json"
+    sdk_rep = run_sdk_registry_audit_v1_5_1(
         bundle_root=bundle_root,
-        registry_manifest_path=manifests_dir / "sdk_operation_mappings_v1_5.json",
-        output_path=manifests_dir / "sdk_registry_audit_v1_5_1.json",
+        registry_manifest_path=sdk_input,
+        output_path=None,
+    )
+    if report_version != "v1.5.1":
+        sdk_rep = sdk_rep.model_copy(update={"audit_version": report_version})
+    (out_dir / f"sdk_registry_audit_{file_tag}.json").write_text(
+        sdk_rep.model_dump_json(indent=2) + "\n", encoding="utf-8"
     )
 
     dev_records = _load_jsonl_records(tracebench_dir / "tracebench_dev_v1_5.jsonl")
     test_records = _load_jsonl_records(tracebench_dir / "tracebench_test_quarantined_v1_5.jsonl")
     all_records = dev_records + test_records
 
-    leakage_raw = run_leakage_audit_v1_5_1(
-        all_records,
-        output_path=manifests_dir / "leakage_audit_v1_5_1.json",
+    leakage_raw = run_leakage_audit_v1_5_1(all_records, output_path=None)
+    leakage_raw["audit_version"] = f"{report_version}_twenty_dimension_reconciled"
+    (out_dir / f"leakage_audit_{file_tag}.json").write_text(
+        json.dumps(leakage_raw, indent=2) + "\n", encoding="utf-8"
     )
 
     by_split: dict[str, list[TraceBenchRecord]] = {
@@ -609,19 +684,14 @@ def run_all_m003_5_1_audits(
         {fam for b in breakdowns for fam in b.distinct_confirmed_migration_families}
     )
 
-    readiness = M00351ReadinessReport(
-        generated_at=datetime.now(UTC).isoformat(),
-        model_training_gate="NO-GO / FROZEN",
-        recommended_inference_mode="DeterministicOnlyProvider",
-        total_v1_5_records=len(all_records),
-        confirmed_level_c_total=sum(b.confirmed_level_c_count for b in breakdowns),
-        confirmed_level_d_total=sum(b.confirmed_level_d_count for b in breakdowns),
-        distinct_confirmed_migration_op_pairs=all_confirmed_d_ops,
-        distinct_confirmed_migration_api_families=all_confirmed_d_fams,
-        held_out_test_quarantined_total=test_bd.total_records,
-        held_out_test_quarantined_confirmed_level_c_count=test_bd.confirmed_level_c_count,
-        held_out_test_quarantined_confirmed_level_d_count=test_bd.confirmed_level_d_count,
-        blocking_gaps=[
+    gaps: list[str] = []
+    if report_version != "v1.5.1":
+        gaps.append(
+            "All 4 historical offline Level-C archives lack detached capture attestations "
+            f"and are downgraded to UNAUTHENTICATED under {report_version} trust policy."
+        )
+    gaps.extend(
+        [
             (
                 f"Held-out test_quarantined has "
                 f"{test_bd.confirmed_level_c_count} verified Level-C cases and "
@@ -635,18 +705,82 @@ def run_all_m003_5_1_audits(
             ),
             (
                 f"Level-C observed breakage verification count remains "
-                f"{c_report.verified_level_c_count}/{c_report.total_candidates_audited} even "
-                "after GitHub API authentication of all 4 candidate issues."
+                f"{c_report.verified_level_c_count}/{c_report.total_candidates_audited}."
             ),
-        ],
+        ]
+    )
+
+    readiness = M00351ReadinessReport(
+        report_version=report_version,
+        attestation_trust_policy_version=trust_policy.policy_version,
+        generated_at=datetime.now(UTC).isoformat(),
+        model_training_gate="NO-GO / FROZEN",
+        recommended_inference_mode="DeterministicOnlyProvider",
+        total_v1_5_records=len(all_records),
+        confirmed_level_c_total=sum(b.confirmed_level_c_count for b in breakdowns),
+        confirmed_level_d_total=sum(b.confirmed_level_d_count for b in breakdowns),
+        distinct_confirmed_migration_op_pairs=all_confirmed_d_ops,
+        distinct_confirmed_migration_api_families=all_confirmed_d_fams,
+        held_out_test_quarantined_total=test_bd.total_records,
+        held_out_test_quarantined_confirmed_level_c_count=test_bd.confirmed_level_c_count,
+        held_out_test_quarantined_confirmed_level_d_count=test_bd.confirmed_level_d_count,
+        blocking_gaps=gaps,
         split_breakdowns=breakdowns,
         level_c_case_matrix=c_matrix,
         leakage_dimensions_count=int(leakage_raw["dimensions_count"]),
         leakage_audit_version=str(leakage_raw["audit_version"]),
         historical_sha256_digests=hist_hashes,
         v1_5_sha256_digests=v15_hashes,
+        v1_5_1_sha256_digests=v151_hashes,
     )
-    out_readiness = manifests_dir / "m003_5_1_readiness_report.json"
-    out_readiness.parent.mkdir(parents=True, exist_ok=True)
+    out_readiness = out_dir / readiness_filename
     out_readiness.write_text(readiness.model_dump_json(indent=2) + "\n", encoding="utf-8")
     return readiness
+
+
+def run_all_m003_5_1_audits(
+    *,
+    bundle_root: Path = DEFAULT_V1_5_REAL_EVIDENCE_ROOT,
+    auth_cache_dir: Path = DEFAULT_V1_5_1_AUTH_CACHE_DIR,
+    tracebench_dir: Path = Path("data/tracebench"),
+    manifests_dir: Path = Path("data/manifests"),
+    output_manifests_dir: Path | None = None,
+    trust_policy: CaptureTrustPolicy = DEFAULT_PRODUCTION_TRUST_POLICY,
+) -> M00351ReadinessReport:
+    """Execute H-03..H-07 + H-09 audits and emit M003.5.1 manifests cleanly."""
+    return _run_governance_audit_bundle(
+        report_version="v1.5.1",
+        file_tag="v1_5_1",
+        readiness_filename="m003_5_1_readiness_report.json",
+        bundle_root=bundle_root,
+        auth_cache_dir=auth_cache_dir,
+        tracebench_dir=tracebench_dir,
+        manifests_dir=manifests_dir,
+        output_manifests_dir=output_manifests_dir,
+        trust_policy=trust_policy,
+        include_v1_5_1_hashes=False,
+    )
+
+
+def run_all_m003_5_1_1_audits(
+    *,
+    bundle_root: Path = DEFAULT_V1_5_REAL_EVIDENCE_ROOT,
+    auth_cache_dir: Path = DEFAULT_V1_5_1_AUTH_CACHE_DIR,
+    tracebench_dir: Path = Path("data/tracebench"),
+    manifests_dir: Path = Path("data/manifests"),
+    output_manifests_dir: Path | None = None,
+    trust_policy: CaptureTrustPolicy = DEFAULT_PRODUCTION_TRUST_POLICY,
+) -> M00351ReadinessReport:
+    """Execute M003.5.1.1 v1.5.2 audits preserving all v1.0-v1.5.1 artifacts byte-for-byte."""
+    return _run_governance_audit_bundle(
+        report_version="v1.5.2",
+        file_tag="v1_5_2",
+        readiness_filename="m003_5_1_1_readiness_report.json",
+        bundle_root=bundle_root,
+        auth_cache_dir=auth_cache_dir,
+        tracebench_dir=tracebench_dir,
+        manifests_dir=manifests_dir,
+        output_manifests_dir=output_manifests_dir,
+        trust_policy=trust_policy,
+        include_v1_5_1_hashes=True,
+    )

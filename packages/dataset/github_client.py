@@ -64,6 +64,13 @@ class GitHubHttpStatusError(RuntimeError):
         self.api_path = api_path
 
 
+class GitHubInvalidResponseError(SecurityViolationError):
+    """Raised when an HTTP 200 response violates JSON/content integrity."""
+
+    def __init__(self, message: str, *, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code="INVALID_API_RESPONSE", details=details or {})
+
+
 class CacheIntegrityError(SecurityViolationError):
     """Raised when cached bytes fail Git blob SHA-1 or SHA-256 authentication."""
 
@@ -103,6 +110,11 @@ def validate_safe_github_api_path(path_or_url: str) -> str:
             rel = f"{rel}?{parsed.query}"
     else:
         rel = raw.lstrip("/")
+    if raw.startswith("//"):
+        raise SecurityViolationError(
+            f"Blocked protocol-relative GitHub API path '{raw}'",
+            code="INVALID_API_URL",
+        )
     if ".." in rel.split("/") or any(c.isspace() for c in rel.split("?", 1)[0]):
         raise SecurityViolationError(
             f"Unsafe characters or path traversal in GitHub API path '{rel}'",
@@ -355,7 +367,7 @@ class ResilientGitHubClient:
         for attempt in range(self._max_retries + 1):
             self.stats.requests_total += 1
             try:
-                resp = self._client.get(f"/{rel}")
+                resp = self._client.get(f"/{rel}", follow_redirects=False)
             except httpx.TimeoutException as exc:
                 last_exc = exc
                 self.stats.retry_attempts += 1
@@ -368,6 +380,13 @@ class ResilientGitHubClient:
                 self.stats.failed_requests += 1
                 raise RuntimeError(f"GitHub HTTP error for '{rel}': {exc}") from exc
 
+            if resp.url.host and resp.url.host.lower() != "api.github.com":
+                self.stats.failed_requests += 1
+                raise SecurityViolationError(
+                    f"Blocked unexpected upstream host '{resp.url.host}'",
+                    code="UNTRUSTED_REDIRECT",
+                )
+
             rem_hdr = resp.headers.get("X-RateLimit-Remaining")
             rst_hdr = resp.headers.get("X-RateLimit-Reset")
             if rem_hdr is not None and rem_hdr.isdigit():
@@ -378,8 +397,15 @@ class ResilientGitHubClient:
             if resp.status_code in (301, 302, 303, 307, 308):
                 loc = str(resp.headers.get("Location") or "").strip()
                 parsed_loc = urllib.parse.urlparse(loc)
-                if loc.startswith("/") or (
-                    parsed_loc.scheme == "https" and parsed_loc.netloc.lower() == "api.github.com"
+                if (
+                    not loc.startswith("//")
+                    and (
+                        loc.startswith("/")
+                        or (
+                            parsed_loc.scheme == "https"
+                            and parsed_loc.netloc.lower() == "api.github.com"
+                        )
+                    )
                 ):
                     rel = validate_safe_github_api_path(loc)
                     continue
@@ -420,6 +446,13 @@ class ResilientGitHubClient:
                     f"GitHub API HTTP {resp.status_code} for '{rel}': {resp.text[:200]}",
                 )
 
+            cl_hdr = str(resp.headers.get("Content-Length") or "").strip()
+            if cl_hdr.isdigit() and int(cl_hdr) > self._max_blob_bytes:
+                raise SecurityViolationError(
+                    f"Declared Content-Length {cl_hdr} exceeds max_blob_bytes="
+                    f"{self._max_blob_bytes}",
+                    code="SOURCE_BLOB_TOO_LARGE",
+                )
             raw_bytes = bytes(resp.content)
             if len(raw_bytes) > self._max_blob_bytes:
                 raise SecurityViolationError(
@@ -431,7 +464,7 @@ class ResilientGitHubClient:
                 parsed = json.loads(raw_bytes.decode("utf-8"))
             except Exception as exc:
                 self.stats.failed_requests += 1
-                raise RuntimeError(
+                raise GitHubInvalidResponseError(
                     f"Invalid JSON API response from '{rel}': {exc}"
                 ) from exc
             return raw_bytes, parsed, int(resp.status_code)

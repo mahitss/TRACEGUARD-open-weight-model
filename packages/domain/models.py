@@ -227,8 +227,66 @@ class ArtifactAuthenticityStatus(StrEnum):
     CONTRADICTORY = "CONTRADICTORY"
 
 
+class CaptureTrustAnchor(StrictModel):
+    """Public-key trust anchor for offline verification of Level-C capture attestations."""
+
+    key_id: str
+    signer_identity: str
+    public_key_pem: str
+    allowed_algorithms: tuple[Literal["Ed25519"], ...] = ("Ed25519",)
+    valid_from: str = ""
+    valid_until: str = ""
+    revoked: bool = False
+    is_test_only: bool = False
+
+
+class CaptureTrustPolicy(StrictModel):
+    """Fail-closed trust policy governing offline attestation acceptance (M003.5.1.1 H-02)."""
+
+    policy_version: str = "traceguard_capture_trust_policy_v1"
+    trusted_signers: list[CaptureTrustAnchor] = Field(default_factory=list)
+    require_signature: bool = True
+    allow_self_asserted_signer: bool = False
+    allow_test_trust_roots: bool = False
+    require_non_expired_anchor: bool = True
+
+
+class CaptureAttestationPayload(StrictModel):
+    """Signed statement binding an acquired upstream REST artifact to source & hashes."""
+
+    attestation_schema_version: Literal["traceguard.level_c_capture.v1"] = (
+        "traceguard.level_c_capture.v1"
+    )
+    artifact_provider: str
+    repository_identity: str
+    canonical_api_url: str
+    artifact_type: FailureArtifactKind
+    immutable_artifact_identity: str
+    http_status: int
+    retrieval_timestamp: str
+    raw_response_sha256: str
+    comments_response_sha256: str = ""
+    canonical_extracted_content_sha256: str
+    verified_excerpt_sha256: str
+    retrieval_implementation_version: str = "traceguard.level_c_auth.v2"
+    signer_identity: str
+    key_id: str
+
+
+class DetachedCaptureAttestation(StrictModel):
+    """Detached standard DSSE v1 cryptographic envelope authenticating offline cache captures."""
+
+    envelope_version: Literal["dsse_v1"] = "dsse_v1"
+    payload_type: str = "application/vnd.traceguard.levelc-capture+json"
+    payload_base64: str
+    algorithm: str = "Ed25519"
+    key_id: str
+    signer_identity: str
+    signature_base64: str
+
+
 class LevelCArtifactProvenance(StrictModel):
-    """Cryptographic and source-identity provenance for an external failure artifact (H-01)."""
+    """Cryptographic and source-identity provenance for an external failure artifact (H-01/H-02)."""
 
     artifact_provider: str
     repository_identity: str
@@ -239,6 +297,7 @@ class LevelCArtifactProvenance(StrictModel):
     retrieval_method: str
     retrieval_timestamp: str
     raw_response_sha256: str = ""
+    comments_response_sha256: str = ""
     canonical_extracted_content_sha256: str = ""
     excerpt_sha256: str = ""
     content_range_or_comment_id: str = ""
@@ -246,6 +305,15 @@ class LevelCArtifactProvenance(StrictModel):
     http_status: int | None = None
     source_revision: str = ""
     excerpt_verified_in_retrieved_bytes: bool = False
+    byte_integrity_verified: bool = False
+    source_identity_verified: bool = False
+    retrieval_authenticity_verified: bool = False
+    archive_custody_verified: bool = False
+    attestation_verified: bool = False
+    signer_key_id: str = ""
+    signer_identity: str = ""
+    attestation_algorithm: str = ""
+    attestation: DetachedCaptureAttestation | None = None
     authenticity_status: ArtifactAuthenticityStatus = ArtifactAuthenticityStatus.UNAUTHENTICATED
     authenticity_reason: str = ""
 
@@ -287,6 +355,20 @@ class LevelCArtifactProvenance(StrictModel):
                     "AUTHENTICATED provenance requires pinned API URL, HTTP 200, SHA-256 digests, "
                     "immutable identity, content range/comment ID, and verified excerpt containment"
                 )
+        if (
+            self.authenticity_status == ArtifactAuthenticityStatus.AUTHENTICATED
+            and self.retrieval_method.strip() == "offline_signed_attestation_cache"
+            and (
+                not self.attestation_verified
+                or not self.archive_custody_verified
+                or self.attestation is None
+                or not self.signer_key_id.strip()
+            )
+        ):
+            raise ValueError(
+                "Signed offline archive AUTHENTICATED provenance requires verified detached "
+                "attestation and archive custody"
+            )
         return self
 
 
@@ -542,6 +624,11 @@ class LevelCBreakageVerificationResult(StrictModel):
     failure_artifact_accessible: bool = False
     authenticity_status: ArtifactAuthenticityStatus = ArtifactAuthenticityStatus.UNAUTHENTICATED
     artifact_authenticity_verified: bool = False
+    byte_integrity_verified: bool = False
+    source_identity_verified: bool = False
+    retrieval_authenticity_verified: bool = False
+    archive_custody_verified: bool = False
+    causal_evidence_verified: bool = False
     artifact_provenance: LevelCArtifactProvenance | None = None
     causal_evidence_refs: list[CausalEvidenceReference] = Field(default_factory=list)
     temporally_consistent: bool = False

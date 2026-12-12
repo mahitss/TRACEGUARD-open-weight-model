@@ -15,6 +15,10 @@ from apps.api.storage import RunRepository
 from packages.consumer_analyzer.analyzer import analyze_consumer_workspace
 from packages.contracts.normalizer import normalize_exact_path, normalize_path_template
 from packages.contracts.parser import parse_openapi_bytes
+from packages.dataset.attestation import (
+    generate_ephemeral_test_signer,
+    sign_capture_attestation,
+)
 from packages.dataset.candidate_discovery import (
     DiscoveryTaskSpec,
     run_bounded_candidate_discovery,
@@ -61,6 +65,7 @@ from packages.domain.errors import LeakageDetectedError, SecurityViolationError
 from packages.domain.models import (
     AnalysisReport,
     ArtifactAuthenticityStatus,
+    CaptureAttestationPayload,
     ChangeCategory,
     ConfidenceLevel,
     ConsumerOriginClassification,
@@ -472,6 +477,24 @@ def test_level_c_positive_causal_verification_unit_mock() -> None:
     assert res_local.artifact_authenticity_verified is False
     assert res_local.causally_linked is False
 
+    signer, policy = generate_ephemeral_test_signer()
+    art_sha = sha256_hex(art)
+    pl = CaptureAttestationPayload(
+        artifact_provider="github_actions",
+        repository_identity="downstream/user-app",
+        canonical_api_url="https://api.github.com/repos/downstream/user-app/actions/runs/99",
+        artifact_type=FailureArtifactKind.CI_FAILURE,
+        immutable_artifact_identity="run:99:job:summary",
+        http_status=200,
+        retrieval_timestamp="2024-06-05T12:05:00Z",
+        raw_response_sha256=art_sha,
+        comments_response_sha256="",
+        canonical_extracted_content_sha256=art_sha,
+        verified_excerpt_sha256=art_sha,
+        signer_identity=signer.signer_identity,
+        key_id=signer.key_id,
+    )
+    att = sign_capture_attestation(pl, signer)
     prov = LevelCArtifactProvenance(
         artifact_provider="github_actions",
         repository_identity="downstream/user-app",
@@ -479,23 +502,38 @@ def test_level_c_positive_causal_verification_unit_mock() -> None:
         artifact_url="https://github.com/downstream/user-app/actions/runs/99",
         canonical_api_url="https://api.github.com/repos/downstream/user-app/actions/runs/99",
         immutable_artifact_identity="run:99:job:summary",
-        retrieval_method="github_actions_api",
+        retrieval_method="github_actions_rest_api",
         retrieval_timestamp="2024-06-05T12:05:00Z",
-        raw_response_sha256=sha256_hex(art),
-        canonical_extracted_content_sha256=sha256_hex(art),
-        excerpt_sha256=sha256_hex(art),
+        raw_response_sha256=art_sha,
+        canonical_extracted_content_sha256=art_sha,
+        excerpt_sha256=art_sha,
         content_range_or_comment_id="run:99:job:summary",
         http_status=200,
         source_revision="3" * 40,
         excerpt_verified_in_retrieved_bytes=True,
+        byte_integrity_verified=True,
+        source_identity_verified=True,
+        retrieval_authenticity_verified=True,
+        archive_custody_verified=True,
+        attestation_verified=True,
+        signer_key_id=signer.key_id,
+        signer_identity=signer.signer_identity,
+        attestation_algorithm=att.algorithm,
+        attestation=att,
         authenticity_status=ArtifactAuthenticityStatus.AUTHENTICATED,
-        authenticity_reason="Authenticated via mocked GitHub Actions API response",
+        authenticity_reason="Authenticated via signed mocked GitHub Actions API response",
     )
     cand_auth, _ = _make_level_c_candidate(artifact_provenance=prov)
-    res = verify_level_c_breakage(cand_auth, artifact_bytes=art)
+    # Production trust policy rejects test-only signer key!
+    res_prod_reject = verify_level_c_breakage(cand_auth, artifact_bytes=art)
+    assert res_prod_reject.verification_outcome != "VERIFIED_LEVEL_C"
+    assert res_prod_reject.causally_linked is False
+
+    res = verify_level_c_breakage(cand_auth, artifact_bytes=art, trust_policy=policy)
     assert res.verification_outcome == "VERIFIED_LEVEL_C"
     assert res.authenticity_status == ArtifactAuthenticityStatus.AUTHENTICATED
     assert res.artifact_authenticity_verified is True
+    assert res.causal_evidence_verified is True
     assert res.final_level == EmpiricalEvidenceLevel.LEVEL_C_OBSERVED_BREAKAGE
     assert res.final_ground_truth_status == GroundTruthStatus.CONFIRMED_BREAKING
     assert len(res.evidence_graph_edges) == 4

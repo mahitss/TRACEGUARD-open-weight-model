@@ -27,9 +27,14 @@ from packages.contracts.normalizer import (
     normalize_path_template,
     paths_match_ignoring_method,
 )
+from packages.dataset.attestation import (
+    DEFAULT_PRODUCTION_TRUST_POLICY,
+    verify_capture_attestation,
+)
 from packages.diff_engine.schema_compat import resolve_local_schema_ref
 from packages.domain.models import (
     ArtifactAuthenticityStatus,
+    CaptureTrustPolicy,
     CausalEvidenceReference,
     ConfidenceLevel,
     EmpiricalEvidenceLevel,
@@ -373,12 +378,28 @@ def sanitize_failure_artifact_excerpt(text: str) -> tuple[str, int]:
 def _evaluate_artifact_authenticity(
     candidate: LevelCBreakageCandidate,
     artifact_bytes: bytes | None,
-) -> tuple[ArtifactAuthenticityStatus, bool, str, LevelCArtifactProvenance | None]:
-    """Verify H-01 external authenticity; never treat raw local bytes/hash as AUTHENTICATED."""
+    trust_policy: CaptureTrustPolicy = DEFAULT_PRODUCTION_TRUST_POLICY,
+    reference_time: datetime | None = None,
+) -> tuple[
+    ArtifactAuthenticityStatus,
+    bool,
+    str,
+    LevelCArtifactProvenance | None,
+    bool,
+    bool,
+    bool,
+    bool,
+]:
+    """Verify H-01/H-02 authenticity & attestation, keeping all security properties distinct.
+
+    Returns:
+        `(status, auth_ok, reason, resolved_prov, byte_ok, source_id_ok, retrieval_ok, custody_ok)`
+    """
     now_iso = datetime.now(UTC).isoformat()
     ex_sha = hashlib.sha256(candidate.failure_artifact_excerpt.encode("utf-8")).hexdigest().lower()
     recorded_sha = candidate.failure_artifact_sha256.strip().lower()
 
+    byte_ok_local = False
     if artifact_bytes is not None:
         computed = hashlib.sha256(artifact_bytes).hexdigest().lower()
         if _HEX_64_RE.match(recorded_sha) and computed != recorded_sha:
@@ -387,7 +408,12 @@ def _evaluate_artifact_authenticity(
                 False,
                 "Failure artifact bytes contradict recorded failure_artifact_sha256",
                 candidate.artifact_provenance,
+                False,
+                False,
+                False,
+                False,
             )
+        byte_ok_local = True
 
     prov = candidate.artifact_provenance
     if prov is None:
@@ -400,10 +426,15 @@ def _evaluate_artifact_authenticity(
             retrieval_method="local_text_only",
             retrieval_timestamp=now_iso,
             excerpt_sha256=ex_sha,
+            byte_integrity_verified=byte_ok_local,
+            source_identity_verified=False,
+            retrieval_authenticity_verified=False,
+            archive_custody_verified=False,
+            attestation_verified=False,
             authenticity_status=ArtifactAuthenticityStatus.UNAUTHENTICATED,
             authenticity_reason=(
-                "No verified upstream API response provenance supplied; local text/hash alone "
-                "does not prove source authenticity"
+                "No verified upstream API response or capture attestation supplied; local text/"
+                "hash alone proves at most byte consistency, not source authenticity"
             ),
         )
         return (
@@ -411,65 +442,256 @@ def _evaluate_artifact_authenticity(
             False,
             synthetic_prov.authenticity_reason,
             synthetic_prov,
+            byte_ok_local,
+            False,
+            False,
+            False,
         )
 
     # Cross-check provenance identity against candidate claims
     if prov.repository_identity.strip().lower() != candidate.failure_artifact_repo.strip().lower():
+        upd = prov.model_copy(
+            update={
+                "authenticity_status": ArtifactAuthenticityStatus.CONTRADICTORY,
+                "excerpt_verified_in_retrieved_bytes": False,
+                "source_identity_verified": False,
+                "archive_custody_verified": False,
+                "attestation_verified": False,
+            }
+        )
         return (
             ArtifactAuthenticityStatus.CONTRADICTORY,
             False,
             f"Provenance repo '{prov.repository_identity}' disagrees with candidate "
             f"'{candidate.failure_artifact_repo}'",
-            prov.model_copy(
-                update={
-                    "authenticity_status": ArtifactAuthenticityStatus.CONTRADICTORY,
-                    "excerpt_verified_in_retrieved_bytes": False,
-                }
-            ),
+            upd,
+            prov.byte_integrity_verified,
+            False,
+            False,
+            False,
         )
     if prov.artifact_url.strip().rstrip("/") != candidate.failure_artifact_url.strip().rstrip("/"):
+        upd = prov.model_copy(
+            update={
+                "authenticity_status": ArtifactAuthenticityStatus.CONTRADICTORY,
+                "excerpt_verified_in_retrieved_bytes": False,
+                "source_identity_verified": False,
+                "archive_custody_verified": False,
+                "attestation_verified": False,
+            }
+        )
         return (
             ArtifactAuthenticityStatus.CONTRADICTORY,
             False,
             f"Provenance URL '{prov.artifact_url}' disagrees with candidate "
             f"'{candidate.failure_artifact_url}'",
-            prov.model_copy(
-                update={
-                    "authenticity_status": ArtifactAuthenticityStatus.CONTRADICTORY,
-                    "excerpt_verified_in_retrieved_bytes": False,
-                }
-            ),
+            upd,
+            prov.byte_integrity_verified,
+            False,
+            False,
+            False,
         )
     if prov.excerpt_sha256.strip().lower() != ex_sha:
+        upd = prov.model_copy(
+            update={
+                "authenticity_status": ArtifactAuthenticityStatus.CONTRADICTORY,
+                "excerpt_verified_in_retrieved_bytes": False,
+                "byte_integrity_verified": False,
+                "archive_custody_verified": False,
+                "attestation_verified": False,
+            }
+        )
         return (
             ArtifactAuthenticityStatus.CONTRADICTORY,
             False,
             "Provenance excerpt_sha256 disagrees with candidate failure_artifact_excerpt",
-            prov.model_copy(
+            upd,
+            False,
+            prov.source_identity_verified,
+            False,
+            False,
+        )
+
+    # Never trust stored authenticity_status/attestation_verified without verifying attestation!
+    if prov.attestation is None:
+        if (
+            prov.authenticity_status == ArtifactAuthenticityStatus.AUTHENTICATED
+            or prov.retrieval_method.startswith("offline_")
+        ):
+            downgrade_st = (
+                prov.authenticity_status
+                if prov.authenticity_status
+                in (
+                    ArtifactAuthenticityStatus.UNAVAILABLE,
+                    ArtifactAuthenticityStatus.CONTRADICTORY,
+                )
+                else ArtifactAuthenticityStatus.UNAUTHENTICATED
+            )
+            reason = (
+                prov.authenticity_reason
+                if downgrade_st != ArtifactAuthenticityStatus.UNAUTHENTICATED
+                else (
+                    "Unsigned provenance lacks detached cryptographic capture attestation; "
+                    "downgraded from AUTHENTICATED"
+                )
+            )
+            upd = prov.model_copy(
+                update={
+                    "authenticity_status": downgrade_st,
+                    "retrieval_authenticity_verified": False,
+                    "archive_custody_verified": False,
+                    "attestation_verified": False,
+                    "authenticity_reason": reason,
+                }
+            )
+            return (
+                downgrade_st,
+                False,
+                reason,
+                upd,
+                prov.byte_integrity_verified,
+                prov.source_identity_verified,
+                False,
+                False,
+            )
+        return (
+            prov.authenticity_status,
+            False,
+            prov.authenticity_reason
+            or f"Artifact authenticity status is '{prov.authenticity_status.value}'",
+            prov,
+            prov.byte_integrity_verified,
+            prov.source_identity_verified,
+            prov.retrieval_authenticity_verified,
+            False,
+        )
+
+    att_res = verify_capture_attestation(
+        prov.attestation,
+        trust_policy=trust_policy,
+        reference_time=reference_time,
+    )
+    if not att_res.valid or att_res.payload is None:
+        upd = prov.model_copy(
+            update={
+                "authenticity_status": att_res.recommended_status,
+                "retrieval_authenticity_verified": False,
+                "archive_custody_verified": False,
+                "attestation_verified": False,
+                "authenticity_reason": att_res.reason,
+            }
+        )
+        return (
+            att_res.recommended_status,
+            False,
+            att_res.reason,
+            upd,
+            prov.byte_integrity_verified,
+            prov.source_identity_verified,
+            False,
+            False,
+        )
+
+    pl = att_res.payload
+    bindings: list[tuple[bool, str]] = [
+        (
+            pl.repository_identity.strip().lower() == prov.repository_identity.strip().lower(),
+            "Signed attestation repository_identity disagrees with provenance",
+        ),
+        (
+            pl.canonical_api_url.strip().rstrip("/").lower()
+            == prov.canonical_api_url.strip().rstrip("/").lower(),
+            "Signed attestation canonical_api_url disagrees with provenance",
+        ),
+        (
+            pl.immutable_artifact_identity.strip() == prov.immutable_artifact_identity.strip(),
+            "Signed attestation immutable_artifact_identity disagrees with provenance",
+        ),
+        (
+            pl.retrieval_timestamp.strip() == prov.retrieval_timestamp.strip(),
+            "Provenance retrieval_timestamp tampered vs signed attestation",
+        ),
+        (
+            pl.http_status == 200 and prov.http_status == 200,
+            f"Attested capture http_status must be 200 (got {pl.http_status}/{prov.http_status})",
+        ),
+        (
+            pl.raw_response_sha256.lower() == prov.raw_response_sha256.strip().lower(),
+            "Provenance raw_response_sha256 disagrees with signed attestation",
+        ),
+        (
+            not prov.comments_response_sha256
+            or not pl.comments_response_sha256
+            or pl.comments_response_sha256.lower() == prov.comments_response_sha256.strip().lower(),
+            "Provenance comments_response_sha256 disagrees with signed attestation",
+        ),
+        (
+            pl.canonical_extracted_content_sha256.lower()
+            == prov.canonical_extracted_content_sha256.strip().lower(),
+            "Provenance canonical_extracted_content_sha256 disagrees with signed attestation",
+        ),
+        (
+            pl.verified_excerpt_sha256.lower() == ex_sha,
+            "Candidate excerpt SHA-256 disagrees with signed attestation",
+        ),
+    ]
+    for ok, err in bindings:
+        if not ok:
+            upd = prov.model_copy(
                 update={
                     "authenticity_status": ArtifactAuthenticityStatus.CONTRADICTORY,
-                    "excerpt_verified_in_retrieved_bytes": False,
+                    "archive_custody_verified": False,
+                    "attestation_verified": False,
+                    "authenticity_reason": err,
                 }
-            ),
-        )
+            )
+            return (
+                ArtifactAuthenticityStatus.CONTRADICTORY,
+                False,
+                err,
+                upd,
+                False,
+                False,
+                False,
+                False,
+            )
+
     if (
         prov.authenticity_status == ArtifactAuthenticityStatus.AUTHENTICATED
         and prov.excerpt_verified_in_retrieved_bytes
         and prov.http_status == 200
         and prov.retrieval_method != "local_text_only"
     ):
+        upd = prov.model_copy(
+            update={
+                "byte_integrity_verified": True,
+                "source_identity_verified": True,
+                "retrieval_authenticity_verified": True,
+                "archive_custody_verified": True,
+                "attestation_verified": True,
+            }
+        )
         return (
             ArtifactAuthenticityStatus.AUTHENTICATED,
             True,
-            prov.authenticity_reason or "Authenticated external source artifact",
-            prov,
+            upd.authenticity_reason or att_res.reason,
+            upd,
+            True,
+            True,
+            True,
+            True,
         )
+
     return (
         prov.authenticity_status,
         False,
         prov.authenticity_reason
         or f"Artifact authenticity status is '{prov.authenticity_status.value}'",
         prov,
+        prov.byte_integrity_verified,
+        prov.source_identity_verified,
+        prov.retrieval_authenticity_verified,
+        False,
     )
 
 
@@ -477,6 +699,8 @@ def verify_level_c_breakage(
     candidate: LevelCBreakageCandidate,
     *,
     artifact_bytes: bytes | None = None,
+    trust_policy: CaptureTrustPolicy = DEFAULT_PRODUCTION_TRUST_POLICY,
+    reference_time: datetime | None = None,
 ) -> LevelCBreakageVerificationResult:
     """Strictly evaluate whether an authenticated failure artifact proves Level-C breakage."""
     failures: list[str] = []
@@ -553,9 +777,21 @@ def verify_level_c_breakage(
     elif not art_accessible:
         failures.append("Failure artifact lacks accessible HTTPS URL, excerpt, or valid SHA-256")
 
-    # H-01 Strict external source authenticity check
-    auth_status, auth_ok, auth_reason, resolved_prov = _evaluate_artifact_authenticity(
-        candidate, artifact_bytes
+    # H-01/H-02 Strict external source authenticity + attestation verification
+    (
+        auth_status,
+        auth_ok,
+        auth_reason,
+        resolved_prov,
+        byte_ok,
+        src_id_ok,
+        ret_auth_ok,
+        custody_ok,
+    ) = _evaluate_artifact_authenticity(
+        candidate,
+        artifact_bytes,
+        trust_policy=trust_policy,
+        reference_time=reference_time,
     )
     if not auth_ok:
         failures.append(auth_reason)
@@ -735,6 +971,11 @@ def verify_level_c_breakage(
             failure_artifact_accessible=art_accessible,
             authenticity_status=auth_status,
             artifact_authenticity_verified=True,
+            byte_integrity_verified=byte_ok,
+            source_identity_verified=src_id_ok,
+            retrieval_authenticity_verified=ret_auth_ok,
+            archive_custody_verified=custody_ok,
+            causal_evidence_verified=True,
             artifact_provenance=resolved_prov,
             causal_evidence_refs=causal_refs,
             temporally_consistent=temporal_ok,
@@ -777,6 +1018,11 @@ def verify_level_c_breakage(
         failure_artifact_accessible=art_accessible,
         authenticity_status=auth_status,
         artifact_authenticity_verified=auth_ok,
+        byte_integrity_verified=byte_ok,
+        source_identity_verified=src_id_ok,
+        retrieval_authenticity_verified=ret_auth_ok,
+        archive_custody_verified=custody_ok,
+        causal_evidence_verified=False,
         artifact_provenance=resolved_prov,
         causal_evidence_refs=causal_refs,
         temporally_consistent=temporal_ok,
