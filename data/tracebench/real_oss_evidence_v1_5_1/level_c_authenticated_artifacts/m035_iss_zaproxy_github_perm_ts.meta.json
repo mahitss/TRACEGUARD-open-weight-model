@@ -1,0 +1,26 @@
+{
+  "schema_version": "level_c_auth_cache_v1",
+  "cache_key": "m035_iss_zaproxy_github_perm_ts",
+  "raw_issue_sha256": "d88021115a4f429638cec35716e4a26af0c235dedeb22f29ee2a59faf7828a25",
+  "raw_comments_sha256": "00de9bc11749e2791e2e44f878d6eb93d3d4c85eb0a7fa0ce9f76a0e68dfb172",
+  "provenance": {
+    "artifact_provider": "github_issue",
+    "repository_identity": "zaproxy/action-full-scan",
+    "artifact_type": "CI_FAILURE",
+    "artifact_url": "https://github.com/zaproxy/action-full-scan/issues/134",
+    "canonical_api_url": "https://api.github.com/repos/zaproxy/action-full-scan/issues/134",
+    "immutable_artifact_identity": "issue:I_kwDODyn_Z88AAAABaApNPw#134",
+    "retrieval_method": "github_issue_rest_api",
+    "retrieval_timestamp": "2026-12-12T06:07:49.534288+00:00",
+    "raw_response_sha256": "d88021115a4f429638cec35716e4a26af0c235dedeb22f29ee2a59faf7828a25",
+    "canonical_extracted_content_sha256": "a407fcd1bb40c9ad4e0a9f87ea3b598c62a6d22fa222b056af0484170c149b21",
+    "excerpt_sha256": "a407fcd1bb40c9ad4e0a9f87ea3b598c62a6d22fa222b056af0484170c149b21",
+    "content_range_or_comment_id": "issue_body",
+    "author_login": "rugk",
+    "http_status": 200,
+    "source_revision": "",
+    "excerpt_verified_in_retrieved_bytes": true,
+    "authenticity_status": "AUTHENTICATED",
+    "authenticity_reason": "Authenticated via GitHub issue API (issue_body) with verified raw SHA-256 and exact excerpt containment."
+  }
+}

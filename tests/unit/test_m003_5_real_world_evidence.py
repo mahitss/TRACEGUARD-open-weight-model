@@ -60,12 +60,14 @@ from packages.diff_engine.engine import diff_specs
 from packages.domain.errors import LeakageDetectedError, SecurityViolationError
 from packages.domain.models import (
     AnalysisReport,
+    ArtifactAuthenticityStatus,
     ChangeCategory,
     ConfidenceLevel,
     ConsumerOriginClassification,
     EmpiricalEvidenceLevel,
     FailureArtifactKind,
     GroundTruthStatus,
+    LevelCArtifactProvenance,
     MigrationMapping,
     OperationIdentity,
     ReferenceStatus,
@@ -462,9 +464,38 @@ def _make_level_c_candidate(**overrides: Any) -> tuple[LevelCBreakageCandidate, 
 
 
 def test_level_c_positive_causal_verification_unit_mock() -> None:
-    cand, art = _make_level_c_candidate()
-    res = verify_level_c_breakage(cand, artifact_bytes=art)
+    cand_local, art = _make_level_c_candidate()
+    # H-01: local bytes/hash alone without authenticated upstream provenance must NOT verify
+    res_local = verify_level_c_breakage(cand_local, artifact_bytes=art)
+    assert res_local.verification_outcome == "DOWNGRADED_UNCERTAIN"
+    assert res_local.authenticity_status == ArtifactAuthenticityStatus.UNAUTHENTICATED
+    assert res_local.artifact_authenticity_verified is False
+    assert res_local.causally_linked is False
+
+    prov = LevelCArtifactProvenance(
+        artifact_provider="github_actions",
+        repository_identity="downstream/user-app",
+        artifact_type=FailureArtifactKind.CI_FAILURE,
+        artifact_url="https://github.com/downstream/user-app/actions/runs/99",
+        canonical_api_url="https://api.github.com/repos/downstream/user-app/actions/runs/99",
+        immutable_artifact_identity="run:99:job:summary",
+        retrieval_method="github_actions_api",
+        retrieval_timestamp="2024-06-05T12:05:00Z",
+        raw_response_sha256=sha256_hex(art),
+        canonical_extracted_content_sha256=sha256_hex(art),
+        excerpt_sha256=sha256_hex(art),
+        content_range_or_comment_id="run:99:job:summary",
+        http_status=200,
+        source_revision="3" * 40,
+        excerpt_verified_in_retrieved_bytes=True,
+        authenticity_status=ArtifactAuthenticityStatus.AUTHENTICATED,
+        authenticity_reason="Authenticated via mocked GitHub Actions API response",
+    )
+    cand_auth, _ = _make_level_c_candidate(artifact_provenance=prov)
+    res = verify_level_c_breakage(cand_auth, artifact_bytes=art)
     assert res.verification_outcome == "VERIFIED_LEVEL_C"
+    assert res.authenticity_status == ArtifactAuthenticityStatus.AUTHENTICATED
+    assert res.artifact_authenticity_verified is True
     assert res.final_level == EmpiricalEvidenceLevel.LEVEL_C_OBSERVED_BREAKAGE
     assert res.final_ground_truth_status == GroundTruthStatus.CONFIRMED_BREAKING
     assert len(res.evidence_graph_edges) == 4

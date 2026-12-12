@@ -1,0 +1,26 @@
+{
+  "schema_version": "level_c_auth_cache_v1",
+  "cache_key": "m035_iss_superset_slack_files_py",
+  "raw_issue_sha256": "0857930689fdf5f3081c263e1863be9e041e8df95123afea5ee422d4649f20e0",
+  "raw_comments_sha256": "e21bc5ba6323e42e947a3fb388228ad5e95ccdfbb411610384b81ab1c5c58356",
+  "provenance": {
+    "artifact_provider": "github_issue",
+    "repository_identity": "apache/superset",
+    "artifact_type": "RUNTIME_ERROR_ISSUE",
+    "artifact_url": "https://github.com/apache/superset/issues/29480",
+    "canonical_api_url": "https://api.github.com/repos/apache/superset/issues/29480",
+    "immutable_artifact_identity": "issue:I_kwDOAlosUs6Ob7PA#29480",
+    "retrieval_method": "github_issue_rest_api",
+    "retrieval_timestamp": "2026-12-12T06:07:48.564550+00:00",
+    "raw_response_sha256": "0857930689fdf5f3081c263e1863be9e041e8df95123afea5ee422d4649f20e0",
+    "canonical_extracted_content_sha256": "8235801bab93ff8dcabdb9279318d9af84b456ef1aafa8efd33c2da7c26c24b5",
+    "excerpt_sha256": "8235801bab93ff8dcabdb9279318d9af84b456ef1aafa8efd33c2da7c26c24b5",
+    "content_range_or_comment_id": "issue_body",
+    "author_login": "PuszekSE",
+    "http_status": 200,
+    "source_revision": "",
+    "excerpt_verified_in_retrieved_bytes": true,
+    "authenticity_status": "AUTHENTICATED",
+    "authenticity_reason": "Authenticated via GitHub issue API (issue_body) with verified raw SHA-256 and exact excerpt containment."
+  }
+}

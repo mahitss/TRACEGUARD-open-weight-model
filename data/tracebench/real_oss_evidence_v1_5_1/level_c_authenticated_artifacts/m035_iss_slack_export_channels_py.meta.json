@@ -1,0 +1,26 @@
+{
+  "schema_version": "level_c_auth_cache_v1",
+  "cache_key": "m035_iss_slack_export_channels_py",
+  "raw_issue_sha256": "862e695d7ea038063b4c1ad084fdedb94075462d12a764ad26b57b353313f322",
+  "raw_comments_sha256": "4a30555b383c42eccbb39cc01c900015e6fd4355823ff3f75601ab9d075464c8",
+  "provenance": {
+    "artifact_provider": "github_issue",
+    "repository_identity": "zach-snell/slack-export",
+    "artifact_type": "RUNTIME_ERROR_ISSUE",
+    "artifact_url": "https://github.com/zach-snell/slack-export/issues/37",
+    "canonical_api_url": "https://api.github.com/repos/zach-snell/slack-export/issues/37",
+    "immutable_artifact_identity": "issue:MDU6SXNzdWU2NDMwMDk0Njg=#37",
+    "retrieval_method": "github_issue_rest_api",
+    "retrieval_timestamp": "2026-12-12T06:07:46.421553+00:00",
+    "raw_response_sha256": "862e695d7ea038063b4c1ad084fdedb94075462d12a764ad26b57b353313f322",
+    "canonical_extracted_content_sha256": "6134163881e656f16685cfa45f6c52b9274253372d446315feb41b5294516255",
+    "excerpt_sha256": "6134163881e656f16685cfa45f6c52b9274253372d446315feb41b5294516255",
+    "content_range_or_comment_id": "issue_body",
+    "author_login": "miguelperezit",
+    "http_status": 200,
+    "source_revision": "",
+    "excerpt_verified_in_retrieved_bytes": true,
+    "authenticity_status": "AUTHENTICATED",
+    "authenticity_reason": "Authenticated via GitHub issue API (issue_body) with verified raw SHA-256 and exact excerpt containment."
+  }
+}

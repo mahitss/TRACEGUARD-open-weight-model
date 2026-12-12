@@ -1,0 +1,26 @@
+{
+  "schema_version": "level_c_auth_cache_v1",
+  "cache_key": "m035_iss_slack_cli_channels_py",
+  "raw_issue_sha256": "6564863328bb354ace2e26555cae5101d7e870cfa5df67a79c2ed5d695dc3200",
+  "raw_comments_sha256": "05d2d0cbab78f9ee8c0616927288681aa51af87b75bbb8b8b72de8bba5484adf",
+  "provenance": {
+    "artifact_provider": "github_issue",
+    "repository_identity": "regisb/slack-cli",
+    "artifact_type": "RUNTIME_ERROR_ISSUE",
+    "artifact_url": "https://github.com/regisb/slack-cli/issues/40",
+    "canonical_api_url": "https://api.github.com/repos/regisb/slack-cli/issues/40",
+    "immutable_artifact_identity": "issue:MDU6SXNzdWU2MzY1MDA3ODY=#40",
+    "retrieval_method": "github_issue_rest_api",
+    "retrieval_timestamp": "2026-12-12T06:07:47.703335+00:00",
+    "raw_response_sha256": "6564863328bb354ace2e26555cae5101d7e870cfa5df67a79c2ed5d695dc3200",
+    "canonical_extracted_content_sha256": "3347e5984b25870999c627c55bea8051c0eb8169fee820b8464781eb7d7eb575",
+    "excerpt_sha256": "3347e5984b25870999c627c55bea8051c0eb8169fee820b8464781eb7d7eb575",
+    "content_range_or_comment_id": "issue_body",
+    "author_login": "pwoolvett",
+    "http_status": 200,
+    "source_revision": "",
+    "excerpt_verified_in_retrieved_bytes": true,
+    "authenticity_status": "AUTHENTICATED",
+    "authenticity_reason": "Authenticated via GitHub issue API (issue_body) with verified raw SHA-256 and exact excerpt containment."
+  }
+}
