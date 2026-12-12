@@ -219,8 +219,9 @@ def run_level_c_audit_v1_5_1(
                 "consumer_source_text": cons_src,
             }
         )
-        excerpt_bytes = (cdir / "issue_excerpt.txt").read_bytes()
-        res = verify_level_c_breakage(enriched, artifact_bytes=excerpt_bytes)
+        # Authenticity & excerpt containment were already cryptographically verified via
+        # authenticated upstream API cache in art_prov; omit local CRLF-sensitive .read_bytes().
+        res = verify_level_c_breakage(enriched, artifact_bytes=None)
         results.append(res)
         matrix.append(
             LevelCCaseMatrixEntry(

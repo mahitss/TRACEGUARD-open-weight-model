@@ -1,6 +1,6 @@
 {
   "audit_version": "v1.5.1",
-  "generated_at": "2026-12-12T06:31:33.679646+00:00",
+  "generated_at": "2026-12-12T06:40:52.218455+00:00",
   "total_candidates_audited": 10,
   "confirmed_migrations_count": 6,
   "downgraded_count": 0,

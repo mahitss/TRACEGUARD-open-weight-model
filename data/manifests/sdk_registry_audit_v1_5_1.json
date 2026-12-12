@@ -1,6 +1,6 @@
 {
   "audit_version": "v1.5.1",
-  "generated_at": "2026-12-12T06:31:33.832651+00:00",
+  "generated_at": "2026-12-12T06:40:52.420796+00:00",
   "source_manifest_path": "data/tracebench/real_oss_evidence_v1_5/_sdk_sources/sdk_sources_manifest.json",
   "registry_manifest_path": "data/manifests/sdk_operation_mappings_v1_5.json",
   "total_mappings_inspected": 1227,

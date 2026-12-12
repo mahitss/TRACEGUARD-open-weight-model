@@ -238,7 +238,7 @@
   "synthetic_to_real_violations": [],
   "quarantine_independence_status": "STRICT_INDEPENDENT",
   "synthetic_c_or_d_violations": [],
-  "generated_at": "2026-12-12T06:31:33.869962+00:00",
+  "generated_at": "2026-12-12T06:40:52.450092+00:00",
   "dimensions_count": 20,
   "reconciliation_note": "Reconciled M003.5 docstring typo ('18-dimension') to match the 20 enforced dimensions (V1_5_LEAKAGE_DIMENSIONS) without altering historical leakage_audit_v1_5.json."
 }

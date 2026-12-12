@@ -1,6 +1,6 @@
 {
   "report_version": "v1.5.1",
-  "generated_at": "2026-12-12T06:31:33.872999+00:00",
+  "generated_at": "2026-12-12T06:40:52.452645+00:00",
   "model_training_gate": "NO-GO / FROZEN",
   "recommended_inference_mode": "DeterministicOnlyProvider",
   "budget_spent_inr": 0,
