@@ -1,0 +1,19 @@
+{
+  "case_id": "m036_mig_openai_creador_js",
+  "consumer_repository": "CyberAula/CreadorAgentesIA",
+  "file_path": "app/api/chats/[id]/route.js",
+  "basename": "route.js",
+  "before_commit": "b77137f7a06d9b5b992d41715923da873c7af3cb",
+  "after_commit": "77be5c7ac79a658b295be7ef0b145bda85d9c89a",
+  "before_git_blob_sha1": "8673172c5ca3f945d796e49d4c23152252752fb3",
+  "before_sha256": "69642fe272405db9802d1cd022efdd3ece99377eb8a991aa050638f7dae313fd",
+  "after_git_blob_sha1": "afbab5f072db6544941ad18dc6e30c53f5381959",
+  "after_sha256": "244cc60a929d8ebb075cfb8bc6bbc575b428443bcc699fe68c2fce7b401fee54",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/CyberAula/CreadorAgentesIA/blob/main/LICENSE",
+  "api_spec_repository": "openai/openai-openapi",
+  "api_spec_commit_old": "213863160cc52da1e57d8b82236176602019a50a",
+  "api_spec_commit_new": "f74d8bb259ed286efbe570540c2d7afbf6eff4d0",
+  "api_spec_full_sha256_old": "3ef1941dd753f89cfa0284ad164051a5cbb85ad5e44ef234a1ecff32073bc831",
+  "api_spec_full_sha256_new": "0a5eb4ebb255f437ed0438ec4633e4eb884d809226e672fcdbef3d14d2cf0a95"
+}

@@ -1,0 +1,3 @@
+Source repository: https://github.com/pbui/bobbit
+License: MIT (https://github.com/pbui/bobbit/blob/bobbit-0.2.x/LICENSE)
+Commits: 034367b9de0e5aabdd9849aa1913f08712b3ce52 -> 2ff2ee9e219651f394e77909408981b079191d24

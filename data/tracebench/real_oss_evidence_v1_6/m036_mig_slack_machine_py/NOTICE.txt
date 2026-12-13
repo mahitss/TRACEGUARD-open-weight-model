@@ -1,0 +1,3 @@
+Source repository: https://github.com/DonDebonair/slack-machine
+License: MIT (https://github.com/DonDebonair/slack-machine/blob/main/LICENSE)
+Commits: 80d1cd7920346821e594f195d6fcaad879eab454 -> 7c433ed858313de1241eed1de16047476a2a55f4

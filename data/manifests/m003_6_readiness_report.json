@@ -1,0 +1,948 @@
+{
+  "report_version": "v1.6",
+  "generated_at": "2026-12-13T06:04:56.161092+00:00",
+  "model_training_gate": "NO-GO / FROZEN",
+  "recommended_inference_mode": "DeterministicOnlyProvider",
+  "budget_spent_inr": 0,
+  "verdict_outcome": "NO-GO / FROZEN \u2014 INSUFFICIENT EMPIRICAL & TRUST-ROOT EVIDENCE FOR MODEL TRAINING",
+  "freeze_verified": true,
+  "freeze_manifest_sha256": "5e7937bc1156ce5cc409e3757348857b0efae08170160d5855cd3ddf67b59c98",
+  "leakage_dimensions_count": 24,
+  "leakage_audit_status": "PASS",
+  "providers_evaluated_count": 12,
+  "providers_with_consumers_count": 9,
+  "providers_in_test_quarantined": [
+    "cloudflare",
+    "discord",
+    "github",
+    "slack"
+  ],
+  "providers_with_verified_level_d": [
+    "cloudflare",
+    "stripe"
+  ],
+  "providers_with_verified_level_c": [],
+  "provider_disjoint_across_splits": true,
+  "sdk_raw_entries_audited": 1966,
+  "sdk_deduplicated_entries": 1835,
+  "sdk_exact_duplicates_found": 129,
+  "sdk_conflicting_symbols_found": 0,
+  "level_d_total_audited": 17,
+  "level_d_total_confirmed": 7,
+  "level_c_total_audited": 5,
+  "level_c_total_verified": 0,
+  "held_out_test_quarantined_summary": {
+    "total_records": 32,
+    "level_d_metrics": {
+      "confirmed_migration_rate": {
+        "numerator": 1,
+        "denominator": 9,
+        "value": 0.1111,
+        "ci_low": 0.0199,
+        "ci_high": 0.435,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "non_confirmed_or_rejected_rate": {
+        "numerator": 8,
+        "denominator": 9,
+        "value": 0.8889,
+        "ci_low": 0.565,
+        "ci_high": 0.9801,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "confirmed_precision": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      }
+    },
+    "level_c_metrics": {
+      "verified_level_c_rate": {
+        "numerator": 0,
+        "denominator": 5,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.4345,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "downgraded_or_rejected_rate": {
+        "numerator": 5,
+        "denominator": 5,
+        "value": 1.0,
+        "ci_low": 0.5655,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "DEFINED"
+      },
+      "level_c_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "ci_low": null,
+        "ci_high": null,
+        "inconclusive": true,
+        "status": "UNDEFINED_ZERO_DENOMINATOR"
+      }
+    },
+    "stratum_metrics": {
+      "real_source_observed_migration": {
+        "breaking_precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.7935,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_precision": {
+          "numerator": 27,
+          "denominator": 27,
+          "value": 1.0,
+          "ci_low": 0.8754,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "real_source_derived_static": {
+        "breaking_precision": {
+          "numerator": 11,
+          "denominator": 12,
+          "value": 0.9167,
+          "ci_low": 0.6461,
+          "ci_high": 0.9851,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 11,
+          "denominator": 11,
+          "value": 1.0,
+          "ci_low": 0.7412,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 22,
+          "denominator": 23,
+          "value": 0.9565,
+          "ci_low": 0.7901,
+          "ci_high": 0.9923,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 7,
+          "denominator": 9,
+          "value": 0.7778,
+          "ci_low": 0.4526,
+          "ci_high": 0.9368,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 9,
+          "denominator": 12,
+          "value": 0.75,
+          "ci_low": 0.4677,
+          "ci_high": 0.9111,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_precision": {
+          "numerator": 127,
+          "denominator": 127,
+          "value": 1.0,
+          "ci_low": 0.9706,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 19,
+          "denominator": 22,
+          "value": 0.8636,
+          "ci_low": 0.6666,
+          "ci_high": 0.9525,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 12,
+          "denominator": 12,
+          "value": 1.0,
+          "ci_low": 0.7575,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "authored_pattern_real_spec": {
+        "breaking_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_precision": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "synthetic_controlled_oracle": {
+        "breaking_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "synthetic_authored": {
+        "breaking_precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_precision": {
+          "numerator": 17,
+          "denominator": 17,
+          "value": 1.0,
+          "ci_low": 0.8157,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "uncertain_and_unverified": {
+        "breaking_precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 1,
+          "denominator": 3,
+          "value": 0.3333,
+          "ci_low": 0.0615,
+          "ci_high": 0.7923,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 6,
+          "denominator": 8,
+          "value": 0.75,
+          "ci_low": 0.4093,
+          "ci_high": 0.9285,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "evidence_precision": {
+          "numerator": 38,
+          "denominator": 38,
+          "value": 1.0,
+          "ci_low": 0.9082,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "DEFINED"
+        },
+        "evidence_recall": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "json_validity": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      }
+    },
+    "provider_metrics": {
+      "cloudflare": {
+        "total_records": 3,
+        "breaking_precision": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 0,
+          "denominator": 3,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.5615,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "discord": {
+        "total_records": 3,
+        "breaking_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "github": {
+        "total_records": 10,
+        "breaking_precision": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 4,
+          "denominator": 5,
+          "value": 0.8,
+          "ci_low": 0.3755,
+          "ci_high": 0.9638,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 9,
+          "denominator": 10,
+          "value": 0.9,
+          "ci_low": 0.5958,
+          "ci_high": 0.9821,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "slack": {
+        "total_records": 8,
+        "breaking_precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 2,
+          "denominator": 5,
+          "value": 0.4,
+          "ci_low": 0.1176,
+          "ci_high": 0.7693,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 6,
+          "denominator": 8,
+          "value": 0.75,
+          "ci_low": 0.4093,
+          "ci_high": 0.9285,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "traceguard_fixtures": {
+        "total_records": 3,
+        "breaking_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "traceguard_oracles": {
+        "total_records": 4,
+        "breaking_precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      },
+      "traceguard_v1_4_fixtures": {
+        "total_records": 1,
+        "breaking_precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "breaking_recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "consumer_impact_recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        },
+        "abstention_accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "DEFINED"
+        }
+      }
+    }
+  },
+  "all_split_stratum_counts": {
+    "real_source_observed_migration": 7,
+    "real_source_observed_breakage": 0,
+    "real_source_derived_static": 27,
+    "authored_pattern_real_spec": 11,
+    "synthetic_controlled_oracle": 15,
+    "synthetic_authored": 21,
+    "uncertain_and_unverified": 11,
+    "spec_only": 2
+  },
+  "blocking_gaps": [
+    "Level-C observed breakage verification remains 0/5: no independently governed third-party capture signer trust root exists under DEFAULT_PRODUCTION_TRUST_POLICY (Rs 0 budget).",
+    "Cross-provider OpenAPI vs runtime spec lag demonstrated cleanly on both Slack (2021 archived specs) and Cloudflare (CF_2026 retains deprecated=True while live API returns 410).",
+    "Training remains NO-GO / FROZEN: held-out real empirical per-provider sample sizes stay N<30."
+  ]
+}

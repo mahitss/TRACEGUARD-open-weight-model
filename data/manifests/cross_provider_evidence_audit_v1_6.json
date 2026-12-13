@@ -1,0 +1,357 @@
+{
+  "audit_version": "v1.6",
+  "generated_at": "2026-12-13T05:59:13.553101+00:00",
+  "providers_evaluated_count": 12,
+  "providers_with_verified_consumers_count": 9,
+  "providers_in_test_quarantined": [
+    "cloudflare",
+    "discord",
+    "github",
+    "slack"
+  ],
+  "providers_with_level_d_migrations": [
+    "cloudflare",
+    "stripe"
+  ],
+  "providers_with_level_c_breakages": [],
+  "provider_disjoint_across_splits": true,
+  "providers": [
+    {
+      "provider_id": "stripe",
+      "spec_repository": "stripe/openapi",
+      "spec_license_spdx": "MIT",
+      "spec_commit_pins": [
+        "d4ef91673b29a5cd3c2c6dfd54cee23a646592c4",
+        "7998bbf1cd3172e07d7a4ee2060d8f5e2bfa30fa",
+        "9db020d19b15e8c28a5d8a93f97496b2de3f3a9d",
+        "3ecf9b6dc63943c297ebfb3e74de0f988cd8b1b1"
+      ],
+      "sdk_repositories": [
+        "stripe/stripe-node",
+        "stripe/stripe-python"
+      ],
+      "sdk_license_spdx": [
+        "MIT",
+        "MIT"
+      ],
+      "split_assignments": [
+        "dev_train"
+      ],
+      "availability_status": "VERIFIED_SPEC_AND_CONSUMERS",
+      "consumer_records_count": 10,
+      "verified_level_d_count": 6,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 2,
+      "authored_pattern_count": 1,
+      "uncertain_count": 1,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "Only provider with pre-existing Level-D migrations in dev_train (6 cases across 2 operation transitions)."
+      ]
+    },
+    {
+      "provider_id": "resend",
+      "spec_repository": "resend/resend-openapi",
+      "spec_license_spdx": "MIT",
+      "spec_commit_pins": [
+        "587492e8244c"
+      ],
+      "sdk_repositories": [
+        "resend/resend-python"
+      ],
+      "sdk_license_spdx": [
+        "MIT"
+      ],
+      "split_assignments": [
+        "dev_train"
+      ],
+      "availability_status": "VERIFIED_SPEC_AND_CONSUMERS",
+      "consumer_records_count": 6,
+      "verified_level_d_count": 0,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 6,
+      "authored_pattern_count": 0,
+      "uncertain_count": 0,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "Static non-breaking POST /emails consumers only; zero Level-C or Level-D transitions verified."
+      ]
+    },
+    {
+      "provider_id": "twilio",
+      "spec_repository": "twilio/twilio-oai",
+      "spec_license_spdx": "MIT",
+      "spec_commit_pins": [
+        "67eef840d693"
+      ],
+      "sdk_repositories": [
+        "twilio/twilio-python",
+        "twilio/twilio-node"
+      ],
+      "sdk_license_spdx": [
+        "MIT",
+        "MIT"
+      ],
+      "split_assignments": [
+        "dev_val"
+      ],
+      "availability_status": "VERIFIED_SPEC_AND_CONSUMERS",
+      "consumer_records_count": 13,
+      "verified_level_d_count": 0,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 2,
+      "authored_pattern_count": 7,
+      "uncertain_count": 0,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "Dev_val schema/path evolutions and static consumers; zero Level-D migrations."
+      ]
+    },
+    {
+      "provider_id": "figma",
+      "spec_repository": "figma/rest-api-spec",
+      "spec_license_spdx": "MIT",
+      "spec_commit_pins": [],
+      "sdk_repositories": [],
+      "sdk_license_spdx": [],
+      "split_assignments": [
+        "dev_val"
+      ],
+      "availability_status": "VERIFIED_SPEC_AND_CONSUMERS",
+      "consumer_records_count": 6,
+      "verified_level_d_count": 0,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 4,
+      "authored_pattern_count": 0,
+      "uncertain_count": 2,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "Static and uncertain dev_val extracts only."
+      ]
+    },
+    {
+      "provider_id": "openai",
+      "spec_repository": "openai/openai-openapi",
+      "spec_license_spdx": "MIT",
+      "spec_commit_pins": [
+        "9ce93317c4cf",
+        "0c432eb66fd0",
+        "213863160cc57c3a8d8d0a4d09be47a0e29eb1f0",
+        "f74d8bb259ed00e106cf40f55e9f43cb971e5078"
+      ],
+      "sdk_repositories": [
+        "openai/openai-python",
+        "openai/openai-node"
+      ],
+      "sdk_license_spdx": [
+        "Apache-2.0",
+        "Apache-2.0"
+      ],
+      "split_assignments": [
+        "dev_val"
+      ],
+      "availability_status": "VERIFIED_SPEC_AND_CONSUMERS",
+      "consumer_records_count": 1,
+      "verified_level_d_count": 0,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 1,
+      "authored_pattern_count": 0,
+      "uncertain_count": 0,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "M003.6 dev_val Assistants->Responses consumer tracks deprecation migration where /threads/{id}/runs remains unremoved in OpenAPI."
+      ]
+    },
+    {
+      "provider_id": "github",
+      "spec_repository": "github/rest-api-description",
+      "spec_license_spdx": "MIT",
+      "spec_commit_pins": [
+        "c8142ac6c70b",
+        "0c949b6ae5e6"
+      ],
+      "sdk_repositories": [
+        "octokit/plugin-rest-endpoint-methods.js"
+      ],
+      "sdk_license_spdx": [
+        "MIT"
+      ],
+      "split_assignments": [
+        "test_quarantined"
+      ],
+      "availability_status": "VERIFIED_SPEC_AND_CONSUMERS",
+      "consumer_records_count": 10,
+      "verified_level_d_count": 0,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 2,
+      "authored_pattern_count": 3,
+      "uncertain_count": 4,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "Quarantined test_quarantined provider; 3 candidate refactor commits correctly failed strict Level-D migration checks, 1 Level-C candidate rejected."
+      ]
+    },
+    {
+      "provider_id": "discord",
+      "spec_repository": "discord/discord-api-spec",
+      "spec_license_spdx": "MIT",
+      "spec_commit_pins": [
+        "a69cfd5c2ff1"
+      ],
+      "sdk_repositories": [],
+      "sdk_license_spdx": [],
+      "split_assignments": [
+        "test_quarantined"
+      ],
+      "availability_status": "VERIFIED_SPEC_AND_CONSUMERS",
+      "consumer_records_count": 3,
+      "verified_level_d_count": 0,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 3,
+      "authored_pattern_count": 0,
+      "uncertain_count": 0,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "Static breaking-spec consumer coverage in test_quarantined only."
+      ]
+    },
+    {
+      "provider_id": "slack",
+      "spec_repository": "slackapi/slack-api-specs",
+      "spec_license_spdx": "MIT",
+      "spec_commit_pins": [
+        "3f1e8b4a03855cb29cffbfcaf60195e5867780ea",
+        "bc08db49625620c102f8b0cc6eb9fc023ee6601e"
+      ],
+      "sdk_repositories": [
+        "slackapi/python-slack-sdk",
+        "slackapi/node-slack-sdk",
+        "os/slacker"
+      ],
+      "sdk_license_spdx": [
+        "MIT",
+        "MIT",
+        "Apache-2.0"
+      ],
+      "split_assignments": [
+        "test_quarantined"
+      ],
+      "availability_status": "VERIFIED_SPEC_AND_CONSUMERS",
+      "consumer_records_count": 8,
+      "verified_level_d_count": 0,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 5,
+      "authored_pattern_count": 0,
+      "uncertain_count": 3,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "Upstream slackapi/slack-api-specs archived Sept 2021; historical Level-C archives remain UNAUTHENTICATED without trusted capture signer."
+      ]
+    },
+    {
+      "provider_id": "cloudflare",
+      "spec_repository": "cloudflare/api-schemas",
+      "spec_license_spdx": "BSD-3-Clause",
+      "spec_commit_pins": [
+        "66a429006fcf6bef6c2d2be78d2d7dd98d3589bf",
+        "2a1696ffbef3d6e10d9ef689ee99bb3262e3900b"
+      ],
+      "sdk_repositories": [
+        "cloudflare/cloudflare-python",
+        "cloudflare/cloudflare-typescript"
+      ],
+      "sdk_license_spdx": [
+        "Apache-2.0",
+        "Apache-2.0"
+      ],
+      "split_assignments": [
+        "test_quarantined"
+      ],
+      "availability_status": "VERIFIED_SPEC_AND_CONSUMERS",
+      "consumer_records_count": 3,
+      "verified_level_d_count": 1,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 2,
+      "authored_pattern_count": 0,
+      "uncertain_count": 0,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "Cloudflare OpenAPI retains /zones/{zone_id}/firewall/rules as deprecated=True while live API returns 410 Gone (spec lag demonstrated in CFMobile Issue #9)."
+      ]
+    },
+    {
+      "provider_id": "anthropic",
+      "spec_repository": "",
+      "spec_license_spdx": "",
+      "spec_commit_pins": [],
+      "sdk_repositories": [
+        "anthropics/anthropic-sdk-python",
+        "anthropics/anthropic-sdk-typescript"
+      ],
+      "sdk_license_spdx": [
+        "Apache-2.0",
+        "Apache-2.0"
+      ],
+      "split_assignments": [],
+      "availability_status": "EXCLUDED_NO_PUBLIC_OPENAPI_SPEC",
+      "consumer_records_count": 0,
+      "verified_level_d_count": 0,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 0,
+      "authored_pattern_count": 0,
+      "uncertain_count": 0,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "Inspected all 84 public anthropics/* GitHub repositories: no public OpenAPI specification repo exists (private/unbundled Stainless spec)."
+      ]
+    },
+    {
+      "provider_id": "shopify",
+      "spec_repository": "",
+      "spec_license_spdx": "",
+      "spec_commit_pins": [],
+      "sdk_repositories": [
+        "Shopify/shopify-api-js"
+      ],
+      "sdk_license_spdx": [
+        "MIT"
+      ],
+      "split_assignments": [],
+      "availability_status": "EXCLUDED_ARCHIVED_REST",
+      "consumer_records_count": 0,
+      "verified_level_d_count": 0,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 0,
+      "authored_pattern_count": 0,
+      "uncertain_count": 0,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "Shopify/shopify-api-js archived 2024-04-11; shopify-api-python 404; platform centered on GraphQL Admin API without OpenAPI REST spec repo."
+      ]
+    },
+    {
+      "provider_id": "linear",
+      "spec_repository": "",
+      "spec_license_spdx": "",
+      "spec_commit_pins": [],
+      "sdk_repositories": [
+        "linear/linear"
+      ],
+      "sdk_license_spdx": [
+        "MIT"
+      ],
+      "split_assignments": [],
+      "availability_status": "EXCLUDED_GRAPHQL_ONLY",
+      "consumer_records_count": 0,
+      "verified_level_d_count": 0,
+      "verified_level_c_count": 0,
+      "real_source_static_count": 0,
+      "authored_pattern_count": 0,
+      "uncertain_count": 0,
+      "mutable_head_refs_detected": 0,
+      "limitations": [
+        "GraphQL-only SDK monorepo without OpenAPI REST contract specification."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "sha": "7abf004b53f42c8b3b7127d0b863bc8ba63fb63e",
+  "node_id": "C_kwDOR1o2gtoAKDdhYmYwMDRiNTNmNDJjOGIzYjcxMjdkMGI4NjNiYzhiYTYzZmI2M2U",
+  "commit": {
+    "author": {
+      "name": "taqin",
+      "email": "cp@imtaqin.id",
+      "date": "2026-11-08T12:46:29Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2026-11-08T12:46:29Z"
+    },
+    "message": "Drop deprecated legacy Firewall Rules (410 Gone) (#14)\n\nCloudflare removed the legacy /zones/{id}/firewall/rules API; it now\nreturns 410, which made the permission probe mark the firewall feature\nunavailable and hid the (working) WAF custom-rules screen behind it.\n\n- Probe firewall permission via the Rulesets entrypoint instead\n- Remove getFirewallRules/updateFirewallRule/deleteFirewallRule, the\n  FirewallRule type, and the legacy section in firewall.tsx\n- Point the error-propagation test at IP Access Rules, which remain\n\nWAF custom rules (Rulesets) and IP Access Rules are unchanged.",
+    "tree": {
+      "sha": "b6665f195de547b9aa7ea85f42d47997738f9910",
+      "url": "https://api.github.com/repos/imtaqin/CFMobile/git/trees/b6665f195de547b9aa7ea85f42d47997738f9910"
+    },
+    "url": "https://api.github.com/repos/imtaqin/CFMobile/git/commits/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e",
+    "comment_count": 0,
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq8G8lCRC1aQ7uu5UhlAAAQ5gQAHA2chxF5RdbpDDbwPIpqk8L\ny8uD27ucfEwjBxnQa0jxhiMY4p7YMwYQRXKbtC2WifvWkptwDe1R/KIe/hSC42HS\nvCm+fjCX7MqnXpr2LfoOKEPSZR3wRPf1WBrL4n4mIo8SgYWP4xsy34wx2XPbCeZc\n5f0lRnpD8gezUaUiUM391k0kFKAOfrwkSdK4oSlydcLGGnZTLHt9s17jrOvw2xNg\nNBQ+HtrnOMNEaKWOl42jCDdvWXZZaje5k7cY1Np6HeX7WUVqLJDMlGYQVz0cuwBv\nm3ps9u6Th6IchBr5Tv4ynu25oEeiWnXczXxuiRcWvcZ58RT1rDbkdXJUgO0Jlwql\niHwW1+tg8JIBPJBbKyFOu84gH01tIncz1UqL5hIwjMbBpEmFacl0/zBnnuqXCSmI\ncnLoiGHruyF9B8G4UiCWX/Wl7P+0RbAAKSrc07z+4Dx6kscnaOlqarsZmgKgE5kT\n4Q08WEu8IKDNfPbzAYasrImMkmwf1TmMofy+aYtWcld63Ep5v8AJ0TaZPVVHEMgR\nIwqI89UH2dU06s0jwVNW/oVeq8V2rcRQRR2rr4jZnyfcC/keynCH8ZRZV/zZibCN\nb1QGbF2CIRD40kig9M7Qf3c0AKLBPu0pkQzflpRoqY09Jqh+OHkUdSEI/FL7ZExW\n1N8V36VOFsPoR+dOk7vu\n=ng7E\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree b6665f195de547b9aa7ea85f42d47997738f9910\nparent 06970ba8dadaeb59b70e1d024da291ba7c0d2539\nauthor taqin <cp@imtaqin.id> 1794141989 +0700\ncommitter GitHub <noreply@github.com> 1794141989 +0700\n\nDrop deprecated legacy Firewall Rules (410 Gone) (#14)\n\nCloudflare removed the legacy /zones/{id}/firewall/rules API; it now\nreturns 410, which made the permission probe mark the firewall feature\nunavailable and hid the (working) WAF custom-rules screen behind it.\n\n- Probe firewall permission via the Rulesets entrypoint instead\n- Remove getFirewallRules/updateFirewallRule/deleteFirewallRule, the\n  FirewallRule type, and the legacy section in firewall.tsx\n- Point the error-propagation test at IP Access Rules, which remain\n\nWAF custom rules (Rulesets) and IP Access Rules are unchanged.",
+      "verified_at": "2026-11-08T12:46:30Z"
+    }
+  },
+  "url": "https://api.github.com/repos/imtaqin/CFMobile/commits/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e",
+  "html_url": "https://github.com/imtaqin/CFMobile/commit/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e",
+  "comments_url": "https://api.github.com/repos/imtaqin/CFMobile/commits/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e/comments",
+  "author": {
+    "login": "fdciabdul",
+    "id": 31664438,
+    "node_id": "MDQ6VXNlcjMxNjY0NDM4",
+    "avatar_url": "https://avatars.githubusercontent.com/u/31664438?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/fdciabdul",
+    "html_url": "https://github.com/fdciabdul",
+    "followers_url": "https://api.github.com/users/fdciabdul/followers",
+    "following_url": "https://api.github.com/users/fdciabdul/following{/other_user}",
+    "gists_url": "https://api.github.com/users/fdciabdul/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/fdciabdul/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/fdciabdul/subscriptions",
+    "organizations_url": "https://api.github.com/users/fdciabdul/orgs",
+    "repos_url": "https://api.github.com/users/fdciabdul/repos",
+    "events_url": "https://api.github.com/users/fdciabdul/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/fdciabdul/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "web-flow",
+    "id": 19864447,
+    "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/web-flow",
+    "html_url": "https://github.com/web-flow",
+    "followers_url": "https://api.github.com/users/web-flow/followers",
+    "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+    "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+    "organizations_url": "https://api.github.com/users/web-flow/orgs",
+    "repos_url": "https://api.github.com/users/web-flow/repos",
+    "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/web-flow/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "06970ba8dadaeb59b70e1d024da291ba7c0d2539",
+      "url": "https://api.github.com/repos/imtaqin/CFMobile/commits/06970ba8dadaeb59b70e1d024da291ba7c0d2539",
+      "html_url": "https://github.com/imtaqin/CFMobile/commit/06970ba8dadaeb59b70e1d024da291ba7c0d2539"
+    }
+  ],
+  "stats": {
+    "total": 160,
+    "additions": 7,
+    "deletions": 153
+  },
+  "files": [
+    {
+      "sha": "041925d974f5f67e148ed8cdd2b8304d27480b44",
+      "filename": "__tests__/services/firewall.test.ts",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 54,
+      "changes": 56,
+      "blob_url": "https://github.com/imtaqin/CFMobile/blob/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e/__tests__%2Fservices%2Ffirewall.test.ts",
+      "raw_url": "https://github.com/imtaqin/CFMobile/raw/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e/__tests__%2Fservices%2Ffirewall.test.ts",
+      "contents_url": "https://api.github.com/repos/imtaqin/CFMobile/contents/__tests__%2Fservices%2Ffirewall.test.ts?ref=7abf004b53f42c8b3b7127d0b863bc8ba63fb63e",
+      "patch": "@@ -11,58 +11,6 @@ beforeAll(async () => {\n });\n \n describe('Firewall', () => {\n-  it('getFirewallRules lists rules with default page/per_page', async () => {\n-    const rules = [\n-      { id: 'r1', paused: false, description: 'Block bad bots', action: 'block', priority: 1, filter: { id: 'f1', expression: 'ip.src eq 1.2.3.4', paused: false, description: '' }, created_on: '2024-01-01', modified_on: '2024-01-01' },\n-    ];\n-    server.use(\n-      rest.get(`${API_BASE}/zones/${zoneId}/firewall/rules`, (req, res, ctx) => {\n-        expect(req.url.searchParams.get('page')).toBe('1');\n-        expect(req.url.searchParams.get('per_page')).toBe('50');\n-        return res(ctx.json(cfResponse(rules)));\n-      })\n-    );\n-\n-    const res = await api.getFirewallRules(zoneId);\n-    expect(res.result).toEqual(rules);\n-  });\n-\n-  it('getFirewallRules passes an explicit page number', async () => {\n-    server.use(\n-      rest.get(`${API_BASE}/zones/${zoneId}/firewall/rules`, (req, res, ctx) => {\n-        expect(req.url.searchParams.get('page')).toBe('3');\n-        return res(ctx.json(cfResponse([])));\n-      })\n-    );\n-\n-    await api.getFirewallRules(zoneId, 3);\n-  });\n-\n-  it('updateFirewallRule PUTs the partial rule data', async () => {\n-    const updated = { id: 'r1', paused: true, description: 'Block bad bots', action: 'block', priority: 1, filter: { id: 'f1', expression: 'ip.src eq 1.2.3.4', paused: false, description: '' }, created_on: '2024-01-01', modified_on: '2024-01-02' };\n-    server.use(\n-      rest.put(`${API_BASE}/zones/${zoneId}/firewall/rules/r1`, async (req, res, ctx) => {\n-        const body = await req.json();\n-        expect(body).toEqual({ paused: true });\n-        return res(ctx.json(cfResponse(updated)));\n-      })\n-    );\n-\n-    const res = await api.updateFirewallRule(zoneId, 'r1', { paused: true });\n-    expect(res.result).toEqual(updated);\n-  });\n-\n-  it('deleteFirewallRule DELETEs the rule', async () => {\n-    server.use(\n-      rest.delete(`${API_BASE}/zones/${zoneId}/firewall/rules/r1`, (_req, res, ctx) =>\n-        res(ctx.json(cfResponse({ id: 'r1' })))\n-      )\n-    );\n-\n-    const res = await api.deleteFirewallRule(zoneId, 'r1');\n-    expect(res.result).toEqual({ id: 'r1' });\n-  });\n-\n   it('getIPAccessRules lists rules with paging params', async () => {\n     const rules = [\n       { id: 'ar1', mode: 'block', configuration: { target: 'ip', value: '5.6.7.8' }, created_on: '2024-01-01' },\n@@ -120,11 +68,11 @@ describe('Firewall', () => {\n \n   it('propagates a Cloudflare error response', async () => {\n     server.use(\n-      rest.get(`${API_BASE}/zones/${zoneId}/firewall/rules`, (_req, res, ctx) =>\n+      rest.get(`${API_BASE}/zones/${zoneId}/firewall/access_rules/rules`, (_req, res, ctx) =>\n         res(ctx.status(403), ctx.json(cfError('Authentication error', 10000)))\n       )\n     );\n \n-    await expect(api.getFirewallRules(zoneId)).rejects.toBeTruthy();\n+    await expect(api.getIPAccessRules(zoneId)).rejects.toBeTruthy();\n   });\n });"
+    },
+    {
+      "sha": "4348707bf39360ad6fe6dd00ad697b25f90e79f5",
+      "filename": "app/zone/[id]/firewall.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 69,
+      "changes": 69,
+      "blob_url": "https://github.com/imtaqin/CFMobile/blob/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e/app%2Fzone%2F%5Bid%5D%2Ffirewall.tsx",
+      "raw_url": "https://github.com/imtaqin/CFMobile/raw/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e/app%2Fzone%2F%5Bid%5D%2Ffirewall.tsx",
+      "contents_url": "https://api.github.com/repos/imtaqin/CFMobile/contents/app%2Fzone%2F%5Bid%5D%2Ffirewall.tsx?ref=7abf004b53f42c8b3b7127d0b863bc8ba63fb63e",
+      "patch": "@@ -34,14 +34,6 @@ const TEMPLATES: { key: string; expression: string }[] = [\n   { key: 'threat', expression: '(cf.threat_score gt 14)' },\n ];\n \n-interface LegacyRule {\n-  id: string;\n-  description: string;\n-  action: string;\n-  expression: string;\n-  enabled: boolean;\n-}\n-\n export default function FirewallScreen() {\n   const { id } = useLocalSearchParams<{ id: string }>();\n   const { t } = useTranslation();\n@@ -50,7 +42,6 @@ export default function FirewallScreen() {\n \n   const [rulesetId, setRulesetId] = useState<string | null>(null);\n   const [wafRules, setWafRules] = useState<RulesetRule[]>([]);\n-  const [legacy, setLegacy] = useState<LegacyRule[]>([]);\n   const [ipRules, setIpRules] = useState<IPAccessRule[]>([]);\n   const [loading, setLoading] = useState(true);\n   const [refreshing, setRefreshing] = useState(false);\n@@ -87,19 +78,6 @@ export default function FirewallScreen() {\n       setWafRules([]);\n     }\n \n-    try {\n-      const res = await api.getFirewallRules(id);\n-      setLegacy((res.result ?? []).map((r: any) => ({\n-        id: r.id,\n-        description: r.description ?? r.filter?.description ?? '',\n-        action: r.action,\n-        expression: r.filter?.expression ?? '',\n-        enabled: !r.paused,\n-      })));\n-    } catch {\n-      setLegacy([]);\n-    }\n-\n     try {\n       const res = await api.getIPAccessRules(id);\n       setIpRules(res.result ?? []);\n@@ -206,36 +184,6 @@ export default function FirewallScreen() {\n     ]);\n   };\n \n-  // \u2500\u2500\u2500 Legacy firewall rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n-\n-  const toggleLegacy = async (r: LegacyRule, value: boolean) => {\n-    setLegacy((prev) => prev.map((x) => (x.id === r.id ? { ...x, enabled: value } : x)));\n-    try {\n-      await api.updateFirewallRule(id, r.id, { paused: !value } as any);\n-    } catch (e: any) {\n-      setLegacy((prev) => prev.map((x) => (x.id === r.id ? { ...x, enabled: !value } : x)));\n-      Alert.alert(t('common.error'), errMsg(e));\n-    }\n-  };\n-\n-  const deleteLegacy = (r: LegacyRule) => {\n-    Alert.alert(t('firewall.delete_title'), t('firewall.delete_confirm'), [\n-      { text: t('common.cancel'), style: 'cancel' },\n-      {\n-        text: t('common.delete'),\n-        style: 'destructive',\n-        onPress: async () => {\n-          try {\n-            await api.deleteFirewallRule(id, r.id);\n-            setLegacy((prev) => prev.filter((x) => x.id !== r.id));\n-          } catch (e: any) {\n-            Alert.alert(t('firewall.delete_error'), errMsg(e));\n-          }\n-        },\n-      },\n-    ]);\n-  };\n-\n   // \u2500\u2500\u2500 IP access rules \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n \n   const submitIp = async () => {\n@@ -402,23 +350,6 @@ export default function FirewallScreen() {\n               ))}\n             </Group>\n           )}\n-\n-          {/* Legacy firewall rules \u2014 only shown when the zone still has some */}\n-          {legacy.length > 0 && (\n-            <>\n-              <SectionHeader title={t('firewall.legacy_rules')} />\n-              <Text style={[styles.hint, { color: colors.textTertiary }]}>{t('firewall.legacy_hint')}</Text>\n-              {legacy.map((r) => ruleCard(r.id, {\n-                badge: r.action,\n-                action: r.action,\n-                description: r.description,\n-                expression: r.expression,\n-                enabled: r.enabled,\n-                onToggle: (v) => toggleLegacy(r, v),\n-                onDelete: () => deleteLegacy(r),\n-              }))}\n-            </>\n-          )}\n         </ScrollView>\n \n         <Fab label={t('firewall.add_rule')} onPress={openNewWaf} />"
+    },
+    {
+      "sha": "cf8e95f4ebd13b8eb62094da2134d113c44f6d6b",
+      "filename": "services/cloudflare.ts",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 14,
+      "changes": 19,
+      "blob_url": "https://github.com/imtaqin/CFMobile/blob/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e/services%2Fcloudflare.ts",
+      "raw_url": "https://github.com/imtaqin/CFMobile/raw/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e/services%2Fcloudflare.ts",
+      "contents_url": "https://api.github.com/repos/imtaqin/CFMobile/contents/services%2Fcloudflare.ts?ref=7abf004b53f42c8b3b7127d0b863bc8ba63fb63e",
+      "patch": "@@ -6,7 +6,7 @@ import { updateActiveConfig } from './profiles';\n import { Platform } from 'react-native';\r\n import {\r\n   CFResponse, AuthConfig, CFUser, Zone, DNSRecord, DNSRecordInput,\r\n-  FirewallRule, PageRule, WorkerScript, KVNamespace, R2Bucket, PagesProject,\r\n+  PageRule, WorkerScript, KVNamespace, R2Bucket, PagesProject,\r\n   ZoneAnalyticsDashboard, ZoneSetting, AccountMember,\r\n } from './types';\r\n \r\n@@ -249,7 +249,7 @@ export async function probePermissions(zoneId?: string, accountId?: string): Pro\n     checks.push(\r\n       probe(() => get(`/zones/${zoneId}/dns_records`, { per_page: 1 })).then((v) => ['dns', v] as [keyof Permissions, boolean]),\r\n       probe(() => get(`/zones/${zoneId}/settings/ssl`)).then((v) => ['ssl', v] as [keyof Permissions, boolean]),\r\n-      probe(() => get(`/zones/${zoneId}/firewall/rules`, { per_page: 1 })).then((v) => ['firewall', v] as [keyof Permissions, boolean]),\r\n+      probe(() => get(`/zones/${zoneId}/rulesets/phases/http_request_firewall_custom/entrypoint`)).then((v) => ['firewall', v] as [keyof Permissions, boolean]),\r\n       probe(() => get(`/zones/${zoneId}/settings/cache_level`)).then((v) => ['cache', v] as [keyof Permissions, boolean]),\r\n       probe(async () => {\r\n         const res = await getClient().post('https://api.cloudflare.com/client/v4/graphql', {\r\n@@ -585,18 +585,9 @@ export async function updateMinTLSVersion(zoneId: string, value: string): Promis\n }\r\n \r\n // \u2500\u2500\u2500 Firewall \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\r\n-\r\n-export async function getFirewallRules(zoneId: string, page = 1): Promise<CFResponse<FirewallRule[]>> {\r\n-  return get(`/zones/${zoneId}/firewall/rules`, { page, per_page: 50 });\r\n-}\r\n-\r\n-export async function updateFirewallRule(zoneId: string, ruleId: string, data: Partial<FirewallRule>): Promise<CFResponse<FirewallRule>> {\r\n-  return put(`/zones/${zoneId}/firewall/rules/${ruleId}`, data);\r\n-}\r\n-\r\n-export async function deleteFirewallRule(zoneId: string, ruleId: string): Promise<CFResponse<{ id: string }>> {\r\n-  return del(`/zones/${zoneId}/firewall/rules/${ruleId}`);\r\n-}\r\n+// Legacy Firewall Rules (/zones/{id}/firewall/rules) were removed by Cloudflare\r\n+// and now return 410 Gone \u2014 custom rules live in the Rulesets API below\r\n+// (http_request_firewall_custom). IP Access Rules remain their own endpoint.\r\n \r\n export type IPAccessMode = 'block' | 'challenge' | 'whitelist' | 'js_challenge' | 'managed_challenge';\r\n \r"
+    },
+    {
+      "sha": "6f1c04a8b222de45c216d8bcd80d766087291a7d",
+      "filename": "services/types.ts",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 16,
+      "changes": 16,
+      "blob_url": "https://github.com/imtaqin/CFMobile/blob/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e/services%2Ftypes.ts",
+      "raw_url": "https://github.com/imtaqin/CFMobile/raw/7abf004b53f42c8b3b7127d0b863bc8ba63fb63e/services%2Ftypes.ts",
+      "contents_url": "https://api.github.com/repos/imtaqin/CFMobile/contents/services%2Ftypes.ts?ref=7abf004b53f42c8b3b7127d0b863bc8ba63fb63e",
+      "patch": "@@ -123,22 +123,6 @@ export interface SSLSetting {\n   editable: boolean;\n }\n \n-export interface FirewallRule {\n-  id: string;\n-  paused: boolean;\n-  description: string;\n-  action: string;\n-  priority: number;\n-  filter: {\n-    id: string;\n-    expression: string;\n-    paused: boolean;\n-    description: string;\n-  };\n-  created_on: string;\n-  modified_on: string;\n-}\n-\n export interface PageRule {\n   id: string;\n   targets: { target: string; constraint: { operator: string; value: string } }[];"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "case_id": "m036_iss_cfmobile_firewall_ts",
+  "consumer_repository": "imtaqin/CFMobile",
+  "commit_sha": "06970ba8dadaeb59b70e1d024da291ba7c0d2539",
+  "file_path": "services/cloudflare.ts",
+  "basename": "cloudflare.ts",
+  "git_blob_sha1": "920447cb3f31136e1de36b3e9e6393c3225db8bb",
+  "content_sha256": "1b3a08143de69b4f2d7468c8c1dd7bc848086c5a503e45e96959d99a0f95cd2e",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/imtaqin/CFMobile/blob/main/LICENSE",
+  "api_spec_repository": "cloudflare/api-schemas",
+  "api_spec_commit_old": "66a429006fcf6bef6c2d2be78d2d7dd98d3589bf",
+  "api_spec_commit_new": "2a1696ffbef32db870c947462213d4247c6fede9",
+  "api_spec_full_sha256_old": "b79098ddea11d84648c2fcaae97e92cc21ae6480110dff08e35170e7fce3d2d2",
+  "api_spec_full_sha256_new": "90e7e602eea2e08726d305b58453c5127eae12886d6908c0fa697f9243af186e"
+}

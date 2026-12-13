@@ -1,0 +1,3 @@
+Source repository: https://github.com/kapalko/greetingslack
+License: MIT (https://github.com/kapalko/greetingslack/blob/master/LICENSE.md)
+Commits: e75520023c33579d75f1efa55f47ce2e6961fda8 -> a03d2e39cab3a9428c7bec80d09e4ab75c7311bd

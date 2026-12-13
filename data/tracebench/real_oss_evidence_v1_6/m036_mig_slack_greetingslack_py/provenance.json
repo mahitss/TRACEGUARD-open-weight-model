@@ -1,0 +1,19 @@
+{
+  "case_id": "m036_mig_slack_greetingslack_py",
+  "consumer_repository": "kapalko/greetingslack",
+  "file_path": "bot.py",
+  "basename": "bot.py",
+  "before_commit": "e75520023c33579d75f1efa55f47ce2e6961fda8",
+  "after_commit": "a03d2e39cab3a9428c7bec80d09e4ab75c7311bd",
+  "before_git_blob_sha1": "287cd0be0eaef841fa0b98d298d2a2cf6bee3ff7",
+  "before_sha256": "9c3bcc48c24beb08ee9d954888b0c5d353129421a668af0b236c492a0145647a",
+  "after_git_blob_sha1": "9c24507a75f91d2550d7084f6ae07c1ce1a10008",
+  "after_sha256": "153d1325c271ec11ea8bdf70f2a085752e9fa2f496dd9015dade72009db31b18",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/kapalko/greetingslack/blob/master/LICENSE.md",
+  "api_spec_repository": "slackapi/slack-api-specs",
+  "api_spec_commit_old": "3f1e8b4a03855cb29cffbfcaf60195e5867780ea",
+  "api_spec_commit_new": "bc08db49625630e3585bf2f1322128ea04f2a7f3",
+  "api_spec_full_sha256_old": "b026c31dddfe96d9ff2d32832c0c18538eb9c94db66c824c8bcbac546032e856",
+  "api_spec_full_sha256_new": "742a5c977180a829df8767cf57bc417d99b3713583aee83741efb9c08ca731e7"
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "m036_mig_slack_machine_py",
+  "consumer_repository": "DonDebonair/slack-machine",
+  "file_path": "machine/clients/slack.py",
+  "basename": "slack.py",
+  "before_commit": "80d1cd7920346821e594f195d6fcaad879eab454",
+  "after_commit": "7c433ed858313de1241eed1de16047476a2a55f4",
+  "before_git_blob_sha1": "205dfa0b27d1da080072881ab1b38b21e2dc3b6c",
+  "before_sha256": "1990acb3fe76da2e4b966c5f95a4d50ffe05d703f17e89f379cf3a4a2e4d06ec",
+  "after_git_blob_sha1": "b7b6605fdadf911cc4afa9c0760ba31191a28e87",
+  "after_sha256": "bc272f73d156b5e8c35dcf1e61feee3d22fd1b5a625a89921b44e3a79b562a69",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/DonDebonair/slack-machine/blob/main/LICENSE",
+  "api_spec_repository": "slackapi/slack-api-specs",
+  "api_spec_commit_old": "3f1e8b4a03855cb29cffbfcaf60195e5867780ea",
+  "api_spec_commit_new": "bc08db49625630e3585bf2f1322128ea04f2a7f3",
+  "api_spec_full_sha256_old": "b026c31dddfe96d9ff2d32832c0c18538eb9c94db66c824c8bcbac546032e856",
+  "api_spec_full_sha256_new": "742a5c977180a829df8767cf57bc417d99b3713583aee83741efb9c08ca731e7"
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "m036_mig_slack_botkit_ts",
+  "consumer_repository": "howdyai/botkit",
+  "file_path": "packages/botbuilder-adapter-slack/src/botworker.ts",
+  "basename": "botworker.ts",
+  "before_commit": "848712b5d11ec4b8da3a5a0bf4e4f4aa4742c43f",
+  "after_commit": "6643a027225ba5e5f744a706d5d565d5fcf0e6cc",
+  "before_git_blob_sha1": "1a9f6f72f1e30a4e81b2bd7b7c7823e6bb66c84d",
+  "before_sha256": "1b0a08504f6ac399ffc11bc589a7844475d94a92d8ddab50013ee44371623db0",
+  "after_git_blob_sha1": "7a416f5b0b059f849489af7cfdf8a5c60feb0005",
+  "after_sha256": "cab0130ccf57f60573376b9a94943a950e92a0f987ae47dbe3c8bbf8db094892",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/howdyai/botkit/blob/main/LICENSE.md",
+  "api_spec_repository": "slackapi/slack-api-specs",
+  "api_spec_commit_old": "3f1e8b4a03855cb29cffbfcaf60195e5867780ea",
+  "api_spec_commit_new": "bc08db49625630e3585bf2f1322128ea04f2a7f3",
+  "api_spec_full_sha256_old": "b026c31dddfe96d9ff2d32832c0c18538eb9c94db66c824c8bcbac546032e856",
+  "api_spec_full_sha256_new": "742a5c977180a829df8767cf57bc417d99b3713583aee83741efb9c08ca731e7"
+}

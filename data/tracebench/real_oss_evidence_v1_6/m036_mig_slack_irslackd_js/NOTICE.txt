@@ -1,0 +1,3 @@
+Source repository: https://github.com/adsr/irslackd
+License: Apache-2.0 (https://github.com/adsr/irslackd/blob/master/LICENSE)
+Commits: 43408dd5b45ee1aa51995fb8abd9c70a17952b7f -> 974e40b22002cf53f391a5e37eaad1de076f0431

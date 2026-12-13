@@ -1,0 +1,101 @@
+{
+  "sha": "7c433ed858313de1241eed1de16047476a2a55f4",
+  "node_id": "MDY6Q29tbWl0MTAyMTAyMTA1OjdjNDMzZWQ4NTgzMTNkZTEyNDFlZWQxZGUxNjA0NzQ3NmEyYTU1ZjQ=",
+  "commit": {
+    "author": {
+      "name": "Cheni Chadowitz",
+      "email": "cchadowitz@pixelforensics.com",
+      "date": "2020-08-14T14:28:48Z"
+    },
+    "committer": {
+      "name": "Cheni Chadowitz",
+      "email": "cchadowitz@pixelforensics.com",
+      "date": "2020-08-14T14:29:57Z"
+    },
+    "message": "Updated im.open to conversations.open in machine.clients.slack.open_im()",
+    "tree": {
+      "sha": "bb908b1c314621ff27dd6c17b6cf569f255fba30",
+      "url": "https://api.github.com/repos/DonDebonair/slack-machine/git/trees/bb908b1c314621ff27dd6c17b6cf569f255fba30"
+    },
+    "url": "https://api.github.com/repos/DonDebonair/slack-machine/git/commits/7c433ed858313de1241eed1de16047476a2a55f4",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/DonDebonair/slack-machine/commits/7c433ed858313de1241eed1de16047476a2a55f4",
+  "html_url": "https://github.com/DonDebonair/slack-machine/commit/7c433ed858313de1241eed1de16047476a2a55f4",
+  "comments_url": "https://api.github.com/repos/DonDebonair/slack-machine/commits/7c433ed858313de1241eed1de16047476a2a55f4/comments",
+  "author": {
+    "login": "cchadowitz",
+    "id": 24324908,
+    "node_id": "MDQ6VXNlcjI0MzI0OTA4",
+    "avatar_url": "https://avatars.githubusercontent.com/u/24324908?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/cchadowitz",
+    "html_url": "https://github.com/cchadowitz",
+    "followers_url": "https://api.github.com/users/cchadowitz/followers",
+    "following_url": "https://api.github.com/users/cchadowitz/following{/other_user}",
+    "gists_url": "https://api.github.com/users/cchadowitz/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/cchadowitz/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/cchadowitz/subscriptions",
+    "organizations_url": "https://api.github.com/users/cchadowitz/orgs",
+    "repos_url": "https://api.github.com/users/cchadowitz/repos",
+    "events_url": "https://api.github.com/users/cchadowitz/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/cchadowitz/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "cchadowitz",
+    "id": 24324908,
+    "node_id": "MDQ6VXNlcjI0MzI0OTA4",
+    "avatar_url": "https://avatars.githubusercontent.com/u/24324908?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/cchadowitz",
+    "html_url": "https://github.com/cchadowitz",
+    "followers_url": "https://api.github.com/users/cchadowitz/followers",
+    "following_url": "https://api.github.com/users/cchadowitz/following{/other_user}",
+    "gists_url": "https://api.github.com/users/cchadowitz/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/cchadowitz/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/cchadowitz/subscriptions",
+    "organizations_url": "https://api.github.com/users/cchadowitz/orgs",
+    "repos_url": "https://api.github.com/users/cchadowitz/repos",
+    "events_url": "https://api.github.com/users/cchadowitz/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/cchadowitz/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "80d1cd7920346821e594f195d6fcaad879eab454",
+      "url": "https://api.github.com/repos/DonDebonair/slack-machine/commits/80d1cd7920346821e594f195d6fcaad879eab454",
+      "html_url": "https://github.com/DonDebonair/slack-machine/commit/80d1cd7920346821e594f195d6fcaad879eab454"
+    }
+  ],
+  "stats": {
+    "total": 2,
+    "additions": 1,
+    "deletions": 1
+  },
+  "files": [
+    {
+      "sha": "b7b6605fdadf911cc4afa9c0760ba31191a28e87",
+      "filename": "machine/clients/slack.py",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "changes": 2,
+      "blob_url": "https://github.com/DonDebonair/slack-machine/blob/7c433ed858313de1241eed1de16047476a2a55f4/machine%2Fclients%2Fslack.py",
+      "raw_url": "https://github.com/DonDebonair/slack-machine/raw/7c433ed858313de1241eed1de16047476a2a55f4/machine%2Fclients%2Fslack.py",
+      "contents_url": "https://api.github.com/repos/DonDebonair/slack-machine/contents/machine%2Fclients%2Fslack.py?ref=7c433ed858313de1241eed1de16047476a2a55f4",
+      "patch": "@@ -75,7 +75,7 @@ def react(self, channel: Union[Channel, str], ts: str, emoji: str):\n \n     def open_im(self, user: Union[User, str]) -> str:\n         user_id = id_for_user(user)\n-        response = LowLevelSlackClient.get_instance().web_client.im_open(user=user_id)\n+        response = LowLevelSlackClient.get_instance().web_client.conversations_open(users=user_id)\n         return response['channel']['id']\n \n     def send_dm(self, user: Union[User, str], text: str, **kwargs):"
+    }
+  ]
+}

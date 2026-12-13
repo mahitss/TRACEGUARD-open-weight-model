@@ -1,0 +1,3 @@
+GET /zones/<id>/firewall/rules -> 410: firewallrules.api.deprecated
+cloudflare retired that endpoint. the app still calls it in two places:
+- the permission probe that decides which tiles to show. that one treats any error as "no permission", so a 410 reads as "this token can't do firewall" and the firewall tile gets hidden on both the zone screen and the dashboard. for everyone, on every token, no matter how it's scoped.

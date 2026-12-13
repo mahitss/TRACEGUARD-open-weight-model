@@ -1,0 +1,3 @@
+Source repository: https://github.com/jhd3197/ServerKit
+License: MIT (https://github.com/jhd3197/ServerKit/blob/main/LICENSE)
+Commit: 5ec5be4b31ba50adc36f21a65ef2a44bccf9844a

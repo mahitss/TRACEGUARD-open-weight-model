@@ -1,0 +1,16 @@
+{
+  "case_id": "m036_static_cloudflare_serverkit_py",
+  "consumer_repository": "jhd3197/ServerKit",
+  "file_path": "backend/app/services/cloudflare_service.py",
+  "basename": "cloudflare_service.py",
+  "commit_sha": "5ec5be4b31ba50adc36f21a65ef2a44bccf9844a",
+  "git_blob_sha1": "8b7d14494da0ee79a7f66374a44b69ea0ec6ee74",
+  "content_sha256": "6d8117158d0a23f1414335ad98f994b23c0e4cde81b618f553d6e951d14e7dd4",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/jhd3197/ServerKit/blob/main/LICENSE",
+  "api_spec_repository": "cloudflare/api-schemas",
+  "api_spec_commit_old": "66a429006fcf6bef6c2d2be78d2d7dd98d3589bf",
+  "api_spec_commit_new": "2a1696ffbef32db870c947462213d4247c6fede9",
+  "api_spec_full_sha256_old": "b79098ddea11d84648c2fcaae97e92cc21ae6480110dff08e35170e7fce3d2d2",
+  "api_spec_full_sha256_new": "90e7e602eea2e08726d305b58453c5127eae12886d6908c0fa697f9243af186e"
+}

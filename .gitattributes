@@ -1,0 +1,4 @@
+# Preserve exact byte sequences on all platforms for SHA-pinned benchmark datasets,
+# OpenAPI contracts, source code fixtures, SDK snapshots, and evaluation manifests.
+data/** -text
+fixtures/** -text

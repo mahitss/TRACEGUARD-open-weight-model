@@ -1,0 +1,89 @@
+{
+  "manifest_version": "v1.6",
+  "sources": [
+    {
+      "local_file": "slack_py_v3_51_0_client.py",
+      "repo_slug": "slackapi/python-slack-sdk",
+      "commit_sha": "416c9e45feb1dd098cd2c17e384e48945ad36a50",
+      "sdk_version_label": "v3.51.0",
+      "file_path": "slack_sdk/web/client.py",
+      "extractor_kind": "slack_python_sdk",
+      "license_spdx": "MIT",
+      "license_evidence_url": "https://github.com/slackapi/python-slack-sdk/blob/416c9e45feb1dd098cd2c17e384e48945ad36a50/LICENSE",
+      "git_blob_sha1": "799547891b4ed5a70352a2dab37f3067542f293d",
+      "content_sha256": "93b06e07ea954ca443ed864eaea3b21930af229ded0d5c1faa04bf352aba56d8"
+    },
+    {
+      "local_file": "slack_node_2022_methods.ts",
+      "repo_slug": "slackapi/node-slack-sdk",
+      "commit_sha": "572b841606fa6bab5d5de81306cf5e66a3dae8aa",
+      "sdk_version_label": "6.7.2-2022-04-04",
+      "file_path": "packages/web-api/src/methods.ts",
+      "extractor_kind": "slack_node_sdk",
+      "license_spdx": "MIT",
+      "license_evidence_url": "https://github.com/slackapi/node-slack-sdk/blob/572b841606fa6bab5d5de81306cf5e66a3dae8aa/LICENSE",
+      "git_blob_sha1": "36d8a8fe110f3a0df9ac4bf80b42c77edcdb247b",
+      "content_sha256": "662dfb74eb133b1625f7c04a61c174c0f722768cf7495bc9c7815397e29bab75"
+    },
+    {
+      "local_file": "slack_node_v7_7_0_methods.ts",
+      "repo_slug": "slackapi/node-slack-sdk",
+      "commit_sha": "06e2a5173fb45302392a3bd08cd24f581b2b55d1",
+      "sdk_version_label": "@slack/web-api@7.7.0",
+      "file_path": "packages/web-api/src/methods.ts",
+      "extractor_kind": "slack_node_sdk",
+      "license_spdx": "MIT",
+      "license_evidence_url": "https://github.com/slackapi/node-slack-sdk/blob/06e2a5173fb45302392a3bd08cd24f581b2b55d1/LICENSE",
+      "git_blob_sha1": "fd54cf2531d8e377c8eaa063bd8e55d1bb778ad1",
+      "content_sha256": "9c9705a92b463ce28a9343103793ca60dc695914f21fb5d355ddbec67330e108"
+    },
+    {
+      "local_file": "openai_py_responses.py",
+      "repo_slug": "openai/openai-python",
+      "commit_sha": "249599d8c6a48288735a5815cbabbd52c03f13de",
+      "sdk_version_label": "2026-12-12-pinned",
+      "file_path": "src/openai/resources/responses/responses.py",
+      "extractor_kind": "stainless_python",
+      "license_spdx": "Apache-2.0",
+      "license_evidence_url": "https://github.com/openai/openai-python/blob/249599d8c6a48288735a5815cbabbd52c03f13de/LICENSE",
+      "git_blob_sha1": "283cd0852aed8221dee6c2abb11160c9156d9730",
+      "content_sha256": "643cc59ed912256a93fadc7edffa5d8b450653cf4406aab1b1ab5eb11df241a6"
+    },
+    {
+      "local_file": "openai_node_responses.ts",
+      "repo_slug": "openai/openai-node",
+      "commit_sha": "c407729b6b24a1752ff38ab63407c4bd5703be7d",
+      "sdk_version_label": "2026-12-12-pinned",
+      "file_path": "src/resources/responses/responses.ts",
+      "extractor_kind": "stainless_ts",
+      "license_spdx": "Apache-2.0",
+      "license_evidence_url": "https://github.com/openai/openai-node/blob/c407729b6b24a1752ff38ab63407c4bd5703be7d/LICENSE",
+      "git_blob_sha1": "4c49ccc439321927f884a20b4084f06e532a2c27",
+      "content_sha256": "bc9dc7e37f00645504917d4d9a685cbdbc8343b4daa23c63a8d92ae3f0b1c3ce"
+    },
+    {
+      "local_file": "cloudflare_py_rulesets.py",
+      "repo_slug": "cloudflare/cloudflare-python",
+      "commit_sha": "528eb8e8d494640dceac0db648bb23a0407808fc",
+      "sdk_version_label": "2026-12-01-pinned",
+      "file_path": "src/cloudflare/resources/rulesets/rulesets.py",
+      "extractor_kind": "stainless_python",
+      "license_spdx": "Apache-2.0",
+      "license_evidence_url": "https://github.com/cloudflare/cloudflare-python/blob/528eb8e8d494640dceac0db648bb23a0407808fc/LICENSE",
+      "git_blob_sha1": "cefe9a7ff9b4435d360c68a3a5739e01ec832609",
+      "content_sha256": "ef426acdc4651e94f1ebdc46f036d7be895d76f0a269698da08b1e200737e6a0"
+    },
+    {
+      "local_file": "cloudflare_ts_rulesets.ts",
+      "repo_slug": "cloudflare/cloudflare-typescript",
+      "commit_sha": "a676afa514671711518f0d45421f65f9091d26a2",
+      "sdk_version_label": "2026-12-02-pinned",
+      "file_path": "src/resources/rulesets/rulesets.ts",
+      "extractor_kind": "stainless_ts",
+      "license_spdx": "Apache-2.0",
+      "license_evidence_url": "https://github.com/cloudflare/cloudflare-typescript/blob/a676afa514671711518f0d45421f65f9091d26a2/LICENSE",
+      "git_blob_sha1": "6cf969804452a5b8d9848a9a12391ded8bc615a7",
+      "content_sha256": "f8333b18c64ff2ff0aa105baa68176dad6e77c823d3a026b5d4292213e8c9af2"
+    }
+  ]
+}
