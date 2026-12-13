@@ -1,0 +1,3 @@
+Source repository: https://github.com/imtaqin/CFMobile
+License: MIT (https://github.com/imtaqin/CFMobile/blob/main/LICENSE)
+Commits: 06970ba8dadaeb59b70e1d024da291ba7c0d2539 -> 7abf004b53f42c8b3b7127d0b863bc8ba63fb63e

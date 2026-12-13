@@ -1,0 +1,101 @@
+{
+  "sha": "2ff2ee9e219651f394e77909408981b079191d24",
+  "node_id": "MDY6Q29tbWl0MTUxMDgzMDczOjJmZjJlZTllMjE5NjUxZjM5NGU3NzkwOTQwODk4MWIwNzkxOTFkMjQ=",
+  "commit": {
+    "author": {
+      "name": "Peter Bui",
+      "email": "pbui@bx612.space",
+      "date": "2020-08-27T15:21:11Z"
+    },
+    "committer": {
+      "name": "Peter Bui",
+      "email": "pbui@bx612.space",
+      "date": "2020-08-27T15:21:11Z"
+    },
+    "message": "slack: use conversations API\n\nchannels.list is deprecated in favor of conversations.list:\n\n    https://api.slack.com/docs/conversations-api",
+    "tree": {
+      "sha": "de71b7974bc64cd35d6e445c5387d8d00beb6dd7",
+      "url": "https://api.github.com/repos/pbui/bobbit/git/trees/de71b7974bc64cd35d6e445c5387d8d00beb6dd7"
+    },
+    "url": "https://api.github.com/repos/pbui/bobbit/git/commits/2ff2ee9e219651f394e77909408981b079191d24",
+    "comment_count": 2,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/pbui/bobbit/commits/2ff2ee9e219651f394e77909408981b079191d24",
+  "html_url": "https://github.com/pbui/bobbit/commit/2ff2ee9e219651f394e77909408981b079191d24",
+  "comments_url": "https://api.github.com/repos/pbui/bobbit/commits/2ff2ee9e219651f394e77909408981b079191d24/comments",
+  "author": {
+    "login": "pbui",
+    "id": 3976244,
+    "node_id": "MDQ6VXNlcjM5NzYyNDQ=",
+    "avatar_url": "https://avatars.githubusercontent.com/u/3976244?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/pbui",
+    "html_url": "https://github.com/pbui",
+    "followers_url": "https://api.github.com/users/pbui/followers",
+    "following_url": "https://api.github.com/users/pbui/following{/other_user}",
+    "gists_url": "https://api.github.com/users/pbui/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/pbui/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/pbui/subscriptions",
+    "organizations_url": "https://api.github.com/users/pbui/orgs",
+    "repos_url": "https://api.github.com/users/pbui/repos",
+    "events_url": "https://api.github.com/users/pbui/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/pbui/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "pbui",
+    "id": 3976244,
+    "node_id": "MDQ6VXNlcjM5NzYyNDQ=",
+    "avatar_url": "https://avatars.githubusercontent.com/u/3976244?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/pbui",
+    "html_url": "https://github.com/pbui",
+    "followers_url": "https://api.github.com/users/pbui/followers",
+    "following_url": "https://api.github.com/users/pbui/following{/other_user}",
+    "gists_url": "https://api.github.com/users/pbui/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/pbui/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/pbui/subscriptions",
+    "organizations_url": "https://api.github.com/users/pbui/orgs",
+    "repos_url": "https://api.github.com/users/pbui/repos",
+    "events_url": "https://api.github.com/users/pbui/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/pbui/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "034367b9de0e5aabdd9849aa1913f08712b3ce52",
+      "url": "https://api.github.com/repos/pbui/bobbit/commits/034367b9de0e5aabdd9849aa1913f08712b3ce52",
+      "html_url": "https://github.com/pbui/bobbit/commit/034367b9de0e5aabdd9849aa1913f08712b3ce52"
+    }
+  ],
+  "stats": {
+    "total": 2,
+    "additions": 1,
+    "deletions": 1
+  },
+  "files": [
+    {
+      "sha": "5b2d8873c0366b7784a50f605dae50bbefef665d",
+      "filename": "src/bobbit/protocol/slack.py",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "changes": 2,
+      "blob_url": "https://github.com/pbui/bobbit/blob/2ff2ee9e219651f394e77909408981b079191d24/src%2Fbobbit%2Fprotocol%2Fslack.py",
+      "raw_url": "https://github.com/pbui/bobbit/raw/2ff2ee9e219651f394e77909408981b079191d24/src%2Fbobbit%2Fprotocol%2Fslack.py",
+      "contents_url": "https://api.github.com/repos/pbui/bobbit/contents/src%2Fbobbit%2Fprotocol%2Fslack.py?ref=2ff2ee9e219651f394e77909408981b079191d24",
+      "patch": "@@ -29,7 +29,7 @@ def __init__(self, *args, **kwargs):\n \n     async def get_channel(self, channel):\n         if channel not in self.channels:\n-            url    = f'{SLACK_API_DOMAIN}/api/channels.list'\n+            url    = f'{SLACK_API_DOMAIN}/api/conversations.list'\n             params = {\n                 'exclude_archived': 'true',\n                 'exclude_members' : 'true',"
+    }
+  ]
+}

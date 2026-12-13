@@ -1,0 +1,113 @@
+{
+  "sha": "a03d2e39cab3a9428c7bec80d09e4ab75c7311bd",
+  "node_id": "MDY6Q29tbWl0MzU1MzUwNTA3OmEwM2QyZTM5Y2FiM2E5NDI4YzdiZWM4MGQwOWU0YWI3NWM3MzExYmQ=",
+  "commit": {
+    "author": {
+      "name": "yougaindra",
+      "email": "yougaindra@gmail.com",
+      "date": "2020-10-02T21:05:35Z"
+    },
+    "committer": {
+      "name": "yougaindra",
+      "email": "yougaindra@gmail.com",
+      "date": "2020-10-02T21:05:42Z"
+    },
+    "message": "    1.updated deprecated slack api call(https://slack.com/api/im.open)\n    with https://slack.com/api/conversations.open.\n    2. Fixed bug on line 75 which was setting dictionary data to None\n    3. changed variable name to be more desciptive on line number 59 and\n    77",
+    "tree": {
+      "sha": "6e1c8127bc22dd3936bbdac9053cd9a2da924f44",
+      "url": "https://api.github.com/repos/kapalko/greetingslack/git/trees/6e1c8127bc22dd3936bbdac9053cd9a2da924f44"
+    },
+    "url": "https://api.github.com/repos/kapalko/greetingslack/git/commits/a03d2e39cab3a9428c7bec80d09e4ab75c7311bd",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/kapalko/greetingslack/commits/a03d2e39cab3a9428c7bec80d09e4ab75c7311bd",
+  "html_url": "https://github.com/kapalko/greetingslack/commit/a03d2e39cab3a9428c7bec80d09e4ab75c7311bd",
+  "comments_url": "https://api.github.com/repos/kapalko/greetingslack/commits/a03d2e39cab3a9428c7bec80d09e4ab75c7311bd/comments",
+  "author": {
+    "login": "yougaindra",
+    "id": 11696080,
+    "node_id": "MDQ6VXNlcjExNjk2MDgw",
+    "avatar_url": "https://avatars.githubusercontent.com/u/11696080?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/yougaindra",
+    "html_url": "https://github.com/yougaindra",
+    "followers_url": "https://api.github.com/users/yougaindra/followers",
+    "following_url": "https://api.github.com/users/yougaindra/following{/other_user}",
+    "gists_url": "https://api.github.com/users/yougaindra/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/yougaindra/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/yougaindra/subscriptions",
+    "organizations_url": "https://api.github.com/users/yougaindra/orgs",
+    "repos_url": "https://api.github.com/users/yougaindra/repos",
+    "events_url": "https://api.github.com/users/yougaindra/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/yougaindra/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "yougaindra",
+    "id": 11696080,
+    "node_id": "MDQ6VXNlcjExNjk2MDgw",
+    "avatar_url": "https://avatars.githubusercontent.com/u/11696080?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/yougaindra",
+    "html_url": "https://github.com/yougaindra",
+    "followers_url": "https://api.github.com/users/yougaindra/followers",
+    "following_url": "https://api.github.com/users/yougaindra/following{/other_user}",
+    "gists_url": "https://api.github.com/users/yougaindra/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/yougaindra/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/yougaindra/subscriptions",
+    "organizations_url": "https://api.github.com/users/yougaindra/orgs",
+    "repos_url": "https://api.github.com/users/yougaindra/repos",
+    "events_url": "https://api.github.com/users/yougaindra/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/yougaindra/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "e75520023c33579d75f1efa55f47ce2e6961fda8",
+      "url": "https://api.github.com/repos/kapalko/greetingslack/commits/e75520023c33579d75f1efa55f47ce2e6961fda8",
+      "html_url": "https://github.com/kapalko/greetingslack/commit/e75520023c33579d75f1efa55f47ce2e6961fda8"
+    }
+  ],
+  "stats": {
+    "total": 20,
+    "additions": 10,
+    "deletions": 10
+  },
+  "files": [
+    {
+      "sha": "b6a2f73b4eba6444e296f4b477ce9e0f469c9b0c",
+      "filename": "README.md",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "changes": 2,
+      "blob_url": "https://github.com/kapalko/greetingslack/blob/a03d2e39cab3a9428c7bec80d09e4ab75c7311bd/README.md",
+      "raw_url": "https://github.com/kapalko/greetingslack/raw/a03d2e39cab3a9428c7bec80d09e4ab75c7311bd/README.md",
+      "contents_url": "https://api.github.com/repos/kapalko/greetingslack/contents/README.md?ref=a03d2e39cab3a9428c7bec80d09e4ab75c7311bd",
+      "patch": "@@ -10,7 +10,7 @@ If you have questions open an `Issue` (preferred) or reply to the tutorial artic\n \n # Requirements\n Python 2.7+\n-Edit `bot.py` on lines 7-8 to customise with your greeting and token\n+Edit `bot.py` on lines 27-29 to customise with your greeting and token\n \n # Installation\n ```bash"
+    },
+    {
+      "sha": "9c24507a75f91d2550d7084f6ae07c1ce1a10008",
+      "filename": "bot.py",
+      "status": "modified",
+      "additions": 9,
+      "deletions": 9,
+      "changes": 18,
+      "blob_url": "https://github.com/kapalko/greetingslack/blob/a03d2e39cab3a9428c7bec80d09e4ab75c7311bd/bot.py",
+      "raw_url": "https://github.com/kapalko/greetingslack/raw/a03d2e39cab3a9428c7bec80d09e4ab75c7311bd/bot.py",
+      "contents_url": "https://api.github.com/repos/kapalko/greetingslack/contents/bot.py?ref=a03d2e39cab3a9428c7bec80d09e4ab75c7311bd",
+      "patch": "@@ -21,7 +21,7 @@\n         TOKEN = os.environ.get('SLACK_TOKEN')\n         CHANNEL_TOKEN = os.environ.get('CHANNEL_TOKEN')\n         UNFURL = os.environ.get('UNFURL_LINKS')\n-\tRESPONSE_CHANNEL = os.environ.get('RESPONSE_CHANNEL')\n+        RESPONSE_CHANNEL = os.environ.get('RESPONSE_CHANNEL')\n         DEBUG_CHANNEL_ID = os.environ.get('DEBUG_CHANNEL_ID', False)\n except:\n         MESSAGE = 'Manually set the Message if youre not running through heroku or have not set vars in ENV'\n@@ -36,7 +36,7 @@ def is_debug_channel_join(msg):\n     return msg['type'] == \"member_joined_channel\" and msg['channel'] == DEBUG_CHANNEL_ID and msg['channel_type'] == 'C'\n \n def is_direct_message(msg): \n-    print msg\n+    print(msg)\n     is_bot = False\n     if 'bot_id' in msg:\n         is_bot = True\n@@ -56,14 +56,14 @@ def parse_join(message):\n     if is_team_join(m) or is_debug_channel_join(m):\n         user_id = m[\"user\"][\"id\"] if is_team_join(m) else m[\"user\"]\n         logging.debug(m)\n-        x = requests.get(\"https://slack.com/api/im.open?token=\"+TOKEN+\"&user=\"+user_id)\n-        x = x.json()\n-        x = x[\"channel\"][\"id\"]\n-        logging.debug(x)\n+        conversation = requests.post(\"https://slack.com/api/conversations.open?token=\" + TOKEN + \"&users=\" + \"UL5JGPBC2\",\n+                          data=None).json()\n+        conversation_channel = conversation[\"channel\"][\"id\"]\n+        logging.debug(conversation_channel)\n \n         data = {\n                 'token': TOKEN,\n-                'channel': x,\n+                'channel': conversation_channel,\n                 'text': MESSAGE,\n                 'parse': 'full',\n                 'as_user': 'true',\n@@ -72,9 +72,9 @@ def parse_join(message):\n         logging.debug(data)\n \n         if (UNFURL.lower() == \"false\"):\n-          data = data.update({'unfurl_link': 'false'})\n+          data.update({'unfurl_link': 'false'})\n \n-        xx = requests.post(\"https://slack.com/api/chat.postMessage\", data=data)\n+        post_message_response = requests.post(\"https://slack.com/api/chat.postMessage\", data=data)\n         logging.debug('\\033[91m' + \"HELLO SENT TO \" + m[\"user\"][\"id\"] + '\\033[0m')\n \n     if is_direct_message(m):"
+    }
+  ]
+}

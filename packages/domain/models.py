@@ -2168,6 +2168,116 @@ class EvalMetricsReport(StrictModel):
     v1_3_vs_v1_4_comparison: dict[str, Any] = Field(default_factory=dict)
     v1_4_vs_v1_5_comparison: dict[str, Any] = Field(default_factory=dict)
     source_manifest_hashes: dict[str, str] = Field(default_factory=dict)
+    split_scoped_level_d_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    split_scoped_level_c_metrics: dict[str, MetricCount] = Field(default_factory=dict)
+    provider_breakdown: dict[str, CohortEvalSummary] = Field(default_factory=dict)
+    stratum_headline_metrics: dict[str, dict[str, MetricCount]] = Field(default_factory=dict)
+    operation_breakdown: dict[str, dict[str, MetricCount]] = Field(default_factory=dict)
+    freeze_verified: bool = False
+    freeze_manifest_sha256: str = ""
+    readiness_verdict: str = ""
+
+
+class HeldOutFreezeArtifact(StrictModel):
+    """Cryptographic pin for one frozen artifact prior to held-out evaluation (M003.6)."""
+
+    relative_path: str
+    sha256: str
+    byte_length: int
+    split: str = ""
+
+
+class HeldOutFreezeManifest(StrictModel):
+    """Immutable pre-evaluation freeze certificate preventing post-hoc held-out tuning."""
+
+    freeze_version: str = "v1.6"
+    frozen_at: str
+    analyzer_code_frozen: bool = True
+    rule_tuning_prohibited: bool = True
+    model_training_gate: str = "NO-GO / FROZEN"
+    recommended_inference_mode: str = "DeterministicOnlyProvider"
+    dev_records_sha256: str
+    test_quarantined_sha256: str
+    total_frozen_artifacts: int
+    frozen_artifacts: list[HeldOutFreezeArtifact] = Field(default_factory=list)
+    historical_v1_0_to_v1_5_2_pinned: dict[str, str] = Field(default_factory=dict)
+    freeze_attestation_statement: str = (
+        "Held-out test_quarantined split and immutable artifacts frozen prior to running "
+        "final v1.6 evaluation; zero rules, thresholds, prompts, or ground-truth labels may be "
+        "modified after observing held-out outputs."
+    )
+
+
+class SdkRegistryAuditV16Report(StrictModel):
+    """Comprehensive Workstream D audit covering duplicates, conflicts, and mapping statuses."""
+
+    audit_version: str = "v1.6"
+    generated_at: str
+    source_manifests: list[str] = Field(default_factory=list)
+    registry_manifest_path: str
+    total_mappings_inspected: int
+    unique_canonical_mappings_count: int
+    exact_duplicate_signatures_count: int
+    duplicate_signatures: list[dict[str, Any]] = Field(default_factory=list)
+    conflicting_method_symbols_count: int
+    conflicting_method_symbols: list[dict[str, Any]] = Field(default_factory=list)
+    multi_symbol_same_operation_count: int = 0
+    entries_with_head_version_label_count: int = 0
+    counts_by_status: dict[str, int] = Field(default_factory=dict)
+    counts_by_provider: dict[str, int] = Field(default_factory=dict)
+    counts_by_package: dict[str, int] = Field(default_factory=dict)
+    counts_by_language: dict[str, int] = Field(default_factory=dict)
+    counts_by_mapping_method: dict[str, int] = Field(default_factory=dict)
+    entries_all_commit_sha_valid: bool = True
+    entries_all_sha256_valid: bool = True
+    entries_all_git_blob_sha1_valid: bool = True
+    entries_all_excerpt_verified: bool = True
+    failed_entry_ids: list[str] = Field(default_factory=list)
+    migration_claim_disclaimer: str = (
+        "SDK mapping entries are static code-to-spec bindings only and MUST NOT be reported "
+        "or counted as independent API migration observations."
+    )
+
+
+class CrossProviderAuditEntry(StrictModel):
+    """Structured provenance & availability summary for one API provider in M003.6."""
+
+    provider_id: str
+    spec_repository: str = ""
+    spec_license_spdx: str = ""
+    spec_commit_pins: list[str] = Field(default_factory=list)
+    sdk_repositories: list[str] = Field(default_factory=list)
+    sdk_license_spdx: list[str] = Field(default_factory=list)
+    split_assignments: list[str] = Field(default_factory=list)
+    availability_status: Literal[
+        "VERIFIED_SPEC_AND_CONSUMERS",
+        "VERIFIED_SPEC_ONLY",
+        "EXCLUDED_NO_PUBLIC_OPENAPI_SPEC",
+        "EXCLUDED_GRAPHQL_ONLY",
+        "EXCLUDED_ARCHIVED_REST",
+    ]
+    consumer_records_count: int = 0
+    verified_level_d_count: int = 0
+    verified_level_c_count: int = 0
+    real_source_static_count: int = 0
+    authored_pattern_count: int = 0
+    uncertain_count: int = 0
+    mutable_head_refs_detected: int = 0
+    limitations: list[str] = Field(default_factory=list)
+
+
+class CrossProviderAuditReport(StrictModel):
+    """Top-level Workstream A cross-provider evidence and license audit manifest."""
+
+    audit_version: str = "v1.6"
+    generated_at: str
+    providers_evaluated_count: int
+    providers_with_verified_consumers_count: int
+    providers_in_test_quarantined: list[str] = Field(default_factory=list)
+    providers_with_level_d_migrations: list[str] = Field(default_factory=list)
+    providers_with_level_c_breakages: list[str] = Field(default_factory=list)
+    provider_disjoint_across_splits: bool = True
+    providers: list[CrossProviderAuditEntry] = Field(default_factory=list)
 
 
 def parse_report_forward_compatible(raw: str | dict[str, Any]) -> AnalysisReport:

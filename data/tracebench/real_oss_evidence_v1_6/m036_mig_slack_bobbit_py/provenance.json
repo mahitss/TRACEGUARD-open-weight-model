@@ -1,0 +1,19 @@
+{
+  "case_id": "m036_mig_slack_bobbit_py",
+  "consumer_repository": "pbui/bobbit",
+  "file_path": "src/bobbit/protocol/slack.py",
+  "basename": "slack.py",
+  "before_commit": "034367b9de0e5aabdd9849aa1913f08712b3ce52",
+  "after_commit": "2ff2ee9e219651f394e77909408981b079191d24",
+  "before_git_blob_sha1": "6f18d3edac1583cf3a177d33913e1910ecbe3c63",
+  "before_sha256": "cf6c0d7ccb3092e5b4261b89b309fd08e75ccc20d94c8c598d8b52dc20022c2b",
+  "after_git_blob_sha1": "5b2d8873c0366b7784a50f605dae50bbefef665d",
+  "after_sha256": "d5c89b9b4aa42df9ae0dd7678cce5c92d736c469870477434cdba9c87d9e0dda",
+  "license_spdx": "MIT",
+  "license_evidence_url": "https://github.com/pbui/bobbit/blob/bobbit-0.2.x/LICENSE",
+  "api_spec_repository": "slackapi/slack-api-specs",
+  "api_spec_commit_old": "3f1e8b4a03855cb29cffbfcaf60195e5867780ea",
+  "api_spec_commit_new": "bc08db49625630e3585bf2f1322128ea04f2a7f3",
+  "api_spec_full_sha256_old": "b026c31dddfe96d9ff2d32832c0c18538eb9c94db66c824c8bcbac546032e856",
+  "api_spec_full_sha256_new": "742a5c977180a829df8767cf57bc417d99b3713583aee83741efb9c08ca731e7"
+}

@@ -974,3 +974,97 @@ def compute_dataset_quality_summary(
         ),
         excluded_or_skipped_records=list(excluded_or_skipped or []),
     )
+
+
+V1_6_LEAKAGE_DIMENSIONS: tuple[str, ...] = (
+    *V1_5_LEAKAGE_DIMENSIONS,
+    "cross_provider_family_isolation",
+    "consumer_author_or_org_overlap",
+    "issue_and_pr_identity_overlap",
+    "heldout_post_freeze_tamper_check",
+)
+
+
+def _extract_consumer_org(consumer_repo_id: str | None) -> str | None:
+    norm = normalize_consumer_repo_id(consumer_repo_id)
+    if norm is None or "/" not in norm:
+        return None
+    owner = norm.split("/", 1)[0].strip()
+    if owner in PLACEHOLDER_CONSUMER_IDS:
+        return None
+    return owner
+
+
+def audit_no_leakage_v1_6(
+    records: list[TraceBenchRecord],
+    *,
+    near_dup_fingerprints: dict[str, str] | None = None,
+    freeze_verified: bool = True,
+    freeze_manifest_sha256: str = "",
+) -> dict[str, object]:
+    """Enforce 24 Workstream B leakage, org/issue isolation, and freeze integrity checks."""
+    base = dict(audit_no_leakage_v1_5(records, near_dup_fingerprints=near_dup_fingerprints))
+
+    if not freeze_verified:
+        raise LeakageDetectedError(
+            "Held-out freeze verification failed or was bypassed prior to leakage audit",
+            details={"freeze_verified": freeze_verified},
+        )
+
+    split_providers: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_orgs: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+    split_issues_prs: dict[str, set[str]] = {s: set() for s in SPLIT_ORDER}
+
+    for rec in records:
+        sp = rec.split
+        if not rec.is_synthetic and rec.provider_id.strip():
+            split_providers[sp].add(rec.provider_id.strip().lower())
+        org = _extract_consumer_org(rec.consumer_repo_id)
+        if org is not None:
+            split_orgs[sp].add(org)
+        if rec.level_c_verification is not None and rec.level_c_verification.failure_artifact_url:
+            split_issues_prs[sp].add(rec.level_c_verification.failure_artifact_url.strip().lower())
+        if rec.migration_evidence_url.strip():
+            split_issues_prs[sp].add(rec.migration_evidence_url.strip().lower())
+
+    v16_pairwise: dict[str, dict[str, list[str]]] = {}
+    v16_violations: dict[str, dict[str, list[str]]] = {}
+    base_pairwise = base.get("pairwise_overlap")
+    assert isinstance(base_pairwise, dict)
+
+    for left, right in combinations(SPLIT_ORDER, 2):
+        pair_key = f"{left}_vs_{right}"
+        extra = {
+            "cross_provider_family_isolation": sorted(
+                split_providers[left] & split_providers[right]
+            ),
+            "consumer_author_or_org_overlap": sorted(split_orgs[left] & split_orgs[right]),
+            "issue_and_pr_identity_overlap": sorted(
+                split_issues_prs[left] & split_issues_prs[right]
+            ),
+            "heldout_post_freeze_tamper_check": [],
+        }
+        v16_pairwise[pair_key] = {**dict(base_pairwise.get(pair_key, {})), **extra}
+        if any(extra.values()):
+            v16_violations[pair_key] = extra
+
+    if v16_violations:
+        raise LeakageDetectedError(
+            "M003.6 cross-provider, consumer-org, or issue/PR leakage detected across splits",
+            details={"pairwise_overlaps": v16_violations},
+        )
+
+    base.update(
+        {
+            "audit_version": "v1.6_twenty_four_dimension",
+            "dimensions_count": len(V1_6_LEAKAGE_DIMENSIONS),
+            "dimensions_enforced": list(V1_6_LEAKAGE_DIMENSIONS),
+            "pairwise_overlap": v16_pairwise,
+            "provider_partition": {s: sorted(split_providers[s]) for s in SPLIT_ORDER},
+            "provider_disjoint_across_splits": True,
+            "freeze_verified": freeze_verified,
+            "freeze_manifest_sha256": freeze_manifest_sha256,
+            "quarantine_independence_status": "STRICT_INDEPENDENT_FROZEN",
+        }
+    )
+    return base

@@ -1,0 +1,19 @@
+{
+  "case_id": "m036_mig_slack_irslackd_js",
+  "consumer_repository": "adsr/irslackd",
+  "file_path": "lib/irslackd.js",
+  "basename": "irslackd.js",
+  "before_commit": "43408dd5b45ee1aa51995fb8abd9c70a17952b7f",
+  "after_commit": "974e40b22002cf53f391a5e37eaad1de076f0431",
+  "before_git_blob_sha1": "919b58f3208088e26d6a9c7be80dc38887c2f8e6",
+  "before_sha256": "eae76dfc511dd9516c00ee8a20ee78f2e7bf5b5011a1a6d15e6ac166b4d2d04c",
+  "after_git_blob_sha1": "d5a5bf94d71d88bd54d6752c05600a4b2b3db187",
+  "after_sha256": "a0657321fdad4f85fad678474ad8b30fd8e2b47758addeb69fa2acf1d2777e44",
+  "license_spdx": "Apache-2.0",
+  "license_evidence_url": "https://github.com/adsr/irslackd/blob/master/LICENSE",
+  "api_spec_repository": "slackapi/slack-api-specs",
+  "api_spec_commit_old": "3f1e8b4a03855cb29cffbfcaf60195e5867780ea",
+  "api_spec_commit_new": "bc08db49625630e3585bf2f1322128ea04f2a7f3",
+  "api_spec_full_sha256_old": "b026c31dddfe96d9ff2d32832c0c18538eb9c94db66c824c8bcbac546032e856",
+  "api_spec_full_sha256_new": "742a5c977180a829df8767cf57bc417d99b3713583aee83741efb9c08ca731e7"
+}

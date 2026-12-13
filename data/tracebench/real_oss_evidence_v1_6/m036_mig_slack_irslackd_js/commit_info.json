@@ -1,0 +1,101 @@
+{
+  "sha": "974e40b22002cf53f391a5e37eaad1de076f0431",
+  "node_id": "MDY6Q29tbWl0MTI5NTYxNzU4Ojk3NGU0MGIyMjAwMmNmNTNmMzkxYTVlMzdlYWFkMWRlMDc2ZjA0MzE=",
+  "commit": {
+    "author": {
+      "name": "Adam Saponara",
+      "email": "as@php.net",
+      "date": "2018-10-10T13:31:35Z"
+    },
+    "committer": {
+      "name": "Adam Saponara",
+      "email": "as@php.net",
+      "date": "2018-10-10T13:31:35Z"
+    },
+    "message": "Use conversations.history instead of channels.history.\n\nThe channels.history method only works on normal channels, not\nprivate channels or mpdms. conversations.history works for all.",
+    "tree": {
+      "sha": "b20dd2eeab0387e0f29e0be91c7a8632ab7aedee",
+      "url": "https://api.github.com/repos/adsr/irslackd/git/trees/b20dd2eeab0387e0f29e0be91c7a8632ab7aedee"
+    },
+    "url": "https://api.github.com/repos/adsr/irslackd/git/commits/974e40b22002cf53f391a5e37eaad1de076f0431",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/adsr/irslackd/commits/974e40b22002cf53f391a5e37eaad1de076f0431",
+  "html_url": "https://github.com/adsr/irslackd/commit/974e40b22002cf53f391a5e37eaad1de076f0431",
+  "comments_url": "https://api.github.com/repos/adsr/irslackd/commits/974e40b22002cf53f391a5e37eaad1de076f0431/comments",
+  "author": {
+    "login": "adsr",
+    "id": 315003,
+    "node_id": "MDQ6VXNlcjMxNTAwMw==",
+    "avatar_url": "https://avatars.githubusercontent.com/u/315003?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/adsr",
+    "html_url": "https://github.com/adsr",
+    "followers_url": "https://api.github.com/users/adsr/followers",
+    "following_url": "https://api.github.com/users/adsr/following{/other_user}",
+    "gists_url": "https://api.github.com/users/adsr/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/adsr/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/adsr/subscriptions",
+    "organizations_url": "https://api.github.com/users/adsr/orgs",
+    "repos_url": "https://api.github.com/users/adsr/repos",
+    "events_url": "https://api.github.com/users/adsr/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/adsr/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "adsr",
+    "id": 315003,
+    "node_id": "MDQ6VXNlcjMxNTAwMw==",
+    "avatar_url": "https://avatars.githubusercontent.com/u/315003?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/adsr",
+    "html_url": "https://github.com/adsr",
+    "followers_url": "https://api.github.com/users/adsr/followers",
+    "following_url": "https://api.github.com/users/adsr/following{/other_user}",
+    "gists_url": "https://api.github.com/users/adsr/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/adsr/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/adsr/subscriptions",
+    "organizations_url": "https://api.github.com/users/adsr/orgs",
+    "repos_url": "https://api.github.com/users/adsr/repos",
+    "events_url": "https://api.github.com/users/adsr/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/adsr/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "43408dd5b45ee1aa51995fb8abd9c70a17952b7f",
+      "url": "https://api.github.com/repos/adsr/irslackd/commits/43408dd5b45ee1aa51995fb8abd9c70a17952b7f",
+      "html_url": "https://github.com/adsr/irslackd/commit/43408dd5b45ee1aa51995fb8abd9c70a17952b7f"
+    }
+  ],
+  "stats": {
+    "total": 2,
+    "additions": 1,
+    "deletions": 1
+  },
+  "files": [
+    {
+      "sha": "d5a5bf94d71d88bd54d6752c05600a4b2b3db187",
+      "filename": "lib/irslackd.js",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "changes": 2,
+      "blob_url": "https://github.com/adsr/irslackd/blob/974e40b22002cf53f391a5e37eaad1de076f0431/lib%2Firslackd.js",
+      "raw_url": "https://github.com/adsr/irslackd/raw/974e40b22002cf53f391a5e37eaad1de076f0431/lib%2Firslackd.js",
+      "contents_url": "https://api.github.com/repos/adsr/irslackd/contents/lib%2Firslackd.js?ref=974e40b22002cf53f391a5e37eaad1de076f0431",
+      "patch": "@@ -525,7 +525,7 @@ class Irslackd {\n     if (!ircUser.reactionsEnabled()) return;\n     if (event.item.type !== 'message') return;\n     if (!event.item_user) {\n-      let history = await ircUser.slackWeb.apiCallOrThrow('channels.history', {\n+      let history = await ircUser.slackWeb.apiCallOrThrow('conversations.history', {\n         channel: event.item.channel,\n         latest: event.item.ts,\n         count: 1,"
+    }
+  ]
+}

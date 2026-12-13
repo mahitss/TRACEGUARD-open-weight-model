@@ -1,0 +1,3 @@
+Source repository: https://github.com/CyberAula/CreadorAgentesIA
+License: MIT (https://github.com/CyberAula/CreadorAgentesIA/blob/main/LICENSE)
+Commits: b77137f7a06d9b5b992d41715923da873c7af3cb -> 77be5c7ac79a658b295be7ef0b145bda85d9c89a
