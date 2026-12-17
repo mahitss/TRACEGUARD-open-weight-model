@@ -77,6 +77,7 @@ from packages.domain.errors import LeakageDetectedError, SecurityViolationError
 from packages.domain.models import (
     ChangeCategory,
     CompleteFreezeManifest,
+    ManifestCompletenessAuditReport,
     ReferenceStatus,
     SemanticConfidenceLevel,
     TraceBenchRecord,
@@ -1795,28 +1796,71 @@ class _ArtifactPublicationTransaction:
         return list(self.rolled_back_paths)
 
 
+_ALLOWED_EXECUTION_MODES: frozenset[str] = frozenset({"verify", "diagnostic", "prepare"})
+
+
 def _resolve_execution_mode(
     *,
     mode: Literal["verify", "diagnostic", "prepare"] | None,
     prepare_uncommitted_outputs: bool,
     diagnostic_only: bool,
 ) -> Literal["verify", "diagnostic", "prepare"]:
+    """Validate and resolve the explicit pipeline execution mode contract.
+
+    Resolved modes:
+    - ``verify``: Fail-closed gate verification; rejects non-PASS, rolls back staged artifacts.
+    - ``diagnostic``: Non-throwing after schema/immutability checks; rolls back temp files, never
+      publishes PASS certificates.
+    - ``prepare``: Two-phase setup keeping the 4 freeze-input files iff preparation succeeds cleanly
+      without overwriting conflicting existing files.
+
+    Rejected combinations (raise ``SecurityViolationError`` with ``INVALID_EXECUTION_MODE``):
+    - ``prepare_uncommitted_outputs=True`` combined with ``diagnostic_only=True``.
+    - Any unknown/non-string ``mode`` outside ``{'verify', 'diagnostic', 'prepare'}``.
+    - ``mode='verify'`` combined with ``prepare_uncommitted_outputs=True`` or
+      ``diagnostic_only=True``.
+    - ``mode='prepare'`` combined with ``diagnostic_only=True``.
+    - ``mode='diagnostic'`` combined with ``prepare_uncommitted_outputs=True``.
+    """
     if prepare_uncommitted_outputs and diagnostic_only:
         raise SecurityViolationError(
             "Invalid execution mode: cannot combine prepare mode with diagnostic_only=True.",
             code="INVALID_EXECUTION_MODE",
         )
     if mode is not None:
+        if not isinstance(mode, str) or mode not in _ALLOWED_EXECUTION_MODES:
+            raise SecurityViolationError(
+                f"Invalid execution mode {mode!r}; expected one of "
+                f"{sorted(_ALLOWED_EXECUTION_MODES)}.",
+                code="INVALID_EXECUTION_MODE",
+                details={"mode": mode},
+            )
+        if mode == "verify" and (prepare_uncommitted_outputs or diagnostic_only):
+            raise SecurityViolationError(
+                "Invalid execution mode: mode='verify' conflicts with "
+                "prepare_uncommitted_outputs=True or diagnostic_only=True.",
+                code="INVALID_EXECUTION_MODE",
+                details={
+                    "mode": mode,
+                    "prepare_uncommitted_outputs": prepare_uncommitted_outputs,
+                    "diagnostic_only": diagnostic_only,
+                },
+            )
         if mode == "prepare" and diagnostic_only:
             raise SecurityViolationError(
                 "Invalid execution mode: mode='prepare' conflicts with diagnostic_only=True.",
                 code="INVALID_EXECUTION_MODE",
+                details={"mode": mode, "diagnostic_only": diagnostic_only},
             )
         if mode == "diagnostic" and prepare_uncommitted_outputs:
             raise SecurityViolationError(
                 "Invalid execution mode: mode='diagnostic' conflicts with "
                 "prepare_uncommitted_outputs=True.",
                 code="INVALID_EXECUTION_MODE",
+                details={
+                    "mode": mode,
+                    "prepare_uncommitted_outputs": prepare_uncommitted_outputs,
+                },
             )
         return mode
     if prepare_uncommitted_outputs:
@@ -1824,6 +1868,55 @@ def _resolve_execution_mode(
     if diagnostic_only:
         return "diagnostic"
     return "verify"
+
+
+def _verify_existing_candidate_json(
+    path: Path,
+    expected_payload: dict[str, Any],
+    *,
+    kind: str,
+    model_cls: type[Any] | None = None,
+) -> dict[str, Any]:
+    """Verify pre-existing candidate JSON matches recomputed output without modifying it."""
+    try:
+        raw = path.read_text(encoding="utf-8")
+        disk_obj = json.loads(raw)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise LeakageDetectedError(
+            f"Pre-existing {kind} candidate '{path.name}' is unreadable or invalid JSON",
+            details={
+                "error_code": "PREPARE_CANDIDATE_CONFLICT",
+                "artifact": path.name,
+                "reason": str(exc),
+            },
+        ) from exc
+    if not isinstance(disk_obj, dict):
+        raise LeakageDetectedError(
+            f"Pre-existing {kind} candidate '{path.name}' must be a JSON object",
+            details={"error_code": "PREPARE_CANDIDATE_CONFLICT", "artifact": path.name},
+        )
+    if model_cls is not None:
+        try:
+            model_cls.model_validate(disk_obj)
+        except Exception as exc:
+            raise LeakageDetectedError(
+                f"Pre-existing {kind} candidate '{path.name}' failed schema validation",
+                details={
+                    "error_code": "PREPARE_CANDIDATE_CONFLICT",
+                    "artifact": path.name,
+                    "reason": str(exc),
+                },
+            ) from exc
+    if _strip_ephemeral_timestamps(disk_obj) != _strip_ephemeral_timestamps(expected_payload):
+        raise LeakageDetectedError(
+            f"Pre-existing {kind} candidate '{path.name}' conflicts with computed output "
+            "(refusing to overwrite silently)",
+            details={
+                "error_code": "PREPARE_CANDIDATE_CONFLICT",
+                "artifact": path.name,
+            },
+        )
+    return disk_obj
 
 
 def _run_hardening_pipeline(
@@ -2018,8 +2111,10 @@ def _run_hardening_pipeline(
                 details={"reference_v1_6_comparison": s2_indep["reference_v1_6_comparison"]},
             )
 
-        # Step 7-8: Verify sealed inputs OR stage/prepare candidates inside transaction tx
+        # Step 7-8: Verify sealed inputs OR non-clobbering prepare/stage inside transaction tx
         execution_sequence.append("7_stage_or_verify_versioned_data_and_freeze_manifest")
+        candidate_paths = (cluster_path, indep_path, freeze_path, audit_path)
+        pre_existing_candidates = [p for p in candidate_paths if p.exists()]
         sealed_already_present = (
             execution_mode != "prepare"
             and cluster_path.exists()
@@ -2027,23 +2122,21 @@ def _run_hardening_pipeline(
             and freeze_path.exists()
         )
         if sealed_already_present:
-            disk_s1 = json.loads(cluster_path.read_text(encoding="utf-8"))
-            disk_s2 = json.loads(indep_path.read_text(encoding="utf-8"))
-            if _strip_ephemeral_timestamps(disk_s1) != _strip_ephemeral_timestamps(s1_cluster):
-                raise LeakageDetectedError(
-                    f"Sealed S1 artifact '{cluster_path.name}' diverges from recomputed output",
-                    details={"artifact": cluster_path.name},
-                )
-            if _strip_ephemeral_timestamps(disk_s2) != _strip_ephemeral_timestamps(s2_indep):
-                raise LeakageDetectedError(
-                    f"Sealed S2 artifact '{indep_path.name}' diverges from recomputed output",
-                    details={"artifact": indep_path.name},
-                )
-            s1_cluster = disk_s1
-            s2_indep = disk_s2
-            sealed_manifest = CompleteFreezeManifest.model_validate_json(
-                freeze_path.read_text(encoding="utf-8")
+            s1_cluster = _verify_existing_candidate_json(
+                cluster_path, s1_cluster, kind="sealed S1"
             )
+            s2_indep = _verify_existing_candidate_json(
+                indep_path, s2_indep, kind="sealed S2"
+            )
+            try:
+                sealed_manifest = CompleteFreezeManifest.model_validate_json(
+                    freeze_path.read_text(encoding="utf-8")
+                )
+            except Exception as exc:
+                raise LeakageDetectedError(
+                    f"Sealed freeze manifest '{freeze_path.name}' failed schema validation",
+                    details={"artifact": freeze_path.name, "reason": str(exc)},
+                ) from exc
             execution_sequence.append("8_audit_current_version_manifest_completeness")
             sealed_completeness = audit_complete_freeze_manifest(
                 freeze_path,
@@ -2052,31 +2145,23 @@ def _run_hardening_pipeline(
                 fail_on_incomplete=True,
                 excluded_paths=cert_exclusions,
             )
+            if audit_path.exists():
+                _verify_existing_candidate_json(
+                    audit_path,
+                    sealed_completeness.model_dump(mode="json"),
+                    kind="sealed completeness audit",
+                    model_cls=ManifestCompletenessAuditReport,
+                )
         else:
-            # Never silently clobber pre-existing candidate files in verify/diagnostic mode;
-            # snapshot before any ephemeral write so rollback preserves pre-existing files intact.
-            if execution_mode == "prepare" or not cluster_path.exists():
-                tx.write_ephemeral_json(cluster_path, s1_cluster)
-            else:
-                disk_s1 = json.loads(cluster_path.read_text(encoding="utf-8"))
-                if _strip_ephemeral_timestamps(disk_s1) != _strip_ephemeral_timestamps(s1_cluster):
-                    raise LeakageDetectedError(
-                        f"Existing S1 '{cluster_path.name}' diverges from recomputed output",
-                        details={"artifact": cluster_path.name},
-                    )
-                s1_cluster = disk_s1
-
-            if execution_mode == "prepare" or not indep_path.exists():
-                tx.write_ephemeral_json(indep_path, s2_indep)
-            else:
-                disk_s2 = json.loads(indep_path.read_text(encoding="utf-8"))
-                if _strip_ephemeral_timestamps(disk_s2) != _strip_ephemeral_timestamps(s2_indep):
-                    raise LeakageDetectedError(
-                        f"Existing S2 '{indep_path.name}' diverges from recomputed output",
-                        details={"artifact": indep_path.name},
-                    )
-                s2_indep = disk_s2
-
+            # Pre-check pre-existing S1/S2 & schema validity BEFORE writing any missing file!
+            if cluster_path.exists():
+                s1_cluster = _verify_existing_candidate_json(
+                    cluster_path, s1_cluster, kind="S1 cluster"
+                )
+            if indep_path.exists():
+                s2_indep = _verify_existing_candidate_json(
+                    indep_path, s2_indep, kind="S2 independent eval"
+                )
             parent_for_seal = (
                 v16112_freeze
                 if v16112_freeze.exists() and output_version != "v1.6.1.1.2"
@@ -2103,26 +2188,111 @@ def _run_hardening_pipeline(
                     )
                 )
             )
-            tx.capture_before_write(freeze_path)
+            if freeze_path.exists():
+                try:
+                    existing_freeze_obj = json.loads(freeze_path.read_text(encoding="utf-8"))
+                    CompleteFreezeManifest.model_validate(existing_freeze_obj)
+                except Exception as exc:
+                    raise LeakageDetectedError(
+                        f"Pre-existing complete freeze manifest '{freeze_path.name}' is invalid",
+                        details={
+                            "error_code": "PREPARE_CANDIDATE_CONFLICT",
+                            "artifact": freeze_path.name,
+                            "reason": str(exc),
+                        },
+                    ) from exc
+                if cluster_path.exists() and indep_path.exists():
+                    precomputed_manifest = build_complete_freeze_manifest_v1_6_1(
+                        repo_root=repo_root,
+                        parent_freeze_path=parent_for_seal,
+                        output_path=None,
+                        include_historical_pins=include_historical_pins,
+                        freeze_version=output_version,
+                        parent_freeze_version=parent_ver,
+                        excluded_paths=cert_exclusions,
+                        pinned_paths=HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
+                    )
+                    _verify_existing_candidate_json(
+                        freeze_path,
+                        precomputed_manifest.model_dump(mode="json"),
+                        kind="complete freeze manifest",
+                        model_cls=CompleteFreezeManifest,
+                    )
+            if audit_path.exists():
+                try:
+                    existing_audit_obj = json.loads(audit_path.read_text(encoding="utf-8"))
+                    ManifestCompletenessAuditReport.model_validate(existing_audit_obj)
+                except Exception as exc:
+                    raise LeakageDetectedError(
+                        f"Pre-existing completeness audit '{audit_path.name}' is invalid",
+                        details={
+                            "error_code": "PREPARE_CANDIDATE_CONFLICT",
+                            "artifact": audit_path.name,
+                            "reason": str(exc),
+                        },
+                    ) from exc
+                if freeze_path.exists() and cluster_path.exists() and indep_path.exists():
+                    precomputed_audit = audit_complete_freeze_manifest(
+                        freeze_path,
+                        repo_root=repo_root,
+                        output_path=None,
+                        fail_on_incomplete=True,
+                        excluded_paths=cert_exclusions,
+                    )
+                    _verify_existing_candidate_json(
+                        audit_path,
+                        precomputed_audit.model_dump(mode="json"),
+                        kind="manifest completeness audit",
+                        model_cls=ManifestCompletenessAuditReport,
+                    )
+
+            # Write ONLY missing S1/S2 candidates (preserving existing files byte-for-byte)
+            if not cluster_path.exists():
+                tx.write_ephemeral_json(cluster_path, s1_cluster)
+            if not indep_path.exists():
+                tx.write_ephemeral_json(indep_path, s2_indep)
+
             sealed_manifest = build_complete_freeze_manifest_v1_6_1(
                 repo_root=repo_root,
                 parent_freeze_path=parent_for_seal,
-                output_path=freeze_path,
+                output_path=None,
                 include_historical_pins=include_historical_pins,
                 freeze_version=output_version,
                 parent_freeze_version=parent_ver,
                 excluded_paths=cert_exclusions,
                 pinned_paths=HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
             )
+            if freeze_path.exists():
+                _verify_existing_candidate_json(
+                    freeze_path,
+                    sealed_manifest.model_dump(mode="json"),
+                    kind="complete freeze manifest",
+                    model_cls=CompleteFreezeManifest,
+                )
+            else:
+                tx.write_ephemeral_text(
+                    freeze_path, sealed_manifest.model_dump_json(indent=2) + "\n"
+                )
+
             execution_sequence.append("8_audit_current_version_manifest_completeness")
-            tx.capture_before_write(audit_path)
             sealed_completeness = audit_complete_freeze_manifest(
                 freeze_path,
                 repo_root=repo_root,
-                output_path=audit_path,
+                output_path=None,
                 fail_on_incomplete=True,
                 excluded_paths=cert_exclusions,
             )
+            if audit_path.exists():
+                _verify_existing_candidate_json(
+                    audit_path,
+                    sealed_completeness.model_dump(mode="json"),
+                    kind="manifest completeness audit",
+                    model_cls=ManifestCompletenessAuditReport,
+                )
+            else:
+                tx.write_ephemeral_text(
+                    audit_path, sealed_completeness.model_dump_json(indent=2) + "\n"
+                )
 
         # Step 9: Current-version live Git-index blob reconciliation AFTER freeze_path exists
         execution_sequence.append("9_perform_current_version_git_index_reconciliation")
@@ -2164,7 +2334,14 @@ def _run_hardening_pipeline(
                 "reconciliation_passed": False,
                 "certificates_published": False,
                 "rollback_executed": False,
+                "cleanup_executed": False,
                 "rolled_back_paths": [],
+                "preserved_existing_candidates": sorted(
+                    _rel_or_posix(p, repo_root) for p in pre_existing_candidates
+                ),
+                "created_candidates": sorted(
+                    _rel_or_posix(p, repo_root) for p in tx._created_paths
+                ),
                 "execution_sequence": execution_sequence,
                 "s1_cluster_uncertainty": s1_cluster,
                 "s2_independent_eval": s2_indep,
@@ -2469,7 +2646,10 @@ def _reconcile_version_only(
             "verification_status": "NOT_VERIFIED",
             "reconciliation_passed": False,
             "certificates_published": False,
-            "rollback_executed": True,
+            "rollback_executed": False,
+            "cleanup_executed": False,
+            "rolled_back_paths": [],
+            "restored_paths": [],
             "failure_reasons": ["GIT_INDEX_VERIFICATION_DISABLED"],
             "live_reconciliation": {
                 "audit_version": version,
@@ -2536,6 +2716,10 @@ def _reconcile_version_only(
         "verification_status": live_reconcile.verification_status,
         "reconciliation_passed": live_reconcile.reconciliation_passed,
         "certificates_published": False,
+        "rollback_executed": False,
+        "cleanup_executed": False,
+        "rolled_back_paths": [],
+        "restored_paths": [],
         "declared_freeze_scope_categories": list(COMPLETE_FREEZE_CATEGORIES),
         "live_reconciliation": live_reconcile.model_dump(mode="json"),
     }
@@ -2657,6 +2841,7 @@ def run_m003_7_1_1_hardening(
     include_historical_pins: bool = True,
     prepare_uncommitted_outputs: bool = False,
     diagnostic_only: bool = False,
+    mode: Literal["verify", "diagnostic", "prepare"] | None = None,
 ) -> dict[str, Any]:
     """Execute fail-closed M003.7.1.1+ hardening pipeline into non-overwriting outputs."""
     return _run_hardening_pipeline(
@@ -2671,6 +2856,7 @@ def run_m003_7_1_1_hardening(
         include_historical_pins=include_historical_pins,
         prepare_uncommitted_outputs=prepare_uncommitted_outputs,
         diagnostic_only=diagnostic_only,
+        mode=mode,
     )
 
 
@@ -2686,6 +2872,7 @@ def run_m003_7_1_1_1_hardening(
     include_historical_pins: bool = True,
     prepare_uncommitted_outputs: bool = False,
     diagnostic_only: bool = False,
+    mode: Literal["verify", "diagnostic", "prepare"] | None = None,
 ) -> dict[str, Any]:
     """Execute fail-closed M003.7.1.1.1+ hardening pipeline (default target v1.6.1.1.2.1)."""
     return _run_hardening_pipeline(
@@ -2700,6 +2887,7 @@ def run_m003_7_1_1_1_hardening(
         include_historical_pins=include_historical_pins,
         prepare_uncommitted_outputs=prepare_uncommitted_outputs,
         diagnostic_only=diagnostic_only,
+        mode=mode,
     )
 
 
@@ -2715,6 +2903,7 @@ def run_m003_7_1_1_2_hardening(
     include_historical_pins: bool = True,
     prepare_uncommitted_outputs: bool = False,
     diagnostic_only: bool = False,
+    mode: Literal["verify", "diagnostic", "prepare"] | None = None,
 ) -> dict[str, Any]:
     """Execute fail-closed M003.7.1.1.2+ hardening pipeline (default target v1.6.1.1.2.1)."""
     return _run_hardening_pipeline(
@@ -2729,6 +2918,7 @@ def run_m003_7_1_1_2_hardening(
         include_historical_pins=include_historical_pins,
         prepare_uncommitted_outputs=prepare_uncommitted_outputs,
         diagnostic_only=diagnostic_only,
+        mode=mode,
     )
 
 
@@ -2742,7 +2932,9 @@ def run_m003_7_1_1_2_1_hardening(
     require_git_index_verification: bool = True,
     fail_on_reconciliation_failure: bool = True,
     include_historical_pins: bool = True,
+    prepare_uncommitted_outputs: bool = False,
     diagnostic_only: bool = False,
+    mode: Literal["verify", "diagnostic", "prepare"] | None = None,
     _certificate_commit_hook: Callable[[Path, int], None] | None = None,
 ) -> dict[str, Any]:
     """Execute fail-closed M003.7.1.1.2.1 validation, S1/S2 parity & rollback-safe gate."""
@@ -2756,8 +2948,9 @@ def run_m003_7_1_1_2_1_hardening(
         require_git_index_verification=require_git_index_verification,
         fail_on_reconciliation_failure=fail_on_reconciliation_failure,
         include_historical_pins=include_historical_pins,
-        prepare_uncommitted_outputs=False,
+        prepare_uncommitted_outputs=prepare_uncommitted_outputs,
         diagnostic_only=diagnostic_only,
+        mode=mode,
         _certificate_commit_hook=_certificate_commit_hook,
     )
 

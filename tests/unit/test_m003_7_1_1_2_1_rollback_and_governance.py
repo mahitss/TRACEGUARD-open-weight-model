@@ -38,6 +38,7 @@ from packages.dataset.freeze import (
 )
 from packages.dataset.github_client import sha256_hex
 from packages.dataset.remediation_v1_6_1 import (
+    _resolve_execution_mode,
     prepare_v1_6_1_1_2_1_freeze_inputs,
     reconcile_v1_6_1_1_2_1_only,
     reconcile_v1_6_1_1_2_only,
@@ -514,3 +515,243 @@ def test_6_and_live_95_preserved_digests_and_v1_6_1_1_2_1_certificates() -> None
     assert live_rec.reconciliation_passed is True
     assert live_rec.git_index_content_verified is True
     assert live_rec.manifest_content_verified is True
+
+
+def test_s1_prepare_non_clobbering_identical_conflicting_and_partial_sets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M003.7.1.1.2.1 S1: Prepare never silently overwrites pre-existing candidates."""
+    # Generate golden 4 prepare outputs on repo A
+    golden_repo = _init_sandbox_pipeline_repo(tmp_path / "golden", prepare_and_commit=False)
+    golden_prep = prepare_v1_6_1_1_2_1_freeze_inputs(
+        repo_root=golden_repo, include_historical_pins=False
+    )
+    assert golden_prep["verification_status"] == "NOT_VERIFIED"
+    golden_bytes = {rel: (golden_repo / rel).read_bytes() for rel in _V161121_OUTPUTS[:4]}
+    # Mark cluster & indep with distinct but valid timestamps to verify exact byte preservation!
+    # Re-running prepare on golden_repo when ALL 4 identical exist preserves all 4 byte-for-byte
+    re_prep = prepare_v1_6_1_1_2_1_freeze_inputs(
+        repo_root=golden_repo, include_historical_pins=False
+    )
+    assert re_prep["verification_status"] == "NOT_VERIFIED"
+    assert re_prep["certificates_published"] is False
+    assert set(re_prep["preserved_existing_candidates"]) == set(_V161121_OUTPUTS[:4])
+    assert re_prep["created_candidates"] == []
+    for rel in _V161121_OUTPUTS[:4]:
+        assert (golden_repo / rel).read_bytes() == golden_bytes[rel]
+
+    # Partial identical subsets on identical base repo copies: preserve existing bytes,
+    # create ONLY missing files cleanly.
+    subsets = [
+        (0,),
+        (1,),
+        (0, 1),
+        (0, 1, 2),
+        (0, 1, 2, 3),
+    ]
+    for idx, subset in enumerate(subsets):
+        part_repo = tmp_path / f"part_{idx}"
+        shutil.copytree(golden_repo, part_repo)
+        for m_i in range(4):
+            if m_i not in subset:
+                (part_repo / _V161121_OUTPUTS[m_i]).unlink(missing_ok=True)
+        user_file = part_repo / "docs" / "unrelated_note.txt"
+        user_file.write_bytes(b"unrelated-user-content\n")
+
+        part_prep = prepare_v1_6_1_1_2_1_freeze_inputs(
+            repo_root=part_repo, include_historical_pins=False
+        )
+        assert part_prep["verification_status"] == "NOT_VERIFIED"
+        assert part_prep["certificates_published"] is False
+        expected_preserved = sorted(_V161121_OUTPUTS[i] for i in subset)
+        assert part_prep["preserved_existing_candidates"] == expected_preserved
+        for s_i in subset:
+            rel = _V161121_OUTPUTS[s_i]
+            assert (part_repo / rel).read_bytes() == golden_bytes[rel]
+        assert user_file.read_bytes() == b"unrelated-user-content\n"
+        assert not (part_repo / _V161121_OUTPUTS[4]).exists()
+        assert not (part_repo / _V161121_OUTPUTS[5]).exists()
+
+    # Conflicting pre-existing file for EVERY single one of the 4 candidates -> fail safely
+    # with PREPARE_CANDIDATE_CONFLICT, leave conflicting bytes untouched, create ZERO others!
+    for c_i in range(4):
+        conf_repo = tmp_path / f"conf_{c_i}"
+        shutil.copytree(golden_repo, conf_repo)
+        for m_i in range(c_i + 1, 4):
+            (conf_repo / _V161121_OUTPUTS[m_i]).unlink(missing_ok=True)
+        target_rel = _V161121_OUTPUTS[c_i]
+        conf_obj = json.loads(golden_bytes[target_rel].decode("utf-8"))
+        conf_obj["tampered_conflict_marker"] = "conflict"
+        if c_i == 2:
+            # Also change a non-extra field in CompleteFreezeManifest so schema passes but differs
+            conf_obj["total_frozen_artifacts"] = 0
+        elif c_i == 3:
+            conf_obj["expected_file_count"] = 0
+        bad_bytes = (json.dumps(conf_obj, indent=2) + "\n").encode("utf-8")
+        (conf_repo / target_rel).write_bytes(bad_bytes)
+
+        with pytest.raises(LeakageDetectedError) as exc_conf:
+            prepare_v1_6_1_1_2_1_freeze_inputs(repo_root=conf_repo, include_historical_pins=False)
+        assert exc_conf.value.details["error_code"] == "PREPARE_CANDIDATE_CONFLICT"
+        assert (conf_repo / target_rel).read_bytes() == bad_bytes
+        for m_i in range(c_i + 1, 4):
+            assert not (conf_repo / _V161121_OUTPUTS[m_i]).exists()
+
+    # Partial set ({cluster} pre-existing) + mid-prepare audit failure -> removes ONLY newly
+    # created {indep, freeze} while keeping pre-existing {cluster} and user file byte-identical!
+    mid_repo = tmp_path / "mid_fail"
+    shutil.copytree(golden_repo, mid_repo)
+    pre_cluster = _V161121_OUTPUTS[0]
+    for m_i in (1, 2, 3):
+        (mid_repo / _V161121_OUTPUTS[m_i]).unlink(missing_ok=True)
+    extra_user = mid_repo / "docs" / "keep_me.json"
+    extra_user.write_bytes(b'{"preserve": true}\n')
+
+    from packages.dataset import remediation_v1_6_1
+
+    def _boom_mid_prepare(*_args: Any, **_kwargs: Any) -> Any:
+        raise LeakageDetectedError("Simulated Step 8 failure mid-prepare")
+
+    monkeypatch.setattr(remediation_v1_6_1, "audit_complete_freeze_manifest", _boom_mid_prepare)
+    with pytest.raises(LeakageDetectedError, match="Simulated Step 8 failure"):
+        prepare_v1_6_1_1_2_1_freeze_inputs(repo_root=mid_repo, include_historical_pins=False)
+    assert (mid_repo / pre_cluster).read_bytes() == golden_bytes[pre_cluster]
+    assert extra_user.read_bytes() == b'{"preserve": true}\n'
+    for rel in _V161121_OUTPUTS[1:]:
+        assert not (mid_repo / rel).exists()
+
+
+def test_s2_explicit_execution_mode_contract_across_wrappers_and_cli(tmp_path: Path) -> None:
+    """M003.7.1.1.2.1 S2: Reject all contradictory/unknown modes on helpers, wrappers & CLIs."""
+    # Direct contract tests on _resolve_execution_mode()
+    assert _resolve_execution_mode(
+        mode=None, prepare_uncommitted_outputs=False, diagnostic_only=False
+    ) == "verify"
+    assert _resolve_execution_mode(
+        mode=None, prepare_uncommitted_outputs=True, diagnostic_only=False
+    ) == "prepare"
+    assert _resolve_execution_mode(
+        mode=None, prepare_uncommitted_outputs=False, diagnostic_only=True
+    ) == "diagnostic"
+    assert _resolve_execution_mode(
+        mode="verify", prepare_uncommitted_outputs=False, diagnostic_only=False
+    ) == "verify"
+
+    bad_combos: list[tuple[Any, bool, bool]] = [
+        ("verify", True, False),
+        ("verify", False, True),
+        ("verify", True, True),
+        ("prepare", False, True),
+        ("prepare", True, True),
+        ("diagnostic", True, False),
+        ("diagnostic", True, True),
+        (None, True, True),
+        ("unknown_mode", False, False),
+        ("", False, False),
+        (123, False, False),
+    ]
+    for mode_val, prep_flag, diag_flag in bad_combos:
+        with pytest.raises(SecurityViolationError) as exc_m:
+            _resolve_execution_mode(
+                mode=mode_val,
+                prepare_uncommitted_outputs=prep_flag,
+                diagnostic_only=diag_flag,
+            )
+        assert exc_m.value.code == "INVALID_EXECUTION_MODE"
+
+    # Reject through ALL 4 public wrappers on a sandbox repo (before any files are written)
+    repo = _init_sandbox_pipeline_repo(tmp_path / "modes_repo", prepare_and_commit=False)
+    for wrapper in (
+        run_m003_7_1_1_2_1_hardening,
+        run_m003_7_1_1_2_hardening,
+        run_m003_7_1_1_1_hardening,
+        run_m003_7_1_1_hardening,
+    ):
+        for mode_val, prep_flag, diag_flag in (
+            ("verify", True, False),
+            ("verify", False, True),
+            ("prepare", False, True),
+            ("diagnostic", True, False),
+            ("invalid_runtime_mode", False, False),
+        ):
+            with pytest.raises(SecurityViolationError) as exc_w:
+                wrapper(
+                    repo_root=repo,
+                    include_historical_pins=False,
+                    mode=mode_val,
+                    prepare_uncommitted_outputs=prep_flag,
+                    diagnostic_only=diag_flag,
+                )
+            assert exc_w.value.code == "INVALID_EXECUTION_MODE"
+
+    # Legacy mode=None calls continue working cleanly via public wrapper
+    res_diag = run_m003_7_1_1_2_1_hardening(
+        repo_root=repo,
+        include_historical_pins=False,
+        diagnostic_only=True,
+    )
+    assert res_diag["mode"] == "diagnostic"
+    assert res_diag["verification_status"] == "FAIL"
+    assert res_diag["certificates_published"] is False
+
+    # Contradictory CLI flags exit non-zero cleanly
+    for cli_script in (
+        "scripts/run_m003_7_1_1_2_hardening.py",
+        "scripts/run_m003_7_1_1_2_1_hardening.py",
+    ):
+        for flags in (
+            ("--prepare", "--diagnostic-only"),
+            ("--prepare", "--reconcile-only"),
+            ("--prepare", "--skip-git-verification"),
+            ("--reconcile-only", "--diagnostic-only"),
+        ):
+            bad_cli = _run_cli(cli_script, repo, *flags)
+            assert bad_cli.returncode == 1
+
+
+def test_s3_reconcile_only_diagnostic_truthfulness(tmp_path: Path) -> None:
+    """M003.7.1.1.2.1 S3: _reconcile_version_only never lies about rollback_executed or PASS."""
+    repo = _init_sandbox_pipeline_repo(tmp_path / "rec_diag", prepare_and_commit=True)
+    cert_fp = repo / "data" / "manifests" / "git_manifest_reconciliation_v1_6_1_1_2_1.json"
+    sentinel_cert = b'{"existing": "certificate"}\n'
+    cert_fp.write_bytes(sentinel_cert)
+
+    # Disabled Git verification in diagnostic_only=True -> NOT_VERIFIED, rollback_executed=False
+    diag_disabled = reconcile_v1_6_1_1_2_1_only(
+        repo_root=repo,
+        require_git_index_verification=False,
+        diagnostic_only=True,
+    )
+    assert diag_disabled["verification_status"] == "NOT_VERIFIED"
+    assert diag_disabled["reconciliation_passed"] is False
+    assert diag_disabled["certificates_published"] is False
+    assert diag_disabled["rollback_executed"] is False
+    assert diag_disabled["cleanup_executed"] is False
+    assert diag_disabled["rolled_back_paths"] == []
+    assert cert_fp.read_bytes() == sentinel_cert
+
+    # Tampered tracked file in diagnostic_only=True -> FAIL, rollback_executed=False, cert preserved
+    (repo / "packages" / "core" / "mod.py").write_text(
+        "VALUE = 505\n", encoding="utf-8", newline="\n"
+    )
+    diag_fail = reconcile_v1_6_1_1_2_1_only(
+        repo_root=repo,
+        require_git_index_verification=True,
+        diagnostic_only=True,
+    )
+    assert diag_fail["verification_status"] == "FAIL"
+    assert diag_fail["reconciliation_passed"] is False
+    assert diag_fail["certificates_published"] is False
+    assert diag_fail["rollback_executed"] is False
+    assert diag_fail["cleanup_executed"] is False
+    assert cert_fp.read_bytes() == sentinel_cert
+
+    # Historical preserved v1.6.1.1.2 manifest check with diagnostic_only=True
+    diag_112 = reconcile_v1_6_1_1_2_only(
+        repo_root=repo,
+        require_git_index_verification=False,
+        diagnostic_only=True,
+    )
+    assert diag_112["verification_status"] == "NOT_VERIFIED"
+    assert diag_112["rollback_executed"] is False
+    assert diag_112["certificates_published"] is False
