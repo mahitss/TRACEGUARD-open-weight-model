@@ -547,7 +547,10 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
 
 def test_pipeline_valid_end_to_end_order_in_temp_git_repo(tmp_path: Path) -> None:
     """Section 1C: Two-phase sealed Git repo executes 11 chronological steps cleanly."""
-    repo, _ = _init_real_git_freeze_repo(tmp_path)
+    repo, man_p = _init_real_git_freeze_repo(tmp_path)
+    # Remove the initial dummy manifest before replacing labels/predictions and running prepare
+    # (S1 forbids prepare from silently overwriting a conflicting pre-existing freeze manifest).
+    man_p.unlink()
     records = _base_valid_pair()
     dev_p = repo / "data" / "tracebench" / "tracebench_dev_v1_6.jsonl"
     test_p = repo / "data" / "tracebench" / "tracebench_test_quarantined_v1_6.jsonl"
