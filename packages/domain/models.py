@@ -2309,3 +2309,80 @@ def parse_tracebench_record_forward_compatible(raw: str | dict[str, Any]) -> Tra
         return TraceBenchRecord.model_validate(data)
     filtered = {k: v for k, v in data.items() if k in TraceBenchRecord.model_fields}
     return TraceBenchRecord.model_validate(filtered)
+
+
+class CompleteFreezeArtifact(StrictModel):
+    """Hash-backed entry in the M003.7.1 complete benchmark freeze manifest (R1)."""
+
+    relative_path: str
+    category: Literal[
+        "analyzer_and_evaluator_code",
+        "dataset_construction_and_eval_scripts",
+        "runtime_and_dependency_locks",
+        "benchmark_fixtures",
+        "raw_api_specifications",
+        "real_consumer_evidence",
+        "sdk_operation_mappings",
+        "labels_and_predictions",
+    ]
+    eol_mode: Literal["exact_bytes", "canonical_lf_text"]
+    raw_sha256: str
+    canonical_lf_sha256: str
+    byte_length: int = Field(ge=0)
+    canonical_lf_byte_length: int = Field(ge=0)
+    verified_hash_basis: Literal["raw_sha256", "canonical_lf_sha256"]
+
+
+class CategoryCoverageReport(StrictModel):
+    """Per-category completeness breakdown comparing frozen manifest against repository disk."""
+
+    category: str
+    expected_count: int = Field(ge=0)
+    discovered_count: int = Field(ge=0)
+    hashed_count: int = Field(ge=0)
+    missing_files: list[str] = Field(default_factory=list)
+    unexpected_files: list[str] = Field(default_factory=list)
+    hash_mismatches: list[str] = Field(default_factory=list)
+    coverage_ratio: float | None = None
+    complete: bool
+
+
+class ManifestCompletenessAuditReport(StrictModel):
+    """Machine-readable completeness & integrity audit for a v1.6.1 complete freeze manifest."""
+
+    audit_version: str = "v1.6.1"
+    generated_at: str
+    manifest_path: str
+    manifest_sha256: str
+    expected_file_count: int = Field(ge=0)
+    discovered_file_count: int = Field(ge=0)
+    hashed_file_count: int = Field(ge=0)
+    missing_files: list[str] = Field(default_factory=list)
+    unexpected_files: list[str] = Field(default_factory=list)
+    hash_mismatches: list[str] = Field(default_factory=list)
+    raw_hash_cross_eol_diffs: list[str] = Field(default_factory=list)
+    historical_pins_checked: int = Field(ge=0)
+    historical_pin_mismatches: list[str] = Field(default_factory=list)
+    category_coverage: dict[str, CategoryCoverageReport] = Field(default_factory=dict)
+    completeness_passed: bool
+    failure_reasons: list[str] = Field(default_factory=list)
+
+
+class CompleteFreezeManifest(StrictModel):
+    """Comprehensive v1.6.1 freeze manifest covering code, locks, fixtures, data & predictions."""
+
+    freeze_version: str = "v1.6.1"
+    parent_freeze_version: str = "v1.6"
+    parent_freeze_manifest_sha256: str = ""
+    frozen_at: str
+    analyzer_code_frozen: bool = True
+    rule_tuning_prohibited: bool = True
+    model_training_gate: str = "NO-GO / FROZEN"
+    recommended_inference_mode: str = "DeterministicOnlyProvider"
+    excluded_self_referential_paths: list[str] = Field(default_factory=list)
+    categories_declared: list[str] = Field(default_factory=list)
+    category_counts: dict[str, int] = Field(default_factory=dict)
+    total_frozen_artifacts: int = Field(ge=0)
+    artifacts: list[CompleteFreezeArtifact] = Field(default_factory=list)
+    historical_v1_0_to_v1_6_pinned: dict[str, str] = Field(default_factory=dict)
+
