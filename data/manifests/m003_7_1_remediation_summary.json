@@ -1,0 +1,320 @@
+{
+  "remediation_version": "v1.6.1",
+  "generated_at": "2026-12-17T10:11:14.878929+00:00",
+  "model_training_gate": "NO-GO / FROZEN",
+  "m003_8_status": "BLOCKED",
+  "recommended_inference_mode": "DeterministicOnlyProvider",
+  "budget_spent_inr": 0,
+  "historical_v1_0_to_v1_6_files_verified": 68,
+  "r1_manifest_audit": {
+    "complete_freeze_manifest_path": "data/manifests/tracebench_v1_6_1_complete_freeze_manifest.json",
+    "completeness_audit_path": "data/manifests/manifest_completeness_audit_v1_6_1.json",
+    "categories_declared": [
+      "analyzer_and_evaluator_code",
+      "dataset_construction_and_eval_scripts",
+      "runtime_and_dependency_locks",
+      "benchmark_fixtures",
+      "raw_api_specifications",
+      "real_consumer_evidence",
+      "sdk_operation_mappings",
+      "labels_and_predictions"
+    ],
+    "category_counts_at_seal": {
+      "analyzer_and_evaluator_code": 64,
+      "dataset_construction_and_eval_scripts": 17,
+      "runtime_and_dependency_locks": 5,
+      "benchmark_fixtures": 238,
+      "raw_api_specifications": 253,
+      "real_consumer_evidence": 281,
+      "sdk_operation_mappings": 25,
+      "labels_and_predictions": 105
+    },
+    "total_artifacts_at_seal": 988
+  },
+  "r2_metric_contract_summary": {
+    "all": {
+      "confusion_matrix": {
+        "tp": 47,
+        "fp": 0,
+        "fn": 10,
+        "tn": 35,
+        "total": 92
+      },
+      "precision": {
+        "numerator": 47,
+        "denominator": 47,
+        "value": 1.0,
+        "ci_low": 0.9244,
+        "ci_high": 1.0,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "recall": {
+        "numerator": 47,
+        "denominator": 57,
+        "value": 0.8246,
+        "ci_low": 0.7063,
+        "ci_high": 0.9018,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "f1": {
+        "numerator": 94,
+        "denominator": 104,
+        "value": 0.9038,
+        "ci_low": 0.832,
+        "ci_high": 0.9469,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "accuracy": {
+        "numerator": 82,
+        "denominator": 92,
+        "value": 0.8913,
+        "ci_low": 0.8114,
+        "ci_high": 0.9399,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      }
+    },
+    "all_operation_reference": {
+      "confusion_matrix": {
+        "tp": 69,
+        "fp": 0,
+        "fn": 5,
+        "tn": 18,
+        "total": 92
+      },
+      "precision": {
+        "numerator": 69,
+        "denominator": 69,
+        "value": 1.0,
+        "ci_low": 0.9473,
+        "ci_high": 1.0,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "recall": {
+        "numerator": 69,
+        "denominator": 74,
+        "value": 0.9324,
+        "ci_low": 0.8514,
+        "ci_high": 0.9708,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "f1": {
+        "numerator": 138,
+        "denominator": 143,
+        "value": 0.965,
+        "ci_low": 0.9208,
+        "ci_high": 0.985,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "accuracy": {
+        "numerator": 87,
+        "denominator": 92,
+        "value": 0.9457,
+        "ci_low": 0.879,
+        "ci_high": 0.9766,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      }
+    },
+    "test_quarantined_breaking_only": {
+      "confusion_matrix": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 3,
+        "tn": 13,
+        "total": 32
+      },
+      "precision": {
+        "numerator": 16,
+        "denominator": 16,
+        "value": 1.0,
+        "ci_low": 0.8064,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "recall": {
+        "numerator": 16,
+        "denominator": 19,
+        "value": 0.8421,
+        "ci_low": 0.6243,
+        "ci_high": 0.9448,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "f1": {
+        "numerator": 32,
+        "denominator": 35,
+        "value": 0.9143,
+        "ci_low": 0.7762,
+        "ci_high": 0.9704,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "accuracy": {
+        "numerator": 29,
+        "denominator": 32,
+        "value": 0.9062,
+        "ci_low": 0.7578,
+        "ci_high": 0.9676,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      }
+    },
+    "test_quarantined_operation_reference": {
+      "confusion_matrix": {
+        "tp": 18,
+        "fp": 0,
+        "fn": 3,
+        "tn": 11,
+        "total": 32
+      },
+      "precision": {
+        "numerator": 18,
+        "denominator": 18,
+        "value": 1.0,
+        "ci_low": 0.8241,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "recall": {
+        "numerator": 18,
+        "denominator": 21,
+        "value": 0.8571,
+        "ci_low": 0.6536,
+        "ci_high": 0.9502,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "f1": {
+        "numerator": 36,
+        "denominator": 39,
+        "value": 0.9231,
+        "ci_low": 0.7968,
+        "ci_high": 0.9735,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "accuracy": {
+        "numerator": 29,
+        "denominator": 32,
+        "value": 0.9062,
+        "ci_low": 0.7578,
+        "ci_high": 0.9676,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      }
+    }
+  },
+  "r3_cluster_summary": {
+    "test_quarantined_records": 32,
+    "test_quarantined_unique_source_clusters": 31,
+    "cfmobile_forensics": {
+      "records": [
+        "m036_mig_cloudflare_cfmobile_ts",
+        "m036_iss_cfmobile_firewall_ts"
+      ],
+      "identical_source_sha256": true,
+      "source_sha256_values": [
+        "9d02493afbae5904511069792836bee3f95232fd77b2a9584ee52c9bd25cf1f8"
+      ],
+      "raw_file_sha256_values": [
+        "1b3a08143de69b4f2d7468c8c1dd7bc848086c5a503e45e96959d99a0f95cd2e"
+      ],
+      "same_consumer_repository": true,
+      "citations_contributed": 54,
+      "total_slice_citations": 224,
+      "citation_volume_share": 0.2411
+    },
+    "all_cross_split_source_overlap": 0,
+    "all_cross_split_spec_pair_overlap": 0
+  },
+  "r4_serverkit_adjudication": {
+    "record_id": "m036_static_cloudflare_serverkit_py",
+    "expected_breaking_verdict": "INCORRECT (should be True; 2 api-security-removed diffs)",
+    "expected_consumer_impact_verdict": "CORRECT (NO_REFERENCE_FOUND)",
+    "expected_abstain_verdict": "AMBIGUOUS",
+    "test_precision_original": {
+      "numerator": 24,
+      "denominator": 25,
+      "value": 0.96,
+      "ci_low": 0.8046,
+      "ci_high": 0.9929,
+      "inconclusive": true,
+      "status": "SMALL_SAMPLE_N_LT_30",
+      "positive_class": "expected_breaking == True",
+      "negative_class": "expected_breaking == False"
+    },
+    "test_precision_post_hoc": {
+      "numerator": 25,
+      "denominator": 25,
+      "value": 1.0,
+      "ci_low": 0.8668,
+      "ci_high": 1.0,
+      "inconclusive": true,
+      "status": "SMALL_SAMPLE_N_LT_30",
+      "positive_class": "expected_breaking == True",
+      "negative_class": "expected_breaking == False"
+    }
+  },
+  "r5_independent_evaluator_parity": true,
+  "r6_held_out_governance": {
+    "level_c_total_candidates": 5,
+    "level_c_verified_count": 0,
+    "level_c_reason": "0 trusted production capture signers under Fail-Closed Trust Policy",
+    "level_d_total_confirmed": 7,
+    "level_d_total_audited": 17,
+    "level_d_heldout_confirmed": 1,
+    "level_d_heldout_total": 9,
+    "test_quarantined_providers_lt_30": [
+      "cloudflare",
+      "discord",
+      "github",
+      "slack",
+      "traceguard_fixtures",
+      "traceguard_oracles",
+      "traceguard_v1_4_fixtures"
+    ],
+    "sdk_dedup_note": "1835 deduplicated static SDK-to-operation bindings across 7 packages (raw=1966); static code-to-spec bindings only, NOT independent migration proof.",
+    "training_verdict": "NO-GO / FROZEN \u2014 M003.8 BLOCKED"
+  }
+}

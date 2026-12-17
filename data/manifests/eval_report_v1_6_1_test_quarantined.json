@@ -1,0 +1,5352 @@
+{
+  "report_version": "v1.6.1",
+  "generated_at": "2026-12-17T10:08:04.256312+00:00",
+  "source_dataset_version": "v1.6",
+  "split_evaluated": "test_quarantined",
+  "inference_mode": "DeterministicOnlyProvider",
+  "historical_v1_6_preserved": true,
+  "metric_contract": {
+    "breaking_only_consumer_impact": {
+      "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+      "predicted_positive": "CONFIRMED_REFERENCE AND ChangeCategory.BREAKING AND semantic_confidence != NO_IMPACT"
+    },
+    "all_change_operation_reference": {
+      "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (breaking + non-breaking)",
+      "predicted_positive": "CONFIRMED_REFERENCE on target operation(s)"
+    },
+    "legacy_v1_6_confounded": {
+      "defect_summary": "Used BREAKING-gated prediction against breaking + non-breaking/uncertain denominator (including 2 non-breaking/uncertain cases).",
+      "confounded_non_breaking_record_ids": [
+        "ora_15_removed_required_param_uncertain_js",
+        "real_11_github_grants_deprecated_py"
+      ]
+    }
+  },
+  "summary": {
+    "subset_name": "test_quarantined",
+    "total_input_records": 32,
+    "evaluated_records": 32,
+    "excluded_spec_only_records": 0,
+    "paired_consumer_records": 32,
+    "structural_breaking": {
+      "confusion_matrix": {
+        "tp": 24,
+        "fp": 1,
+        "fn": 0,
+        "tn": 7,
+        "total": 32
+      },
+      "precision": {
+        "numerator": 24,
+        "denominator": 25,
+        "value": 0.96,
+        "ci_low": 0.8046,
+        "ci_high": 0.9929,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_breaking == True",
+        "negative_class": "expected_breaking == False"
+      },
+      "recall": {
+        "numerator": 24,
+        "denominator": 24,
+        "value": 1.0,
+        "ci_low": 0.862,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_breaking == True",
+        "negative_class": "expected_breaking == False"
+      },
+      "f1": {
+        "numerator": 48,
+        "denominator": 49,
+        "value": 0.9796,
+        "ci_low": 0.8931,
+        "ci_high": 0.9964,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_breaking == True",
+        "negative_class": "expected_breaking == False"
+      },
+      "accuracy": {
+        "numerator": 31,
+        "denominator": 32,
+        "value": 0.9688,
+        "ci_low": 0.8426,
+        "ci_high": 0.9945,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_breaking == True",
+        "negative_class": "expected_breaking == False"
+      }
+    },
+    "breaking_only_consumer_impact": {
+      "confusion_matrix": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 3,
+        "tn": 13,
+        "total": 32
+      },
+      "precision": {
+        "numerator": 16,
+        "denominator": 16,
+        "value": 1.0,
+        "ci_low": 0.8064,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "recall": {
+        "numerator": 16,
+        "denominator": 19,
+        "value": 0.8421,
+        "ci_low": 0.6243,
+        "ci_high": 0.9448,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "f1": {
+        "numerator": 32,
+        "denominator": 35,
+        "value": 0.9143,
+        "ci_low": 0.7762,
+        "ci_high": 0.9704,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "accuracy": {
+        "numerator": 29,
+        "denominator": 32,
+        "value": 0.9062,
+        "ci_low": 0.7578,
+        "ci_high": 0.9676,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+      }
+    },
+    "all_change_operation_reference": {
+      "confusion_matrix": {
+        "tp": 18,
+        "fp": 0,
+        "fn": 3,
+        "tn": 11,
+        "total": 32
+      },
+      "precision": {
+        "numerator": 18,
+        "denominator": 18,
+        "value": 1.0,
+        "ci_low": 0.8241,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "recall": {
+        "numerator": 18,
+        "denominator": 21,
+        "value": 0.8571,
+        "ci_low": 0.6536,
+        "ci_high": 0.9502,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "f1": {
+        "numerator": 36,
+        "denominator": 39,
+        "value": 0.9231,
+        "ci_low": 0.7968,
+        "ci_high": 0.9735,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "accuracy": {
+        "numerator": 29,
+        "denominator": 32,
+        "value": 0.9062,
+        "ci_low": 0.7578,
+        "ci_high": 0.9676,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      }
+    },
+    "legacy_v1_6_confounded_consumer_impact": {
+      "confusion_matrix": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 5,
+        "tn": 11,
+        "total": 32
+      },
+      "precision": {
+        "numerator": 16,
+        "denominator": 16,
+        "value": 1.0,
+        "ci_low": 0.8064,
+        "ci_high": 1.0,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "recall": {
+        "numerator": 16,
+        "denominator": 21,
+        "value": 0.7619,
+        "ci_low": 0.5491,
+        "ci_high": 0.8937,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "f1": {
+        "numerator": 32,
+        "denominator": 37,
+        "value": 0.8649,
+        "ci_low": 0.7202,
+        "ci_high": 0.9409,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      },
+      "accuracy": {
+        "numerator": 27,
+        "denominator": 32,
+        "value": 0.8438,
+        "ci_low": 0.6825,
+        "ci_high": 0.9314,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+        "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+      }
+    },
+    "abstention": {
+      "confusion_matrix": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 1,
+        "tn": 21,
+        "total": 32
+      },
+      "precision": {
+        "numerator": 5,
+        "denominator": 10,
+        "value": 0.5,
+        "ci_low": 0.2366,
+        "ci_high": 0.7634,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_abstain == True (consumer-paired records)",
+        "negative_class": "expected_abstain == False (consumer-paired records)"
+      },
+      "recall": {
+        "numerator": 5,
+        "denominator": 6,
+        "value": 0.8333,
+        "ci_low": 0.4365,
+        "ci_high": 0.9699,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_abstain == True (consumer-paired records)",
+        "negative_class": "expected_abstain == False (consumer-paired records)"
+      },
+      "f1": {
+        "numerator": 10,
+        "denominator": 16,
+        "value": 0.625,
+        "ci_low": 0.3864,
+        "ci_high": 0.8152,
+        "inconclusive": true,
+        "status": "SMALL_SAMPLE_N_LT_30",
+        "positive_class": "expected_abstain == True (consumer-paired records)",
+        "negative_class": "expected_abstain == False (consumer-paired records)"
+      },
+      "accuracy": {
+        "numerator": 26,
+        "denominator": 32,
+        "value": 0.8125,
+        "ci_low": 0.6469,
+        "ci_high": 0.9111,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "expected_abstain == True (consumer-paired records)",
+        "negative_class": "expected_abstain == False (consumer-paired records)"
+      }
+    },
+    "evidence_micro": {
+      "evidence_precision": {
+        "numerator": 224,
+        "denominator": 224,
+        "value": 1.0,
+        "ci_low": 0.9831,
+        "ci_high": 1.0,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "Verified citation",
+        "negative_class": "Unverified citation"
+      },
+      "evidence_recall": {
+        "numerator": 46,
+        "denominator": 49,
+        "value": 0.9388,
+        "ci_low": 0.8348,
+        "ci_high": 0.979,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "Matched required pointer",
+        "negative_class": "Missing required pointer"
+      },
+      "json_validity": {
+        "numerator": 32,
+        "denominator": 32,
+        "value": 1.0,
+        "ci_low": 0.8928,
+        "ci_high": 1.0,
+        "inconclusive": false,
+        "status": "SUFFICIENT",
+        "positive_class": "Valid report schema",
+        "negative_class": "Invalid report schema"
+      }
+    },
+    "evidence_macro": {
+      "cases_with_citations": 32,
+      "mean_case_evidence_precision": 1.0,
+      "cases_with_required_pointers": 26,
+      "mean_case_evidence_recall": 0.9423
+    }
+  },
+  "by_provider": {
+    "cloudflare": {
+      "subset_name": "provider_id:cloudflare",
+      "total_input_records": 3,
+      "evaluated_records": 3,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 3,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 5,
+          "value": 0.8,
+          "ci_low": 0.3755,
+          "ci_high": 0.9638,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 0,
+          "denominator": 3,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.5615,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 0,
+          "denominator": 3,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.5615,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 0,
+          "denominator": 3,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.5615,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 65,
+          "denominator": 65,
+          "value": 1.0,
+          "ci_low": 0.9442,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 3,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 2,
+        "mean_case_evidence_recall": 1.0
+      }
+    },
+    "discord": {
+      "subset_name": "provider_id:discord",
+      "total_input_records": 3,
+      "evaluated_records": 3,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 3,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 30,
+          "denominator": 30,
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 3,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 3,
+        "mean_case_evidence_recall": 1.0
+      }
+    },
+    "github": {
+      "subset_name": "provider_id:github",
+      "total_input_records": 10,
+      "evaluated_records": 10,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 10,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "tn": 5,
+          "total": 10
+        },
+        "precision": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "total": 10
+        },
+        "precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "tn": 5,
+          "total": 10
+        },
+        "precision": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "tn": 5,
+          "total": 10
+        },
+        "precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 4,
+          "denominator": 5,
+          "value": 0.8,
+          "ci_low": 0.3755,
+          "ci_high": 0.9638,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 8,
+          "denominator": 9,
+          "value": 0.8889,
+          "ci_low": 0.565,
+          "ci_high": 0.9801,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 9,
+          "denominator": 10,
+          "value": 0.9,
+          "ci_low": 0.5958,
+          "ci_high": 0.9821,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "tn": 6,
+          "total": 10
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 4,
+          "value": 0.75,
+          "ci_low": 0.3006,
+          "ci_high": 0.9544,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 7,
+          "value": 0.8571,
+          "ci_low": 0.4869,
+          "ci_high": 0.9743,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 9,
+          "denominator": 10,
+          "value": 0.9,
+          "ci_low": 0.5958,
+          "ci_high": 0.9821,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 24,
+          "denominator": 24,
+          "value": 1.0,
+          "ci_low": 0.862,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 11,
+          "denominator": 11,
+          "value": 1.0,
+          "ci_low": 0.7412,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 10,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 6,
+        "mean_case_evidence_recall": 1.0
+      }
+    },
+    "slack": {
+      "subset_name": "provider_id:slack",
+      "total_input_records": 8,
+      "evaluated_records": 8,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 8,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 8
+        },
+        "precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 14,
+          "denominator": 14,
+          "value": 1.0,
+          "ci_low": 0.7847,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3,
+          "tn": 3,
+          "total": 8
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 5,
+          "value": 0.4,
+          "ci_low": 0.1176,
+          "ci_high": 0.7693,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 7,
+          "value": 0.5714,
+          "ci_low": 0.2505,
+          "ci_high": 0.8418,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 5,
+          "denominator": 8,
+          "value": 0.625,
+          "ci_low": 0.3057,
+          "ci_high": 0.8632,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3,
+          "tn": 3,
+          "total": 8
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 5,
+          "value": 0.4,
+          "ci_low": 0.1176,
+          "ci_high": 0.7693,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 7,
+          "value": 0.5714,
+          "ci_low": 0.2505,
+          "ci_high": 0.8418,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 5,
+          "denominator": 8,
+          "value": 0.625,
+          "ci_low": 0.3057,
+          "ci_high": 0.8632,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3,
+          "tn": 3,
+          "total": 8
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 5,
+          "value": 0.4,
+          "ci_low": 0.1176,
+          "ci_high": 0.7693,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 7,
+          "value": 0.5714,
+          "ci_low": 0.2505,
+          "ci_high": 0.8418,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 5,
+          "denominator": 8,
+          "value": 0.625,
+          "ci_low": 0.3057,
+          "ci_high": 0.8632,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 1,
+          "tn": 5,
+          "total": 8
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5,
+          "ci_low": 0.0945,
+          "ci_high": 0.9055,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5,
+          "ci_low": 0.0945,
+          "ci_high": 0.9055,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 4,
+          "value": 0.5,
+          "ci_low": 0.15,
+          "ci_high": 0.85,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 6,
+          "denominator": 8,
+          "value": 0.75,
+          "ci_low": 0.4093,
+          "ci_high": 0.9285,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 81,
+          "denominator": 81,
+          "value": 1.0,
+          "ci_low": 0.9547,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 11,
+          "denominator": 14,
+          "value": 0.7857,
+          "ci_low": 0.5241,
+          "ci_high": 0.9243,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 8,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 7,
+        "mean_case_evidence_recall": 0.7857
+      }
+    },
+    "traceguard_fixtures": {
+      "subset_name": "provider_id:traceguard_fixtures",
+      "total_input_records": 3,
+      "evaluated_records": 3,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 3,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 13,
+          "denominator": 13,
+          "value": 1.0,
+          "ci_low": 0.7719,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 3,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 3,
+        "mean_case_evidence_recall": 1.0
+      }
+    },
+    "traceguard_oracles": {
+      "subset_name": "provider_id:traceguard_oracles",
+      "total_input_records": 4,
+      "evaluated_records": 4,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 4,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 2,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 1,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 5,
+          "value": 0.8,
+          "ci_low": 0.3755,
+          "ci_high": 0.9638,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 4,
+          "value": 0.75,
+          "ci_low": 0.3006,
+          "ci_high": 0.9544,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 4,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 4,
+        "mean_case_evidence_recall": 1.0
+      }
+    },
+    "traceguard_v1_4_fixtures": {
+      "subset_name": "provider_id:traceguard_v1_4_fixtures",
+      "total_input_records": 1,
+      "evaluated_records": 1,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 1,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 1
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 1
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 1
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 1
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 1
+        },
+        "precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 1,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 1,
+        "mean_case_evidence_recall": 1.0
+      }
+    }
+  },
+  "by_ecosystem_language": {
+    "javascript": {
+      "subset_name": "consumer_language:javascript",
+      "total_input_records": 7,
+      "evaluated_records": 7,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 7,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "tn": 2,
+          "total": 7
+        },
+        "precision": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 5,
+          "total": 7
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 4,
+          "total": 7
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "total": 7
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 5,
+          "value": 0.8,
+          "ci_low": 0.3755,
+          "ci_high": 0.9638,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 6,
+          "denominator": 7,
+          "value": 0.8571,
+          "ci_low": 0.4869,
+          "ci_high": 0.9743,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 4,
+          "total": 7
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 44,
+          "denominator": 44,
+          "value": 1.0,
+          "ci_low": 0.9197,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1.0,
+          "ci_low": 0.7225,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 7,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 6,
+        "mean_case_evidence_recall": 1.0
+      }
+    },
+    "python": {
+      "subset_name": "consumer_language:python",
+      "total_input_records": 9,
+      "evaluated_records": 9,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 9,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 6,
+          "fp": 1,
+          "fn": 0,
+          "tn": 2,
+          "total": 9
+        },
+        "precision": {
+          "numerator": 6,
+          "denominator": 7,
+          "value": 0.8571,
+          "ci_low": 0.4869,
+          "ci_high": 0.9743,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 12,
+          "denominator": 13,
+          "value": 0.9231,
+          "ci_low": 0.6669,
+          "ci_high": 0.9863,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 8,
+          "denominator": 9,
+          "value": 0.8889,
+          "ci_low": 0.565,
+          "ci_high": 0.9801,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "total": 9
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 5,
+          "value": 0.6,
+          "ci_low": 0.2307,
+          "ci_high": 0.8824,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 8,
+          "value": 0.75,
+          "ci_low": 0.4093,
+          "ci_high": 0.9285,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 7,
+          "denominator": 9,
+          "value": 0.7778,
+          "ci_low": 0.4526,
+          "ci_high": 0.9368,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 2,
+          "tn": 3,
+          "total": 9
+        },
+        "precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 4,
+          "denominator": 6,
+          "value": 0.6667,
+          "ci_low": 0.3,
+          "ci_high": 0.9032,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 8,
+          "denominator": 10,
+          "value": 0.8,
+          "ci_low": 0.4902,
+          "ci_high": 0.9433,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 7,
+          "denominator": 9,
+          "value": 0.7778,
+          "ci_low": 0.4526,
+          "ci_high": 0.9368,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 3,
+          "tn": 3,
+          "total": 9
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 6,
+          "value": 0.5,
+          "ci_low": 0.1876,
+          "ci_high": 0.8124,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 9,
+          "value": 0.6667,
+          "ci_low": 0.3542,
+          "ci_high": 0.8794,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 6,
+          "denominator": 9,
+          "value": 0.6667,
+          "ci_low": 0.3542,
+          "ci_high": 0.8794,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 1,
+          "tn": 6,
+          "total": 9
+        },
+        "precision": {
+          "numerator": 0,
+          "denominator": 2,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.6576,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.7935,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 0,
+          "denominator": 3,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.5615,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 6,
+          "denominator": 9,
+          "value": 0.6667,
+          "ci_low": 0.3542,
+          "ci_high": 0.8794,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 75,
+          "denominator": 75,
+          "value": 1.0,
+          "ci_low": 0.9513,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 12,
+          "denominator": 14,
+          "value": 0.8571,
+          "ci_low": 0.6006,
+          "ci_high": 0.9599,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 9,
+          "denominator": 9,
+          "value": 1.0,
+          "ci_low": 0.7008,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 9,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 7,
+        "mean_case_evidence_recall": 0.8571
+      }
+    },
+    "typescript": {
+      "subset_name": "consumer_language:typescript",
+      "total_input_records": 16,
+      "evaluated_records": 16,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 16,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "total": 16
+        },
+        "precision": {
+          "numerator": 13,
+          "denominator": 13,
+          "value": 1.0,
+          "ci_low": 0.7719,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 13,
+          "denominator": 13,
+          "value": 1.0,
+          "ci_low": 0.7719,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 26,
+          "denominator": 26,
+          "value": 1.0,
+          "ci_low": 0.8713,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 16,
+          "denominator": 16,
+          "value": 1.0,
+          "ci_low": 0.8064,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "total": 16
+        },
+        "precision": {
+          "numerator": 11,
+          "denominator": 11,
+          "value": 1.0,
+          "ci_low": 0.7412,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 11,
+          "denominator": 12,
+          "value": 0.9167,
+          "ci_low": 0.6461,
+          "ci_high": 0.9851,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 22,
+          "denominator": 23,
+          "value": 0.9565,
+          "ci_low": 0.7901,
+          "ci_high": 0.9923,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 15,
+          "denominator": 16,
+          "value": 0.9375,
+          "ci_low": 0.7167,
+          "ci_high": 0.9889,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "total": 16
+        },
+        "precision": {
+          "numerator": 11,
+          "denominator": 11,
+          "value": 1.0,
+          "ci_low": 0.7412,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 11,
+          "denominator": 12,
+          "value": 0.9167,
+          "ci_low": 0.6461,
+          "ci_high": 0.9851,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 22,
+          "denominator": 23,
+          "value": 0.9565,
+          "ci_low": 0.7901,
+          "ci_high": 0.9923,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 15,
+          "denominator": 16,
+          "value": 0.9375,
+          "ci_low": 0.7167,
+          "ci_high": 0.9889,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "total": 16
+        },
+        "precision": {
+          "numerator": 11,
+          "denominator": 11,
+          "value": 1.0,
+          "ci_low": 0.7412,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 11,
+          "denominator": 12,
+          "value": 0.9167,
+          "ci_low": 0.6461,
+          "ci_high": 0.9851,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 22,
+          "denominator": 23,
+          "value": 0.9565,
+          "ci_low": 0.7901,
+          "ci_high": 0.9923,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 15,
+          "denominator": 16,
+          "value": 0.9375,
+          "ci_low": 0.7167,
+          "ci_high": 0.9889,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 0,
+          "tn": 11,
+          "total": 16
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 5,
+          "value": 0.4,
+          "ci_low": 0.1176,
+          "ci_high": 0.7693,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 7,
+          "value": 0.5714,
+          "ci_low": 0.2505,
+          "ci_high": 0.8418,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 13,
+          "denominator": 16,
+          "value": 0.8125,
+          "ci_low": 0.5699,
+          "ci_high": 0.9341,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 105,
+          "denominator": 105,
+          "value": 1.0,
+          "ci_low": 0.9647,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 24,
+          "denominator": 25,
+          "value": 0.96,
+          "ci_low": 0.8046,
+          "ci_high": 0.9929,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 16,
+          "denominator": 16,
+          "value": 1.0,
+          "ci_low": 0.8064,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 16,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 13,
+        "mean_case_evidence_recall": 0.9615
+      }
+    }
+  },
+  "by_stratum": {
+    "authored_pattern_real_spec": {
+      "subset_name": "stratum:authored_pattern_real_spec",
+      "total_input_records": 3,
+      "evaluated_records": 3,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 3,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "total": 3
+        },
+        "precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "ci_low": 0.5655,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 3,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 3,
+        "mean_case_evidence_recall": 1.0
+      }
+    },
+    "real_source_derived_static": {
+      "subset_name": "stratum:real_source_derived_static",
+      "total_input_records": 12,
+      "evaluated_records": 12,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 12,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "total": 12
+        },
+        "precision": {
+          "numerator": 11,
+          "denominator": 12,
+          "value": 0.9167,
+          "ci_low": 0.6461,
+          "ci_high": 0.9851,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 11,
+          "denominator": 11,
+          "value": 1.0,
+          "ci_low": 0.7412,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 22,
+          "denominator": 23,
+          "value": 0.9565,
+          "ci_low": 0.7901,
+          "ci_high": 0.9923,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 11,
+          "denominator": 12,
+          "value": 0.9167,
+          "ci_low": 0.6461,
+          "ci_high": 0.9851,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "tn": 3,
+          "total": 12
+        },
+        "precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 7,
+          "denominator": 9,
+          "value": 0.7778,
+          "ci_low": 0.4526,
+          "ci_high": 0.9368,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 14,
+          "denominator": 16,
+          "value": 0.875,
+          "ci_low": 0.6398,
+          "ci_high": 0.965,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 10,
+          "denominator": 12,
+          "value": 0.8333,
+          "ci_low": 0.552,
+          "ci_high": 0.953,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "tn": 3,
+          "total": 12
+        },
+        "precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 7,
+          "denominator": 9,
+          "value": 0.7778,
+          "ci_low": 0.4526,
+          "ci_high": 0.9368,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 14,
+          "denominator": 16,
+          "value": 0.875,
+          "ci_low": 0.6398,
+          "ci_high": 0.965,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 10,
+          "denominator": 12,
+          "value": 0.8333,
+          "ci_low": 0.552,
+          "ci_high": 0.953,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "tn": 3,
+          "total": 12
+        },
+        "precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 7,
+          "denominator": 9,
+          "value": 0.7778,
+          "ci_low": 0.4526,
+          "ci_high": 0.9368,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 14,
+          "denominator": 16,
+          "value": 0.875,
+          "ci_low": 0.6398,
+          "ci_high": 0.965,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 10,
+          "denominator": 12,
+          "value": 0.8333,
+          "ci_low": 0.552,
+          "ci_high": 0.953,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 1,
+          "tn": 8,
+          "total": 12
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 3,
+          "value": 0.3333,
+          "ci_low": 0.0615,
+          "ci_high": 0.7923,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5,
+          "ci_low": 0.0945,
+          "ci_high": 0.9055,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 5,
+          "value": 0.4,
+          "ci_low": 0.1176,
+          "ci_high": 0.7693,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 9,
+          "denominator": 12,
+          "value": 0.75,
+          "ci_low": 0.4677,
+          "ci_high": 0.9111,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 127,
+          "denominator": 127,
+          "value": 1.0,
+          "ci_low": 0.9706,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 19,
+          "denominator": 22,
+          "value": 0.8636,
+          "ci_low": 0.6666,
+          "ci_high": 0.9525,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 12,
+          "denominator": 12,
+          "value": 1.0,
+          "ci_low": 0.7575,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 12,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 11,
+        "mean_case_evidence_recall": 0.8636
+      }
+    },
+    "real_source_observed_migration": {
+      "subset_name": "stratum:real_source_observed_migration",
+      "total_input_records": 1,
+      "evaluated_records": 1,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 1,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 1
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 1
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 1
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 1
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "total": 1
+        },
+        "precision": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.7935,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.7935,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.7935,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 27,
+          "denominator": 27,
+          "value": 1.0,
+          "ci_low": 0.8754,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 1,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 1,
+        "mean_case_evidence_recall": 1.0
+      }
+    },
+    "synthetic_authored": {
+      "subset_name": "stratum:synthetic_authored",
+      "total_input_records": 4,
+      "evaluated_records": 4,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 4,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 4,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "ci_low": null,
+          "ci_high": null,
+          "inconclusive": true,
+          "status": "UNDEFINED_ZERO_DENOMINATOR",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 17,
+          "denominator": 17,
+          "value": 1.0,
+          "ci_low": 0.8157,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 4,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 4,
+        "mean_case_evidence_recall": 1.0
+      }
+    },
+    "synthetic_controlled_oracle": {
+      "subset_name": "stratum:synthetic_controlled_oracle",
+      "total_input_records": 4,
+      "evaluated_records": 4,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 4,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 2,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 1,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 5,
+          "value": 0.8,
+          "ci_low": 0.3755,
+          "ci_high": 0.9638,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 3,
+          "denominator": 4,
+          "value": 0.75,
+          "ci_low": 0.3006,
+          "ci_high": 0.9544,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "total": 4
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1.0,
+          "ci_low": 0.6457,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 4,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 4,
+        "mean_case_evidence_recall": 1.0
+      }
+    },
+    "uncertain_and_unverified": {
+      "subset_name": "stratum:uncertain_and_unverified",
+      "total_input_records": 8,
+      "evaluated_records": 8,
+      "excluded_spec_only_records": 0,
+      "paired_consumer_records": 8,
+      "structural_breaking": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "total": 8
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0,
+          "ci_low": 0.5101,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "breaking_only_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 6,
+          "total": 8
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5,
+          "ci_low": 0.0945,
+          "ci_high": 0.9055,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 7,
+          "denominator": 8,
+          "value": 0.875,
+          "ci_low": 0.5291,
+          "ci_high": 0.9776,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True AND expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_breaking == False OR expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "all_change_operation_reference": {
+        "confusion_matrix": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 5,
+          "total": 8
+        },
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "ci_low": 0.3424,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6667,
+          "ci_low": 0.2077,
+          "ci_high": 0.9385,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 5,
+          "value": 0.8,
+          "ci_low": 0.3755,
+          "ci_high": 0.9638,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 7,
+          "denominator": 8,
+          "value": 0.875,
+          "ci_low": 0.5291,
+          "ci_high": 0.9776,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_consumer_impact == CONFIRMED_REFERENCE (all changes)",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "legacy_v1_6_confounded_consumer_impact": {
+        "confusion_matrix": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "tn": 5,
+          "total": 8
+        },
+        "precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "recall": {
+          "numerator": 1,
+          "denominator": 3,
+          "value": 0.3333,
+          "ci_low": 0.0615,
+          "ci_high": 0.7923,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "f1": {
+          "numerator": 2,
+          "denominator": 4,
+          "value": 0.5,
+          "ci_low": 0.15,
+          "ci_high": 0.85,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        },
+        "accuracy": {
+          "numerator": 6,
+          "denominator": 8,
+          "value": 0.75,
+          "ci_low": 0.4093,
+          "ci_high": 0.9285,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Legacy v1.6: predicted_breaking_impact vs expected_consumer_impact == CONFIRMED_REFERENCE",
+          "negative_class": "expected_consumer_impact != CONFIRMED_REFERENCE"
+        }
+      },
+      "abstention": {
+        "confusion_matrix": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 0,
+          "tn": 3,
+          "total": 8
+        },
+        "precision": {
+          "numerator": 3,
+          "denominator": 5,
+          "value": 0.6,
+          "ci_low": 0.2307,
+          "ci_high": 0.8824,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "recall": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "ci_low": 0.4385,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "f1": {
+          "numerator": 6,
+          "denominator": 8,
+          "value": 0.75,
+          "ci_low": 0.4093,
+          "ci_high": 0.9285,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        },
+        "accuracy": {
+          "numerator": 6,
+          "denominator": 8,
+          "value": 0.75,
+          "ci_low": 0.4093,
+          "ci_high": 0.9285,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_abstain == True (consumer-paired records)",
+          "negative_class": "expected_abstain == False (consumer-paired records)"
+        }
+      },
+      "evidence_micro": {
+        "evidence_precision": {
+          "numerator": 38,
+          "denominator": 38,
+          "value": 1.0,
+          "ci_low": 0.9082,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "Verified citation",
+          "negative_class": "Unverified citation"
+        },
+        "evidence_recall": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1.0,
+          "ci_low": 0.6097,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Matched required pointer",
+          "negative_class": "Missing required pointer"
+        },
+        "json_validity": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 1.0,
+          "ci_low": 0.6756,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "Valid report schema",
+          "negative_class": "Invalid report schema"
+        }
+      },
+      "evidence_macro": {
+        "cases_with_citations": 8,
+        "mean_case_evidence_precision": 1.0,
+        "cases_with_required_pointers": 3,
+        "mean_case_evidence_recall": 1.0
+      }
+    }
+  }
+}
