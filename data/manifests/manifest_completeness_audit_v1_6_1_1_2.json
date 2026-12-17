@@ -1,0 +1,107 @@
+{
+  "audit_version": "v1.6.1",
+  "generated_at": "2026-12-17T12:54:04.052620+00:00",
+  "manifest_path": "data/manifests/tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
+  "manifest_sha256": "17a6ac766c5da3fbe25bf69aecfa4f193ad377ac82572ed3e4b6c069c6de2665",
+  "expected_file_count": 752,
+  "discovered_file_count": 752,
+  "hashed_file_count": 752,
+  "missing_files": [],
+  "unexpected_files": [],
+  "hash_mismatches": [],
+  "raw_hash_cross_eol_diffs": [],
+  "historical_pins_checked": 68,
+  "historical_pin_mismatches": [],
+  "category_coverage": {
+    "analyzer_and_evaluator_code": {
+      "category": "analyzer_and_evaluator_code",
+      "expected_count": 64,
+      "discovered_count": 64,
+      "hashed_count": 64,
+      "missing_files": [],
+      "unexpected_files": [],
+      "hash_mismatches": [],
+      "coverage_ratio": 1.0,
+      "complete": true
+    },
+    "dataset_construction_and_eval_scripts": {
+      "category": "dataset_construction_and_eval_scripts",
+      "expected_count": 20,
+      "discovered_count": 20,
+      "hashed_count": 20,
+      "missing_files": [],
+      "unexpected_files": [],
+      "hash_mismatches": [],
+      "coverage_ratio": 1.0,
+      "complete": true
+    },
+    "runtime_and_dependency_locks": {
+      "category": "runtime_and_dependency_locks",
+      "expected_count": 4,
+      "discovered_count": 4,
+      "hashed_count": 4,
+      "missing_files": [],
+      "unexpected_files": [],
+      "hash_mismatches": [],
+      "coverage_ratio": 1.0,
+      "complete": true
+    },
+    "benchmark_fixtures": {
+      "category": "benchmark_fixtures",
+      "expected_count": 137,
+      "discovered_count": 137,
+      "hashed_count": 137,
+      "missing_files": [],
+      "unexpected_files": [],
+      "hash_mismatches": [],
+      "coverage_ratio": 1.0,
+      "complete": true
+    },
+    "raw_api_specifications": {
+      "category": "raw_api_specifications",
+      "expected_count": 190,
+      "discovered_count": 190,
+      "hashed_count": 190,
+      "missing_files": [],
+      "unexpected_files": [],
+      "hash_mismatches": [],
+      "coverage_ratio": 1.0,
+      "complete": true
+    },
+    "real_consumer_evidence": {
+      "category": "real_consumer_evidence",
+      "expected_count": 191,
+      "discovered_count": 191,
+      "hashed_count": 191,
+      "missing_files": [],
+      "unexpected_files": [],
+      "hash_mismatches": [],
+      "coverage_ratio": 1.0,
+      "complete": true
+    },
+    "sdk_operation_mappings": {
+      "category": "sdk_operation_mappings",
+      "expected_count": 25,
+      "discovered_count": 25,
+      "hashed_count": 25,
+      "missing_files": [],
+      "unexpected_files": [],
+      "hash_mismatches": [],
+      "coverage_ratio": 1.0,
+      "complete": true
+    },
+    "labels_and_predictions": {
+      "category": "labels_and_predictions",
+      "expected_count": 121,
+      "discovered_count": 121,
+      "hashed_count": 121,
+      "missing_files": [],
+      "unexpected_files": [],
+      "hash_mismatches": [],
+      "coverage_ratio": 1.0,
+      "complete": true
+    }
+  },
+  "completeness_passed": true,
+  "failure_reasons": []
+}
