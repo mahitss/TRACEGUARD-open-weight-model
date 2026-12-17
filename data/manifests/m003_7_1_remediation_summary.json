@@ -1,6 +1,6 @@
 {
   "remediation_version": "v1.6.1",
-  "generated_at": "2026-12-17T10:11:14.878929+00:00",
+  "generated_at": "2026-12-17T10:33:48.309124+00:00",
   "model_training_gate": "NO-GO / FROZEN",
   "m003_8_status": "BLOCKED",
   "recommended_inference_mode": "DeterministicOnlyProvider",
@@ -22,14 +22,14 @@
     "category_counts_at_seal": {
       "analyzer_and_evaluator_code": 64,
       "dataset_construction_and_eval_scripts": 17,
-      "runtime_and_dependency_locks": 5,
-      "benchmark_fixtures": 238,
-      "raw_api_specifications": 253,
-      "real_consumer_evidence": 281,
+      "runtime_and_dependency_locks": 4,
+      "benchmark_fixtures": 137,
+      "raw_api_specifications": 190,
+      "real_consumer_evidence": 191,
       "sdk_operation_mappings": 25,
       "labels_and_predictions": 105
     },
-    "total_artifacts_at_seal": 988
+    "total_artifacts_at_seal": 733
   },
   "r2_metric_contract_summary": {
     "all": {

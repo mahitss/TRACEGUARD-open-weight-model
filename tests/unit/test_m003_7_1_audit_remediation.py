@@ -49,16 +49,13 @@ def _create_minimal_freeze_repo(root: Path) -> None:
     (root / "apps" / "api").mkdir(parents=True)
     (root / "scripts").mkdir(parents=True)
     (root / "tests" / "fixtures" / "case_x").mkdir(parents=True)
-    (root / "data" / "raw").mkdir(parents=True)
     (root / "data" / "oracles").mkdir(parents=True)
-    (root / "data" / "artifacts").mkdir(parents=True)
     (root / "data" / "tracebench" / "real_oss_evidence_v1_6" / "_sdk_sources").mkdir(
         parents=True
     )
     (root / "data" / "tracebench" / "real_oss_evidence_v1_6" / "case_r").mkdir(parents=True)
     (root / "data" / "manifests").mkdir(parents=True)
     (root / ".github" / "workflows").mkdir(parents=True)
-    (root / "bin").mkdir(parents=True)
 
     (root / "packages" / "diff_engine" / "engine.py").write_text(
         "def diff_specs():\n    return []\n", encoding="utf-8", newline="\n"
@@ -74,15 +71,15 @@ def _create_minimal_freeze_repo(root: Path) -> None:
         "uv.lock",
         ".gitattributes",
         ".github/workflows/ci.yml",
-        "bin/oasdiff_manifest.json",
     ):
         (root / rel).write_text(f"# {rel}\n", encoding="utf-8", newline="\n")
     (root / "tests" / "fixtures" / "case_x" / "v1.json").write_text(
         "{}\n", encoding="utf-8", newline="\n"
     )
-    (root / "data" / "raw" / "spec.json").write_text("{}\n", encoding="utf-8", newline="\n")
+    (root / "tests" / "fixtures" / "case_x" / "client.py").write_text(
+        "x = 1\n", encoding="utf-8", newline="\n"
+    )
     (root / "data" / "oracles" / "ora.txt").write_text("pass\n", encoding="utf-8", newline="\n")
-    (root / "data" / "artifacts" / "art.json").write_text("{}\n", encoding="utf-8", newline="\n")
     (
         root
         / "data"
@@ -165,12 +162,12 @@ def test_r1_complete_freeze_detects_missing_modified_and_unexpected_files(tmp_pa
         output_path=man_path,
         include_historical_pins=False,
     )
-    assert manifest.total_frozen_artifacts == 17
+    assert manifest.total_frozen_artifacts == 15
     clean_rep = audit_complete_freeze_manifest(
         man_path, repo_root=tmp_path, fail_on_incomplete=True
     )
     assert clean_rep.completeness_passed is True
-    assert clean_rep.expected_file_count == clean_rep.discovered_file_count == 17
+    assert clean_rep.expected_file_count == clean_rep.discovered_file_count == 15
     assert set(clean_rep.category_coverage.keys()) == set(COMPLETE_FREEZE_CATEGORIES)
 
     # Adversarial 2a: Post-freeze analyzer source modification
@@ -210,13 +207,13 @@ def test_r1_blocks_tampered_provenance_and_historical_overwrite(tmp_path: Path) 
     )
     # Tamper historical pin & unlocked code flag in manifest JSON
     tampered = manifest.model_copy(
-        update={"historical_v1_0_to_v1_6_pinned": {"data/raw/spec.json": "0" * 64}}
+        update={"historical_v1_0_to_v1_6_pinned": {"data/oracles/ora.txt": "0" * 64}}
     )
     tampered_path = tmp_path / "tampered_manifest.json"
     tampered_path.write_text(tampered.model_dump_json(indent=2), encoding="utf-8")
     with pytest.raises(LeakageDetectedError) as exc_pin:
         audit_complete_freeze_manifest(tampered_path, repo_root=tmp_path, fail_on_incomplete=True)
-    assert "data/raw/spec.json" in exc_pin.value.details["historical_pin_mismatches"]
+    assert "data/oracles/ora.txt" in exc_pin.value.details["historical_pin_mismatches"]
 
     unlocked = manifest.model_copy(update={"analyzer_code_frozen": False})
     with pytest.raises(SecurityViolationError) as exc_unlock:
@@ -475,6 +472,13 @@ def test_m003_7_1_generated_manifests_and_immutability_invariants() -> None:
         fail_on_incomplete=True,
     )
     assert live_audit.completeness_passed is True
+    manifest_obj = json.loads(
+        (manifests / "tracebench_v1_6_1_complete_freeze_manifest.json").read_text("utf-8")
+    )
+    assert not any(
+        str(a["relative_path"]).startswith(("bin/", "data/raw/", "data/artifacts/"))
+        for a in manifest_obj["artifacts"]
+    )
 
     indep = json.loads((manifests / "independent_eval_v1_6_1.json").read_text("utf-8"))
     assert indep["all_reference_parity_verified"] is True

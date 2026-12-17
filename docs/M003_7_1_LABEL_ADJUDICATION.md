@@ -1,6 +1,6 @@
 # TRACEGUARD — M003.7.1 `ServerKit` Label Adjudication Report (R4)
 
-**Artifact:** [serverkit_adjudication_v1_6_1.json](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/manifests/serverkit_adjudication_v1_6_1.json) (`sha256`: `209c4eea14a36b876bed5497e8ffdddf33695518d2b83325cf6b80764a9725bb`)  
+**Artifact:** [serverkit_adjudication_v1_6_1.json](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/manifests/serverkit_adjudication_v1_6_1.json) (`sha256`: `ab3af35ec7b3fd332fe51676081350f932fbe27f451e9680d50562880646f549`)  
 **Target Record:** `m036_static_cloudflare_serverkit_py` (`split = test_quarantined`)  
 **Frozen Record Preserved:** YES (`tracebench_test_quarantined_v1_6.jsonl` SHA-256 unchanged: `7304a8addc6b5af4e4c64c6a824a4a01c7751b66f8b3976273830bee8385dec2`)
 

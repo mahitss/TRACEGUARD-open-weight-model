@@ -1,6 +1,6 @@
 {
   "report_version": "v1.6.1",
-  "generated_at": "2026-12-17T10:08:04.319498+00:00",
+  "generated_at": "2026-12-17T10:29:36.970661+00:00",
   "records_deleted": 0,
   "independence_warning": "Records sharing identical consumer_source_sha256 or identical OpenAPI spec pairs are NOT statistically independent. Naive binomial Wilson CIs over N_records overstate precision compared with N_clusters / Kish effective sample size.",
   "all_records": {

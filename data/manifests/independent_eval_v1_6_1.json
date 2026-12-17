@@ -8,7 +8,7 @@
     "packages.dataset.semantic_eval",
     "packages.dataset.audit_v1_6"
   ],
-  "generated_at": "2026-12-17T10:08:05.533763+00:00",
+  "generated_at": "2026-12-17T10:29:38.079212+00:00",
   "inputs": {
     "dev_jsonl_path": "data/tracebench/tracebench_dev_v1_6.jsonl",
     "test_jsonl_path": "data/tracebench/tracebench_test_quarantined_v1_6.jsonl",

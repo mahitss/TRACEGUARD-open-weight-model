@@ -1,6 +1,6 @@
 # TRACEGUARD — M003.7.1 Duplicate & Correlated Observation Analysis (R3)
 
-**Artifact:** [cluster_aware_eval_v1_6_1.json](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/manifests/cluster_aware_eval_v1_6_1.json) (`sha256`: `8b1f67531681fd62739be095aa84bdf5494a4e77c3a671feb6687b652cc8950a`)  
+**Artifact:** [cluster_aware_eval_v1_6_1.json](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/data/manifests/cluster_aware_eval_v1_6_1.json) (`sha256`: `057ebfb940fbc9cbc9f03c0d46c7ffdb79e6679ed8cd424594e67751012a552f`)  
 **Implementation:** [`audit_cluster_contamination()`](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/packages/dataset/remediation_v1_6_1.py)
 
 ---

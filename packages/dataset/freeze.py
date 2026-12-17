@@ -96,7 +96,6 @@ RUNTIME_LOCK_FILES: tuple[str, ...] = (
     "uv.lock",
     ".gitattributes",
     ".github/workflows/ci.yml",
-    "bin/oasdiff_manifest.json",
 )
 
 SELF_REFERENTIAL_V1_6_1_CERTIFICATES: frozenset[str] = frozenset(
@@ -317,10 +316,17 @@ def assert_non_historical_write_target(
 def _is_ignored_file(path: Path) -> bool:
     return (
         "__pycache__" in path.parts
-        or path.suffix in {".pyc", ".pyo"}
+        or path.suffix in {".pyc", ".pyo", ".db", ".sqlite", ".sqlite3", ".bin"}
         or path.name.endswith(".tmp")
         or path.name == ".DS_Store"
     )
+
+
+def _is_raw_spec_file(path: Path) -> bool:
+    name_low = path.name.lower()
+    if name_low in {"v1.json", "v2.json", "old.json", "new.json"}:
+        return True
+    return "openapi" in name_low and path.suffix.lower() in {".json", ".yaml", ".yml"}
 
 
 def _hash_artifact(
@@ -357,7 +363,7 @@ def discover_complete_freeze_scope_files(
     *,
     excluded_paths: frozenset[str] = SELF_REFERENTIAL_V1_6_1_CERTIFICATES,
 ) -> dict[str, FreezeCategoryLiteral]:
-    """Partition every repository file inside the 8 R1 freeze categories into disjoint paths."""
+    """Partition tracked repository files inside the 8 R1 freeze categories cleanly."""
     discovered: dict[str, FreezeCategoryLiteral] = {}
 
     def _register(fp: Path, cat: FreezeCategoryLiteral) -> None:
@@ -379,16 +385,18 @@ def discover_complete_freeze_scope_files(
     for lock_rel in RUNTIME_LOCK_FILES:
         _register(repo_root / lock_rel, "runtime_and_dependency_locks")
 
+    # Tracked raw OpenAPI v1/v2 specifications across fixtures and real evidence trees
+    for spec_root in (repo_root / "tests" / "fixtures", repo_root / "data" / "tracebench"):
+        for fp in _walk_tree(spec_root):
+            if "_sdk_sources" not in fp.parts and _is_raw_spec_file(fp):
+                _register(fp, "raw_api_specifications")
+
     for fix_root in (
         repo_root / "tests" / "fixtures",
         repo_root / "data" / "oracles",
-        repo_root / "data" / "artifacts",
     ):
         for fp in _walk_tree(fix_root):
             _register(fp, "benchmark_fixtures")
-
-    for fp in _walk_tree(repo_root / "data" / "raw"):
-        _register(fp, "raw_api_specifications")
 
     tb_root = repo_root / "data" / "tracebench"
     if tb_root.exists():
