@@ -69,12 +69,27 @@ All **`95`** pre-M003.7.1.1.2.1 artifacts remain byte-identical and write-protec
 
 | Artifact | SHA-256 |
 |---|---|
-| `data/manifests/cluster_uncertainty_v1_6_1_1_2_1.json` | `66244483e3125c2bcde462bd339a1f54efcbeaa3643ced0109fd0e8095eb0007` |
-| `data/manifests/independent_eval_v1_6_1_1_2_1.json` | `00288ca5f47f4c19848f7c5b035c5796806cc30640a4aa321e7e128d37d35233` |
-| `data/manifests/tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json` | `329c3759abb8f5ca927a2b9da0f6fbc48beae4fcd3127267fe134e695705c91d` |
-| `data/manifests/manifest_completeness_audit_v1_6_1_1_2_1.json` | `da667fd0a4b92334fcf6198216f39a50410f3c20f0c4d61e4e532cf9bafc7882` |
-| `data/manifests/git_manifest_reconciliation_v1_6_1_1_2_1.json` | `6f327c0cde38e450dc7a5ac7ce3433a3d427c581ae1de0a3a3955a420d1b1950` |
-| `data/manifests/m003_7_1_1_2_1_remediation_summary.json` | `6fa29540e67d5f86e45e6f1174497ca5066436a8a123e171249de4c8ef47694a` |
+| `data/manifests/cluster_uncertainty_v1_6_1_1_2_1.json` | `a82c5fb2371c044521e95080e734a89ff47ae49477d9a845218ab933859dfe8b` |
+| `data/manifests/independent_eval_v1_6_1_1_2_1.json` | `71fddb4218486aab1c26c6f613001b9e57ff1b05f45ce8cf53788787f42f6476` |
+| `data/manifests/tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json` | `4083b151d89216a9599c64d1c8ab73ca0f8d5a8aaf0bfc51b46506d58c044afe` |
+| `data/manifests/manifest_completeness_audit_v1_6_1_1_2_1.json` | `ca7ea4b88fdc2a82d7940fc592d5fe23472b2116709fdaa27605ed5c64e47eda` |
+| `data/manifests/git_manifest_reconciliation_v1_6_1_1_2_1.json` | `0bf0e1c7e8aed1f67f773eee8779cc19ca1e7569a1f898684f5b25459721d3a2` |
+| `data/manifests/m003_7_1_1_2_1_remediation_summary.json` | `66cb2b1248e5248de433beea99520f5b468b3f0362d3c24637a52595ebccfbbb` |
 
 - **Declared freeze scope verified:** `759` artifacts across Git index blobs, working tree, and manifest (`0` mismatches, `0` conflicts, `0` untracked in scope, `0` staged deltas).
-- **Code commits preceding seal:** `76e4cd8`, `cd68261`, `4bd64ec`.
+- **Code commits preceding final seal:** `76e4cd8`, `cd68261`, `79ada23`, `934a112`.
+
+---
+
+## 5. Corrective Continuation — M003.7.1.1.2.1.1 Hardening
+
+Closed three edge-case defects identified on PR #19 (`641a3b8`):
+
+1. **S1 — Prepare-Mode Non-Clobbering (`packages/dataset/remediation_v1_6_1.py`):**
+   - `prepare` previously overwrote pre-existing candidate files (`cluster_path`, `indep_path`, `freeze_path`, `audit_path`) directly.
+   - Now detects all pre-existing candidates before beginning writes (`pre_existing_candidates`), validates schema and deterministic parity via `_verify_existing_candidate_json()` without mutating identical files, preserves exact pre-existing bytes byte-for-byte, writes only missing candidates, rejects mismatches/invalid JSON with `PREPARE_CANDIDATE_CONFLICT`, and removes only newly created files on mid-prepare failure.
+2. **S2 — Explicit Execution-Mode Contract (`_resolve_execution_mode()` & Public Wrappers):**
+   - Hardened `_resolve_execution_mode()` to reject `mode="verify"` with `prepare_uncommitted_outputs=True` or `diagnostic_only=True`, `mode="prepare"` with `diagnostic_only=True`, `mode="diagnostic"` with `prepare_uncommitted_outputs=True`, `prepare_uncommitted_outputs=True` + `diagnostic_only=True`, and unknown/non-string runtime modes (`SecurityViolationError(..., code="INVALID_EXECUTION_MODE")`).
+   - Exposed `mode` consistently across `run_m003_7_1_1_2_1_hardening`, `run_m003_7_1_1_2_hardening`, `run_m003_7_1_1_1_hardening`, and `run_m003_7_1_1_hardening` while preserving legacy `mode=None` behavior.
+3. **S3 — Truthful Reconciliation Diagnostics (`_reconcile_version_only()`):**
+   - Stopped reporting `"rollback_executed": True` when no transaction or cleanup ran (`require_git_index_verification=False` or diagnostic non-writing calls now return `"rollback_executed": False`, `"cleanup_executed": False`, `"rolled_back_paths": []`, `"restored_paths": []`), never publish certificates, never claim `PASS` on disabled/failing checks, and preserve existing certificate files byte-identical.
