@@ -1,8 +1,8 @@
 {
   "audit_version": "v1.6.1",
-  "generated_at": "2026-12-17T18:47:09.575293+00:00",
+  "generated_at": "2026-12-17T18:57:33.024157+00:00",
   "manifest_path": "data/manifests/tracebench_v1_6_1_1_2_4_complete_freeze_manifest.json",
-  "manifest_sha256": "8938ab41c2b6441a7d0df6d3e04814766e50518b3ae32d67326d5d35d27fdfe8",
+  "manifest_sha256": "00bb4046b2af52468f8933e62ae867ac58b2b456b94668e33ba1bc64d2becd59",
   "expected_file_count": 766,
   "discovered_file_count": 766,
   "hashed_file_count": 766,

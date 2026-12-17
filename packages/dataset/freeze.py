@@ -738,11 +738,15 @@ def build_complete_freeze_manifest_v1_6_1(
     )
     if output_path is not None:
         can_bootstrap_new_v161 = freeze_version == "v1.6.1" and not output_path.exists()
+        can_bootstrap_new_v161121 = (
+            freeze_version == "v1.6.1.1.2.1" and not output_path.exists()
+        )
         atomic_write_text(
             output_path,
             manifest.model_dump_json(indent=2) + "\n",
             repo_root=repo_root,
             allow_v1_6_1_overwrite=can_bootstrap_new_v161,
+            allow_v1_6_1_1_2_1_overwrite=can_bootstrap_new_v161121,
         )
     return manifest
 

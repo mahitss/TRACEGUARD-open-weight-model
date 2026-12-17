@@ -576,9 +576,7 @@ def test_live_v1_6_1_1_2_4_and_101_preserved_artifacts() -> None:
     assert live_rec["non_regular_working_tree_entries"] == []
     assert live_rec["non_regular_git_index_entries"] == []
 
-    full_diag = run_m003_7_1_1_2_4_hardening(
-        repo_root=Path("."), bootstrap_resamples=100, diagnostic_only=True
-    )
+    full_diag = run_m003_7_1_1_2_4_hardening(repo_root=Path("."), diagnostic_only=True)
     assert full_diag["verification_status"] == "PASS"
     assert full_diag["reconciliation_passed"] is True
     assert full_diag["certificates_published"] is False
