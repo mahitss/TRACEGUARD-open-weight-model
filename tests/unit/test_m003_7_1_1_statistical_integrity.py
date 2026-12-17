@@ -19,11 +19,13 @@ from typing import Any
 import pytest
 from packages.dataset.freeze import (
     ALL_PRESERVED_PRE_M003_7_1_1_1_FILES,
+    ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES,
     ALL_PRESERVED_PRE_M003_7_1_1_2_FILES,
     ALL_PRESERVED_PRE_M003_7_1_1_FILES,
     COMPLETE_FREEZE_CATEGORIES,
     HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
-    SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+    SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
+    V1_6_1_1_2_IMMUTABLE_FILES,
     V1_6_1_1_IMMUTABLE_FILES,
     V1_6_1_IMMUTABLE_FILES,
     assert_non_historical_write_target,
@@ -422,6 +424,8 @@ def test_s4_live_v1_6_1_1_hardening_and_v1_6_1_preservation() -> None:
     assert len(V1_6_1_1_IMMUTABLE_FILES) == 6
     assert len(ALL_PRESERVED_PRE_M003_7_1_1_1_FILES) == 83
     assert len(ALL_PRESERVED_PRE_M003_7_1_1_2_FILES) == 89
+    assert len(V1_6_1_1_2_IMMUTABLE_FILES) == 6
+    assert len(ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES) == 95
 
     # Writing over ANY preserved v1.6.1 artifact is blocked by default
     with pytest.raises(SecurityViolationError) as exc_prot:
@@ -456,18 +460,18 @@ def test_s4_live_v1_6_1_1_hardening_and_v1_6_1_preservation() -> None:
         == "INCONCLUSIVE_SMALL_CLUSTER_COUNT_LT_30"
     )
 
-    # S3: Verify live v1.6.1.1.2 completeness & Git-index blob reconciliation while keeping
-    # v1.6.1.1 and v1.6.1.1.1 non-code artifacts immutable.
+    # S3: Verify live v1.6.1.1.2.1 completeness & Git-index blob reconciliation while keeping
+    # v1.6.1.1, v1.6.1.1.1 and v1.6.1.1.2 non-code artifacts immutable.
     comp = audit_complete_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
         repo_root=Path("."),
         fail_on_incomplete=True,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
     )
     assert comp.completeness_passed is True
 
     rec_bundle = json.loads(
-        (manifests / "git_manifest_reconciliation_v1_6_1_1_2.json").read_text("utf-8")
+        (manifests / "git_manifest_reconciliation_v1_6_1_1_2_1.json").read_text("utf-8")
     )
     v1611_non_code = [
         p
@@ -479,9 +483,9 @@ def test_s4_live_v1_6_1_1_hardening_and_v1_6_1_preservation() -> None:
     assert v1611_non_code == []
 
     live_rec = reconcile_git_index_and_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
         repo_root=Path("."),
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=True,
     )
     assert live_rec.verification_status == "PASS"
