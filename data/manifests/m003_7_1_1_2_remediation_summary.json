@@ -1,0 +1,385 @@
+{
+  "remediation_version": "v1.6.1.1.2",
+  "parent_remediation_version": "v1.6.1.1.1",
+  "generated_at": "2026-12-17T12:54:35.593524+00:00",
+  "verification_status": "PASS",
+  "git_index_verification_status": "PASS",
+  "git_index_reconciliation_passed": true,
+  "statistical_inference_status": "INCONCLUSIVE_ON_SMALL_HELD_OUT_CLUSTERS",
+  "model_training_gate": "NO-GO / FROZEN",
+  "m003_8_status": "BLOCKED",
+  "recommended_inference_mode": "DeterministicOnlyProvider",
+  "budget_spent_inr": 0,
+  "execution_sequence": [
+    "1_load_frozen_labels_and_predictions",
+    "2_validate_prediction_structure_and_row_schemas",
+    "3_verify_label_identity_completeness_and_parity",
+    "4_verify_preserved_historical_snapshots",
+    "5_generate_s1_cluster_statistics",
+    "6_generate_s2_independent_evaluation",
+    "7_stage_or_verify_versioned_data_and_freeze_manifest",
+    "8_audit_current_version_manifest_completeness",
+    "9_perform_current_version_git_index_reconciliation",
+    "10_verify_immutable_historical_artifacts",
+    "11_publish_verified_summary_and_certificates"
+  ],
+  "preserved_v1_6_1_file_digests": {
+    "data/manifests/predictions_v1_6_1_frozen_baseline.json": "70fe2bbf57516d9277bf0f9de393da6ef6b0ccb624c6194c1954306ac02dccc2",
+    "data/manifests/eval_report_v1_6_1_remediated.json": "4cc28c75fa9ead2b01b9aff4a12f1987ee033595da59e5417d73abc30a712fb6",
+    "data/manifests/eval_report_v1_6_1_test_quarantined.json": "717e54634feeee9135778946d8d3c1643eb00541250a9a089b34ca3ba82befcd",
+    "data/manifests/cluster_aware_eval_v1_6_1.json": "057ebfb940fbc9cbc9f03c0d46c7ffdb79e6679ed8cd424594e67751012a552f",
+    "data/manifests/serverkit_adjudication_v1_6_1.json": "ab3af35ec7b3fd332fe51676081350f932fbe27f451e9680d50562880646f549",
+    "data/manifests/independent_eval_v1_6_1.json": "9678f8575c92773600c7e02db8451c13062fbafe4fba8b3b1dd8341da6fcc269",
+    "data/manifests/m003_7_1_remediation_summary.json": "45642120a38f5596120c4bad682d7dc7ba7bafbe14e1f36a7a8423648b1ec793",
+    "data/manifests/tracebench_v1_6_1_complete_freeze_manifest.json": "2c5c0e47e930282342ae34442537b4ac868965d951e2d0b30275b171d5e0507c",
+    "data/manifests/manifest_completeness_audit_v1_6_1.json": "bd25a86353e69c026393b225c149b446c14042029d015f22d57229280fafd540"
+  },
+  "preserved_v1_6_1_1_file_digests": {
+    "data/manifests/cluster_uncertainty_v1_6_1_1.json": "6acdbb3e87d618eb58695192d856260f44eb6cff20c2fbcb6461f6d379f17010",
+    "data/manifests/independent_eval_v1_6_1_1.json": "79899c6e609f6e9df456d2f6c253399a034bc9492a954878ff58c7113b46e2a2",
+    "data/manifests/git_manifest_reconciliation_v1_6_1_1.json": "70904b1d93b32f98a4688a3c7e89812e524aa872d8d09b7f097aafd009a5551f",
+    "data/manifests/m003_7_1_1_remediation_summary.json": "118c84abae9aebbf338317e1cc80a9dbd911d2525785533dca9ba7a875129c2d",
+    "data/manifests/tracebench_v1_6_1_1_complete_freeze_manifest.json": "a61cc579c488d0c86a6c7df566a9ad2524398b5936c5118c9af9962e8f42f9cc",
+    "data/manifests/manifest_completeness_audit_v1_6_1_1.json": "304530f49101f0887fd0ea77c62ebfcc9d6682597229510183ebe699e5e11a12"
+  },
+  "preserved_v1_6_1_1_1_file_digests": {
+    "data/manifests/cluster_uncertainty_v1_6_1_1_1.json": "0c762b7c8717e2a7481529b8e3b12a39a99cfa85b453be5ec720cc7d2bb3c029",
+    "data/manifests/independent_eval_v1_6_1_1_1.json": "d9e5a2e402aa81458e09f62ec3e755a6fbd7cdee1f1291fd2392b2f6f1bbd5ec",
+    "data/manifests/m003_7_1_1_1_remediation_summary.json": "896f206034af058f57dd589c666225da17811d271055eff41a8b40c427e38a7f",
+    "data/manifests/tracebench_v1_6_1_1_1_complete_freeze_manifest.json": "26c06d92e3b2c90d5af15850a566a1762bc1dd26eff489ce61b42d6818c70630",
+    "data/manifests/manifest_completeness_audit_v1_6_1_1_1.json": "a7da8ba4342e659a3d895deb02ca69092c4c92f551996d01e69dc9a3efb08e90",
+    "data/manifests/git_manifest_reconciliation_v1_6_1_1_1.json": "e90964320198c8367ce4351ef470e1988af4a129de8059c46dd51b30b0fdc5e3"
+  },
+  "historical_v1_0_to_v1_6_files_verified": 68,
+  "preserved_pre_m003_7_1_1_2_files_verified": 89,
+  "s1_cluster_uncertainty": {
+    "method": "nonparametric_cluster_percentile_bootstrap",
+    "n_resamples": 2000,
+    "seed": 20261217,
+    "confidence_level": 0.95,
+    "min_clusters_heuristic": 30,
+    "all_spec_pair_breaking_recall": {
+      "metric_name": "breaking_only_consumer_impact_recall",
+      "resampling_unit": "spec_pair",
+      "descriptive": {
+        "cluster_count": 45,
+        "total_eligible_items": 57,
+        "total_hits": 47,
+        "cluster_score_sum": 37.1667,
+        "fractional_clusters_count": 2,
+        "equal_weighted_cluster_mean": 0.8259,
+        "cluster_pooled_ratio": 0.8246,
+        "min_cluster_score": 0.0,
+        "max_cluster_score": 1.0,
+        "cluster_score_sd": 0.3692
+      },
+      "inferential_cluster_bootstrap": {
+        "method": "nonparametric_cluster_percentile_bootstrap",
+        "bootstrap_applicable": true,
+        "n_resamples": 2000,
+        "seed": 20261217,
+        "confidence_level": 0.95,
+        "ci_low": 0.7148,
+        "ci_high": 0.9259,
+        "pooled_ratio_ci_low": 0.7119,
+        "pooled_ratio_ci_high": 0.9245,
+        "degenerate_zero_variance": false,
+        "inconclusive": false,
+        "status": "CLUSTER_PERCENTILE_BOOTSTRAP_95",
+        "limitations": [
+          "Nonparametric cluster percentile bootstrap resamples independent 'spec_pair' clusters intact to preserve within-cluster correlation; replaces the invalid rounded-sum Wilson binomial interval.",
+          "Not claimed as a guaranteed conservative bound; empirical percentile bootstrap does not guarantee exact nominal 95% coverage in small samples or at ceiling boundaries.",
+          "Cluster bootstrap still relies on selected 'spec_pair' clusters behaving as reasonably independent sampling units; C >= 30 is a governance heuristic, not proof of statistical validity."
+        ]
+      }
+    },
+    "test_spec_pair_breaking_recall": {
+      "metric_name": "breaking_only_consumer_impact_recall",
+      "resampling_unit": "spec_pair",
+      "descriptive": {
+        "cluster_count": 13,
+        "total_eligible_items": 19,
+        "total_hits": 16,
+        "cluster_score_sum": 11.5,
+        "fractional_clusters_count": 1,
+        "equal_weighted_cluster_mean": 0.8846,
+        "cluster_pooled_ratio": 0.8421,
+        "min_cluster_score": 0.0,
+        "max_cluster_score": 1.0,
+        "cluster_score_sd": 0.2996
+      },
+      "inferential_cluster_bootstrap": {
+        "method": "nonparametric_cluster_percentile_bootstrap",
+        "bootstrap_applicable": true,
+        "n_resamples": 2000,
+        "seed": 20261217,
+        "confidence_level": 0.95,
+        "ci_low": 0.6923,
+        "ci_high": 1.0,
+        "pooled_ratio_ci_low": 0.6111,
+        "pooled_ratio_ci_high": 1.0,
+        "degenerate_zero_variance": false,
+        "inconclusive": true,
+        "status": "INCONCLUSIVE_SMALL_CLUSTER_COUNT_LT_30",
+        "limitations": [
+          "Nonparametric cluster percentile bootstrap resamples independent 'spec_pair' clusters intact to preserve within-cluster correlation; replaces the invalid rounded-sum Wilson binomial interval.",
+          "Not claimed as a guaranteed conservative bound; empirical percentile bootstrap does not guarantee exact nominal 95% coverage in small samples or at ceiling boundaries.",
+          "Cluster bootstrap still relies on selected 'spec_pair' clusters behaving as reasonably independent sampling units; C >= 30 is a governance heuristic, not proof of statistical validity.",
+          "Small cluster sample (C=13 < 30) makes bootstrap coverage unreliable; treat as inconclusive."
+        ]
+      }
+    },
+    "test_source_breaking_recall": {
+      "metric_name": "breaking_only_consumer_impact_recall",
+      "resampling_unit": "consumer_source_sha256",
+      "descriptive": {
+        "cluster_count": 18,
+        "total_eligible_items": 19,
+        "total_hits": 16,
+        "cluster_score_sum": 15.0,
+        "fractional_clusters_count": 0,
+        "equal_weighted_cluster_mean": 0.8333,
+        "cluster_pooled_ratio": 0.8421,
+        "min_cluster_score": 0.0,
+        "max_cluster_score": 1.0,
+        "cluster_score_sd": 0.3835
+      },
+      "inferential_cluster_bootstrap": {
+        "method": "nonparametric_cluster_percentile_bootstrap",
+        "bootstrap_applicable": true,
+        "n_resamples": 2000,
+        "seed": 20261217,
+        "confidence_level": 0.95,
+        "ci_low": 0.6667,
+        "ci_high": 1.0,
+        "pooled_ratio_ci_low": 0.6667,
+        "pooled_ratio_ci_high": 1.0,
+        "degenerate_zero_variance": false,
+        "inconclusive": true,
+        "status": "INCONCLUSIVE_SMALL_CLUSTER_COUNT_LT_30",
+        "limitations": [
+          "Nonparametric cluster percentile bootstrap resamples independent 'consumer_source_sha256' clusters intact to preserve within-cluster correlation; replaces the invalid rounded-sum Wilson binomial interval.",
+          "Not claimed as a guaranteed conservative bound; empirical percentile bootstrap does not guarantee exact nominal 95% coverage in small samples or at ceiling boundaries.",
+          "Cluster bootstrap still relies on selected 'consumer_source_sha256' clusters behaving as reasonably independent sampling units; C >= 30 is a governance heuristic, not proof of statistical validity.",
+          "Small cluster sample (C=18 < 30) makes bootstrap coverage unreliable; treat as inconclusive."
+        ]
+      }
+    }
+  },
+  "s2_strict_validation": {
+    "strict_schema_validated": true,
+    "coercion_prohibited": true,
+    "labels_validated": 98,
+    "predictions_validated": 98,
+    "allowed_splits": [
+      "dev_train",
+      "dev_val",
+      "test_quarantined"
+    ],
+    "allowed_consumer_impacts": [
+      "ANALYSIS_UNSUPPORTED",
+      "CONFIRMED_REFERENCE",
+      "NO_REFERENCE_FOUND",
+      "POSSIBLE_REFERENCE"
+    ]
+  },
+  "s2_reference_parity_verified": true,
+  "s3_preserved_snapshots_status": {
+    "v1_6_1_status": "PASS",
+    "v1_6_1_non_code_hash_mismatches": [],
+    "v1_6_1_1_status": "PASS",
+    "v1_6_1_1_non_code_hash_mismatches": [],
+    "v1_6_1_1_1_status": "PASS",
+    "v1_6_1_1_1_non_code_hash_mismatches": [],
+    "code_modules_updated_vs_v1_6_1_1_1": [
+      "packages/dataset/freeze.py",
+      "packages/dataset/remediation_v1_6_1.py",
+      "packages/domain/models.py",
+      "scripts/run_m003_7_1_1_1_hardening.py",
+      "scripts/run_m003_7_1_1_hardening.py"
+    ]
+  },
+  "s3_live_reconciliation": {
+    "audit_version": "v1.6.1.1.2",
+    "generated_at": "2026-12-17T12:54:35.514426+00:00",
+    "manifest_path": "data/manifests/tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
+    "manifest_version": "v1.6.1.1.2",
+    "manifest_sha256": "17a6ac766c5da3fbe25bf69aecfa4f193ad377ac82572ed3e4b6c069c6de2665",
+    "declared_scope_note": "This manifest intentionally covers the 8 declared benchmark/code/lock categories (752 tracked files) and explicitly excludes docs, unit/integration tests, and repo root docs (166 tracked files outside declared scopes) as well as gitignored local caches/DBs.",
+    "categories_declared": [
+      "analyzer_and_evaluator_code",
+      "dataset_construction_and_eval_scripts",
+      "runtime_and_dependency_locks",
+      "benchmark_fixtures",
+      "raw_api_specifications",
+      "real_consumer_evidence",
+      "sdk_operation_mappings",
+      "labels_and_predictions"
+    ],
+    "verification_status": "PASS",
+    "path_inventory_verified": true,
+    "git_index_source": "git ls-files --stage -z + git cat-file --batch",
+    "git_index_content_verified": true,
+    "working_tree_content_verified": true,
+    "manifest_content_verified": true,
+    "head_commit_present": true,
+    "git_tracked_total_count": 920,
+    "git_tracked_in_declared_scopes_count": 752,
+    "git_tracked_outside_declared_scopes_count": 166,
+    "git_tracked_outside_top_level_counts": {
+      "<repo_root>": 19,
+      "docs": 124,
+      "tests/integration": 1,
+      "tests/unit": 22
+    },
+    "git_index_unique_stage0_in_scope_count": 752,
+    "git_index_blobs_hashed_count": 752,
+    "filesystem_in_declared_scopes_count": 752,
+    "working_tree_files_hashed_count": 752,
+    "manifest_artifacts_count": 752,
+    "intentionally_excluded_self_referential": [
+      "data/manifests/git_manifest_reconciliation_v1_6_1_1_2.json",
+      "data/manifests/m003_7_1_1_2_remediation_summary.json",
+      "data/manifests/manifest_completeness_audit_v1_6_1_1_2.json",
+      "data/manifests/tracebench_v1_6_1_1_2_complete_freeze_manifest.json"
+    ],
+    "intentionally_excluded_gitignored_count": 345,
+    "intentionally_excluded_gitignored_sample": [
+      "apps/__pycache__/__init__.cpython-314.pyc",
+      "apps/api/__pycache__/__init__.cpython-314.pyc",
+      "apps/api/__pycache__/main.cpython-314.pyc",
+      "apps/api/__pycache__/storage.cpython-314.pyc",
+      "bin/oasdiff.exe",
+      "bin/oasdiff_1.42.0_windows_amd64.tar.gz",
+      "bin/oasdiff_manifest.json",
+      "data/artifacts/traceguard.db",
+      "data/raw/m003_2_cache/Axorax_tkforge__5f264c3e0908__c105edad788d2c36ba7f.bin",
+      "data/raw/m003_2_cache/B3nnyL_figgo__f78cbc5d09f3__85c7a7dc90abf22e594a.bin",
+      "data/raw/m003_2_cache/Community-Access_quill__b373f5d95526__d9a099f940f013ee9f7c.bin",
+      "data/raw/m003_2_cache/DusanCar-sudo_aura-code__1e6dd05b6859__aa4d11f246c4d6ca626c.bin",
+      "data/raw/m003_2_cache/ExpressPayments_expresspayments-node__95606c767406__e1e48af7f33068eb43ea.bin",
+      "data/raw/m003_2_cache/FerroxLabs_wayland-core__9150ff1fc93f__e7573ad416a7ce48e990.bin",
+      "data/raw/m003_2_cache/GSXRcoder159_parity__c3cd4053984b__45f719440eeee1e1fee4.bin",
+      "data/raw/m003_2_cache/George-iam_Midjourney_api__997527f453af__299c9f277cc4b04376c4.bin",
+      "data/raw/m003_2_cache/HomeMadePy_messages__10c5c02aa5b1__e34fdd92da0866a7c2e9.bin",
+      "data/raw/m003_2_cache/JimothyJohn_specodex__6ac30b079dbb__3581fe82ae25ccf35a45.bin",
+      "data/raw/m003_2_cache/Justin0504_Aegis__48820ab806ee__63ebe83d08829c206591.bin",
+      "data/raw/m003_2_cache/Justin0504_Aegis__9414e4a80e97__dab244b40a1fbdf666cc.bin",
+      "data/raw/m003_2_cache/KOSASIH_pi-nexus-autonomous-banking-network__b31d1d34d6c6__109033bf9bf70484c736.bin",
+      "data/raw/m003_2_cache/Meliwat_spectr__9ae35d1f5b82__d1819d1912222e74b15a.bin",
+      "data/raw/m003_2_cache/Oolab-labs_patchwork-os__13272f5429ec__9ea62dd9002ba6e94bf1.bin",
+      "data/raw/m003_2_cache/Princeton-HCI_fairfare-public__235d9283ec53__8eea55fa6c2506ee5ec6.bin",
+      "data/raw/m003_2_cache/RaYYeR220_rehearsal__59342959bfa1__211f2c964730e665ec84.bin",
+      "data/raw/m003_2_cache/ResearAI_DeepScientist__41dda2c388dc__e2502a6d606c888ebf22.bin",
+      "data/raw/m003_2_cache/ShieldnestORG_team-dashboard__08fc7f24dd05__d6935ac38e063552daa0.bin",
+      "data/raw/m003_2_cache/ShieldnestORG_team-dashboard__7211b0db48df__d99c63b8db974901bdfe.bin",
+      "data/raw/m003_2_cache/SimplerDevelopment_SimplerDevelopment__f5b8a458a8b2__0812280cea4f4fbd5f18.bin",
+      "data/raw/m003_2_cache/Solo-Web-Works_TODO-Sync__752723016670__7cec2295fa58e0db4ba9.bin"
+    ],
+    "untracked_files_in_declared_scopes": [],
+    "git_tracked_missing_from_filesystem": [],
+    "git_tracked_in_scope_missing_from_manifest": [],
+    "manifest_missing_from_git_index": [],
+    "manifest_missing_from_filesystem": [],
+    "filesystem_unexpected_vs_manifest": [],
+    "merge_conflict_paths": [],
+    "non_regular_git_index_entries": [],
+    "missing_git_objects": [],
+    "staged_not_committed_in_declared_scopes": [],
+    "staged_not_committed_outside_declared_scopes": [],
+    "unstaged_modifications_in_declared_scopes": [],
+    "git_index_vs_manifest_hash_mismatches": [],
+    "working_tree_vs_manifest_hash_mismatches": [],
+    "git_index_vs_working_tree_content_mismatches": [],
+    "git_index_vs_working_tree_raw_eol_diffs_count": 304,
+    "manifest_hash_mismatches": [],
+    "category_git_vs_manifest_counts": {
+      "analyzer_and_evaluator_code": {
+        "git_tracked": 64,
+        "filesystem": 64,
+        "manifest": 64
+      },
+      "dataset_construction_and_eval_scripts": {
+        "git_tracked": 20,
+        "filesystem": 20,
+        "manifest": 20
+      },
+      "runtime_and_dependency_locks": {
+        "git_tracked": 4,
+        "filesystem": 4,
+        "manifest": 4
+      },
+      "benchmark_fixtures": {
+        "git_tracked": 137,
+        "filesystem": 137,
+        "manifest": 137
+      },
+      "raw_api_specifications": {
+        "git_tracked": 190,
+        "filesystem": 190,
+        "manifest": 190
+      },
+      "real_consumer_evidence": {
+        "git_tracked": 191,
+        "filesystem": 191,
+        "manifest": 191
+      },
+      "sdk_operation_mappings": {
+        "git_tracked": 25,
+        "filesystem": 25,
+        "manifest": 25
+      },
+      "labels_and_predictions": {
+        "git_tracked": 121,
+        "filesystem": 121,
+        "manifest": 121
+      }
+    },
+    "git_index_path_inventory": {
+      "source": "git ls-files --stage -z + git cat-file --batch",
+      "verified": true,
+      "tracked_total_count": 920,
+      "in_declared_scopes_count": 752,
+      "outside_declared_scopes_count": 166,
+      "outside_top_level_counts": {
+        "<repo_root>": 19,
+        "docs": 124,
+        "tests/integration": 1,
+        "tests/unit": 22
+      },
+      "unique_stage0_in_scope_count": 752,
+      "merge_conflict_count": 0,
+      "non_regular_entries_count": 0
+    },
+    "git_index_blob_content_verification": {
+      "content_verified": true,
+      "head_commit_present": true,
+      "blobs_hashed_count": 752,
+      "vs_manifest_hash_mismatches": [],
+      "vs_working_tree_content_mismatches": [],
+      "staged_not_committed_in_declared_scopes": [],
+      "staged_not_committed_outside_declared_scopes": [],
+      "merge_conflict_paths": [],
+      "non_regular_entries": [],
+      "missing_git_objects": []
+    },
+    "working_tree_content_verification": {
+      "content_verified": true,
+      "files_hashed_count": 752,
+      "vs_manifest_hash_mismatches": [],
+      "unstaged_modifications_in_declared_scopes": [],
+      "raw_byte_eol_diffs_vs_index_count": 304
+    },
+    "manifest_content_verification": {
+      "content_verified": true,
+      "manifest_artifacts_count": 752,
+      "missing_from_git_index": [],
+      "missing_from_filesystem": [],
+      "in_scope_git_missing_from_manifest": [],
+      "filesystem_unexpected_vs_manifest": [],
+      "combined_hash_mismatches": []
+    },
+    "reconciliation_passed": true,
+    "failure_reasons": []
+  }
+}

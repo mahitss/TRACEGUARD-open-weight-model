@@ -2390,15 +2390,19 @@ class CompleteFreezeManifest(StrictModel):
 class GitIndexReconciliationReport(StrictModel):
     """S3 multi-way reconciliation between Git index blobs, working tree & freeze manifest."""
 
-    audit_version: str = "v1.6.1.1.1"
+    audit_version: str = "v1.6.1.1.2"
     generated_at: str
     manifest_path: str
     manifest_version: str
     manifest_sha256: str
     declared_scope_note: str
     categories_declared: list[str] = Field(default_factory=list)
-    git_index_source: str = "git ls-files --stage -z"
+    verification_status: Literal["PASS", "FAIL", "NOT_VERIFIED", "INCONCLUSIVE"] = "FAIL"
+    path_inventory_verified: bool = False
+    git_index_source: str = "git ls-files --stage -z + git cat-file --batch"
     git_index_content_verified: bool = False
+    working_tree_content_verified: bool = False
+    manifest_content_verified: bool = False
     head_commit_present: bool = False
     git_tracked_total_count: int = Field(ge=0)
     git_tracked_in_declared_scopes_count: int = Field(ge=0)
