@@ -27,7 +27,7 @@ from packages.dataset.freeze import (
     ALL_HISTORICAL_IMMUTABLE_FILES,
     COMPLETE_FREEZE_CATEGORIES,
     HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
-    SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
+    SELF_REFERENTIAL_V1_6_1_1_2_4_CERTIFICATES,
     V1_6_IMMUTABLE_FILES,
     assert_non_historical_write_target,
     audit_complete_freeze_manifest,
@@ -467,10 +467,10 @@ def test_m003_7_1_generated_manifests_and_immutability_invariants() -> None:
     assert all(v["complete"] for v in comp_rep["category_coverage"].values())
 
     # Preserved v1.6.1.1.2 snapshot: all non-code data, specs, fixtures, SDKs, locks & prior
-    # labels remain immutable, while v1.6.1.1.2.1 complete freeze passes across live repo.
+    # labels remain immutable, while v1.6.1.1.2.4 complete freeze passes across live repo.
     v16112_non_code_audit = json.loads(
-        (manifests / "git_manifest_reconciliation_v1_6_1_1_2_1.json").read_text("utf-8")
-    )["preserved_v1_6_1_1_2_snapshot_reconciliation"]
+        (manifests / "git_manifest_reconciliation_v1_6_1_1_2_4.json").read_text("utf-8")
+    )["preserved_v1_6_1_1_2_1_snapshot_reconciliation"]
     non_code_mismatches = [
         p
         for p in v16112_non_code_audit["manifest_hash_mismatches"]
@@ -479,14 +479,14 @@ def test_m003_7_1_generated_manifests_and_immutability_invariants() -> None:
     assert non_code_mismatches == []
 
     live_audit = audit_complete_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_4_complete_freeze_manifest.json",
         repo_root=Path("."),
         fail_on_incomplete=True,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_4_CERTIFICATES,
     )
     assert live_audit.completeness_passed is True
     manifest_obj = json.loads(
-        (manifests / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json").read_text("utf-8")
+        (manifests / "tracebench_v1_6_1_1_2_4_complete_freeze_manifest.json").read_text("utf-8")
     )
     assert not any(
         str(a["relative_path"]).startswith(("bin/", "data/raw/", "data/artifacts/"))

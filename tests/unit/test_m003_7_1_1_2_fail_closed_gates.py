@@ -36,6 +36,7 @@ from packages.dataset.freeze import (
     ALL_PRESERVED_PRE_M003_7_1_1_2_FILES,
     HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
     SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
+    SELF_REFERENTIAL_V1_6_1_1_2_4_CERTIFICATES,
     V1_6_1_1_1_IMMUTABLE_FILES,
     V1_6_1_1_2_IMMUTABLE_FILES,
     V1_6_1_1_IMMUTABLE_FILES,
@@ -578,17 +579,17 @@ def test_v1_6_1_1_2_live_artifacts_gates_and_89_preserved_digests() -> None:
         assert sha256_hex(Path(rel).read_bytes()) == exp_sha
 
     comp = audit_complete_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_4_complete_freeze_manifest.json",
         repo_root=Path("."),
         fail_on_incomplete=True,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_4_CERTIFICATES,
     )
     assert comp.completeness_passed is True
 
     live_rec = reconcile_git_index_and_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_4_complete_freeze_manifest.json",
         repo_root=Path("."),
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_4_CERTIFICATES,
         fail_on_disagreement=True,
     )
     assert live_rec.verification_status == "PASS"

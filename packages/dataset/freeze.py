@@ -141,6 +141,19 @@ ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES: tuple[str, ...] = tuple(
     dict.fromkeys([*ALL_PRESERVED_PRE_M003_7_1_1_2_FILES, *V1_6_1_1_2_IMMUTABLE_FILES])
 )
 
+V1_6_1_1_2_1_IMMUTABLE_FILES: tuple[str, ...] = (
+    "data/manifests/cluster_uncertainty_v1_6_1_1_2_1.json",
+    "data/manifests/independent_eval_v1_6_1_1_2_1.json",
+    "data/manifests/tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
+    "data/manifests/manifest_completeness_audit_v1_6_1_1_2_1.json",
+    "data/manifests/git_manifest_reconciliation_v1_6_1_1_2_1.json",
+    "data/manifests/m003_7_1_1_2_1_remediation_summary.json",
+)
+
+ALL_PRESERVED_PRE_M003_7_1_1_2_4_FILES: tuple[str, ...] = tuple(
+    dict.fromkeys([*ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES, *V1_6_1_1_2_1_IMMUTABLE_FILES])
+)
+
 COMPLETE_FREEZE_CATEGORIES: tuple[FreezeCategoryLiteral, ...] = (
     "analyzer_and_evaluator_code",
     "dataset_construction_and_eval_scripts",
@@ -197,6 +210,15 @@ SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES: frozenset[str] = frozenset(
         "data/manifests/manifest_completeness_audit_v1_6_1_1_2_1.json",
         "data/manifests/git_manifest_reconciliation_v1_6_1_1_2_1.json",
         "data/manifests/m003_7_1_1_2_1_remediation_summary.json",
+    }
+)
+
+SELF_REFERENTIAL_V1_6_1_1_2_4_CERTIFICATES: frozenset[str] = frozenset(
+    {
+        "data/manifests/tracebench_v1_6_1_1_2_4_complete_freeze_manifest.json",
+        "data/manifests/manifest_completeness_audit_v1_6_1_1_2_4.json",
+        "data/manifests/git_manifest_reconciliation_v1_6_1_1_2_4.json",
+        "data/manifests/m003_7_1_1_2_4_remediation_summary.json",
     }
 )
 
@@ -396,10 +418,14 @@ def atomic_write_text(
     *,
     repo_root: Path = Path("."),
     allow_v1_6_1_overwrite: bool = False,
+    allow_v1_6_1_1_2_1_overwrite: bool = False,
 ) -> None:
     """Safely write text to a unique sibling temp file then replace atomically."""
     assert_non_historical_write_target(
-        target, repo_root=repo_root, allow_v1_6_1_overwrite=allow_v1_6_1_overwrite
+        target,
+        repo_root=repo_root,
+        allow_v1_6_1_overwrite=allow_v1_6_1_overwrite,
+        allow_v1_6_1_1_2_1_overwrite=allow_v1_6_1_1_2_1_overwrite,
     )
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = target.with_name(f".{target.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp")
@@ -418,14 +444,16 @@ def assert_non_historical_write_target(
     *,
     repo_root: Path = Path("."),
     allow_v1_6_1_overwrite: bool = False,
+    allow_v1_6_1_1_2_1_overwrite: bool = False,
 ) -> Path:
-    """Block attempts to overwrite immutable historical v1.0-v1.6.1.1.2 or raw files."""
+    """Block attempts to overwrite immutable historical v1.0-v1.6.1.1.2.1 or raw files."""
     rel = _normalize_rel_path(output_path, repo_root)
-    protected = (
-        HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES
-        if allow_v1_6_1_overwrite
-        else ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES
-    )
+    if allow_v1_6_1_overwrite:
+        protected: tuple[str, ...] = HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES
+    elif allow_v1_6_1_1_2_1_overwrite:
+        protected = ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES
+    else:
+        protected = ALL_PRESERVED_PRE_M003_7_1_1_2_4_FILES
     if rel in protected or any(
         rel.startswith(prefix) for prefix in _IMMUTABLE_PREFIXES
     ):
@@ -435,6 +463,62 @@ def assert_non_historical_write_target(
             details={"target_path": rel},
         )
     return output_path
+
+
+_BINARY_SUFFIXES: frozenset[str] = frozenset(
+    {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".webp",
+        ".ico",
+        ".pdf",
+        ".zip",
+        ".tgz",
+        ".gz",
+        ".bz2",
+        ".xz",
+        ".bin",
+        ".exe",
+        ".dll",
+        ".so",
+        ".dylib",
+        ".whl",
+        ".pyc",
+        ".pyo",
+        ".db",
+        ".sqlite",
+        ".sqlite3",
+        ".safetensors",
+        ".gguf",
+        ".woff",
+        ".woff2",
+    }
+)
+
+
+def _looks_binary_bytes(rel: str, raw: bytes) -> bool:
+    """Detect binary artifacts by extension, NUL bytes, or invalid UTF-8 sequence."""
+    if Path(rel).suffix.lower() in _BINARY_SUFFIXES:
+        return True
+    if b"\x00" in raw:
+        return True
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return True
+    return False
+
+
+def _determine_artifact_eol_mode(
+    rel: str, raw: bytes
+) -> tuple[Literal["exact_bytes", "canonical_lf_text"], bool]:
+    """Classify exact_bytes (data/** or binary) vs canonical_lf_text artifacts."""
+    is_bin = _looks_binary_bytes(rel, raw)
+    if rel.startswith("data/") or is_bin:
+        return ("exact_bytes", is_bin)
+    return ("canonical_lf_text", False)
 
 
 def _is_ignored_file(path: Path) -> bool:
@@ -457,10 +541,8 @@ def _hash_artifact(
     fp: Path, *, rel: str, category: FreezeCategoryLiteral
 ) -> CompleteFreezeArtifact:
     raw = fp.read_bytes()
-    canonical = raw.replace(b"\r\n", b"\n")
-    eol_mode: Literal["exact_bytes", "canonical_lf_text"] = (
-        "exact_bytes" if rel.startswith("data/") else "canonical_lf_text"
-    )
+    eol_mode, _is_bin = _determine_artifact_eol_mode(rel, raw)
+    canonical = raw if eol_mode == "exact_bytes" else raw.replace(b"\r\n", b"\n")
     basis: Literal["raw_sha256", "canonical_lf_sha256"] = (
         "raw_sha256" if eol_mode == "exact_bytes" else "canonical_lf_sha256"
     )
@@ -477,9 +559,68 @@ def _hash_artifact(
 
 
 def _walk_tree(root: Path) -> list[Path]:
-    if not root.exists():
+    if not root.exists() or root.is_symlink():
         return []
-    return [p for p in sorted(root.rglob("*")) if p.is_file() and not _is_ignored_file(p)]
+    out: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dp = Path(dirpath)
+        # Never follow directory symlinks into external trees
+        dirnames[:] = sorted(
+            d for d in dirnames if not (dp / d).is_symlink() and d != "__pycache__"
+        )
+        for fname in sorted(filenames):
+            fp = dp / fname
+            if fp.is_symlink() or _is_ignored_file(fp):
+                continue
+            if fp.is_file():
+                out.append(fp)
+    return out
+
+
+def _discover_working_tree_symlinks(
+    repo_root: Path, *, excluded_paths: frozenset[str]
+) -> list[str]:
+    """Identify any symlinks (file or directory) placed inside declared freeze scopes."""
+    symlinks: set[str] = set()
+    scope_roots = [
+        repo_root / "packages",
+        repo_root / "apps",
+        repo_root / "scripts",
+        repo_root / "tests" / "fixtures",
+        repo_root / "data" / "oracles",
+        repo_root / "data" / "tracebench",
+        repo_root / "data" / "manifests",
+    ]
+    for sr in scope_roots:
+        if sr.is_symlink():
+            rel = sr.relative_to(repo_root).as_posix()
+            if rel not in excluded_paths:
+                symlinks.add(rel)
+            continue
+        if not sr.exists():
+            continue
+        for dirpath, dirnames, filenames in os.walk(sr, followlinks=False):
+            dp = Path(dirpath)
+            kept_dirs: list[str] = []
+            for d in sorted(dirnames):
+                child = dp / d
+                rel = child.relative_to(repo_root).as_posix()
+                if child.is_symlink():
+                    if rel not in excluded_paths:
+                        symlinks.add(rel)
+                elif d != "__pycache__":
+                    kept_dirs.append(d)
+            dirnames[:] = kept_dirs
+            for fname in sorted(filenames):
+                fp = dp / fname
+                rel = fp.relative_to(repo_root).as_posix()
+                if fp.is_symlink() and rel not in excluded_paths and not _is_ignored_file(fp):
+                    symlinks.add(rel)
+    for lock_rel in RUNTIME_LOCK_FILES:
+        lp = repo_root / lock_rel
+        if lp.is_symlink() and lock_rel not in excluded_paths:
+            symlinks.add(lock_rel)
+    return sorted(symlinks)
 
 
 def discover_complete_freeze_scope_files(
@@ -652,16 +793,24 @@ def audit_complete_freeze_manifest(
         repo_root=repo_root,
         excluded_paths=effective_excluded,
     )
+    wt_symlinks = _discover_working_tree_symlinks(
+        repo_root, excluded_paths=effective_excluded
+    )
 
     missing_files = sorted(expected_by_path.keys() - discovered_by_path.keys())
     unexpected_files = sorted(discovered_by_path.keys() - expected_by_path.keys())
     hash_mismatches: list[str] = []
     raw_cross_eol_diffs: list[str] = []
+    canonical_diffs: list[str] = []
+    unexpected_binary_transforms: list[str] = []
     hashed_paths: set[str] = set()
 
     for rel in sorted(expected_by_path.keys() & discovered_by_path.keys()):
         expected = expected_by_path[rel]
-        actual = _hash_artifact(repo_root / rel, rel=rel, category=discovered_by_path[rel])
+        fp = repo_root / rel
+        raw_wt = fp.read_bytes()
+        is_wt_binary = _looks_binary_bytes(rel, raw_wt)
+        actual = _hash_artifact(fp, rel=rel, category=discovered_by_path[rel])
         hashed_paths.add(rel)
         if actual.raw_sha256 != expected.raw_sha256:
             raw_cross_eol_diffs.append(rel)
@@ -675,8 +824,20 @@ def audit_complete_freeze_manifest(
             if expected.eol_mode == "exact_bytes"
             else actual.canonical_lf_sha256
         )
-        if actual_hash != expected_hash:
-            hash_mismatches.append(rel)
+        if expected.eol_mode == "exact_bytes":
+            if actual.raw_sha256 != expected.raw_sha256:
+                hash_mismatches.append(rel)
+                if sha256_hex(raw_wt.replace(b"\r\n", b"\n")) == expected.canonical_lf_sha256:
+                    unexpected_binary_transforms.append(rel)
+                elif rel not in canonical_diffs:
+                    canonical_diffs.append(rel)
+        else:
+            if is_wt_binary:
+                hash_mismatches.append(rel)
+                unexpected_binary_transforms.append(rel)
+            elif actual_hash != expected_hash:
+                hash_mismatches.append(rel)
+                canonical_diffs.append(rel)
 
     hist_mismatches: list[str] = []
     for rel, expected_sha in sorted(manifest.historical_v1_0_to_v1_6_pinned.items()):
@@ -717,6 +878,12 @@ def audit_complete_freeze_manifest(
         failure_reasons.append(f"unexpected_files={len(unexpected_files)}")
     if hash_mismatches:
         failure_reasons.append(f"hash_mismatches={len(hash_mismatches)}")
+    if unexpected_binary_transforms:
+        failure_reasons.append(
+            f"unexpected_binary_transformations={len(unexpected_binary_transforms)}"
+        )
+    if wt_symlinks:
+        failure_reasons.append(f"non_regular_working_tree_entries={len(wt_symlinks)}")
     if hist_mismatches:
         failure_reasons.append(f"historical_pin_mismatches={len(hist_mismatches)}")
 
@@ -731,6 +898,9 @@ def audit_complete_freeze_manifest(
         unexpected_files=unexpected_files,
         hash_mismatches=hash_mismatches,
         raw_hash_cross_eol_diffs=sorted(raw_cross_eol_diffs),
+        canonical_content_differences=sorted(canonical_diffs),
+        unexpected_binary_transformations=sorted(set(unexpected_binary_transforms)),
+        non_regular_working_tree_entries=wt_symlinks,
         historical_pins_checked=len(manifest.historical_v1_0_to_v1_6_pinned),
         historical_pin_mismatches=sorted(hist_mismatches),
         category_coverage=category_coverage,
@@ -1052,6 +1222,9 @@ def reconcile_git_index_and_freeze_manifest(
         repo_root=repo_root,
         excluded_paths=eff_excluded,
     )
+    wt_symlinks = _discover_working_tree_symlinks(
+        repo_root, excluded_paths=eff_excluded
+    )
     tracked_set = set(tracked_list)
     fs_set = set(fs_in_scope.keys())
     git_scope_set = set(git_in_scope.keys())
@@ -1091,6 +1264,9 @@ def reconcile_git_index_and_freeze_manifest(
     idx_vs_man_mismatches: list[str] = []
     wt_vs_man_mismatches: list[str] = []
     idx_vs_wt_mismatches: list[str] = []
+    raw_byte_diffs: set[str] = set()
+    canonical_diffs: set[str] = set()
+    unexpected_bin_transforms: set[str] = set()
     wt_bytes_cache: dict[str, bytes] = {}
     raw_eol_diffs_vs_index_count = 0
 
@@ -1099,35 +1275,77 @@ def reconcile_git_index_and_freeze_manifest(
 
     for rel in sorted(manifest_set & fs_set):
         exp = manifest_map[rel]
-        wt_h = _hash_bytes_with_mode(wt_bytes_cache[rel], eol_mode=exp.eol_mode)
-        exp_h = exp.raw_sha256 if exp.eol_mode == "exact_bytes" else exp.canonical_lf_sha256
-        if exp_h != wt_h:
-            wt_vs_man_mismatches.append(rel)
+        wt_raw = wt_bytes_cache[rel]
+        wt_raw_h = sha256_hex(wt_raw)
+        if wt_raw_h != exp.raw_sha256:
+            raw_byte_diffs.add(rel)
+        if exp.eol_mode == "exact_bytes":
+            if wt_raw_h != exp.raw_sha256:
+                wt_vs_man_mismatches.append(rel)
+                if sha256_hex(wt_raw.replace(b"\r\n", b"\n")) == exp.canonical_lf_sha256:
+                    unexpected_bin_transforms.add(rel)
+                else:
+                    canonical_diffs.add(rel)
+        else:
+            if _looks_binary_bytes(rel, wt_raw):
+                wt_vs_man_mismatches.append(rel)
+                unexpected_bin_transforms.add(rel)
+            else:
+                wt_h = _hash_bytes_with_mode(wt_raw, eol_mode=exp.eol_mode)
+                if exp.canonical_lf_sha256 != wt_h:
+                    wt_vs_man_mismatches.append(rel)
+                    canonical_diffs.add(rel)
 
     if git_index_mode:
         for rel, oid in sorted(stage0_in_scope_oids.items()):
             if oid not in blobs_by_oid:
                 continue
             blob_bytes = blobs_by_oid[oid]
-            default_mode: Literal["exact_bytes", "canonical_lf_text"] = (
-                "exact_bytes" if rel.startswith("data/") else "canonical_lf_text"
-            )
-            eff_mode = manifest_map[rel].eol_mode if rel in manifest_map else default_mode
-            blob_h = _hash_bytes_with_mode(blob_bytes, eol_mode=eff_mode)
-
+            blob_raw_h = sha256_hex(blob_bytes)
             if rel in manifest_map:
                 exp = manifest_map[rel]
-                exp_h = exp.raw_sha256 if exp.eol_mode == "exact_bytes" else exp.canonical_lf_sha256
-                if blob_h != exp_h:
+                eff_mode = exp.eol_mode
+                exp_h = exp.raw_sha256 if eff_mode == "exact_bytes" else exp.canonical_lf_sha256
+                blob_h = _hash_bytes_with_mode(blob_bytes, eol_mode=eff_mode)
+                if blob_raw_h != exp.raw_sha256:
+                    raw_byte_diffs.add(rel)
+                if eff_mode == "canonical_lf_text" and _looks_binary_bytes(rel, blob_bytes):
                     idx_vs_man_mismatches.append(rel)
+                    unexpected_bin_transforms.add(rel)
+                elif blob_h != exp_h:
+                    idx_vs_man_mismatches.append(rel)
+                    blob_lf_sha = sha256_hex(blob_bytes.replace(b"\r\n", b"\n"))
+                    if eff_mode == "exact_bytes" and blob_lf_sha == exp.canonical_lf_sha256:
+                        unexpected_bin_transforms.add(rel)
+                    else:
+                        canonical_diffs.add(rel)
+            else:
+                eff_mode, _blob_is_bin = _determine_artifact_eol_mode(rel, blob_bytes)
+                blob_h = _hash_bytes_with_mode(blob_bytes, eol_mode=eff_mode)
 
             if rel in wt_bytes_cache:
                 wt_raw = wt_bytes_cache[rel]
-                wt_h = _hash_bytes_with_mode(wt_raw, eol_mode=eff_mode)
-                if blob_h != wt_h:
+                if blob_bytes != wt_raw:
+                    raw_byte_diffs.add(rel)
+                wt_is_bin = _looks_binary_bytes(rel, wt_raw)
+                blob_is_bin = _looks_binary_bytes(rel, blob_bytes)
+                if eff_mode == "canonical_lf_text" and (wt_is_bin or blob_is_bin):
                     idx_vs_wt_mismatches.append(rel)
-                elif blob_bytes != wt_raw:
-                    raw_eol_diffs_vs_index_count += 1
+                    unexpected_bin_transforms.add(rel)
+                else:
+                    wt_h = _hash_bytes_with_mode(wt_raw, eol_mode=eff_mode)
+                    if blob_h != wt_h:
+                        idx_vs_wt_mismatches.append(rel)
+                        same_lf = (
+                            blob_bytes.replace(b"\r\n", b"\n")
+                            == wt_raw.replace(b"\r\n", b"\n")
+                        )
+                        if eff_mode == "exact_bytes" and same_lf:
+                            unexpected_bin_transforms.add(rel)
+                        else:
+                            canonical_diffs.add(rel)
+                    elif blob_bytes != wt_raw:
+                        raw_eol_diffs_vs_index_count += 1
 
     unstaged_mods = sorted(set(idx_vs_wt_mismatches) | set(git_missing_fs))
     combined_hash_mismatches = sorted(
@@ -1165,6 +1383,8 @@ def reconcile_git_index_and_freeze_manifest(
         reasons.append(f"merge_conflict_index_stages={len(merge_conflict_paths)}")
     if non_regular_entries:
         reasons.append(f"non_regular_git_index_entries={len(non_regular_entries)}")
+    if wt_symlinks:
+        reasons.append(f"non_regular_working_tree_entries={len(wt_symlinks)}")
     if missing_git_objects:
         reasons.append(f"missing_git_index_objects={len(missing_git_objects)}")
     if idx_vs_man_mismatches:
@@ -1173,6 +1393,8 @@ def reconcile_git_index_and_freeze_manifest(
         reasons.append(f"working_tree_vs_manifest_hash_mismatches={len(wt_vs_man_mismatches)}")
     if idx_vs_wt_mismatches:
         reasons.append(f"git_index_vs_working_tree_content_mismatches={len(idx_vs_wt_mismatches)}")
+    if unexpected_bin_transforms:
+        reasons.append(f"unexpected_binary_transformations={len(unexpected_bin_transforms)}")
     if staged_in_scope:
         reasons.append(f"staged_not_committed_in_declared_scopes={len(staged_in_scope)}")
     if cat_mismatches:
@@ -1194,6 +1416,7 @@ def reconcile_git_index_and_freeze_manifest(
         and len(manifest_missing_git) == 0
         and len(manifest_missing_fs) == 0
         and len(fs_unexpected_manifest) == 0
+        and len(wt_symlinks) == 0
         and len(cat_mismatches) == 0
     )
     git_index_content_verified = (
@@ -1206,6 +1429,8 @@ def reconcile_git_index_and_freeze_manifest(
     )
     working_tree_content_verified = (
         len(wt_vs_man_mismatches) == 0
+        and len(wt_symlinks) == 0
+        and len(unexpected_bin_transforms) == 0
         and len(git_missing_fs) == 0
         and len(manifest_missing_fs) == 0
         and len(fs_unexpected_manifest) == 0
@@ -1215,6 +1440,7 @@ def reconcile_git_index_and_freeze_manifest(
         path_inventory_verified
         and working_tree_content_verified
         and len(wt_vs_man_mismatches) == 0
+        and len(unexpected_bin_transforms) == 0
         and (
             (len(idx_vs_man_mismatches) == 0 and len(staged_in_scope) == 0)
             if git_index_mode
@@ -1275,6 +1501,7 @@ def reconcile_git_index_and_freeze_manifest(
         filesystem_unexpected_vs_manifest=fs_unexpected_manifest,
         merge_conflict_paths=merge_conflict_paths,
         non_regular_git_index_entries=non_regular_entries,
+        non_regular_working_tree_entries=wt_symlinks,
         missing_git_objects=missing_git_objects,
         staged_not_committed_in_declared_scopes=staged_in_scope,
         staged_not_committed_outside_declared_scopes=staged_outside,
@@ -1283,6 +1510,9 @@ def reconcile_git_index_and_freeze_manifest(
         working_tree_vs_manifest_hash_mismatches=wt_vs_man_mismatches,
         git_index_vs_working_tree_content_mismatches=idx_vs_wt_mismatches,
         git_index_vs_working_tree_raw_eol_diffs_count=raw_eol_diffs_vs_index_count,
+        raw_byte_differences=sorted(raw_byte_diffs),
+        canonical_content_differences=sorted(canonical_diffs),
+        unexpected_binary_transformations=sorted(unexpected_bin_transforms),
         manifest_hash_mismatches=combined_hash_mismatches,
         category_git_vs_manifest_counts=cat_cmp,
         git_index_path_inventory={
@@ -1314,6 +1544,10 @@ def reconcile_git_index_and_freeze_manifest(
             "vs_manifest_hash_mismatches": wt_vs_man_mismatches,
             "unstaged_modifications_in_declared_scopes": unstaged_mods,
             "raw_byte_eol_diffs_vs_index_count": raw_eol_diffs_vs_index_count,
+            "raw_byte_differences": sorted(raw_byte_diffs),
+            "canonical_content_differences": sorted(canonical_diffs),
+            "unexpected_binary_transformations": sorted(unexpected_bin_transforms),
+            "non_regular_working_tree_entries": wt_symlinks,
         },
         manifest_content_verification={
             "content_verified": manifest_content_verified,
@@ -1349,10 +1583,14 @@ def reconcile_git_index_and_freeze_manifest(
                 "manifest_missing_from_git_index": manifest_missing_git[:20],
                 "merge_conflict_paths": merge_conflict_paths[:20],
                 "non_regular_git_index_entries": non_regular_entries[:20],
+                "non_regular_working_tree_entries": wt_symlinks[:20],
                 "missing_git_objects": missing_git_objects[:20],
                 "git_index_vs_manifest_hash_mismatches": idx_vs_man_mismatches[:20],
                 "working_tree_vs_manifest_hash_mismatches": wt_vs_man_mismatches[:20],
                 "git_index_vs_working_tree_content_mismatches": idx_vs_wt_mismatches[:20],
+                "raw_byte_differences": sorted(raw_byte_diffs)[:20],
+                "canonical_content_differences": sorted(canonical_diffs)[:20],
+                "unexpected_binary_transformations": sorted(unexpected_bin_transforms)[:20],
                 "staged_not_committed_in_declared_scopes": staged_in_scope[:20],
                 "manifest_hash_mismatches": combined_hash_mismatches[:20],
             },
