@@ -19,10 +19,11 @@ from typing import Any
 import pytest
 from packages.dataset.freeze import (
     ALL_PRESERVED_PRE_M003_7_1_1_1_FILES,
+    ALL_PRESERVED_PRE_M003_7_1_1_2_FILES,
     ALL_PRESERVED_PRE_M003_7_1_1_FILES,
     COMPLETE_FREEZE_CATEGORIES,
     HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
-    SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES,
+    SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
     V1_6_1_1_IMMUTABLE_FILES,
     V1_6_1_IMMUTABLE_FILES,
     assert_non_historical_write_target,
@@ -335,19 +336,35 @@ def test_s3_git_index_and_filesystem_reconciliation_failures(tmp_path: Path) -> 
         include_historical_pins=False,
     )
 
-    clean = reconcile_git_index_and_freeze_manifest(
+    path_only = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=tmp_path,
         git_tracked_paths=tracked,
         gitignored_paths=["data/raw/cache.bin"],
-        fail_on_disagreement=True,
+        fail_on_disagreement=False,
     )
-    assert clean.reconciliation_passed is True
-    assert clean.git_tracked_in_declared_scopes_count == 7
-    assert clean.git_tracked_outside_declared_scopes_count == 2
-    assert clean.git_tracked_outside_top_level_counts == {"docs": 1, "tests/unit": 1}
-    assert clean.intentionally_excluded_gitignored_count == 1
-    assert set(clean.category_git_vs_manifest_counts.keys()) == set(COMPLETE_FREEZE_CATEGORIES)
+    assert path_only.reconciliation_passed is False
+    assert path_only.verification_status == "NOT_VERIFIED"
+    assert path_only.path_inventory_verified is True
+    assert path_only.git_index_content_verified is False
+    assert path_only.working_tree_content_verified is True
+    assert path_only.manifest_content_verified is True
+    assert "GIT_INDEX_CONTENT_NOT_VERIFIED" in path_only.failure_reasons
+    assert path_only.git_tracked_in_declared_scopes_count == 7
+    assert path_only.git_tracked_outside_declared_scopes_count == 2
+    assert path_only.git_tracked_outside_top_level_counts == {"docs": 1, "tests/unit": 1}
+    assert path_only.intentionally_excluded_gitignored_count == 1
+    assert set(path_only.category_git_vs_manifest_counts.keys()) == set(COMPLETE_FREEZE_CATEGORIES)
+
+    with pytest.raises(LeakageDetectedError) as exc_path_only:
+        reconcile_git_index_and_freeze_manifest(
+            man_path,
+            repo_root=tmp_path,
+            git_tracked_paths=tracked,
+            gitignored_paths=["data/raw/cache.bin"],
+            fail_on_disagreement=True,
+        )
+    assert "GIT_INDEX_CONTENT_NOT_VERIFIED" in exc_path_only.value.details["failure_reasons"]
 
     # Scenario A: Unexpected untracked file inside declared scope
     untracked_file = tmp_path / "packages" / "core" / "untracked.py"
@@ -404,6 +421,7 @@ def test_s4_live_v1_6_1_1_hardening_and_v1_6_1_preservation() -> None:
     assert len(ALL_PRESERVED_PRE_M003_7_1_1_FILES) == 77
     assert len(V1_6_1_1_IMMUTABLE_FILES) == 6
     assert len(ALL_PRESERVED_PRE_M003_7_1_1_1_FILES) == 83
+    assert len(ALL_PRESERVED_PRE_M003_7_1_1_2_FILES) == 89
 
     # Writing over ANY preserved v1.6.1 artifact is blocked by default
     with pytest.raises(SecurityViolationError) as exc_prot:
@@ -438,18 +456,18 @@ def test_s4_live_v1_6_1_1_hardening_and_v1_6_1_preservation() -> None:
         == "INCONCLUSIVE_SMALL_CLUSTER_COUNT_LT_30"
     )
 
-    # S3: Verify live v1.6.1.1.1 completeness & Git-index blob reconciliation while keeping
-    # v1.6.1.1 non-code artifacts immutable.
+    # S3: Verify live v1.6.1.1.2 completeness & Git-index blob reconciliation while keeping
+    # v1.6.1.1 and v1.6.1.1.1 non-code artifacts immutable.
     comp = audit_complete_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_1_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
         repo_root=Path("."),
         fail_on_incomplete=True,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
     )
     assert comp.completeness_passed is True
 
     rec_bundle = json.loads(
-        (manifests / "git_manifest_reconciliation_v1_6_1_1_1.json").read_text("utf-8")
+        (manifests / "git_manifest_reconciliation_v1_6_1_1_2.json").read_text("utf-8")
     )
     v1611_non_code = [
         p
@@ -461,14 +479,16 @@ def test_s4_live_v1_6_1_1_hardening_and_v1_6_1_preservation() -> None:
     assert v1611_non_code == []
 
     live_rec = reconcile_git_index_and_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_1_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
         repo_root=Path("."),
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
         fail_on_disagreement=True,
     )
+    assert live_rec.verification_status == "PASS"
     assert live_rec.reconciliation_passed is True
     assert live_rec.git_index_content_verified is True
     live_bundle = rec_bundle["live_reconciliation"]
+    assert live_bundle["verification_status"] == "PASS"
     assert live_bundle["reconciliation_passed"] is True
     assert live_bundle["git_tracked_outside_declared_scopes_count"] > 0
     for cat_counts in live_bundle["category_git_vs_manifest_counts"].values():
