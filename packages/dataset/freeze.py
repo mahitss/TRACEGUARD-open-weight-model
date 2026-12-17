@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import uuid
 from collections import Counter
 from collections.abc import Iterable
 from datetime import UTC, datetime
@@ -127,6 +128,19 @@ ALL_PRESERVED_PRE_M003_7_1_1_2_FILES: tuple[str, ...] = tuple(
     dict.fromkeys([*ALL_PRESERVED_PRE_M003_7_1_1_1_FILES, *V1_6_1_1_1_IMMUTABLE_FILES])
 )
 
+V1_6_1_1_2_IMMUTABLE_FILES: tuple[str, ...] = (
+    "data/manifests/cluster_uncertainty_v1_6_1_1_2.json",
+    "data/manifests/independent_eval_v1_6_1_1_2.json",
+    "data/manifests/tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
+    "data/manifests/manifest_completeness_audit_v1_6_1_1_2.json",
+    "data/manifests/git_manifest_reconciliation_v1_6_1_1_2.json",
+    "data/manifests/m003_7_1_1_2_remediation_summary.json",
+)
+
+ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES: tuple[str, ...] = tuple(
+    dict.fromkeys([*ALL_PRESERVED_PRE_M003_7_1_1_2_FILES, *V1_6_1_1_2_IMMUTABLE_FILES])
+)
+
 COMPLETE_FREEZE_CATEGORIES: tuple[FreezeCategoryLiteral, ...] = (
     "analyzer_and_evaluator_code",
     "dataset_construction_and_eval_scripts",
@@ -174,6 +188,15 @@ SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES: frozenset[str] = frozenset(
         "data/manifests/manifest_completeness_audit_v1_6_1_1_2.json",
         "data/manifests/git_manifest_reconciliation_v1_6_1_1_2.json",
         "data/manifests/m003_7_1_1_2_remediation_summary.json",
+    }
+)
+
+SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES: frozenset[str] = frozenset(
+    {
+        "data/manifests/tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
+        "data/manifests/manifest_completeness_audit_v1_6_1_1_2_1.json",
+        "data/manifests/git_manifest_reconciliation_v1_6_1_1_2_1.json",
+        "data/manifests/m003_7_1_1_2_1_remediation_summary.json",
     }
 )
 
@@ -367,18 +390,27 @@ def _normalize_rel_path(path: Path, repo_root: Path) -> str:
         return path.as_posix().lstrip("./")
 
 
-def atomic_write_text(target: Path, content: str, *, repo_root: Path = Path(".")) -> None:
-    """Safely write text to a sibling temp file then replace atomically."""
-    assert_non_historical_write_target(target, repo_root=repo_root)
+def atomic_write_text(
+    target: Path,
+    content: str,
+    *,
+    repo_root: Path = Path("."),
+    allow_v1_6_1_overwrite: bool = False,
+) -> None:
+    """Safely write text to a unique sibling temp file then replace atomically."""
+    assert_non_historical_write_target(
+        target, repo_root=repo_root, allow_v1_6_1_overwrite=allow_v1_6_1_overwrite
+    )
     target.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+    tmp_path = target.with_name(f".{target.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp")
+    replaced = False
     try:
         tmp_path.write_text(content, encoding="utf-8", newline="\n")
         os.replace(tmp_path, target)
-    except Exception:
-        if tmp_path.exists():
+        replaced = True
+    finally:
+        if not replaced and tmp_path.exists():
             tmp_path.unlink(missing_ok=True)
-        raise
 
 
 def assert_non_historical_write_target(
@@ -387,12 +419,12 @@ def assert_non_historical_write_target(
     repo_root: Path = Path("."),
     allow_v1_6_1_overwrite: bool = False,
 ) -> Path:
-    """Block attempts to overwrite immutable historical v1.0-v1.6.1.1.1 or raw files."""
+    """Block attempts to overwrite immutable historical v1.0-v1.6.1.1.2 or raw files."""
     rel = _normalize_rel_path(output_path, repo_root)
     protected = (
         HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES
         if allow_v1_6_1_overwrite
-        else ALL_PRESERVED_PRE_M003_7_1_1_2_FILES
+        else ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES
     )
     if rel in protected or any(
         rel.startswith(prefix) for prefix in _IMMUTABLE_PREFIXES
@@ -565,14 +597,11 @@ def build_complete_freeze_manifest_v1_6_1(
     )
     if output_path is not None:
         can_bootstrap_new_v161 = freeze_version == "v1.6.1" and not output_path.exists()
-        assert_non_historical_write_target(
+        atomic_write_text(
             output_path,
+            manifest.model_dump_json(indent=2) + "\n",
             repo_root=repo_root,
             allow_v1_6_1_overwrite=can_bootstrap_new_v161,
-        )
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(
-            manifest.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n"
         )
     return manifest
 
@@ -708,11 +737,11 @@ def audit_complete_freeze_manifest(
         completeness_passed=len(failure_reasons) == 0,
         failure_reasons=failure_reasons,
     )
-    if output_path is not None:
-        assert_non_historical_write_target(output_path, repo_root=repo_root)
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(
-            report.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n"
+    if output_path is not None and (report.completeness_passed or not fail_on_incomplete):
+        atomic_write_text(
+            output_path,
+            report.model_dump_json(indent=2) + "\n",
+            repo_root=repo_root,
         )
     if fail_on_incomplete and not report.completeness_passed:
         raise LeakageDetectedError(
@@ -925,7 +954,7 @@ def reconcile_git_index_and_freeze_manifest(
     excluded_paths: frozenset[str] | None = None,
     output_path: Path | None = None,
     fail_on_disagreement: bool = False,
-    audit_version: str = "v1.6.1.1.2",
+    audit_version: str = "v1.6.1.1.2.1",
 ) -> GitIndexReconciliationReport:
     """S3 fail-closed reconciliation verifying Git-index blobs, working tree & freeze manifest."""
     if isinstance(manifest_or_path, Path):
@@ -1298,7 +1327,7 @@ def reconcile_git_index_and_freeze_manifest(
         reconciliation_passed=reconciliation_passed,
         failure_reasons=reasons,
     )
-    if output_path is not None:
+    if output_path is not None and report.verification_status == "PASS":
         atomic_write_text(
             output_path,
             report.model_dump_json(indent=2) + "\n",

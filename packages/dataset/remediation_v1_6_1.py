@@ -10,12 +10,14 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import random
+import uuid
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from packages.consumer_analyzer.analyzer import analyze_consumer_workspace
 from packages.contracts.normalizer import extract_spec_server_base_paths, match_operation_paths
@@ -31,14 +33,16 @@ from packages.dataset.eval_v1_6 import (
 )
 from packages.dataset.freeze import (
     ALL_HISTORICAL_IMMUTABLE_FILES,
-    ALL_PRESERVED_PRE_M003_7_1_1_2_FILES,
+    ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES,
     COMPLETE_FREEZE_CATEGORIES,
     HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
     SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES,
+    SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
     SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
     SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES,
     SELF_REFERENTIAL_V1_6_1_CERTIFICATES,
     V1_6_1_1_1_IMMUTABLE_FILES,
+    V1_6_1_1_2_IMMUTABLE_FILES,
     V1_6_1_1_IMMUTABLE_FILES,
     V1_6_1_IMMUTABLE_FILES,
     V1_6_IMMUTABLE_FILES,
@@ -1591,7 +1595,7 @@ def build_cluster_uncertainty_v1_6_1_1(
 def _snapshot_preserved_digests(repo_root: Path) -> dict[str, str]:
     """Hash all existing preserved historical & prior remediation files under repo_root."""
     out: dict[str, str] = {}
-    for rel in ALL_PRESERVED_PRE_M003_7_1_1_2_FILES:
+    for rel in ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES:
         fp = repo_root / rel
         if fp.exists():
             out[rel] = sha256_hex(fp.read_bytes())
@@ -1601,7 +1605,7 @@ def _snapshot_preserved_digests(repo_root: Path) -> dict[str, str]:
 def _verify_preserved_digests_unchanged(
     repo_root: Path, baseline_digests: dict[str, str]
 ) -> dict[str, str]:
-    """Verify preserved pre-M003.7.1.1.2 artifacts were not modified during execution."""
+    """Verify preserved pre-M003.7.1.1.2.1 artifacts were not modified during execution."""
     mismatches: list[str] = []
     for rel, expected_sha in sorted(baseline_digests.items()):
         fp = repo_root / rel
@@ -1609,8 +1613,8 @@ def _verify_preserved_digests_unchanged(
             mismatches.append(rel)
     if mismatches:
         raise LeakageDetectedError(
-            "Preserved historical / v1.6.1 / v1.6.1.1 / v1.6.1.1.1 benchmark artifact "
-            "changed during run",
+            "Preserved historical / v1.6.1 / v1.6.1.1 / v1.6.1.1.1 / v1.6.1.1.2 benchmark "
+            "artifact changed during run",
             details={"mismatches": mismatches[:25], "mismatch_count": len(mismatches)},
         )
     return baseline_digests
@@ -1688,6 +1692,140 @@ def _cleanup_staged_paths(paths: list[Path]) -> None:
             p.unlink(missing_ok=True)
 
 
+def _rel_or_posix(target: Path, repo_root: Path) -> str:
+    try:
+        return target.resolve().relative_to(repo_root.resolve()).as_posix()
+    except ValueError:
+        return target.as_posix()
+
+
+class _ArtifactPublicationTransaction:
+    """Two-phase staging and rollback boundary for candidate & certificate outputs.
+
+    Guarantees:
+    - All targets pass ``assert_non_historical_write_target`` before any write.
+    - Existing targets have original bytes snapshotted before mutation.
+    - Certificates are staged in unique ``.stage.tmp`` files before atomic ``os.replace``.
+    - ``rollback()`` deletes ONLY files created during this invocation, restores any
+      pre-existing modified files byte-for-byte, and cleans all temporary files.
+    """
+
+    def __init__(self, *, repo_root: Path) -> None:
+        self.repo_root = repo_root
+        self._created_paths: list[Path] = []
+        self._preexisting_backups: dict[Path, bytes] = {}
+        self._staged_ops: list[tuple[Path, Path]] = []
+        self._temp_files: list[Path] = []
+        self.committed: bool = False
+        self.rolled_back: bool = False
+        self.rolled_back_paths: list[str] = []
+        self.restored_paths: list[str] = []
+
+    def capture_before_write(self, target: Path) -> None:
+        assert_non_historical_write_target(target, repo_root=self.repo_root)
+        if target not in self._preexisting_backups and target not in self._created_paths:
+            if target.exists():
+                self._preexisting_backups[target] = target.read_bytes()
+            else:
+                self._created_paths.append(target)
+
+    def write_ephemeral_text(self, target: Path, content: str) -> None:
+        self.capture_before_write(target)
+        atomic_write_text(target, content, repo_root=self.repo_root)
+
+    def write_ephemeral_json(self, target: Path, payload: dict[str, Any]) -> None:
+        self.write_ephemeral_text(target, json.dumps(payload, indent=2) + "\n")
+
+    def stage_json(self, target: Path, payload: dict[str, Any]) -> None:
+        self.capture_before_write(target)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp_stage = target.with_name(
+            f".tx.{target.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.stage.tmp"
+        )
+        self._temp_files.append(tmp_stage)
+        tmp_stage.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+        self._staged_ops.append((tmp_stage, target))
+
+    def commit_staged(
+        self,
+        *,
+        before_replace_hook: Callable[[Path, int], None] | None = None,
+    ) -> list[str]:
+        committed_rels: list[str] = []
+        for idx, (tmp_stage, target) in enumerate(self._staged_ops):
+            assert_non_historical_write_target(target, repo_root=self.repo_root)
+            if before_replace_hook is not None:
+                before_replace_hook(target, idx)
+            os.replace(tmp_stage, target)
+            committed_rels.append(_rel_or_posix(target, self.repo_root))
+        self.committed = True
+        self.cleanup_temp_files()
+        return committed_rels
+
+    def cleanup_temp_files(self) -> None:
+        for tmp_p in reversed(self._temp_files):
+            if tmp_p.exists() and tmp_p.is_file():
+                tmp_p.unlink(missing_ok=True)
+
+    def rollback(self) -> list[str]:
+        if self.rolled_back:
+            return list(self.rolled_back_paths)
+        self.cleanup_temp_files()
+        for p in reversed(self._created_paths):
+            if p.exists() and p.is_file():
+                p.unlink(missing_ok=True)
+                self.rolled_back_paths.append(_rel_or_posix(p, self.repo_root))
+        for p, orig_bytes in reversed(list(self._preexisting_backups.items())):
+            assert_non_historical_write_target(p, repo_root=self.repo_root)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            restore_tmp = p.with_name(
+                f".tx.{p.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.restore.tmp"
+            )
+            replaced = False
+            try:
+                restore_tmp.write_bytes(orig_bytes)
+                os.replace(restore_tmp, p)
+                replaced = True
+            finally:
+                if not replaced and restore_tmp.exists():
+                    restore_tmp.unlink(missing_ok=True)
+            self.restored_paths.append(_rel_or_posix(p, self.repo_root))
+        self.rolled_back = True
+        self.committed = False
+        return list(self.rolled_back_paths)
+
+
+def _resolve_execution_mode(
+    *,
+    mode: Literal["verify", "diagnostic", "prepare"] | None,
+    prepare_uncommitted_outputs: bool,
+    diagnostic_only: bool,
+) -> Literal["verify", "diagnostic", "prepare"]:
+    if prepare_uncommitted_outputs and diagnostic_only:
+        raise SecurityViolationError(
+            "Invalid execution mode: cannot combine prepare mode with diagnostic_only=True.",
+            code="INVALID_EXECUTION_MODE",
+        )
+    if mode is not None:
+        if mode == "prepare" and diagnostic_only:
+            raise SecurityViolationError(
+                "Invalid execution mode: mode='prepare' conflicts with diagnostic_only=True.",
+                code="INVALID_EXECUTION_MODE",
+            )
+        if mode == "diagnostic" and prepare_uncommitted_outputs:
+            raise SecurityViolationError(
+                "Invalid execution mode: mode='diagnostic' conflicts with "
+                "prepare_uncommitted_outputs=True.",
+                code="INVALID_EXECUTION_MODE",
+            )
+        return mode
+    if prepare_uncommitted_outputs:
+        return "prepare"
+    if diagnostic_only:
+        return "diagnostic"
+    return "verify"
+
+
 def _run_hardening_pipeline(
     *,
     repo_root: Path = Path("."),
@@ -1695,13 +1833,34 @@ def _run_hardening_pipeline(
     bootstrap_seed: int = 20261217,
     confidence_level: float = 0.95,
     min_clusters_for_inference: int = 30,
-    output_version: str = "v1.6.1.1.2",
+    output_version: str = "v1.6.1.1.2.1",
     require_git_index_verification: bool = True,
     fail_on_reconciliation_failure: bool = True,
     include_historical_pins: bool = True,
     prepare_uncommitted_outputs: bool = False,
+    diagnostic_only: bool = False,
+    mode: Literal["verify", "diagnostic", "prepare"] | None = None,
+    _certificate_commit_hook: Callable[[Path, int], None] | None = None,
 ) -> dict[str, Any]:
-    """Execute fail-closed ordered hardening pipeline with atomic rollback on gate failure."""
+    """Execute ordered hardening pipeline inside a single transactional rollback boundary.
+
+    Modes:
+    - ``verify`` (default): Strictly fail-closed. Non-PASS outcomes always roll back newly
+      created artifacts, restore any modified pre-existing files, publish zero certificates,
+      and raise ``LeakageDetectedError`` even if ``fail_on_reconciliation_failure=False`` or
+      ``require_git_index_verification=False`` was passed.
+    - ``diagnostic`` (``diagnostic_only=True``): Non-throwing after strict Steps 1-3 input
+      validation. Rolls back all staged candidate artifacts, publishes zero certificates, and
+      never reports PASS when ``require_git_index_verification=False``.
+    - ``prepare`` (via ``prepare_v1_6_1_1_2_1_freeze_inputs``): Intentional two-phase setup
+      that keeps only the 4 freeze-input files on success (``NOT_VERIFIED``) and rolls back
+      cleanly if any preparation step fails. Never publishes summary/reconciliation files.
+    """
+    execution_mode = _resolve_execution_mode(
+        mode=mode,
+        prepare_uncommitted_outputs=prepare_uncommitted_outputs,
+        diagnostic_only=diagnostic_only,
+    )
     _validate_bootstrap_params(
         n_resamples=bootstrap_resamples,
         seed=bootstrap_seed,
@@ -1716,6 +1875,7 @@ def _run_hardening_pipeline(
     v161_freeze = manifests / "tracebench_v1_6_1_complete_freeze_manifest.json"
     v1611_freeze = manifests / "tracebench_v1_6_1_1_complete_freeze_manifest.json"
     v16111_freeze = manifests / "tracebench_v1_6_1_1_1_complete_freeze_manifest.json"
+    v16112_freeze = manifests / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json"
     pred_path = manifests / "predictions_v1_6_1_frozen_baseline.json"
 
     ver_slug = output_version.replace(".", "_")
@@ -1723,134 +1883,149 @@ def _run_hardening_pipeline(
         "v1.6.1.1": "m003_7_1_1_remediation_summary.json",
         "v1.6.1.1.1": "m003_7_1_1_1_remediation_summary.json",
         "v1.6.1.1.2": "m003_7_1_1_2_remediation_summary.json",
+        "v1.6.1.1.2.1": "m003_7_1_1_2_1_remediation_summary.json",
     }
     cluster_path = manifests / f"cluster_uncertainty_{ver_slug}.json"
     indep_path = manifests / f"independent_eval_{ver_slug}.json"
     summary_path = manifests / summary_name_map.get(
-        output_version, f"m003_7_1_1_2_remediation_summary_{ver_slug}.json"
+        output_version, f"m003_7_1_1_2_1_remediation_summary_{ver_slug}.json"
     )
     freeze_path = manifests / f"tracebench_{ver_slug}_complete_freeze_manifest.json"
     audit_path = manifests / f"manifest_completeness_audit_{ver_slug}.json"
     reconcile_path = manifests / f"git_manifest_reconciliation_{ver_slug}.json"
     cert_exclusions = (
-        SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES
-        if output_version == "v1.6.1.1.2"
-        else frozenset(
-            {
-                freeze_path.relative_to(repo_root).as_posix(),
-                audit_path.relative_to(repo_root).as_posix(),
-                reconcile_path.relative_to(repo_root).as_posix(),
-                summary_path.relative_to(repo_root).as_posix(),
-            }
+        SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES
+        if output_version == "v1.6.1.1.2.1"
+        else (
+            SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES
+            if output_version == "v1.6.1.1.2"
+            else frozenset(
+                {
+                    _rel_or_posix(freeze_path, repo_root),
+                    _rel_or_posix(audit_path, repo_root),
+                    _rel_or_posix(reconcile_path, repo_root),
+                    _rel_or_posix(summary_path, repo_root),
+                }
+            )
         )
     )
 
     assert_non_historical_write_target(summary_path, repo_root=repo_root)
     assert_non_historical_write_target(reconcile_path, repo_root=repo_root)
 
-    # Step 1-3: Single strict validation boundary BEFORE S1 runs
-    execution_sequence.append("1_load_frozen_labels_and_predictions")
-    pre_digests = _snapshot_preserved_digests(repo_root)
-
-    execution_sequence.append("2_validate_prediction_structure_and_row_schemas")
-    execution_sequence.append("3_verify_label_identity_completeness_and_parity")
-    labels_by_id, predictions, prediction_rows = validate_and_verify_predictions(
-        dev_jsonl_path=dev_jsonl,
-        test_jsonl_path=test_jsonl,
-        predictions_path=pred_path,
-        allow_empty_vs_nonempty_value_error=False,
-    )
-    verify_heldout_freeze(
-        v16_freeze,
-        dev_jsonl_path=dev_jsonl,
-        test_jsonl_path=test_jsonl,
-        repo_root=repo_root,
-    )
-
-    # Step 4: Verify preserved historical snapshots (distinct from current-version reconciliation)
-    execution_sequence.append("4_verify_preserved_historical_snapshots")
-    v161_snap, _v161_code_deltas, v161_snap_status = _audit_preserved_snapshot_non_code_integrity(
-        repo_root=repo_root,
-        snapshot_manifest_path=v161_freeze,
-        snapshot_version="v1.6.1",
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_CERTIFICATES
-        | SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
-        allowed_code_prefixes=("packages/",),
-        audit_version=output_version,
-        require_git_index_verification=require_git_index_verification,
-    )
-    v1611_snap, _v1611_code_deltas, v1611_snap_status = (
-        _audit_preserved_snapshot_non_code_integrity(
-            repo_root=repo_root,
-            snapshot_manifest_path=v1611_freeze,
-            snapshot_version="v1.6.1.1",
-            excluded_paths=SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES
-            | SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
-            allowed_code_prefixes=("packages/", "scripts/"),
-            audit_version=output_version,
-            require_git_index_verification=require_git_index_verification,
-        )
-    )
-    v16111_snap, v16111_code_deltas, v16111_snap_status = (
-        _audit_preserved_snapshot_non_code_integrity(
-            repo_root=repo_root,
-            snapshot_manifest_path=v16111_freeze,
-            snapshot_version="v1.6.1.1.1",
-            excluded_paths=SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES
-            | SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
-            allowed_code_prefixes=("packages/", "scripts/"),
-            audit_version=output_version,
-            require_git_index_verification=require_git_index_verification,
-        )
-    )
-
-    # Step 5-6: Compute S1 cluster stats & S2 independent eval strictly in memory
-    execution_sequence.append("5_generate_s1_cluster_statistics")
-    s1_cluster = build_cluster_uncertainty_v1_6_1_1(
-        predictions,
-        historical_cluster_eval_path=manifests / "cluster_aware_eval_v1_6_1.json",
-        output_path=None,
-        bootstrap_resamples=bootstrap_resamples,
-        bootstrap_seed=bootstrap_seed,
-        confidence_level=confidence_level,
-        min_clusters_for_inference=min_clusters_for_inference,
-        repo_root=repo_root,
-        report_version=output_version,
-        labels_by_id=labels_by_id,
-    )
-
-    execution_sequence.append("6_generate_s2_independent_evaluation")
-    s2_indep = run_independent_evaluator(
-        dev_jsonl_path=dev_jsonl,
-        test_jsonl_path=test_jsonl,
-        predictions_path=pred_path,
-        reference_reports={
-            "all": manifests / "eval_report_v1_6.json",
-            "dev_train": manifests / "eval_report_v1_6_dev_train.json",
-            "dev_val": manifests / "eval_report_v1_6_dev_val.json",
-            "test_quarantined": manifests / "eval_report_v1_6_test_quarantined.json",
-        },
-        output_path=None,
-        repo_root=repo_root,
-        report_version=output_version,
-        prevalidated_data=(labels_by_id, prediction_rows),
-    )
-    if not s2_indep["all_reference_parity_verified"]:
-        raise LeakageDetectedError(
-            "Independent evaluator parity verification failed",
-            details={"reference_v1_6_comparison": s2_indep["reference_v1_6_comparison"]},
-        )
-
-    # Step 7-8: Verify sealed data outputs OR prepare initial candidates cleanly with rollback guard
-    execution_sequence.append("7_stage_or_verify_versioned_data_and_freeze_manifest")
-    written_during_run: list[Path] = []
-    sealed_already_present = (
-        not prepare_uncommitted_outputs
-        and cluster_path.exists()
-        and indep_path.exists()
-        and freeze_path.exists()
-    )
+    tx = _ArtifactPublicationTransaction(repo_root=repo_root)
     try:
+        # Step 1-3: Single strict validation boundary BEFORE S1 runs
+        execution_sequence.append("1_load_frozen_labels_and_predictions")
+        pre_digests = _snapshot_preserved_digests(repo_root)
+
+        execution_sequence.append("2_validate_prediction_structure_and_row_schemas")
+        execution_sequence.append("3_verify_label_identity_completeness_and_parity")
+        labels_by_id, predictions, prediction_rows = validate_and_verify_predictions(
+            dev_jsonl_path=dev_jsonl,
+            test_jsonl_path=test_jsonl,
+            predictions_path=pred_path,
+            allow_empty_vs_nonempty_value_error=False,
+        )
+        verify_heldout_freeze(
+            v16_freeze,
+            dev_jsonl_path=dev_jsonl,
+            test_jsonl_path=test_jsonl,
+            repo_root=repo_root,
+        )
+
+        # Step 4: Verify preserved historical snapshots (distinct from current-version rec)
+        execution_sequence.append("4_verify_preserved_historical_snapshots")
+        v161_snap, _v161_code_deltas, v161_snap_status = (
+            _audit_preserved_snapshot_non_code_integrity(
+                repo_root=repo_root,
+                snapshot_manifest_path=v161_freeze,
+                snapshot_version="v1.6.1",
+                excluded_paths=SELF_REFERENTIAL_V1_6_1_CERTIFICATES | cert_exclusions,
+                allowed_code_prefixes=("packages/",),
+                audit_version=output_version,
+                require_git_index_verification=require_git_index_verification,
+            )
+        )
+        v1611_snap, _v1611_code_deltas, v1611_snap_status = (
+            _audit_preserved_snapshot_non_code_integrity(
+                repo_root=repo_root,
+                snapshot_manifest_path=v1611_freeze,
+                snapshot_version="v1.6.1.1",
+                excluded_paths=SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES | cert_exclusions,
+                allowed_code_prefixes=("packages/", "scripts/"),
+                audit_version=output_version,
+                require_git_index_verification=require_git_index_verification,
+            )
+        )
+        v16111_snap, _v16111_code_deltas, v16111_snap_status = (
+            _audit_preserved_snapshot_non_code_integrity(
+                repo_root=repo_root,
+                snapshot_manifest_path=v16111_freeze,
+                snapshot_version="v1.6.1.1.1",
+                excluded_paths=SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES | cert_exclusions,
+                allowed_code_prefixes=("packages/", "scripts/"),
+                audit_version=output_version,
+                require_git_index_verification=require_git_index_verification,
+            )
+        )
+        v16112_snap, v16112_code_deltas, v16112_snap_status = (
+            _audit_preserved_snapshot_non_code_integrity(
+                repo_root=repo_root,
+                snapshot_manifest_path=v16112_freeze,
+                snapshot_version="v1.6.1.1.2",
+                excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES | cert_exclusions,
+                allowed_code_prefixes=("packages/", "scripts/"),
+                audit_version=output_version,
+                require_git_index_verification=require_git_index_verification,
+            )
+        )
+
+        # Step 5-6: Compute S1 cluster stats & S2 independent eval strictly in memory
+        execution_sequence.append("5_generate_s1_cluster_statistics")
+        s1_cluster = build_cluster_uncertainty_v1_6_1_1(
+            predictions,
+            historical_cluster_eval_path=manifests / "cluster_aware_eval_v1_6_1.json",
+            output_path=None,
+            bootstrap_resamples=bootstrap_resamples,
+            bootstrap_seed=bootstrap_seed,
+            confidence_level=confidence_level,
+            min_clusters_for_inference=min_clusters_for_inference,
+            repo_root=repo_root,
+            report_version=output_version,
+            labels_by_id=labels_by_id,
+        )
+
+        execution_sequence.append("6_generate_s2_independent_evaluation")
+        s2_indep = run_independent_evaluator(
+            dev_jsonl_path=dev_jsonl,
+            test_jsonl_path=test_jsonl,
+            predictions_path=pred_path,
+            reference_reports={
+                "all": manifests / "eval_report_v1_6.json",
+                "dev_train": manifests / "eval_report_v1_6_dev_train.json",
+                "dev_val": manifests / "eval_report_v1_6_dev_val.json",
+                "test_quarantined": manifests / "eval_report_v1_6_test_quarantined.json",
+            },
+            output_path=None,
+            repo_root=repo_root,
+            report_version=output_version,
+            prevalidated_data=(labels_by_id, prediction_rows),
+        )
+        if not s2_indep["all_reference_parity_verified"]:
+            raise LeakageDetectedError(
+                "Independent evaluator parity verification failed",
+                details={"reference_v1_6_comparison": s2_indep["reference_v1_6_comparison"]},
+            )
+
+        # Step 7-8: Verify sealed inputs OR stage/prepare candidates inside transaction tx
+        execution_sequence.append("7_stage_or_verify_versioned_data_and_freeze_manifest")
+        sealed_already_present = (
+            execution_mode != "prepare"
+            and cluster_path.exists()
+            and indep_path.exists()
+            and freeze_path.exists()
+        )
         if sealed_already_present:
             disk_s1 = json.loads(cluster_path.read_text(encoding="utf-8"))
             disk_s2 = json.loads(indep_path.read_text(encoding="utf-8"))
@@ -1878,36 +2053,57 @@ def _run_hardening_pipeline(
                 excluded_paths=cert_exclusions,
             )
         else:
-            if not cluster_path.exists():
-                written_during_run.append(cluster_path)
-            if not indep_path.exists():
-                written_during_run.append(indep_path)
-            if not freeze_path.exists():
-                written_during_run.append(freeze_path)
-            if not audit_path.exists():
-                written_during_run.append(audit_path)
+            # Never silently clobber pre-existing candidate files in verify/diagnostic mode;
+            # snapshot before any ephemeral write so rollback preserves pre-existing files intact.
+            if execution_mode == "prepare" or not cluster_path.exists():
+                tx.write_ephemeral_json(cluster_path, s1_cluster)
+            else:
+                disk_s1 = json.loads(cluster_path.read_text(encoding="utf-8"))
+                if _strip_ephemeral_timestamps(disk_s1) != _strip_ephemeral_timestamps(s1_cluster):
+                    raise LeakageDetectedError(
+                        f"Existing S1 '{cluster_path.name}' diverges from recomputed output",
+                        details={"artifact": cluster_path.name},
+                    )
+                s1_cluster = disk_s1
 
-            _write_json_safe(cluster_path, s1_cluster, repo_root=repo_root)
-            _write_json_safe(indep_path, s2_indep, repo_root=repo_root)
+            if execution_mode == "prepare" or not indep_path.exists():
+                tx.write_ephemeral_json(indep_path, s2_indep)
+            else:
+                disk_s2 = json.loads(indep_path.read_text(encoding="utf-8"))
+                if _strip_ephemeral_timestamps(disk_s2) != _strip_ephemeral_timestamps(s2_indep):
+                    raise LeakageDetectedError(
+                        f"Existing S2 '{indep_path.name}' diverges from recomputed output",
+                        details={"artifact": indep_path.name},
+                    )
+                s2_indep = disk_s2
 
             parent_for_seal = (
-                v16111_freeze
-                if v16111_freeze.exists()
+                v16112_freeze
+                if v16112_freeze.exists() and output_version != "v1.6.1.1.2"
                 else (
-                    v1611_freeze
-                    if v1611_freeze.exists()
-                    else (v161_freeze if v161_freeze.exists() else v16_freeze)
+                    v16111_freeze
+                    if v16111_freeze.exists()
+                    else (
+                        v1611_freeze
+                        if v1611_freeze.exists()
+                        else (v161_freeze if v161_freeze.exists() else v16_freeze)
+                    )
                 )
             )
             parent_ver = (
-                "v1.6.1.1.1"
-                if v16111_freeze.exists()
+                "v1.6.1.1.2"
+                if v16112_freeze.exists() and output_version != "v1.6.1.1.2"
                 else (
-                    "v1.6.1.1"
-                    if v1611_freeze.exists()
-                    else ("v1.6.1" if v161_freeze.exists() else "v1.6")
+                    "v1.6.1.1.1"
+                    if v16111_freeze.exists()
+                    else (
+                        "v1.6.1.1"
+                        if v1611_freeze.exists()
+                        else ("v1.6.1" if v161_freeze.exists() else "v1.6")
+                    )
                 )
             )
+            tx.capture_before_write(freeze_path)
             sealed_manifest = build_complete_freeze_manifest_v1_6_1(
                 repo_root=repo_root,
                 parent_freeze_path=parent_for_seal,
@@ -1919,6 +2115,7 @@ def _run_hardening_pipeline(
                 pinned_paths=HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
             )
             execution_sequence.append("8_audit_current_version_manifest_completeness")
+            tx.capture_before_write(audit_path)
             sealed_completeness = audit_complete_freeze_manifest(
                 freeze_path,
                 repo_root=repo_root,
@@ -1934,6 +2131,8 @@ def _run_hardening_pipeline(
             "generated_at": datetime.now(UTC).isoformat(),
             "declared_freeze_scope_categories": list(COMPLETE_FREEZE_CATEGORIES),
         }
+        if v16112_snap is not None:
+            reconciliation_bundle["preserved_v1_6_1_1_2_snapshot_reconciliation"] = v16112_snap
         if v16111_snap is not None:
             reconciliation_bundle["preserved_v1_6_1_1_1_snapshot_reconciliation"] = v16111_snap
         if v1611_snap is not None:
@@ -1941,7 +2140,7 @@ def _run_hardening_pipeline(
         if v161_snap is not None:
             reconciliation_bundle["preserved_v1_6_1_733_snapshot_reconciliation"] = v161_snap
 
-        if prepare_uncommitted_outputs:
+        if execution_mode == "prepare":
             reconciliation_bundle["verification_status"] = "NOT_VERIFIED"
             reconciliation_bundle["reconciliation_passed"] = False
             reconciliation_bundle["live_reconciliation"] = {
@@ -1956,11 +2155,16 @@ def _run_hardening_pipeline(
             }
             execution_sequence.append("10_verify_immutable_historical_artifacts")
             _verify_preserved_digests_unchanged(repo_root, pre_digests)
+            tx.committed = True
             return {
+                "mode": "prepare",
                 "output_version": output_version,
                 "verification_status": "NOT_VERIFIED",
                 "git_index_verification_status": "NOT_VERIFIED",
                 "reconciliation_passed": False,
+                "certificates_published": False,
+                "rollback_executed": False,
+                "rolled_back_paths": [],
                 "execution_sequence": execution_sequence,
                 "s1_cluster_uncertainty": s1_cluster,
                 "s2_independent_eval": s2_indep,
@@ -1970,10 +2174,12 @@ def _run_hardening_pipeline(
                 "preserved_artifact_digests": pre_digests,
             }
 
+        live_failure_reasons: list[str]
         if not require_git_index_verification:
             git_status = "NOT_VERIFIED"
             overall_status = "NOT_VERIFIED"
             reconciliation_passed = False
+            live_failure_reasons = ["GIT_INDEX_VERIFICATION_DISABLED"]
             reconciliation_bundle["verification_status"] = "NOT_VERIFIED"
             reconciliation_bundle["reconciliation_passed"] = False
             reconciliation_bundle["live_reconciliation"] = {
@@ -1984,14 +2190,16 @@ def _run_hardening_pipeline(
                 "working_tree_content_verified": False,
                 "manifest_content_verified": False,
                 "reconciliation_passed": False,
-                "failure_reasons": ["GIT_INDEX_VERIFICATION_DISABLED"],
+                "failure_reasons": live_failure_reasons,
             }
         else:
+            # Always evaluate reconciliation report completely first so full diagnostics remain
+            # available after the single transaction rollback boundary decides PASS vs non-PASS.
             live_reconcile = reconcile_git_index_and_freeze_manifest(
                 freeze_path,
                 repo_root=repo_root,
                 excluded_paths=cert_exclusions,
-                fail_on_disagreement=fail_on_reconciliation_failure,
+                fail_on_disagreement=False,
                 audit_version=output_version,
             )
             reconciliation_bundle["verification_status"] = live_reconcile.verification_status
@@ -1999,6 +2207,7 @@ def _run_hardening_pipeline(
             reconciliation_bundle["live_reconciliation"] = live_reconcile.model_dump(mode="json")
             git_status = live_reconcile.verification_status
             reconciliation_passed = live_reconcile.reconciliation_passed
+            live_failure_reasons = list(live_reconcile.failure_reasons)
             overall_status = (
                 "PASS" if reconciliation_passed else live_reconcile.verification_status
             )
@@ -2007,8 +2216,7 @@ def _run_hardening_pipeline(
         execution_sequence.append("10_verify_immutable_historical_artifacts")
         _verify_preserved_digests_unchanged(repo_root, pre_digests)
 
-        # Step 11: Publish summary & certificates ONLY after Steps 1-10 succeed cleanly
-        execution_sequence.append("11_publish_verified_summary_and_certificates")
+        # Prepare diagnostic/summary view in memory before checking gate outcome
         preserved_v161_digests = {
             rel: sha256_hex((repo_root / rel).read_bytes())
             for rel in V1_6_1_IMMUTABLE_FILES
@@ -2024,6 +2232,11 @@ def _run_hardening_pipeline(
             for rel in V1_6_1_1_1_IMMUTABLE_FILES
             if (repo_root / rel).exists()
         }
+        preserved_v16112_digests = {
+            rel: sha256_hex((repo_root / rel).read_bytes())
+            for rel in V1_6_1_1_2_IMMUTABLE_FILES
+            if (repo_root / rel).exists()
+        }
         test_spec_inf = s1_cluster["test_quarantined"]["clustering_dimensions"]["spec_pair"][
             "cluster_weighted_breaking_consumer_impact_recall"
         ]["inferential_cluster_bootstrap"]
@@ -2035,7 +2248,9 @@ def _run_hardening_pipeline(
 
         summary_payload: dict[str, Any] = {
             "remediation_version": output_version,
-            "parent_remediation_version": "v1.6.1.1.1",
+            "parent_remediation_version": (
+                "v1.6.1.1.2" if output_version == "v1.6.1.1.2.1" else "v1.6.1.1.1"
+            ),
             "generated_at": datetime.now(UTC).isoformat(),
             "verification_status": overall_status,
             "git_index_verification_status": git_status,
@@ -2049,10 +2264,11 @@ def _run_hardening_pipeline(
             "preserved_v1_6_1_file_digests": preserved_v161_digests,
             "preserved_v1_6_1_1_file_digests": preserved_v1611_digests,
             "preserved_v1_6_1_1_1_file_digests": preserved_v16111_digests,
+            "preserved_v1_6_1_1_2_file_digests": preserved_v16112_digests,
             "historical_v1_0_to_v1_6_files_verified": len(
                 HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES
             ),
-            "preserved_pre_m003_7_1_1_2_files_verified": len(pre_digests),
+            "preserved_pre_m003_7_1_1_2_1_files_verified": len(pre_digests),
             "s1_cluster_uncertainty": {
                 "method": "nonparametric_cluster_percentile_bootstrap",
                 "n_resamples": bootstrap_resamples,
@@ -2078,20 +2294,79 @@ def _run_hardening_pipeline(
                 "v1_6_1_1_non_code_hash_mismatches": [],
                 "v1_6_1_1_1_status": v16111_snap_status,
                 "v1_6_1_1_1_non_code_hash_mismatches": [],
-                "code_modules_updated_vs_v1_6_1_1_1": v16111_code_deltas,
+                "v1_6_1_1_2_status": v16112_snap_status,
+                "v1_6_1_1_2_non_code_hash_mismatches": [],
+                "code_modules_updated_vs_v1_6_1_1_2": v16112_code_deltas,
             },
             "s3_live_reconciliation": reconciliation_bundle["live_reconciliation"],
         }
 
-        if overall_status == "PASS":
-            _write_json_safe(reconcile_path, reconciliation_bundle, repo_root=repo_root)
-            _write_json_safe(summary_path, summary_payload, repo_root=repo_root)
+        # Single exit/rollback boundary for diagnostic vs verify modes:
+        if execution_mode == "diagnostic":
+            rolled_back_paths = tx.rollback()
+            return {
+                "mode": "diagnostic",
+                "diagnostic_only": True,
+                "output_version": output_version,
+                "verification_status": overall_status,
+                "git_index_verification_status": git_status,
+                "reconciliation_passed": reconciliation_passed,
+                "certificates_published": False,
+                "rollback_executed": True,
+                "rolled_back_paths": rolled_back_paths,
+                "restored_paths": list(tx.restored_paths),
+                "failure_reasons": live_failure_reasons,
+                "execution_sequence": execution_sequence,
+                "s1_cluster_uncertainty": s1_cluster,
+                "s2_independent_eval": s2_indep,
+                "summary": summary_payload,
+                "complete_freeze_manifest": sealed_manifest.model_dump(mode="json"),
+                "manifest_completeness_audit": sealed_completeness.model_dump(mode="json"),
+                "reconciliation_bundle": reconciliation_bundle,
+                "preserved_artifact_digests": pre_digests,
+            }
+
+        # Verify mode MUST fail closed on ANY non-PASS outcome, even if legacy
+        # fail_on_reconciliation_failure=False or require_git_index_verification=False.
+        if overall_status != "PASS":
+            rolled_back_paths = tx.rollback()
+            raise LeakageDetectedError(
+                f"Verification gate failed closed (status={overall_status}); "
+                "all candidate artifacts rolled back.",
+                details={
+                    "mode": "verify",
+                    "verification_status": overall_status,
+                    "git_index_verification_status": git_status,
+                    "reconciliation_passed": False,
+                    "certificates_published": False,
+                    "rollback_executed": True,
+                    "rolled_back_paths": rolled_back_paths,
+                    "restored_paths": list(tx.restored_paths),
+                    "failure_reasons": live_failure_reasons,
+                    "fail_on_reconciliation_failure_bypass_rejected": (
+                        not fail_on_reconciliation_failure
+                    ),
+                    "reconciliation_summary": reconciliation_bundle.get("live_reconciliation"),
+                },
+            )
+
+        # Step 11: Stage both certificates and commit atomically ONLY when verification PASSES
+        execution_sequence.append("11_publish_verified_summary_and_certificates")
+        tx.stage_json(reconcile_path, reconciliation_bundle)
+        tx.stage_json(summary_path, summary_payload)
+        published_paths = tx.commit_staged(before_replace_hook=_certificate_commit_hook)
 
         return {
+            "mode": "verify",
+            "diagnostic_only": False,
             "output_version": output_version,
-            "verification_status": overall_status,
+            "verification_status": "PASS",
             "git_index_verification_status": git_status,
-            "reconciliation_passed": reconciliation_passed,
+            "reconciliation_passed": True,
+            "certificates_published": True,
+            "published_paths": published_paths,
+            "rollback_executed": False,
+            "rolled_back_paths": [],
             "execution_sequence": execution_sequence,
             "s1_cluster_uncertainty": s1_cluster,
             "s2_independent_eval": s2_indep,
@@ -2102,7 +2377,7 @@ def _run_hardening_pipeline(
             "preserved_artifact_digests": pre_digests,
         }
     except Exception:
-        _cleanup_staged_paths(written_during_run)
+        tx.rollback()
         raise
 
 
@@ -2114,19 +2389,42 @@ def prepare_v1_6_1_1_2_freeze_inputs(
     confidence_level: float = 0.95,
     min_clusters_for_inference: int = 30,
     include_historical_pins: bool = True,
+    output_version: str = "v1.6.1.1.2.1",
 ) -> dict[str, Any]:
-    """Generate v1.6.1.1.2 data outputs and freeze manifest prior to Git commit (NOT_VERIFIED)."""
+    """Generate uncommitted freeze-input candidates prior to Git commit (NOT_VERIFIED)."""
     return _run_hardening_pipeline(
         repo_root=repo_root,
         bootstrap_resamples=bootstrap_resamples,
         bootstrap_seed=bootstrap_seed,
         confidence_level=confidence_level,
         min_clusters_for_inference=min_clusters_for_inference,
-        output_version="v1.6.1.1.2",
+        output_version=output_version,
         require_git_index_verification=False,
         fail_on_reconciliation_failure=False,
         include_historical_pins=include_historical_pins,
         prepare_uncommitted_outputs=True,
+        mode="prepare",
+    )
+
+
+def prepare_v1_6_1_1_2_1_freeze_inputs(
+    *,
+    repo_root: Path = Path("."),
+    bootstrap_resamples: int = 2000,
+    bootstrap_seed: int = 20261217,
+    confidence_level: float = 0.95,
+    min_clusters_for_inference: int = 30,
+    include_historical_pins: bool = True,
+) -> dict[str, Any]:
+    """Generate v1.6.1.1.2.1 data outputs and freeze manifest prior to Git commit."""
+    return prepare_v1_6_1_1_2_freeze_inputs(
+        repo_root=repo_root,
+        bootstrap_resamples=bootstrap_resamples,
+        bootstrap_seed=bootstrap_seed,
+        confidence_level=confidence_level,
+        min_clusters_for_inference=min_clusters_for_inference,
+        include_historical_pins=include_historical_pins,
+        output_version="v1.6.1.1.2.1",
     )
 
 
@@ -2139,6 +2437,7 @@ def _reconcile_version_only(
     output_path: Path | None,
     require_git_index_verification: bool,
     fail_on_disagreement: bool,
+    diagnostic_only: bool = False,
 ) -> dict[str, Any]:
     """Fail-closed reconciliation helper for sealed freeze certificates."""
     manifests = repo_root / "data" / "manifests"
@@ -2148,20 +2447,30 @@ def _reconcile_version_only(
         assert_non_historical_write_target(output_path, repo_root=repo_root)
 
     if not require_git_index_verification:
-        if fail_on_disagreement:
+        if not diagnostic_only:
             raise LeakageDetectedError(
-                "Git-index verification disabled while fail_on_disagreement=True "
+                "Git-index verification disabled in reconciliation gate "
                 "(verification_status=NOT_VERIFIED).",
                 details={
+                    "mode": "reconcile_only",
                     "verification_status": "NOT_VERIFIED",
+                    "reconciliation_passed": False,
+                    "certificates_published": False,
+                    "rollback_executed": False,
                     "failure_reasons": ["GIT_INDEX_VERIFICATION_DISABLED"],
+                    "fail_on_disagreement_bypass_rejected": (not fail_on_disagreement),
                 },
             )
         return {
+            "mode": "diagnostic",
+            "diagnostic_only": True,
             "audit_version": version,
             "generated_at": datetime.now(UTC).isoformat(),
             "verification_status": "NOT_VERIFIED",
             "reconciliation_passed": False,
+            "certificates_published": False,
+            "rollback_executed": True,
+            "failure_reasons": ["GIT_INDEX_VERIFICATION_DISABLED"],
             "live_reconciliation": {
                 "audit_version": version,
                 "verification_status": "NOT_VERIFIED",
@@ -2178,10 +2487,19 @@ def _reconcile_version_only(
         freeze_path,
         repo_root=repo_root,
         excluded_paths=excluded_paths,
-        fail_on_disagreement=fail_on_disagreement,
+        fail_on_disagreement=(not diagnostic_only),
         audit_version=version,
     )
 
+    v16112_snap, _, _ = _audit_preserved_snapshot_non_code_integrity(
+        repo_root=repo_root,
+        snapshot_manifest_path=manifests / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
+        snapshot_version="v1.6.1.1.2",
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES | excluded_paths,
+        allowed_code_prefixes=("packages/", "scripts/"),
+        audit_version=version,
+        require_git_index_verification=True,
+    )
     v16111_snap, _, _ = _audit_preserved_snapshot_non_code_integrity(
         repo_root=repo_root,
         snapshot_manifest_path=manifests / "tracebench_v1_6_1_1_1_complete_freeze_manifest.json",
@@ -2211,13 +2529,18 @@ def _reconcile_version_only(
     )
 
     bundle: dict[str, Any] = {
+        "mode": "diagnostic" if diagnostic_only else "reconcile_only",
+        "diagnostic_only": diagnostic_only,
         "audit_version": version,
         "generated_at": datetime.now(UTC).isoformat(),
         "verification_status": live_reconcile.verification_status,
         "reconciliation_passed": live_reconcile.reconciliation_passed,
+        "certificates_published": False,
         "declared_freeze_scope_categories": list(COMPLETE_FREEZE_CATEGORIES),
         "live_reconciliation": live_reconcile.model_dump(mode="json"),
     }
+    if v16112_snap is not None:
+        bundle["preserved_v1_6_1_1_2_snapshot_reconciliation"] = v16112_snap
     if v16111_snap is not None:
         bundle["preserved_v1_6_1_1_1_snapshot_reconciliation"] = v16111_snap
     if v1611_snap is not None:
@@ -2226,8 +2549,19 @@ def _reconcile_version_only(
         bundle["preserved_v1_6_1_733_snapshot_reconciliation"] = v161_snap
 
     _verify_preserved_digests_unchanged(repo_root, pre_digests)
-    if output_path is not None and live_reconcile.verification_status == "PASS":
-        _write_json_safe(output_path, bundle, repo_root=repo_root)
+    if (
+        not diagnostic_only
+        and output_path is not None
+        and live_reconcile.verification_status == "PASS"
+    ):
+        cert_tx = _ArtifactPublicationTransaction(repo_root=repo_root)
+        try:
+            cert_tx.stage_json(output_path, bundle)
+            cert_tx.commit_staged()
+            bundle["certificates_published"] = True
+        except Exception:
+            cert_tx.rollback()
+            raise
     return bundle
 
 
@@ -2237,6 +2571,7 @@ def reconcile_v1_6_1_1_1_only(
     require_git_index_verification: bool = True,
     fail_on_disagreement: bool = True,
     output_path: Path | None = None,
+    diagnostic_only: bool = False,
 ) -> dict[str, Any]:
     """Fail-closed check of v1.6.1.1.1 freeze manifest (never overwrites immutable v1.6.1.1.1)."""
     freeze_path = (
@@ -2250,6 +2585,7 @@ def reconcile_v1_6_1_1_1_only(
         output_path=output_path,
         require_git_index_verification=require_git_index_verification,
         fail_on_disagreement=fail_on_disagreement,
+        diagnostic_only=diagnostic_only,
     )
 
 
@@ -2258,11 +2594,38 @@ def reconcile_v1_6_1_1_2_only(
     repo_root: Path = Path("."),
     require_git_index_verification: bool = True,
     fail_on_disagreement: bool = True,
-    output_path: Path | None = Path("data/manifests/git_manifest_reconciliation_v1_6_1_1_2.json"),
+    output_path: Path | None = None,
+    diagnostic_only: bool = False,
 ) -> dict[str, Any]:
-    """Fail-closed Git-index blob reconciliation for sealed v1.6.1.1.2 freeze manifest."""
+    """Fail-closed check of v1.6.1.1.2 freeze manifest (never overwrites immutable v1.6.1.1.2)."""
     freeze_path = (
         repo_root / "data" / "manifests" / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json"
+    )
+    return _reconcile_version_only(
+        repo_root=repo_root,
+        version="v1.6.1.1.2",
+        freeze_path=freeze_path,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        output_path=output_path,
+        require_git_index_verification=require_git_index_verification,
+        fail_on_disagreement=fail_on_disagreement,
+        diagnostic_only=diagnostic_only,
+    )
+
+
+def reconcile_v1_6_1_1_2_1_only(
+    *,
+    repo_root: Path = Path("."),
+    require_git_index_verification: bool = True,
+    fail_on_disagreement: bool = True,
+    output_path: Path | None = Path(
+        "data/manifests/git_manifest_reconciliation_v1_6_1_1_2_1.json"
+    ),
+    diagnostic_only: bool = False,
+) -> dict[str, Any]:
+    """Fail-closed Git-index blob reconciliation for sealed v1.6.1.1.2.1 freeze manifest."""
+    freeze_path = (
+        repo_root / "data" / "manifests" / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json"
     )
     resolved_out = (
         (repo_root / output_path)
@@ -2271,12 +2634,13 @@ def reconcile_v1_6_1_1_2_only(
     )
     return _reconcile_version_only(
         repo_root=repo_root,
-        version="v1.6.1.1.2",
+        version="v1.6.1.1.2.1",
         freeze_path=freeze_path,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         output_path=resolved_out,
         require_git_index_verification=require_git_index_verification,
         fail_on_disagreement=fail_on_disagreement,
+        diagnostic_only=diagnostic_only,
     )
 
 
@@ -2287,11 +2651,12 @@ def run_m003_7_1_1_hardening(
     bootstrap_seed: int = 20261217,
     confidence_level: float = 0.95,
     min_clusters_for_inference: int = 30,
-    output_version: str = "v1.6.1.1.2",
+    output_version: str = "v1.6.1.1.2.1",
     require_git_index_verification: bool = True,
     fail_on_reconciliation_failure: bool = True,
     include_historical_pins: bool = True,
     prepare_uncommitted_outputs: bool = False,
+    diagnostic_only: bool = False,
 ) -> dict[str, Any]:
     """Execute fail-closed M003.7.1.1+ hardening pipeline into non-overwriting outputs."""
     return _run_hardening_pipeline(
@@ -2305,6 +2670,7 @@ def run_m003_7_1_1_hardening(
         fail_on_reconciliation_failure=fail_on_reconciliation_failure,
         include_historical_pins=include_historical_pins,
         prepare_uncommitted_outputs=prepare_uncommitted_outputs,
+        diagnostic_only=diagnostic_only,
     )
 
 
@@ -2319,19 +2685,21 @@ def run_m003_7_1_1_1_hardening(
     fail_on_reconciliation_failure: bool = True,
     include_historical_pins: bool = True,
     prepare_uncommitted_outputs: bool = False,
+    diagnostic_only: bool = False,
 ) -> dict[str, Any]:
-    """Execute fail-closed M003.7.1.1.1+ hardening pipeline (default target v1.6.1.1.2)."""
+    """Execute fail-closed M003.7.1.1.1+ hardening pipeline (default target v1.6.1.1.2.1)."""
     return _run_hardening_pipeline(
         repo_root=repo_root,
         bootstrap_resamples=bootstrap_resamples,
         bootstrap_seed=bootstrap_seed,
         confidence_level=confidence_level,
         min_clusters_for_inference=min_clusters_for_inference,
-        output_version="v1.6.1.1.2",
+        output_version="v1.6.1.1.2.1",
         require_git_index_verification=require_git_index_verification,
         fail_on_reconciliation_failure=fail_on_reconciliation_failure,
         include_historical_pins=include_historical_pins,
         prepare_uncommitted_outputs=prepare_uncommitted_outputs,
+        diagnostic_only=diagnostic_only,
     )
 
 
@@ -2346,18 +2714,50 @@ def run_m003_7_1_1_2_hardening(
     fail_on_reconciliation_failure: bool = True,
     include_historical_pins: bool = True,
     prepare_uncommitted_outputs: bool = False,
+    diagnostic_only: bool = False,
 ) -> dict[str, Any]:
-    """Execute fail-closed M003.7.1.1.2 validation, S1/S2 parity & Git-index gate."""
+    """Execute fail-closed M003.7.1.1.2+ hardening pipeline (default target v1.6.1.1.2.1)."""
     return _run_hardening_pipeline(
         repo_root=repo_root,
         bootstrap_resamples=bootstrap_resamples,
         bootstrap_seed=bootstrap_seed,
         confidence_level=confidence_level,
         min_clusters_for_inference=min_clusters_for_inference,
-        output_version="v1.6.1.1.2",
+        output_version="v1.6.1.1.2.1",
         require_git_index_verification=require_git_index_verification,
         fail_on_reconciliation_failure=fail_on_reconciliation_failure,
         include_historical_pins=include_historical_pins,
         prepare_uncommitted_outputs=prepare_uncommitted_outputs,
+        diagnostic_only=diagnostic_only,
+    )
+
+
+def run_m003_7_1_1_2_1_hardening(
+    *,
+    repo_root: Path = Path("."),
+    bootstrap_resamples: int = 2000,
+    bootstrap_seed: int = 20261217,
+    confidence_level: float = 0.95,
+    min_clusters_for_inference: int = 30,
+    require_git_index_verification: bool = True,
+    fail_on_reconciliation_failure: bool = True,
+    include_historical_pins: bool = True,
+    diagnostic_only: bool = False,
+    _certificate_commit_hook: Callable[[Path, int], None] | None = None,
+) -> dict[str, Any]:
+    """Execute fail-closed M003.7.1.1.2.1 validation, S1/S2 parity & rollback-safe gate."""
+    return _run_hardening_pipeline(
+        repo_root=repo_root,
+        bootstrap_resamples=bootstrap_resamples,
+        bootstrap_seed=bootstrap_seed,
+        confidence_level=confidence_level,
+        min_clusters_for_inference=min_clusters_for_inference,
+        output_version="v1.6.1.1.2.1",
+        require_git_index_verification=require_git_index_verification,
+        fail_on_reconciliation_failure=fail_on_reconciliation_failure,
+        include_historical_pins=include_historical_pins,
+        prepare_uncommitted_outputs=False,
+        diagnostic_only=diagnostic_only,
+        _certificate_commit_hook=_certificate_commit_hook,
     )
 
