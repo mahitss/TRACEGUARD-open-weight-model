@@ -1,7 +1,7 @@
 {
   "remediation_version": "v1.6.1.1.2.4",
   "parent_remediation_version": "v1.6.1.1.2.1",
-  "generated_at": "2026-12-17T18:48:21.988186+00:00",
+  "generated_at": "2026-12-17T18:58:09.754132+00:00",
   "verification_status": "PASS",
   "git_index_verification_status": "PASS",
   "git_index_reconciliation_passed": true,
@@ -227,10 +227,10 @@
   "preserved_pre_m003_7_1_1_2_4_files_verified": 101,
   "s3_live_reconciliation": {
     "audit_version": "v1.6.1.1.2.4",
-    "generated_at": "2026-12-17T18:48:21.801505+00:00",
+    "generated_at": "2026-12-17T18:58:09.630083+00:00",
     "manifest_path": "data/manifests/tracebench_v1_6_1_1_2_4_complete_freeze_manifest.json",
     "manifest_version": "v1.6.1.1.2.4",
-    "manifest_sha256": "8938ab41c2b6441a7d0df6d3e04814766e50518b3ae32d67326d5d35d27fdfe8",
+    "manifest_sha256": "00bb4046b2af52468f8933e62ae867ac58b2b456b94668e33ba1bc64d2becd59",
     "declared_scope_note": "This manifest intentionally covers the 8 declared benchmark/code/lock categories (766 tracked files) and explicitly excludes docs, unit/integration tests, and repo root docs (171 tracked files outside declared scopes) as well as gitignored local caches/DBs.",
     "categories_declared": [
       "analyzer_and_evaluator_code",
@@ -249,7 +249,7 @@
     "working_tree_content_verified": true,
     "manifest_content_verified": true,
     "head_commit_present": true,
-    "git_tracked_total_count": 939,
+    "git_tracked_total_count": 941,
     "git_tracked_in_declared_scopes_count": 766,
     "git_tracked_outside_declared_scopes_count": 171,
     "git_tracked_outside_top_level_counts": {
@@ -676,7 +676,7 @@
     "git_index_path_inventory": {
       "source": "git ls-files --stage -z + git cat-file --batch",
       "verified": true,
-      "tracked_total_count": 939,
+      "tracked_total_count": 941,
       "in_declared_scopes_count": 766,
       "outside_declared_scopes_count": 171,
       "outside_top_level_counts": {

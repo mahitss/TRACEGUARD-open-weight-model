@@ -1,6 +1,6 @@
 {
   "audit_version": "v1.6.1.1.2.4",
-  "generated_at": "2026-12-17T18:48:17.900477+00:00",
+  "generated_at": "2026-12-17T18:58:06.340696+00:00",
   "declared_freeze_scope_categories": [
     "analyzer_and_evaluator_code",
     "dataset_construction_and_eval_scripts",
@@ -13,7 +13,7 @@
   ],
   "preserved_v1_6_1_1_2_1_snapshot_reconciliation": {
     "audit_version": "v1.6.1.1.2.4",
-    "generated_at": "2026-12-17T18:48:14.644885+00:00",
+    "generated_at": "2026-12-17T18:58:03.395376+00:00",
     "manifest_path": "data/manifests/tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
     "manifest_version": "v1.6.1.1.2.1",
     "manifest_sha256": "4083b151d89216a9599c64d1c8ab73ca0f8d5a8aaf0bfc51b46506d58c044afe",
@@ -35,7 +35,7 @@
     "working_tree_content_verified": false,
     "manifest_content_verified": false,
     "head_commit_present": true,
-    "git_tracked_total_count": 939,
+    "git_tracked_total_count": 941,
     "git_tracked_in_declared_scopes_count": 762,
     "git_tracked_outside_declared_scopes_count": 171,
     "git_tracked_outside_top_level_counts": {
@@ -490,7 +490,7 @@
     "git_index_path_inventory": {
       "source": "git ls-files --stage -z + git cat-file --batch",
       "verified": false,
-      "tracked_total_count": 939,
+      "tracked_total_count": 941,
       "in_declared_scopes_count": 762,
       "outside_declared_scopes_count": 171,
       "outside_top_level_counts": {
@@ -878,7 +878,7 @@
   },
   "preserved_v1_6_1_1_2_snapshot_reconciliation": {
     "audit_version": "v1.6.1.1.2.4",
-    "generated_at": "2026-12-17T18:48:10.169713+00:00",
+    "generated_at": "2026-12-17T18:58:00.053671+00:00",
     "manifest_path": "data/manifests/tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
     "manifest_version": "v1.6.1.1.2",
     "manifest_sha256": "17a6ac766c5da3fbe25bf69aecfa4f193ad377ac82572ed3e4b6c069c6de2665",
@@ -900,7 +900,7 @@
     "working_tree_content_verified": false,
     "manifest_content_verified": false,
     "head_commit_present": true,
-    "git_tracked_total_count": 939,
+    "git_tracked_total_count": 941,
     "git_tracked_in_declared_scopes_count": 762,
     "git_tracked_outside_declared_scopes_count": 171,
     "git_tracked_outside_top_level_counts": {
@@ -1378,7 +1378,7 @@
     "git_index_path_inventory": {
       "source": "git ls-files --stage -z + git cat-file --batch",
       "verified": false,
-      "tracked_total_count": 939,
+      "tracked_total_count": 941,
       "in_declared_scopes_count": 762,
       "outside_declared_scopes_count": 171,
       "outside_top_level_counts": {
@@ -1789,7 +1789,7 @@
   },
   "preserved_v1_6_1_1_1_snapshot_reconciliation": {
     "audit_version": "v1.6.1.1.2.4",
-    "generated_at": "2026-12-17T18:48:03.873781+00:00",
+    "generated_at": "2026-12-17T18:57:56.305542+00:00",
     "manifest_path": "data/manifests/tracebench_v1_6_1_1_1_complete_freeze_manifest.json",
     "manifest_version": "v1.6.1.1.1",
     "manifest_sha256": "26c06d92e3b2c90d5af15850a566a1762bc1dd26eff489ce61b42d6818c70630",
@@ -1811,7 +1811,7 @@
     "working_tree_content_verified": false,
     "manifest_content_verified": false,
     "head_commit_present": true,
-    "git_tracked_total_count": 939,
+    "git_tracked_total_count": 941,
     "git_tracked_in_declared_scopes_count": 763,
     "git_tracked_outside_declared_scopes_count": 171,
     "git_tracked_outside_top_level_counts": {
@@ -2301,7 +2301,7 @@
     "git_index_path_inventory": {
       "source": "git ls-files --stage -z + git cat-file --batch",
       "verified": false,
-      "tracked_total_count": 939,
+      "tracked_total_count": 941,
       "in_declared_scopes_count": 763,
       "outside_declared_scopes_count": 171,
       "outside_top_level_counts": {
@@ -2725,7 +2725,7 @@
   },
   "preserved_v1_6_1_1_snapshot_reconciliation": {
     "audit_version": "v1.6.1.1.2.4",
-    "generated_at": "2026-12-17T18:47:59.966819+00:00",
+    "generated_at": "2026-12-17T18:57:52.756456+00:00",
     "manifest_path": "data/manifests/tracebench_v1_6_1_1_complete_freeze_manifest.json",
     "manifest_version": "v1.6.1.1",
     "manifest_sha256": "a61cc579c488d0c86a6c7df566a9ad2524398b5936c5118c9af9962e8f42f9cc",
@@ -2747,7 +2747,7 @@
     "working_tree_content_verified": false,
     "manifest_content_verified": false,
     "head_commit_present": true,
-    "git_tracked_total_count": 939,
+    "git_tracked_total_count": 941,
     "git_tracked_in_declared_scopes_count": 763,
     "git_tracked_outside_declared_scopes_count": 171,
     "git_tracked_outside_top_level_counts": {
@@ -3252,7 +3252,7 @@
     "git_index_path_inventory": {
       "source": "git ls-files --stage -z + git cat-file --batch",
       "verified": false,
-      "tracked_total_count": 939,
+      "tracked_total_count": 941,
       "in_declared_scopes_count": 763,
       "outside_declared_scopes_count": 171,
       "outside_top_level_counts": {
@@ -3691,7 +3691,7 @@
   },
   "preserved_v1_6_1_733_snapshot_reconciliation": {
     "audit_version": "v1.6.1.1.2.4",
-    "generated_at": "2026-12-17T18:47:54.413611+00:00",
+    "generated_at": "2026-12-17T18:57:49.267195+00:00",
     "manifest_path": "data/manifests/tracebench_v1_6_1_complete_freeze_manifest.json",
     "manifest_version": "v1.6.1",
     "manifest_sha256": "2c5c0e47e930282342ae34442537b4ac868965d951e2d0b30275b171d5e0507c",
@@ -3713,7 +3713,7 @@
     "working_tree_content_verified": false,
     "manifest_content_verified": false,
     "head_commit_present": true,
-    "git_tracked_total_count": 939,
+    "git_tracked_total_count": 941,
     "git_tracked_in_declared_scopes_count": 764,
     "git_tracked_outside_declared_scopes_count": 171,
     "git_tracked_outside_top_level_counts": {
@@ -4227,7 +4227,7 @@
     "git_index_path_inventory": {
       "source": "git ls-files --stage -z + git cat-file --batch",
       "verified": false,
-      "tracked_total_count": 939,
+      "tracked_total_count": 941,
       "in_declared_scopes_count": 764,
       "outside_declared_scopes_count": 171,
       "outside_top_level_counts": {
@@ -4678,10 +4678,10 @@
   "reconciliation_passed": true,
   "live_reconciliation": {
     "audit_version": "v1.6.1.1.2.4",
-    "generated_at": "2026-12-17T18:48:21.801505+00:00",
+    "generated_at": "2026-12-17T18:58:09.630083+00:00",
     "manifest_path": "data/manifests/tracebench_v1_6_1_1_2_4_complete_freeze_manifest.json",
     "manifest_version": "v1.6.1.1.2.4",
-    "manifest_sha256": "8938ab41c2b6441a7d0df6d3e04814766e50518b3ae32d67326d5d35d27fdfe8",
+    "manifest_sha256": "00bb4046b2af52468f8933e62ae867ac58b2b456b94668e33ba1bc64d2becd59",
     "declared_scope_note": "This manifest intentionally covers the 8 declared benchmark/code/lock categories (766 tracked files) and explicitly excludes docs, unit/integration tests, and repo root docs (171 tracked files outside declared scopes) as well as gitignored local caches/DBs.",
     "categories_declared": [
       "analyzer_and_evaluator_code",
@@ -4700,7 +4700,7 @@
     "working_tree_content_verified": true,
     "manifest_content_verified": true,
     "head_commit_present": true,
-    "git_tracked_total_count": 939,
+    "git_tracked_total_count": 941,
     "git_tracked_in_declared_scopes_count": 766,
     "git_tracked_outside_declared_scopes_count": 171,
     "git_tracked_outside_top_level_counts": {
@@ -5127,7 +5127,7 @@
     "git_index_path_inventory": {
       "source": "git ls-files --stage -z + git cat-file --batch",
       "verified": true,
-      "tracked_total_count": 939,
+      "tracked_total_count": 941,
       "in_declared_scopes_count": 766,
       "outside_declared_scopes_count": 171,
       "outside_top_level_counts": {
