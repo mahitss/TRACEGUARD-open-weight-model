@@ -1,0 +1,4711 @@
+{
+  "artifact_version": "v1.6.1",
+  "generated_at": "2026-12-17T10:03:45.257338+00:00",
+  "source_dataset_version": "v1.6",
+  "inference_provider": "DeterministicOnlyProvider",
+  "total_records": 98,
+  "evaluated_records": 94,
+  "excluded_spec_only_records": 4,
+  "v1_6_reference_parity_mismatches_count": 0,
+  "v1_6_reference_parity_mismatches": [],
+  "records": [
+    {
+      "record_id": "case_01_removed_endpoint_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "payments_api_v1",
+      "consumer_repo_id": "fixture-consumer-case_01_removed_endpoint_py",
+      "normalized_consumer_repo_id": "fixture-consumer-case_01_removed_endpoint_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "d52327f2ee498427a2c9a6402c8ce087217842714fe8d44ddc2eb4d63a47ecc3",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/payments.py",
+          "sha256": "b388f905aa8e3165744efe8438943a00e7e78933d5efdd38605454e82883ee75",
+          "bytes": 165
+        }
+      ],
+      "old_spec_sha256": "c286a863444b33b5430b6a58be0840ee405de38740a29d849fda4976774c1dd8",
+      "new_spec_sha256": "a3ec1e9081dba7a4b23011ce566588e0ef775d76d0afcd208811f1f267bb12f4",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "POST /v1/charges"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/charges",
+        "src/payments.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "POST /v1/charges",
+        "src/payments.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_02_removed_required_param_py",
+      "split": "dev_val",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "users_api_v1",
+      "consumer_repo_id": "fixture-consumer-case_02_removed_required_param_py",
+      "normalized_consumer_repo_id": "fixture-consumer-case_02_removed_required_param_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "5e23a5c2475e480d51ea1ee31762d5c3f178b9e6302c2fd5c10857e3e89e3ca0",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "client.py",
+          "sha256": "6722a4a525d85363f4e7971363b9a740533df21932d489f5fcce5829fe0f76f8",
+          "bytes": 123
+        }
+      ],
+      "old_spec_sha256": "c62a39f3df007995d4f85efa55f28c4852859c5e0dc629f2f8eb1efd0ce46cd5",
+      "new_spec_sha256": "a6fedbabf8542945beae09c06361ef347b1282f6388db6abbbd9547049b4809b",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/users"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "GET /v1/users",
+        "client.py"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": true,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "GET /v1/users",
+        "client.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_04_response_field_removed_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "invoices_api_v1",
+      "consumer_repo_id": "fixture-consumer-case_04_response_field_removed_py",
+      "normalized_consumer_repo_id": "fixture-consumer-case_04_response_field_removed_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "52e8d3f710d331d690be09129d444cc8bb69bbdfabf56f7ca9488ecb207aee88",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "billing/invoices.py",
+          "sha256": "24957d8742a7fa400ac246015dc0ef1ceaa4406a9aa6bfdcbc170a0a04c04036",
+          "bytes": 170
+        }
+      ],
+      "old_spec_sha256": "b210cf9785e683daf31b01b0aaaa286d568cc5611875f93d7f329dbe0a4557f8",
+      "new_spec_sha256": "2d5332ca8d62fdca791389dc87d64c8c100376c5cfc0c6f162fa0ab17b5b3ca4",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/invoices/{param_1}"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/invoices/{invoice_id}",
+        "billing/invoices.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "GET /v1/invoices/{invoice_id}",
+        "billing/invoices.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_05_type_change_ts",
+      "split": "dev_val",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "inventory_ts_v1",
+      "consumer_repo_id": "fixture-consumer-case_05_type_change_ts",
+      "normalized_consumer_repo_id": "fixture-consumer-case_05_type_change_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "1335068d5a949a88320e2b0db7cfa16eb01cf9f7708e5f4b86d657a8dd4a6c55",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "web/inventory.ts",
+          "sha256": "367e0aad7320db409840a995f4685052ef448ab145ab3479f3503ae150a3c319",
+          "bytes": 190
+        }
+      ],
+      "old_spec_sha256": "824070c29160286c4dbc78bbd2979a604e244e14d20992476c0000cee6e92aea",
+      "new_spec_sha256": "b998acac90c0ac9b2568448140ea426d3223554788a48276371f737cb562b714",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/items/{param_1}"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/items/{id}",
+        "web/inventory.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "GET /v1/items/{id}",
+        "web/inventory.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_06_enum_narrowing_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "shipping_api_v1",
+      "consumer_repo_id": "fixture-consumer-case_06_enum_narrowing_py",
+      "normalized_consumer_repo_id": "fixture-consumer-case_06_enum_narrowing_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "959863a30053eb37d4646bcf76b5ff104c42621fd7c3573fa8b57ca149c80227",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "shipper.py",
+          "sha256": "d754a3b7c5c209f2180d939836f725a98f52e7a9cd96990b20cd41203b01b1d4",
+          "bytes": 107
+        }
+      ],
+      "old_spec_sha256": "f7703ff96b0dd92d8fe7dd18da040fcd7dbceb652c8f9e8dbb8058b4c1339e67",
+      "new_spec_sha256": "16ebf65927e9c2f5301ef03f8d0410df6f5857f07adfccefa378fd7d0550b86f",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "POST /v1/shipments"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/shipments",
+        "shipper.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "POST /v1/shipments",
+        "shipper.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_08_schema_ref_change_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "profiles_api_v1",
+      "consumer_repo_id": "fixture-consumer-case_08_schema_ref_change_py",
+      "normalized_consumer_repo_id": "fixture-consumer-case_08_schema_ref_change_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "76b8800ba823e8b14c939187eefce888cd3c6dc80f2ebb0c3358fe045d4a301e",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "profile_client.py",
+          "sha256": "4009e4a09410332d1077c01f75ef48580ad907f32528a810fdc1eb79d42f755b",
+          "bytes": 104
+        }
+      ],
+      "old_spec_sha256": "52aa98f05e11605068d38672fda9a9652179245fe4b761496d77fc4b6847ba0e",
+      "new_spec_sha256": "80f21abb5108886a3c0f3367137d1814a760cd0e666cef47c2caea753060f2e4",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/profile"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/profile",
+        "profile_client.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "GET /v1/profile",
+        "profile_client.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_09_description_only",
+      "split": "dev_train",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "catalog_api_v1",
+      "consumer_repo_id": "none",
+      "normalized_consumer_repo_id": "",
+      "consumer_language": "none",
+      "consumer_source_sha256": "",
+      "consumer_workspace_files": [],
+      "old_spec_sha256": "4fc25360eedc0efbd59b743ba9e7a69ece580305987d84037a2815371e091e61",
+      "new_spec_sha256": "6d6644d0b8b10856bc6aa2383a311b8aa1e0a90d4e021791611f2037e5910412",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": true,
+      "has_local_spec_pair": true,
+      "has_local_consumer": false,
+      "stratum": "spec_only",
+      "target_operation_keys": [],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "$.paths./v1/catalog.get.description"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "$.paths./v1/catalog.get.description"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 1,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_10_exact_noop",
+      "split": "dev_train",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "health_api_v1",
+      "consumer_repo_id": "none",
+      "normalized_consumer_repo_id": "",
+      "consumer_language": "none",
+      "consumer_source_sha256": "",
+      "consumer_workspace_files": [],
+      "old_spec_sha256": "583220940956654c58773f86ff40a22398284f37c4237572b7242e84c35db991",
+      "new_spec_sha256": "ce1cda524b8b62c7e6e3f670099329f00c0e7163e429ca4d86e83d18d2b9b532",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": true,
+      "has_local_spec_pair": true,
+      "has_local_consumer": false,
+      "stratum": "spec_only",
+      "target_operation_keys": [],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "$"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "$"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 1,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_12_ambiguous_dynamic_abstention",
+      "split": "dev_train",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "webhooks_api_v1",
+      "consumer_repo_id": "fixture-consumer-case_12_ambiguous_dynamic_abstention",
+      "normalized_consumer_repo_id": "fixture-consumer-case_12_ambiguous_dynamic_abstention",
+      "consumer_language": "python",
+      "consumer_source_sha256": "cc236cae34aebde2856c1a50f8651fdf11ff1c9c8e1fc9cd572b127e9cca1b5e",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "hooks.py",
+          "sha256": "0f86c35a950111ad692cbe7ae49698b598ce6666bda8aa0ca612220a5d066b66",
+          "bytes": 134
+        }
+      ],
+      "old_spec_sha256": "2d0b619a126cc948fe649a11262adfa12939077cc3ed10f8fcfe8ac47b96dfa9",
+      "new_spec_sha256": "4d4baf32eb64679c14965a4e70661eec3c2026e067bb38d9f4752f6f2a477676",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "POST /v1/webhooks"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "POSSIBLE_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "POST /v1/webhooks",
+        "hooks.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "POST /v1/webhooks",
+        "hooks.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_13_false_negative_optional_prop_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "rates_api_v1",
+      "consumer_repo_id": "fixture-consumer-case_13_false_negative_optional_prop_py",
+      "normalized_consumer_repo_id": "fixture-consumer-case_13_false_negative_optional_prop_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "7762a262bcadc0159f1b8a07e53d54c0d1a9fca223e6fcc63cad570dd5cd1269",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "rates_client.py",
+          "sha256": "a514b24f899badd9f5a6f71c870a10706a7b85f02eb36e1bef0059b710796a4e",
+          "bytes": 126
+        }
+      ],
+      "old_spec_sha256": "444ed2b4477f1e3fa18577b98418e6e38ec5d4c63da3fbf6a53b4292518067c0",
+      "new_spec_sha256": "ca9bee668f0e47b0ee92f74bc2d83eca1db5a41c223373c526bbbc3c2b6b18ba",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/rates"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/rates",
+        "rates_client.py"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "GET /v1/rates",
+        "rates_client.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_01_removed_endpoint_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora01_sessions_v1",
+      "consumer_repo_id": "oracle-consumer-ora_01_removed_endpoint_py",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_01_removed_endpoint_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "93e144bbf4f099f6fbd37a117da337389e6b035042796132c91eb039101b0225",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/sessions.py",
+          "sha256": "270fbceb68c432f4b07f15eda36aa14988aed26172879a87887a320488a822c5",
+          "bytes": 487
+        }
+      ],
+      "old_spec_sha256": "78aaddf472ed6b655b839d1c8fb861e59a2284f29434cb21f3e803fc3db38386",
+      "new_spec_sha256": "220168864d5ca789157a8dbee942c54ab8ee35706bbb47f8b3ad5fd9cdef8854",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "DELETE /v1/sessions/{param_1}"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "DELETE /v1/sessions/{session_id}",
+        "src/sessions.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "DELETE /v1/sessions/{session_id}",
+        "src/sessions.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_02_optional_to_required_js",
+      "split": "dev_train",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora02_projects_v1",
+      "consumer_repo_id": "oracle-consumer-ora_02_optional_to_required_js",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_02_optional_to_required_js",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "7faf7d571bc06e757094b6bae5f0b19f2f42de9b4576aaae84ae2a1d7c50b37d",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/projects.js",
+          "sha256": "9a9bfa5939364ef12ac4e93ab698f5371c6220e8bdc2574e69ddce38efea7053",
+          "bytes": 283
+        }
+      ],
+      "old_spec_sha256": "e2dabe212c4f19cdf5ce209b848e2ee700cd47716796fb7af1bfe57fba2dbefa",
+      "new_spec_sha256": "5f0e551a6f4748e12b09df9d1c11f75f7a74d0859fe0ef19a482b0b50f4a139d",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "GET /v1/projects"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/projects",
+        "src/projects.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "matched_pointers": [
+        "GET /v1/projects",
+        "src/projects.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_03_response_field_removed_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora03_payouts_v1",
+      "consumer_repo_id": "oracle-consumer-ora_03_response_field_removed_py",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_03_response_field_removed_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "95c0c85586400c841c5d4b96915f2763ca9d59a092427adf41657a9f48ab1002",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "payouts.py",
+          "sha256": "f606362f9ff4e073d1465ba9cfc4803bc4c0728aba9795e827a5651e9a949787",
+          "bytes": 456
+        }
+      ],
+      "old_spec_sha256": "031525630ca529deac2cfd5a397051218d89ea97737a4b2e901242b8836d2c82",
+      "new_spec_sha256": "ed54e184342f8b536368b6e9eefcd31c8b788baddd3f8270b7ee95b3740a2d01",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "GET /v1/payouts/{param_1}"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/payouts/{payout_id}",
+        "payouts.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "GET /v1/payouts/{payout_id}",
+        "payouts.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_04_type_narrowing_ts",
+      "split": "dev_train",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora04_ledgers_v1",
+      "consumer_repo_id": "oracle-consumer-ora_04_type_narrowing_ts",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_04_type_narrowing_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "27199772742e1ecec9fcefdc0683fb7095fd9e1cf2cbda5f92e959d6ccb7068c",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/ledgers.ts",
+          "sha256": "8e76e03221920867a616d8b96c39ffcb16213ebf5b24168c82010bdc81a9e336",
+          "bytes": 474
+        }
+      ],
+      "old_spec_sha256": "956a87edf4bed5231b94e52c782c50c4f1da11dc2ec8b1495a3936e5ac854dd5",
+      "new_spec_sha256": "fb69bafb3e34efa3a7257bce52458aeeeda4c012ce1ed100d0abc8fccf9dff7f",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "GET /v1/ledgers/{param_1}"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/ledgers/{ledger_id}",
+        "src/ledgers.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "matched_pointers": [
+        "GET /v1/ledgers/{ledger_id}",
+        "src/ledgers.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_05_enum_narrowing_js",
+      "split": "dev_train",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora05_exports_v1",
+      "consumer_repo_id": "oracle-consumer-ora_05_enum_narrowing_js",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_05_enum_narrowing_js",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "ff3423975f9332df6c7679b0c9051e66a1f618800563ea73299bce7cee4eef5b",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "exports.js",
+          "sha256": "452a5c7a371cf020369912bafba6a476a97e679c84fce7d5bcdc4b727e639c67",
+          "bytes": 412
+        }
+      ],
+      "old_spec_sha256": "dd1af1fec6e2292ccb913750a654ec7cdb226bb8933e0ae43cc4e325405136ef",
+      "new_spec_sha256": "51187c648736675c769ac20423dba43df8920674590bb71fe364bdb4eb3846f9",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "POST /v1/exports"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/exports",
+        "exports.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "POST /v1/exports",
+        "exports.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_06_auth_required_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora06_metrics_v1",
+      "consumer_repo_id": "oracle-consumer-ora_06_auth_required_py",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_06_auth_required_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "f631501140404b76dac6f60c6c5580d7c309e63e0a720543120f576bee2efd53",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "metrics.py",
+          "sha256": "e17b21d156f694e487b57c844c7dd6ebbf46a87d9530bc23e98288f2fcac9598",
+          "bytes": 382
+        }
+      ],
+      "old_spec_sha256": "b5af23fcddea13146ce97bc9329d423b1f815630231e253cf1e01517e71601e0",
+      "new_spec_sha256": "76bd424eb73e44e307623b140251bed909c37bb33208958481b23609ee6e5865",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "GET /v1/metrics"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/metrics",
+        "metrics.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "GET /v1/metrics",
+        "metrics.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_07_schema_ref_breaking_ts",
+      "split": "dev_train",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora07_accounts_ref_v1",
+      "consumer_repo_id": "oracle-consumer-ora_07_schema_ref_breaking_ts",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_07_schema_ref_breaking_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "0739e7acdf6dfd96ba56b23925071637af68b1d34526831faaf3ab96aedd97b1",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/account.ts",
+          "sha256": "73c58bddd7ac4cb3ec98e4ef06d11b93fb96e790190060fe5c0a3b0c94a4a74a",
+          "bytes": 394
+        }
+      ],
+      "old_spec_sha256": "a2dfd35166d290ef108ab381c43979b000114a67766a9f1b5647d957b3cc29b9",
+      "new_spec_sha256": "009bef8fee8a9fbaf1829c54e84407c8735be63b2bc4faaaa55f9bf7c4fe791a",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "GET /v1/accounts/me"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/accounts/me",
+        "src/account.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "GET /v1/accounts/me",
+        "src/account.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_08_non_breaking_additive_js",
+      "split": "dev_train",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora08_products_v1",
+      "consumer_repo_id": "oracle-consumer-ora_08_non_breaking_additive_js",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_08_non_breaking_additive_js",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "32c451c876cb6cb611f0e30bae97353de6de7e9aff03980cbdcba3304b2f5560",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "products.js",
+          "sha256": "64e896050bd8ed9ce08e24571aa813fe921f3e5ad18b11ba15d76acd866258eb",
+          "bytes": 388
+        }
+      ],
+      "old_spec_sha256": "810381c5fce05a7e98033b9f2a379f3d64998207156d042f68f55c9ebb944763",
+      "new_spec_sha256": "6a1f1f9cb8bed6b381fe762c59ccfbcb20b026292cb5447a8236e585c3da6e73",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "GET /v1/products"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/products",
+        "products.js"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "GET /v1/products",
+        "products.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_09_unused_endpoint_fp_py",
+      "split": "dev_val",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora09_health_unused_v1",
+      "consumer_repo_id": "oracle-consumer-ora_09_unused_endpoint_fp_py",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_09_unused_endpoint_fp_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "749bb2e5c30d2b45111e02bcbae377e93b8d0741a3155ed5d51ece62874cba25",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "health.py",
+          "sha256": "f0e1406e8c30318f981b7f799697d2ef37764ea504eda024694359f4d5c2a6eb",
+          "bytes": 397
+        }
+      ],
+      "old_spec_sha256": "339843744525661dfe4e42f9a5109da886b026e5fd08c80245b9c15184d5c8bb",
+      "new_spec_sha256": "dac130821fa9b3596cf8548f280aa2396d50f98354a8e1d405c399ba8f75da5f",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "POST /v1/legacy/reindex"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/legacy/reindex"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 1,
+      "citations_verified": 1,
+      "matched_pointers": [
+        "POST /v1/legacy/reindex"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 1,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_10_removed_required_param_uncertain_ts",
+      "split": "dev_val",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora10_events_cursor_v1",
+      "consumer_repo_id": "oracle-consumer-ora_10_removed_required_param_uncertain_ts",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_10_removed_required_param_uncertain_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "62dac898508c3853e3ac53bce4c3bac4968d8f6c39ece8e71128ffcf666d83c9",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/events.ts",
+          "sha256": "ff36bf946b9aa193ae4bdf6e15637260533c0d4df60069e913c9c435ea731ee0",
+          "bytes": 314
+        }
+      ],
+      "old_spec_sha256": "90d1c8a716a5dd69d115d28a2e851bfce256ebc6819d252a8ed2a73942b89b35",
+      "new_spec_sha256": "eab1017eabdd46dd585b2dd4c91fcdf4e9376bc3f7356fd98bc9b3c5102456f0",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "GET /v1/events"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "GET /v1/events",
+        "src/events.ts"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "GET /v1/events",
+        "src/events.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_11_non_breaking_additive_py",
+      "split": "dev_val",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora11_features_v1",
+      "consumer_repo_id": "oracle-consumer-ora_11_non_breaking_additive_py",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_11_non_breaking_additive_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "c94500b7dbdb8c3892a18888402313f51ef9df3e5c7d5fbe7a6d6d082a2c9172",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "features.py",
+          "sha256": "99b4170c84e7ddac12ae8b16841a6c134b9991281a1820ad70d6a65e40dda5b6",
+          "bytes": 461
+        }
+      ],
+      "old_spec_sha256": "c54977a2fefb6e17b90231d6539c00950bb4e583aeab4d9e8dcdc3f075673091",
+      "new_spec_sha256": "72c236cbf24327324e647c4004e923b7ea49c76358a6402dac35c1d2c2a16109",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "GET /v1/features"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/features",
+        "features.py"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "GET /v1/features",
+        "features.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_01_twilio_verify_type_py",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_verify_v2",
+      "consumer_repo_id": "real-derived-real_01_twilio_verify_type_py",
+      "normalized_consumer_repo_id": "real-derived-real_01_twilio_verify_type_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "fa95bd35cc7a9c7b10e9e2d3a2d84debc95892293bebf72e10e881faf0466657",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/verify_summary.py",
+          "sha256": "3bd6b6c1efd04b3b5d2731bd206c2f7c029ff003d3d8f3d9648a7177f94da000",
+          "bytes": 298
+        }
+      ],
+      "old_spec_sha256": "f8e1e59374e23e71a9c772997bc57ab5517f11cb28dc040aa95a0632504b9ddd",
+      "new_spec_sha256": "bfe340b5d168fcc9297d91da916533edf3c0ee528229a654f40d62241d8888c5",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "GET /v2/Attempts/Summary"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v2/Attempts/Summary",
+        "src/verify_summary.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "matched_pointers": [
+        "GET /v2/Attempts/Summary",
+        "src/verify_summary.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_02_twilio_video_status_ts",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_video_v1",
+      "consumer_repo_id": "real-derived-real_02_twilio_video_status_ts",
+      "normalized_consumer_repo_id": "real-derived-real_02_twilio_video_status_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "0bb84542a1abe498cdd2fcabc755a8f17f7838bd8c5f3719bddbd03e51763e2d",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/video/compositionSettings.ts",
+          "sha256": "a6071c0db53c05772ac697470492d0af4321ca846f4c312003cc01f9521ac19d",
+          "bytes": 290
+        }
+      ],
+      "old_spec_sha256": "21409ea1b34b8bbe5fa4f2a05e5305268642bf282257aba957b20303c4c9224d",
+      "new_spec_sha256": "35b01dca1e1f08480bdf32cac8973ed0773dce703c64abe90c3245c22313a22a",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "POST /v1/CompositionSettings/Default"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/CompositionSettings/Default",
+        "src/video/compositionSettings.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "matched_pointers": [
+        "POST /v1/CompositionSettings/Default",
+        "src/video/compositionSettings.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_03_twilio_conversations_enum_py",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_conversations_v1",
+      "consumer_repo_id": "real-derived-real_03_twilio_conversations_enum_py",
+      "normalized_consumer_repo_id": "real-derived-real_03_twilio_conversations_enum_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "e585277bbd8133a1afaba5ea08c218e9b321bfe9747c82f6496b7d7ca4ce3707",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/conversations_addr.py",
+          "sha256": "adba0bda0e924d3be404c252aee21fe8422bf1f5a8908ff6adda3ef37071bf88",
+          "bytes": 287
+        }
+      ],
+      "old_spec_sha256": "968a3f06f29f77ed71b13b11b90cdedb5e613c5e4255dee34cd2d326d4b72405",
+      "new_spec_sha256": "c23b474fd7ab29bc58bdac68a8e05f7329f15a9941dbb6b8aa2c96f3544f5400",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "POST /v1/Configuration/Addresses"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/Configuration/Addresses",
+        "src/conversations_addr.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "POST /v1/Configuration/Addresses",
+        "src/conversations_addr.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_04_twilio_messaging_vetting_uncertain_js",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_messaging_vettings_v1",
+      "consumer_repo_id": "real-derived-real_04_twilio_messaging_vetting_uncertain_js",
+      "normalized_consumer_repo_id": "real-derived-real_04_twilio_messaging_vetting_uncertain_js",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "e5a26b3309b9759750a470f7ccd9cbb94adcfaca804f6506e76e8b6ef58236a5",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/brandVettings.js",
+          "sha256": "83277e9723b64c2f8e7c3aa8c2162d5bdfe7ad6773e99052cc0a4bbabfab159c",
+          "bytes": 207
+        }
+      ],
+      "old_spec_sha256": "f5f40f556fc7f1312f63440eca96f559701e14754616f88e88cc861aecf2858b",
+      "new_spec_sha256": "8021d8fdfb213d4ae65315d38872ca0f0b5a051bfd666b383010a0b5cf73c83d",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "GET /v1/a2p/BrandRegistrations/{param_1}/Vettings"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "GET /v1/a2p/BrandRegistrations/{BrandSid}/Vettings",
+        "src/brandVettings.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": true,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "GET /v1/a2p/BrandRegistrations/{BrandSid}/Vettings",
+        "src/brandVettings.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_05_stripe_credit_balance_py",
+      "split": "dev_train",
+      "provider_id": "stripe",
+      "api_family_id": "stripe_credit_balance_v1",
+      "consumer_repo_id": "real-derived-real_05_stripe_credit_balance_py",
+      "normalized_consumer_repo_id": "real-derived-real_05_stripe_credit_balance_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "3269fb62a2a98f19c1a62065ec8f7c93f5fa9cf6532a451ac86b54ac0dc23841",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/credit_balance.py",
+          "sha256": "a58b33ea3bd392654a8b4a607115ad64ad37270b80b9a5527e348c3d5e7b17b2",
+          "bytes": 252
+        }
+      ],
+      "old_spec_sha256": "d54074a059b9ebf67d0123b64cc9cac7137d4ce468316c924141af2445ee85c3",
+      "new_spec_sha256": "c58f5e1130c5a4b3345792dcd538c622c2701d067994031b7f3ca140d0ff1535",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "GET /v1/billing/credit_balance_summary"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/billing/credit_balance_summary",
+        "src/credit_balance.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 6,
+      "citations_verified": 6,
+      "matched_pointers": [
+        "GET /v1/billing/credit_balance_summary",
+        "src/credit_balance.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_06_twilio_chat_sdk_uncertain_ts",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_chat_v2",
+      "consumer_repo_id": "real-derived-real_06_twilio_chat_sdk_uncertain_ts",
+      "normalized_consumer_repo_id": "real-derived-real_06_twilio_chat_sdk_uncertain_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "7f2e4a9e830f7bee0076a9ac0fc54c2df3721590bb1545b2c116a984055bd242",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/chatSdkConsumer.ts",
+          "sha256": "7b9ecd59d3d627c25280c3a7e06fd947abaccb3785cae88eb67329262d4a9fa8",
+          "bytes": 221
+        }
+      ],
+      "old_spec_sha256": "92c64289fc94d8b7b6ac6355fc142e1ae9b14bfede9e9afbb0171858228c7384",
+      "new_spec_sha256": "f78f2bf9463191c62548cea082134c569b21775a6afb768559a6c3c53ea3745d",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "GET /v2/Services"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "POSSIBLE_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "GET /v2/Services",
+        "src/chatSdkConsumer.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "GET /v2/Services",
+        "src/chatSdkConsumer.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_07_twilio_messaging_oneof_js",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_messaging_usa2p_v1",
+      "consumer_repo_id": "real-derived-real_07_twilio_messaging_oneof_js",
+      "normalized_consumer_repo_id": "real-derived-real_07_twilio_messaging_oneof_js",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "ee5f2b25aec23cea0c67d60c3e9cfac90ed49c55550300bb441e65f8fa7ab2bc",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/usa2pCompliance.js",
+          "sha256": "06afdc37fb2d629e7afc1618bb232efb583c6eccc559de464d5762b376ab32be",
+          "bytes": 235
+        }
+      ],
+      "old_spec_sha256": "979cca742ff2f52fe7b27bd136faab4dbd8522a95c58a49f1445b7e3ea2f47ad",
+      "new_spec_sha256": "578ade9723cb4a46e31782f119d85264c5b0c0722ef5b8f2fa7cad481338c9a5",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "GET /v1/Services/{param_1}/Compliance/Usa2p"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/Services/{MessagingServiceSid}/Compliance/Usa2p",
+        "src/usa2pCompliance.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "GET /v1/Services/{MessagingServiceSid}/Compliance/Usa2p",
+        "src/usa2pCompliance.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_08_twilio_voice_unused_ts",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_voice_v1",
+      "consumer_repo_id": "real-derived-real_08_twilio_voice_unused_ts",
+      "normalized_consumer_repo_id": "real-derived-real_08_twilio_voice_unused_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "4adba2322a778ac4fae17aa8a1611a77db13def3928a59f2ac91b9e87313a097",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/archiveCleanup.ts",
+          "sha256": "68f1d3eea0e3148bf5962ce827d401c324247ebc9ae318f3734d2dc320def525",
+          "bytes": 224
+        }
+      ],
+      "old_spec_sha256": "b6f8595a4966697b2b42c5e5ceb4e4b3d2c1722f263167f289fcd8a5e540cac8",
+      "new_spec_sha256": "29fcab9ad550aec2a09c88dbf7f144b18c9cdce37f98bb63a6c637616fd601bc",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "GET /v1/DialingPermissions/Countries"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/DialingPermissions/Countries"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "GET /v1/DialingPermissions/Countries"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 1,
+      "json_valid": true
+    },
+    {
+      "record_id": "tb-oss-twilio_accounts_v1-2.10.0-to-2.12.0",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_accounts_v1",
+      "consumer_repo_id": "none",
+      "normalized_consumer_repo_id": "",
+      "consumer_language": "none",
+      "consumer_source_sha256": "",
+      "consumer_workspace_files": [],
+      "old_spec_sha256": "5e3ce0268fe02b42b35c588711499926c85a36757ec5c9c820a29622b2db1471",
+      "new_spec_sha256": "4d85058bab75fd859a17d8f92b03155de18f5bfdd82442549ad1887525bcd99b",
+      "label_provenance": "rule_generated",
+      "is_synthetic": false,
+      "is_spec_only": true,
+      "has_local_spec_pair": false,
+      "has_local_consumer": false,
+      "stratum": "spec_only",
+      "target_operation_keys": [],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "$.paths./v1/ComplianceSignals/Check.post",
+        "$.paths./v1/Messaging/SmsPumpingProtection.get",
+        "$.paths./v1/Messaging/SmsPumpingProtection.post"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 0,
+      "citations_verified": 0,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "matched_pointers_count": 0,
+      "required_pointers_count": 3,
+      "json_valid": false
+    },
+    {
+      "record_id": "tb-oss-twilio_lookups_v2-2.10.0-to-2.12.0",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_lookups_v2",
+      "consumer_repo_id": "none",
+      "normalized_consumer_repo_id": "",
+      "consumer_language": "none",
+      "consumer_source_sha256": "",
+      "consumer_workspace_files": [],
+      "old_spec_sha256": "1aceb2435a50afbf9a4b91d5d357ae219575b72d3b81e915addc0d8cb59e5d4e",
+      "new_spec_sha256": "3916ad253414627eedfbbd939827388c578713c51d115e0f7b2c3190f8e7e5f0",
+      "label_provenance": "rule_generated",
+      "is_synthetic": false,
+      "is_spec_only": true,
+      "has_local_spec_pair": false,
+      "has_local_consumer": false,
+      "stratum": "spec_only",
+      "target_operation_keys": [],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "$.paths./v2/batch/query.post"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 0,
+      "citations_verified": 0,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "matched_pointers_count": 0,
+      "required_pointers_count": 1,
+      "json_valid": false
+    },
+    {
+      "record_id": "tb-oss-twilio_events_v1-2.10.0-to-2.12.0",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_events_v1",
+      "consumer_repo_id": "none",
+      "normalized_consumer_repo_id": "",
+      "consumer_language": "none",
+      "consumer_source_sha256": "",
+      "consumer_workspace_files": [],
+      "old_spec_sha256": "aa6667a22c57cecc1ca0b916c66199cbc3543a9ee5e3312a2ed62c203ceee3fa",
+      "new_spec_sha256": "aa6667a22c57cecc1ca0b916c66199cbc3543a9ee5e3312a2ed62c203ceee3fa",
+      "label_provenance": "rule_generated",
+      "is_synthetic": false,
+      "is_spec_only": true,
+      "has_local_spec_pair": false,
+      "has_local_consumer": false,
+      "stratum": "spec_only",
+      "target_operation_keys": [],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "$"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 0,
+      "citations_verified": 0,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "matched_pointers_count": 0,
+      "required_pointers_count": 1,
+      "json_valid": false
+    },
+    {
+      "record_id": "tb-oss-twilio_monitor_v1-2.10.0-to-2.12.0",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_monitor_v1",
+      "consumer_repo_id": "none",
+      "normalized_consumer_repo_id": "",
+      "consumer_language": "none",
+      "consumer_source_sha256": "",
+      "consumer_workspace_files": [],
+      "old_spec_sha256": "1490a40c9c0063e71dfd5f5236dc05b478f942a6f3ae01480c33f6af844388ff",
+      "new_spec_sha256": "1490a40c9c0063e71dfd5f5236dc05b478f942a6f3ae01480c33f6af844388ff",
+      "label_provenance": "rule_generated",
+      "is_synthetic": false,
+      "is_spec_only": true,
+      "has_local_spec_pair": false,
+      "has_local_consumer": false,
+      "stratum": "spec_only",
+      "target_operation_keys": [],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "$"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 0,
+      "citations_verified": 0,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "matched_pointers_count": 0,
+      "required_pointers_count": 1,
+      "json_valid": false
+    },
+    {
+      "record_id": "m032_mig_stripe_wplevy_dottiedeeds_js",
+      "split": "dev_train",
+      "provider_id": "stripe",
+      "api_family_id": "stripe_usage_billing_v1",
+      "consumer_repo_id": "wplevy/dottiedeeds",
+      "normalized_consumer_repo_id": "wplevy/dottiedeeds",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "0dd1d548f0e3e0cdfc57b8cae1f0cc1550a0429ae2665d76260c776f4f86d30b",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "stripe-worker.js",
+          "sha256": "72d4558b8dbd5a6d3d99b3406cbb1bb912c1fbd43645cf8ad4e80697c22b1c50",
+          "bytes": 10799
+        }
+      ],
+      "old_spec_sha256": "824d6e69731f5ad55a9210c40f98ab492ae5e1afb2b5926293811e3abb474380",
+      "new_spec_sha256": "ee8498247837e406d4f086e5cff7669ce98aace97660175f31645d3e35502cf4",
+      "label_provenance": "real_source_migration_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_observed_migration",
+      "target_operation_keys": [
+        "POST /v1/subscription_items/{param_1}/usage_records"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "stripe-worker.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 7,
+      "citations_verified": 7,
+      "matched_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "stripe-worker.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_stripe_usage_billing_v1_jackeddisciple_jaro_f868f2",
+      "split": "dev_train",
+      "provider_id": "stripe",
+      "api_family_id": "stripe_usage_billing_v1",
+      "consumer_repo_id": "jackeddisciple/jaroku.app",
+      "normalized_consumer_repo_id": "jackeddisciple/jaroku.app",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "6250f59ba3b617f6f7e3efd28714d3b590803443d3e163df3b3f1b5bb4567b8d",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "usageReporter.ts",
+          "sha256": "d9fd3856c2a69988c5d76d7d0e0bb7b7453404c7a25c822acfd93e710a901de5",
+          "bytes": 1609
+        }
+      ],
+      "old_spec_sha256": "c6e601d73f78334845bd3fcbc3b4ac9f1e8225bc041fe669611e52bf30adeecb",
+      "new_spec_sha256": "168500dbd1bd3f1239186cfaf319b41b73920f43e9395ba1ebd24ad699bf2dde",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /v1/subscription_items/{param_1}/usage_records"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "usageReporter.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 7,
+      "citations_verified": 7,
+      "matched_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "usageReporter.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_stripe_payments_core_v1_andrewyng_openworke_0ad51a",
+      "split": "dev_train",
+      "provider_id": "stripe",
+      "api_family_id": "stripe_payments_core_v1",
+      "consumer_repo_id": "andrewyng/openworker",
+      "normalized_consumer_repo_id": "andrewyng/openworker",
+      "consumer_language": "python",
+      "consumer_source_sha256": "d9b1f27cc0057142ccd2819e53303c4aa0a8c8de554cef25412d794b56559bef",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "integration_tools.py",
+          "sha256": "cc7942bb6ff95c9cd6db896f30e324dc672c1ef8958e919953a3d8b42d5a4f62",
+          "bytes": 1052
+        }
+      ],
+      "old_spec_sha256": "c82c674a4299ad277393cb2bd261128f214b6efa5a875cd4dfea35f92794812d",
+      "new_spec_sha256": "1c62ac9e00205c952062148aa5ebe4285e5811f08f85b22c17e3da51903a0658",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /v1/payment_intents"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/payment_intents",
+        "integration_tools.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 16,
+      "citations_verified": 16,
+      "matched_pointers": [
+        "GET /v1/payment_intents",
+        "integration_tools.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_twilio_core_messages_v2010_tinbase_tinbase__4ba1aa",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_core_messages_v2010",
+      "consumer_repo_id": "tinbase/tinbase",
+      "normalized_consumer_repo_id": "tinbase/tinbase",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "c9043b1e830441f03ce8e918a616c0f023de165cab1b49913dcfc95b61b05e61",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "sms.ts",
+          "sha256": "bec0d5d9dac3600a63d4529f30d3da132194d8b2f6233f436f731cce661d8441",
+          "bytes": 1468
+        }
+      ],
+      "old_spec_sha256": "5768f48a4eea07fc9efcc7c0519fda25941b656c44ddde832f6c57b9bf973cdb",
+      "new_spec_sha256": "a8031c6e659c5446eef269b3214df1a0e2fcc17dc23ac96a32cbf18484c7dc97",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /2010-04-01/Accounts/{param_1}/Messages.json"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /2010-04-01/Accounts/{AccountSid}/Messages.json",
+        "sms.ts"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 1,
+      "citations_verified": 1,
+      "matched_pointers": [
+        "POST /2010-04-01/Accounts/{AccountSid}/Messages.json",
+        "sms.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_twilio_core_messages_v2010_oolab_labs_patch_ffe076",
+      "split": "dev_val",
+      "provider_id": "twilio",
+      "api_family_id": "twilio_core_messages_v2010",
+      "consumer_repo_id": "oolab-labs/patchwork-os",
+      "normalized_consumer_repo_id": "oolab-labs/patchwork-os",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "a2c2c5c59717d562254736daff069f111e5ea910d31108fb2d6e798cf11277ed",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "twilio.ts",
+          "sha256": "feb02cf96f5964d3ff5e6410bd97337abb5db1abcd775fb64f8a345747e4d03b",
+          "bytes": 2199
+        }
+      ],
+      "old_spec_sha256": "5768f48a4eea07fc9efcc7c0519fda25941b656c44ddde832f6c57b9bf973cdb",
+      "new_spec_sha256": "a8031c6e659c5446eef269b3214df1a0e2fcc17dc23ac96a32cbf18484c7dc97",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /2010-04-01/Accounts/{param_1}/Messages.json",
+        "POST /2010-04-01/Accounts/{param_1}/Messages.json"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /2010-04-01/Accounts/{AccountSid}/Messages.json",
+        "POST /2010-04-01/Accounts/{AccountSid}/Messages.json",
+        "twilio.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "GET /2010-04-01/Accounts/{AccountSid}/Messages.json",
+        "POST /2010-04-01/Accounts/{AccountSid}/Messages.json",
+        "twilio.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 3,
+      "required_pointers_count": 3,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_tommymerlin_anotify_anotif_06f232",
+      "split": "dev_train",
+      "provider_id": "resend",
+      "api_family_id": "resend_emails_v1",
+      "consumer_repo_id": "tommymerlin/anotify",
+      "normalized_consumer_repo_id": "tommymerlin/anotify",
+      "consumer_language": "python",
+      "consumer_source_sha256": "c9f2e25ff949560d92267053a5a0251633dd6f03e7de0f715ee1534ae249e30f",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "Nresend.py",
+          "sha256": "2c89c2095efef80cf78d42ea8694b187a3888077cd6d20ca2cc550c4614b1267",
+          "bytes": 849
+        }
+      ],
+      "old_spec_sha256": "5686fcb905b7e98cf41c5c050c4b49b7a8dc25ea6ef23a058d65eaef53875344",
+      "new_spec_sha256": "52906ac2a69216c39ad9b563d17bccd19cf0ab71f140e1f02aec73d959cb6f57",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /emails"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /emails",
+        "Nresend.py"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "matched_pointers": [
+        "Nresend.py",
+        "POST /emails"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_skoruppa_stremio_community_be78cc",
+      "split": "dev_train",
+      "provider_id": "resend",
+      "api_family_id": "resend_emails_v1",
+      "consumer_repo_id": "skoruppa/stremio-community-subtitles",
+      "normalized_consumer_repo_id": "skoruppa/stremio-community-subtitles",
+      "consumer_language": "python",
+      "consumer_source_sha256": "d2755a08eb1d213b8566ae642c90ad493dfe02dafff09d9e41cf26eda065d54d",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "email.py",
+          "sha256": "27bcfc5bf7d121b254b14e360ee9b7c87c5d6fbf727dd951c64324b1e32f229f",
+          "bytes": 948
+        }
+      ],
+      "old_spec_sha256": "5686fcb905b7e98cf41c5c050c4b49b7a8dc25ea6ef23a058d65eaef53875344",
+      "new_spec_sha256": "52906ac2a69216c39ad9b563d17bccd19cf0ab71f140e1f02aec73d959cb6f57",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /emails"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /emails",
+        "email.py"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "matched_pointers": [
+        "POST /emails",
+        "email.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_meliwat_spectr_worker_noti_5f5675",
+      "split": "dev_train",
+      "provider_id": "resend",
+      "api_family_id": "resend_emails_v1",
+      "consumer_repo_id": "meliwat/spectr",
+      "normalized_consumer_repo_id": "meliwat/spectr",
+      "consumer_language": "python",
+      "consumer_source_sha256": "9f7611f64ac6be6b89be8b8a51fcf7ca4f2cebe0de6fd0889875811eca7c83cc",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "notify.py",
+          "sha256": "713011971fb6a69d380a2a82ee359d813bea0c972f15fc7eb6390f2aa5df26e5",
+          "bytes": 1842
+        }
+      ],
+      "old_spec_sha256": "5686fcb905b7e98cf41c5c050c4b49b7a8dc25ea6ef23a058d65eaef53875344",
+      "new_spec_sha256": "52906ac2a69216c39ad9b563d17bccd19cf0ab71f140e1f02aec73d959cb6f57",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /emails"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /emails",
+        "notify.py"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "matched_pointers": [
+        "POST /emails",
+        "notify.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_asamgx_andrewsam_xyz_auth__589555",
+      "split": "dev_train",
+      "provider_id": "resend",
+      "api_family_id": "resend_emails_v1",
+      "consumer_repo_id": "asamgx/andrewsam.xyz",
+      "normalized_consumer_repo_id": "asamgx/andrewsam.xyz",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "797d24315e663f7187feed873ea704202afc1b8a14eff2462116105657174178",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "auth.ts",
+          "sha256": "c43942f3ecc82ba0777800487f9a3449c29f8ae1e484f732a23b3f26989d5820",
+          "bytes": 1379
+        }
+      ],
+      "old_spec_sha256": "5686fcb905b7e98cf41c5c050c4b49b7a8dc25ea6ef23a058d65eaef53875344",
+      "new_spec_sha256": "52906ac2a69216c39ad9b563d17bccd19cf0ab71f140e1f02aec73d959cb6f57",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /emails"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /emails",
+        "auth.ts"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "matched_pointers": [
+        "POST /emails",
+        "auth.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_shadcn_labs_framecn_lib_au_169d6f",
+      "split": "dev_train",
+      "provider_id": "resend",
+      "api_family_id": "resend_emails_v1",
+      "consumer_repo_id": "shadcn-labs/framecn",
+      "normalized_consumer_repo_id": "shadcn-labs/framecn",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "46a18fd4883927757c80ee9a8b41cd2ac22dd813ff974c62795f40d98ecb72e0",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "auth.ts",
+          "sha256": "b258138c44da5cfe588a36a26117af14b2a9ae8610b40ddd87870646bd7d002a",
+          "bytes": 1754
+        }
+      ],
+      "old_spec_sha256": "5686fcb905b7e98cf41c5c050c4b49b7a8dc25ea6ef23a058d65eaef53875344",
+      "new_spec_sha256": "52906ac2a69216c39ad9b563d17bccd19cf0ab71f140e1f02aec73d959cb6f57",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /emails"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /emails",
+        "auth.ts"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "matched_pointers": [
+        "POST /emails",
+        "auth.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_resend_emails_v1_nolanzhao_learn_english_sr_2edc20",
+      "split": "dev_train",
+      "provider_id": "resend",
+      "api_family_id": "resend_emails_v1",
+      "consumer_repo_id": "nolanzhao/learn-english",
+      "normalized_consumer_repo_id": "nolanzhao/learn-english",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "581fec705c56171b3270b39900a013322373c70c3adba08d4a9d5d5e89a9f871",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "email.ts",
+          "sha256": "9687a07605eeb1edf5e8349164177c0342c6074753169b0f412d8890df0908da",
+          "bytes": 2014
+        }
+      ],
+      "old_spec_sha256": "5686fcb905b7e98cf41c5c050c4b49b7a8dc25ea6ef23a058d65eaef53875344",
+      "new_spec_sha256": "52906ac2a69216c39ad9b563d17bccd19cf0ab71f140e1f02aec73d959cb6f57",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /emails"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /emails",
+        "email.ts"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "matched_pointers": [
+        "POST /emails",
+        "email.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_unused_icons_control_ts",
+      "split": "dev_val",
+      "provider_id": "figma",
+      "api_family_id": "figma_variables_rest_v1",
+      "consumer_repo_id": "primer/react",
+      "normalized_consumer_repo_id": "primer/react",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "8700d07ac1f0badfc0345c2a4e95524c8f444c5c4c18a01a701be9cac84c3186",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "figma-connect-icons.ts",
+          "sha256": "26f6d049ddc5b220d1b15bfac4d50d4d844ecb934dffe4ec92b5d8144c251bff",
+          "bytes": 821
+        }
+      ],
+      "old_spec_sha256": "930663c0e1340160c0f45e8741e5f3a55fa9c9e28431acf7886a4292df76443f",
+      "new_spec_sha256": "4cc7c59147492a00328f1bb28d4a7ac1b7f727410b84cd14d2bd3d104b8faf9d",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /v1/files/{param_1}/variables/local"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/files/{file_key}/variables/local"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}/variables/local"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 1,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_heygen_com_hyperfra_72f34b",
+      "split": "dev_val",
+      "provider_id": "figma",
+      "api_family_id": "figma_variables_rest_v1",
+      "consumer_repo_id": "heygen-com/hyperframes",
+      "normalized_consumer_repo_id": "heygen-com/hyperframes",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "b93d59b05d56f544146ff0a2b74b2c6d38f46e883ce2bbc7bed19a44f5a7cb5b",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "client.ts",
+          "sha256": "9f3bfcc118e1ddf19db4a3383f7bc06f10d15028691189d530a858678e49a649",
+          "bytes": 1109
+        }
+      ],
+      "old_spec_sha256": "930663c0e1340160c0f45e8741e5f3a55fa9c9e28431acf7886a4292df76443f",
+      "new_spec_sha256": "4cc7c59147492a00328f1bb28d4a7ac1b7f727410b84cd14d2bd3d104b8faf9d",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /v1/files/{param_1}/variables/local"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/files/{file_key}/variables/local",
+        "client.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}/variables/local",
+        "client.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_openameba_spindle_p_6d18eb",
+      "split": "dev_val",
+      "provider_id": "figma",
+      "api_family_id": "figma_variables_rest_v1",
+      "consumer_repo_id": "openameba/spindle",
+      "normalized_consumer_repo_id": "openameba/spindle",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "0f23afbf5344c5b9ab1cffbd70b3449f0e3017bdbe05cb8209a0add36093c5fb",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "figma.ts",
+          "sha256": "62e5d993c43ca97ca8057d0a15bd2d4c043b6ea8d0cb23dcfb71527df7e60a9d",
+          "bytes": 523
+        }
+      ],
+      "old_spec_sha256": "930663c0e1340160c0f45e8741e5f3a55fa9c9e28431acf7886a4292df76443f",
+      "new_spec_sha256": "4cc7c59147492a00328f1bb28d4a7ac1b7f727410b84cd14d2bd3d104b8faf9d",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /v1/files/{param_1}/variables/local"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/files/{file_key}/variables/local",
+        "figma.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}/variables/local",
+        "figma.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_variables_rest_v1_terrazzoapp_terrazz_ce845a",
+      "split": "dev_val",
+      "provider_id": "figma",
+      "api_family_id": "figma_variables_rest_v1",
+      "consumer_repo_id": "terrazzoapp/terrazzo",
+      "normalized_consumer_repo_id": "terrazzoapp/terrazzo",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "52debf8b11ad6501e0c7d2ef02165e78a2f2661b52666ab9db0b8508afac7054",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "shared.ts",
+          "sha256": "e4eb89865c7c2408ffc2b19cd4cf4ef62d30f8d6934d9b500ec3a4dafb0b9c55",
+          "bytes": 1145
+        }
+      ],
+      "old_spec_sha256": "930663c0e1340160c0f45e8741e5f3a55fa9c9e28431acf7886a4292df76443f",
+      "new_spec_sha256": "4cc7c59147492a00328f1bb28d4a7ac1b7f727410b84cd14d2bd3d104b8faf9d",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /v1/files/{param_1}/variables/local"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/files/{file_key}/variables/local",
+        "shared.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}/variables/local",
+        "shared.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_files_uncertain_v1_b3nnyl_figgo_lib_s_d9ffee",
+      "split": "dev_val",
+      "provider_id": "figma",
+      "api_family_id": "figma_files_uncertain_v1",
+      "consumer_repo_id": "b3nnyl/figgo",
+      "normalized_consumer_repo_id": "b3nnyl/figgo",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "154ed7636e81c79cb079e9d863098de1498c64f1baf7a58704228d2884650e84",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "service.ts",
+          "sha256": "a3896a233c41b61e65c54ab38817dc3959b6bb6ded894c55004655c28c9cac7f",
+          "bytes": 1473
+        }
+      ],
+      "old_spec_sha256": "445d9b29ae6bf88260b50868272b993dced6f54fcedf2373e924fb47c621a2e0",
+      "new_spec_sha256": "c4548d86b29efba2e5ee1001281500bb2a2ad93612b82b29a1735d5b4789c425",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "GET /v1/files/{param_1}"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "GET /v1/files/{file_key}",
+        "service.ts"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": true,
+      "citations_total": 7,
+      "citations_verified": 7,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}",
+        "service.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_figma_files_uncertain_v1_axorax_tkforge_cor_86e8f8",
+      "split": "dev_val",
+      "provider_id": "figma",
+      "api_family_id": "figma_files_uncertain_v1",
+      "consumer_repo_id": "axorax/tkforge",
+      "normalized_consumer_repo_id": "axorax/tkforge",
+      "consumer_language": "python",
+      "consumer_source_sha256": "fefbfbf68d29473111280a14b32535df67f936410d23578da1a0df339fbf81fd",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "core.py",
+          "sha256": "d85ae01d4da7c4e0785437eb26c91facbbb9e0d5814728582a531624bf9084e8",
+          "bytes": 573
+        }
+      ],
+      "old_spec_sha256": "445d9b29ae6bf88260b50868272b993dced6f54fcedf2373e924fb47c621a2e0",
+      "new_spec_sha256": "c4548d86b29efba2e5ee1001281500bb2a2ad93612b82b29a1735d5b4789c425",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "GET /v1/files/{param_1}"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "GET /v1/files/{file_key}",
+        "core.py"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": true,
+      "citations_total": 6,
+      "citations_verified": 6,
+      "matched_pointers": [
+        "GET /v1/files/{file_key}",
+        "core.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "v14_case_01_base_url_chain_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_v1_4_fixtures",
+      "api_family_id": "v14_shipments_base_v1",
+      "consumer_repo_id": "fixture-consumer-v14_case_01_base_url_chain_py",
+      "normalized_consumer_repo_id": "fixture-consumer-v14_case_01_base_url_chain_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "01fbad45c2040f0117e86b959376d338aa1fc2e2f17d8813ea0ad370fe88f5a5",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "client.py",
+          "sha256": "ba433862e38bfa516a14931c987ce90ad7a1ef3a689370d916606e60b2a6e5e8",
+          "bytes": 232
+        }
+      ],
+      "old_spec_sha256": "9f94d70d21faeab8663dd1720eb2d147196ec4da916ec90db8fceaec64ad9d68",
+      "new_spec_sha256": "ca140442b963ee123f8e19775bbdb71a4bec6c2eb47e2587bafa401f36c4aec9",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "POST /v1/shipments"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/shipments",
+        "client.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "POST /v1/shipments",
+        "client.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "v14_case_02_template_concat_ts",
+      "split": "dev_train",
+      "provider_id": "traceguard_v1_4_fixtures",
+      "api_family_id": "v14_invoices_tpl_v1",
+      "consumer_repo_id": "fixture-consumer-v14_case_02_template_concat_ts",
+      "normalized_consumer_repo_id": "fixture-consumer-v14_case_02_template_concat_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "cf95df19a326b47c76c5b6712f1474bdbb8a1f9472020ccd90a20248a7e1f41f",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "invoice.ts",
+          "sha256": "e902389af888e78be9a633d51b30e6fed2d2738a8926213c1e31417c3809d629",
+          "bytes": 371
+        }
+      ],
+      "old_spec_sha256": "7ddebff92c38eef21dc62314d7af210b08aec396d423216d151929bf809c1224",
+      "new_spec_sha256": "e995e59cc006b4032d0f01cbea0c6dec88cdab3dad2d77f8f6d065ccf62a87df",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "POST /v1/invoices/{param_1}/finalize"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/invoices/{param_1}/finalize",
+        "invoice.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "invoice.ts"
+      ],
+      "missing_pointers": [
+        "POST /v1/invoices/{param_1}/finalize"
+      ],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "v14_case_03_optional_chain_safe_ts",
+      "split": "dev_val",
+      "provider_id": "traceguard_v1_4_fixtures",
+      "api_family_id": "v14_quotes_safe_v1",
+      "consumer_repo_id": "fixture-consumer-v14_case_03_optional_chain_safe_ts",
+      "normalized_consumer_repo_id": "fixture-consumer-v14_case_03_optional_chain_safe_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "ab054fbd047fd1fc5278d63462ff455a3cc219c75e8ab68e14244c5e790fdf87",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "quotes.ts",
+          "sha256": "c5c240782669c08fe6b4cad9bc44abbae4da35cbc4ef042c69e4c48b1ab672ed",
+          "bytes": 183
+        }
+      ],
+      "old_spec_sha256": "66113b072afeae2418d78da89c77ac9d323e572baaa99a8113ae506258ccd4af",
+      "new_spec_sha256": "edef26c97747366a6d22dcef2ad513fa9bd18fe8ad54f709f5efbd3b199d4c11",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/quotes"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/quotes",
+        "quotes.ts"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "GET /v1/quotes",
+        "quotes.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "v14_case_04_nested_destructure_breaking_js",
+      "split": "dev_train",
+      "provider_id": "traceguard_v1_4_fixtures",
+      "api_family_id": "v14_accounts_destr_v1",
+      "consumer_repo_id": "fixture-consumer-v14_case_04_nested_destructure_breaking_js",
+      "normalized_consumer_repo_id": "fixture-consumer-v14_case_04_nested_destructure_breaking_js",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "fb6efc21f74eb312702e34bda8ac51222ae6dcfccdd2c57b03ab81b2a1e7d57d",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "acct.js",
+          "sha256": "c3af1f204de6fad29b020ef4b9658adb870221f1d9085a52ba871aec412dab7d",
+          "bytes": 201
+        }
+      ],
+      "old_spec_sha256": "234868acc3c72b8fdda77d48d9b3ab3dd9f3537ff40de43250c5b9678524eaca",
+      "new_spec_sha256": "a4ea683f06f08a06afee6b7c4b5a89eb413f2122362f46aa5681f04fb9334240",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/accounts/{param_1}"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/accounts/{param_1}",
+        "acct.js"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "acct.js"
+      ],
+      "missing_pointers": [
+        "GET /v1/accounts/{param_1}"
+      ],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "v14_case_05_req_body_supplied_safe_py",
+      "split": "dev_val",
+      "provider_id": "traceguard_v1_4_fixtures",
+      "api_family_id": "v14_payments_supplied_v1",
+      "consumer_repo_id": "fixture-consumer-v14_case_05_req_body_supplied_safe_py",
+      "normalized_consumer_repo_id": "fixture-consumer-v14_case_05_req_body_supplied_safe_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "cc1c835ff36eb0ce08d6e5e2689e719845d37fe360eb512d298aff0b84576f2a",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "transfers.py",
+          "sha256": "a1410b1cca95f2b6cc009f0c0688eae86e2faf06b76223577948893470eb2e89",
+          "bytes": 125
+        }
+      ],
+      "old_spec_sha256": "978a435a8e26fdd29780297a1546e89d82c216fc1bc1cad1f56d4d550c14b208",
+      "new_spec_sha256": "4d4995681e42a64b08fad45eb9bbc684d7d3330b88c8c7eaba4cce49c93692d3",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "POST /v1/transfers"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/transfers",
+        "transfers.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "POST /v1/transfers",
+        "transfers.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "v14_case_06_enum_removed_incompatible_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_v1_4_fixtures",
+      "api_family_id": "v14_jobs_enum_v1",
+      "consumer_repo_id": "fixture-consumer-v14_case_06_enum_removed_incompatible_py",
+      "normalized_consumer_repo_id": "fixture-consumer-v14_case_06_enum_removed_incompatible_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "31b5b8165d72f8822d7f1b9697f5cfbfec396e1a76ab8fcf35c1068f8e45f3f3",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "jobs.py",
+          "sha256": "1efcc6b238d12f1da21a5942a6f3e28e0db9212e3f7a176801c56b0f6bc0c6d0",
+          "bytes": 102
+        }
+      ],
+      "old_spec_sha256": "a16408569256e08147b7115d36946460646faf18b622376bdfe65068f399e5a4",
+      "new_spec_sha256": "3e3916d8a4204c19bf91e7c40ed998f28ef829e5e76211537d3342193f30fecb",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "POST /v1/jobs"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/jobs",
+        "jobs.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "POST /v1/jobs",
+        "jobs.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "v14_case_07_dynamic_env_abstain_ts",
+      "split": "dev_val",
+      "provider_id": "traceguard_v1_4_fixtures",
+      "api_family_id": "v14_alerts_env_v1",
+      "consumer_repo_id": "fixture-consumer-v14_case_07_dynamic_env_abstain_ts",
+      "normalized_consumer_repo_id": "fixture-consumer-v14_case_07_dynamic_env_abstain_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "8092b2e6fe963a0af6a84437c84e11e6d55ab735f6f83f822d5650ab6f6eb0c8",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "alerts.ts",
+          "sha256": "b989b7e76d6cc354ffe7b780f4b9019399c7fb08da7cddc2fc928e69e9cdf538",
+          "bytes": 156
+        }
+      ],
+      "old_spec_sha256": "42d9421f4d2297006c608a660219b8439105d876436d586208c8229b765f6296",
+      "new_spec_sha256": "f0b2bb112e0e58e563577bb07ee6ec9e4ab0de12cbafda21118ae44a62a4ed0e",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "DELETE /v1/alerts/{param_1}"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "POSSIBLE_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "DELETE /v1/alerts/{param_1}",
+        "alerts.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "alerts.ts"
+      ],
+      "missing_pointers": [
+        "DELETE /v1/alerts/{param_1}"
+      ],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "v14_case_08_param_location_moved_py",
+      "split": "dev_train",
+      "provider_id": "traceguard_v1_4_fixtures",
+      "api_family_id": "v14_reports_loc_v1",
+      "consumer_repo_id": "fixture-consumer-v14_case_08_param_location_moved_py",
+      "normalized_consumer_repo_id": "fixture-consumer-v14_case_08_param_location_moved_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "5163435f6ea1beac0fdcc33dadbf34ca43d69813fd06e4c772b82c44cba81266",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "reports.py",
+          "sha256": "ff396b17eb4e5fb27871a802a37d5fcbdc2ddb9117cd4da1b50dfbca4fe6d572",
+          "bytes": 110
+        }
+      ],
+      "old_spec_sha256": "46e2007d072edfbe883aa570289e7f06bb56709b635fee5e91f5adb572bbe0f9",
+      "new_spec_sha256": "4f772a4ad25d05f3f897aaf4f4596cac0c75caa2e82375e6a3a0a20f161a37f2",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/reports"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/reports",
+        "reports.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": true,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "GET /v1/reports",
+        "reports.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "v14_case_09_comment_string_unused_safe_py",
+      "split": "dev_val",
+      "provider_id": "traceguard_v1_4_fixtures",
+      "api_family_id": "v14_metrics_mentions_v1",
+      "consumer_repo_id": "fixture-consumer-v14_case_09_comment_string_unused_safe_py",
+      "normalized_consumer_repo_id": "fixture-consumer-v14_case_09_comment_string_unused_safe_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "6386cf34d03a9e38fd4bd6402440efd2f60d2766cad73ac5d6986728db867640",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "metrics.py",
+          "sha256": "f051523f2599960dfcbb72ffeed308a280e7e0a467393170fbef06ba07de4306",
+          "bytes": 182
+        }
+      ],
+      "old_spec_sha256": "1ce2d9137d8c8ffea267deed082222fd83cdb0ee0d64c547f5b6d433dc3ee379",
+      "new_spec_sha256": "7a3578ae0324f5c93e42533015c129ecad8a37053fb3eeb78e3911ec28052ab4",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/metrics"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/metrics",
+        "metrics.py"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "GET /v1/metrics",
+        "metrics.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_mig_stripe_revealui_ts",
+      "split": "dev_train",
+      "provider_id": "stripe",
+      "api_family_id": "stripe_usage_billing_v1",
+      "consumer_repo_id": "revealuistudio/revealui",
+      "normalized_consumer_repo_id": "revealuistudio/revealui",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "a1047ccf30c16433ccdc254b65948461cc41ab015e635d95e9c17cf93461e5ad",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "billing.ts",
+          "sha256": "9d207548baf2c68215eecd7f33e50401a5a3598d1fc4f364453a49c8d72afdb2",
+          "bytes": 26238
+        }
+      ],
+      "old_spec_sha256": "824d6e69731f5ad55a9210c40f98ab492ae5e1afb2b5926293811e3abb474380",
+      "new_spec_sha256": "ee8498247837e406d4f086e5cff7669ce98aace97660175f31645d3e35502cf4",
+      "label_provenance": "real_source_migration_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_observed_migration",
+      "target_operation_keys": [
+        "POST /v1/subscription_items/{param_1}/usage_records"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "billing.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 8,
+      "citations_verified": 8,
+      "matched_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "billing.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_mig_stripe_animclaw_ts",
+      "split": "dev_train",
+      "provider_id": "stripe",
+      "api_family_id": "stripe_usage_billing_v1",
+      "consumer_repo_id": "floweralicee/animclaw_desktop",
+      "normalized_consumer_repo_id": "floweralicee/animclaw_desktop",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "8444cc658b1ace451d0b360d04c410a3e5b910f61fe395053f99e70294d64fb0",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "usage.ts",
+          "sha256": "50fd36bd09b30b3eef534ac7841bcd71808d5db7162758141a3e47861f868930",
+          "bytes": 4249
+        }
+      ],
+      "old_spec_sha256": "824d6e69731f5ad55a9210c40f98ab492ae5e1afb2b5926293811e3abb474380",
+      "new_spec_sha256": "ee8498247837e406d4f086e5cff7669ce98aace97660175f31645d3e35502cf4",
+      "label_provenance": "real_source_migration_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_observed_migration",
+      "target_operation_keys": [
+        "POST /v1/subscription_items/{param_1}/usage_records"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "usage.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 7,
+      "citations_verified": 7,
+      "matched_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "usage.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_mig_stripe_agentpayments_js",
+      "split": "dev_train",
+      "provider_id": "stripe",
+      "api_family_id": "stripe_usage_billing_v1",
+      "consumer_repo_id": "adambrzosko/agentpayments",
+      "normalized_consumer_repo_id": "adambrzosko/agentpayments",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "9b350cf7d7c1a51b5718d4f24dfdc02018209ccc843dbbc33e520d59718e5a6d",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "stripe-billing.js",
+          "sha256": "b5c0b15ced78bf210c6a9605abb9af55ee4c9cab281b998edf497f9cf839596a",
+          "bytes": 3808
+        }
+      ],
+      "old_spec_sha256": "824d6e69731f5ad55a9210c40f98ab492ae5e1afb2b5926293811e3abb474380",
+      "new_spec_sha256": "ee8498247837e406d4f086e5cff7669ce98aace97660175f31645d3e35502cf4",
+      "label_provenance": "real_source_migration_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_observed_migration",
+      "target_operation_keys": [
+        "POST /v1/subscription_items/{param_1}/usage_records"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "stripe-billing.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 7,
+      "citations_verified": 7,
+      "matched_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "stripe-billing.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_mig_stripe_eventflow_js",
+      "split": "dev_train",
+      "provider_id": "stripe",
+      "api_family_id": "stripe_invoices_v1",
+      "consumer_repo_id": "rhysllwydlewis/eventflow",
+      "normalized_consumer_repo_id": "rhysllwydlewis/eventflow",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "a45fcd90c6f46d1196e6637b9d9c6db8c22310f1d0427c3f29a6672c7904f94f",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "subscriptions-v2.js",
+          "sha256": "3493355a44bf1a4c3c1dca3ad35ede451473060842095f77a0ca47c934652756",
+          "bytes": 33308
+        }
+      ],
+      "old_spec_sha256": "a05644d59da159cfd17155ff0266c05da22be5553dac246039997577f12038f0",
+      "new_spec_sha256": "fc968a2a47422648e65cf16558b5ba58a2f7d7ea6233a499a542607fa51bf27c",
+      "label_provenance": "real_source_migration_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_observed_migration",
+      "target_operation_keys": [
+        "GET /v1/invoices/upcoming"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/invoices/upcoming",
+        "subscriptions-v2.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 8,
+      "citations_verified": 8,
+      "matched_pointers": [
+        "GET /v1/invoices/upcoming",
+        "subscriptions-v2.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_mig_stripe_languagestory_ts",
+      "split": "dev_train",
+      "provider_id": "stripe",
+      "api_family_id": "stripe_invoices_v1",
+      "consumer_repo_id": "contentking-de/languagestory",
+      "normalized_consumer_repo_id": "contentking-de/languagestory",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "f9a7430fb66f432e5df2fb41ab3b51910477200fbcb8bfabbf0a8ed3c90f9b92",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "stripe.ts",
+          "sha256": "23dd3ff17865cde34e7e71f8fab224120cbe96196878210b4ca1f9319db6c411",
+          "bytes": 13126
+        }
+      ],
+      "old_spec_sha256": "a05644d59da159cfd17155ff0266c05da22be5553dac246039997577f12038f0",
+      "new_spec_sha256": "fc968a2a47422648e65cf16558b5ba58a2f7d7ea6233a499a542607fa51bf27c",
+      "label_provenance": "real_source_migration_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_observed_migration",
+      "target_operation_keys": [
+        "GET /v1/invoices/upcoming"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/invoices/upcoming",
+        "stripe.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "matched_pointers": [
+        "GET /v1/invoices/upcoming",
+        "stripe.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_mig_stripe_nemoguardian_partial_py",
+      "split": "dev_train",
+      "provider_id": "stripe",
+      "api_family_id": "stripe_usage_billing_v1",
+      "consumer_repo_id": "claudlos/nemoguardian",
+      "normalized_consumer_repo_id": "claudlos/nemoguardian",
+      "consumer_language": "python",
+      "consumer_source_sha256": "2720b1ab27484992519e3c7fa769fb6054383bb032846a393fac2822fda40984",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "metered.py",
+          "sha256": "c572dcbc62d7006bac50c08f4558acc3c839d985259a523b2d41858ce4ee1d88",
+          "bytes": 3277
+        }
+      ],
+      "old_spec_sha256": "824d6e69731f5ad55a9210c40f98ab492ae5e1afb2b5926293811e3abb474380",
+      "new_spec_sha256": "ee8498247837e406d4f086e5cff7669ce98aace97660175f31645d3e35502cf4",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "POST /v1/subscription_items/{param_1}/usage_records"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "POSSIBLE_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "metered.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 7,
+      "citations_verified": 7,
+      "matched_pointers": [
+        "POST /v1/subscription_items/{subscription_item}/usage_records",
+        "metered.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m036_mig_openai_creador_js",
+      "split": "dev_val",
+      "provider_id": "openai",
+      "api_family_id": "openai_responses_v1",
+      "consumer_repo_id": "cyberaula/creadoragentesia",
+      "normalized_consumer_repo_id": "cyberaula/creadoragentesia",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "e56f92a8dd9eb07a6b790524630620bdc917a141c47e620b5690da4b29828161",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "route.js",
+          "sha256": "69642fe272405db9802d1cd022efdd3ece99377eb8a991aa050638f7dae313fd",
+          "bytes": 6224
+        }
+      ],
+      "old_spec_sha256": "b92778d9025e95eb78cc9905bd8bd508d60836239f5a6415dae69a1e494fb1ee",
+      "new_spec_sha256": "2a2d120ab2485f7dc4ae21e1bc730e2ec24dc07c93503dcd5be7a98048b93a84",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /threads/{param_1}/runs"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /threads/{thread_id}/runs",
+        "route.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 18,
+      "citations_verified": 18,
+      "matched_pointers": [
+        "POST /threads/{thread_id}/runs"
+      ],
+      "missing_pointers": [
+        "route.js"
+      ],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_03_optional_to_required_ts",
+      "split": "test_quarantined",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "orders_api_v1",
+      "consumer_repo_id": "fixture-consumer-case_03_optional_to_required_ts",
+      "normalized_consumer_repo_id": "fixture-consumer-case_03_optional_to_required_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "3645e7713ca6ed2505b57709d0051f53c4eaadf9670bcc3cf439397f83425bff",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/orders.ts",
+          "sha256": "cc84ad9a3271801abce3070c9a1cdc4ffb38b0ca35f797c109acd665b6caa7c4",
+          "bytes": 129
+        }
+      ],
+      "old_spec_sha256": "659b59ee9e51e8be1950ce901b2438d9bbb200008561a596de466618a037217d",
+      "new_spec_sha256": "8059773d73107d2edd1d8eb01c43d61c1bd76da9652b37ff667f609653e5fb67",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/orders"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/orders",
+        "src/orders.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "GET /v1/orders",
+        "src/orders.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_07_auth_change_ts",
+      "split": "test_quarantined",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "auth_gateway_v1",
+      "consumer_repo_id": "fixture-consumer-case_07_auth_change_ts",
+      "normalized_consumer_repo_id": "fixture-consumer-case_07_auth_change_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "72f23ecc06ef8ce421affb7117accfc895d04828275cf1c2b652e732594530bf",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/audit.ts",
+          "sha256": "5ec23642328be2d9f3facc79d04b7c6f259cddde02d971fe836be2faf517a731",
+          "bytes": 74
+        }
+      ],
+      "old_spec_sha256": "7ba3c0f4f7a0a8a23f1adaa2e99423c3f498a1372fd4ca159368f2adbb0c4437",
+      "new_spec_sha256": "aa4df41c630ae0d182f16ef9a3b18654d62af06e8fbb7c9e883669d367ddcdbe",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "GET /v1/audit-logs"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /v1/audit-logs",
+        "src/audit.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 5,
+      "citations_verified": 5,
+      "matched_pointers": [
+        "GET /v1/audit-logs",
+        "src/audit.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "case_11_false_positive_unused_endpoint",
+      "split": "test_quarantined",
+      "provider_id": "traceguard_fixtures",
+      "api_family_id": "billing_sdk_v1",
+      "consumer_repo_id": "fixture-consumer-case_11_false_positive_unused_endpoint",
+      "normalized_consumer_repo_id": "fixture-consumer-case_11_false_positive_unused_endpoint",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "c962a307f8d364d4a3abdf28d1d90705658d7f8134e6485abaf182165610ad03",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/billing.js",
+          "sha256": "9cd7e38f166dfa4df1e8eb96a0300bde4d104de08f3559fdb29f5c77177a102b",
+          "bytes": 77
+        }
+      ],
+      "old_spec_sha256": "e0a6244232c433cb00aced17c3b1da9f770464f90b137b33d436cecb98020703",
+      "new_spec_sha256": "b21c0b629fb57267b0f4ddc1516fd6c04a1e15417ca6a7597404ea57b3b7b254",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "DELETE /v1/admin/purge"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "DELETE /v1/admin/purge"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "matched_pointers": [
+        "DELETE /v1/admin/purge"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 1,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_12_removed_endpoint_ts",
+      "split": "test_quarantined",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora12_tokens_v1",
+      "consumer_repo_id": "oracle-consumer-ora_12_removed_endpoint_ts",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_12_removed_endpoint_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "fd4046d912ab356e21de787a45be9c2d75665f27aa092cc1475a6e54ea737be2",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/tokens.ts",
+          "sha256": "520fa2dbaf4efbc4ff2d188fcb883c6c0dac8ef872d481c704e14547093f12e3",
+          "bytes": 338
+        }
+      ],
+      "old_spec_sha256": "2557ae6c19eced3cd963268a05d9b7260bd9605843b986578fb811ab39eeb368",
+      "new_spec_sha256": "38282acceef9be6e6d71d51b52585321263b651ab4ae3d2a900f2c2941b0e2bc",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "POST /v1/tokens/exchange"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/tokens/exchange",
+        "src/tokens.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "POST /v1/tokens/exchange",
+        "src/tokens.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_13_enum_narrowing_ts",
+      "split": "test_quarantined",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora13_alerts_v1",
+      "consumer_repo_id": "oracle-consumer-ora_13_enum_narrowing_ts",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_13_enum_narrowing_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "b30645d500650f26ff4576622ba2307daa6a0bb936acc1621f781deb8561d465",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/alerts.ts",
+          "sha256": "2272f8fad42a6ff84ba249313cfb117359f6946c632b5202f01a9e8edfe38881",
+          "bytes": 430
+        }
+      ],
+      "old_spec_sha256": "93ff5944228d0ebfec2b7ba4ac3965d5c8629910f2d6c955e5493e5a4c99e657",
+      "new_spec_sha256": "e9a818b4b761c45ee4abf4578b93686220aba27c108901562e1477788fd17df8",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "POST /v1/alerts"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/alerts",
+        "src/alerts.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "POST /v1/alerts",
+        "src/alerts.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_14_unused_endpoint_fp_js",
+      "split": "test_quarantined",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora14_audit_unused_v1",
+      "consumer_repo_id": "oracle-consumer-ora_14_unused_endpoint_fp_js",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_14_unused_endpoint_fp_js",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "9aa2abaa4b754257bdd65d3ede6e3e8fef93db7511b9fc20c56cdf75e558dbf9",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "status.js",
+          "sha256": "485f4b831ba53f9d6fa8960f1d6bc24e871febec6d5fe4aae8f416ab83d0b188",
+          "bytes": 279
+        }
+      ],
+      "old_spec_sha256": "c2feab253d516d361dfaab70b194557d90ecc7e4e61eedf104465c1cd9ffaad7",
+      "new_spec_sha256": "c4125c1a0d120ab5da5a953b4dcb9818d52106924856dd3f083fbb491f3cb2e1",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "DELETE /v1/audit/purge"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "DELETE /v1/audit/purge"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 1,
+      "citations_verified": 1,
+      "matched_pointers": [
+        "DELETE /v1/audit/purge"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 1,
+      "json_valid": true
+    },
+    {
+      "record_id": "ora_15_removed_required_param_uncertain_js",
+      "split": "test_quarantined",
+      "provider_id": "traceguard_oracles",
+      "api_family_id": "ora15_regions_v1",
+      "consumer_repo_id": "oracle-consumer-ora_15_removed_required_param_uncertain_js",
+      "normalized_consumer_repo_id": "oracle-consumer-ora_15_removed_required_param_uncertain_js",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "2768a6a2c684b2483fff25519437e890a929fb21588417601913c19b0149a10f",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "regions.js",
+          "sha256": "67961a414084bf302c4cf303d94f3eeb0f5acfd4cc133f8020338fb3520bb0cb",
+          "bytes": 302
+        }
+      ],
+      "old_spec_sha256": "7a59e88492fd85d04dbe51051495220fc4029a466ebc350999f418c91d7d4ef4",
+      "new_spec_sha256": "18d299f20dc902d60d84d83edf229e8346e26a28f4c14b79bf3d99a2b6a682b6",
+      "label_provenance": "human_reviewed_execution_verified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_controlled_oracle",
+      "target_operation_keys": [
+        "GET /v1/regions"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "GET /v1/regions",
+        "regions.js"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "GET /v1/regions",
+        "regions.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_09_github_audit_log_removed_ts",
+      "split": "test_quarantined",
+      "provider_id": "github",
+      "api_family_id": "github_org_audit_v1",
+      "consumer_repo_id": "real-derived-real_09_github_audit_log_removed_ts",
+      "normalized_consumer_repo_id": "real-derived-real_09_github_audit_log_removed_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "e3fe492c2a98b3f879541b65c1234077a8950c7522ca318c3d47890bc9cf0585",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/orgAudit.ts",
+          "sha256": "eeb7adaaa215ffa9825607a89554bdfa9d91e0502bfb5c0884f602ea5d442654",
+          "bytes": 196
+        }
+      ],
+      "old_spec_sha256": "e12e2aa9d5d16d9cc8ee5256f67015502ce3c59c25ebad872601f100c41c894d",
+      "new_spec_sha256": "03ae5b8eaeac69f9e53d5520b28a3db9391a0f418794d096abb761025964d921",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "src/orgAudit.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "matched_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "src/orgAudit.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_10_github_codespaces_enum_js",
+      "split": "test_quarantined",
+      "provider_id": "github",
+      "api_family_id": "github_codespaces_v1",
+      "consumer_repo_id": "real-derived-real_10_github_codespaces_enum_js",
+      "normalized_consumer_repo_id": "real-derived-real_10_github_codespaces_enum_js",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "153158bf3a2168e72d3978c46c1fab025c7c5e93dce911472fae90252accbe48",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/codespaces.js",
+          "sha256": "69db2a051e35c05f9988933d6e98e9bca722e8025a2ff9b5a534a2fee8be1d5a",
+          "bytes": 216
+        }
+      ],
+      "old_spec_sha256": "602f3bf72b58b560fa0090044e3ecff826772b1f0d89c838a54c11c01e733846",
+      "new_spec_sha256": "1f48b0f455b1a96b507000b4cdac68c8ce7eedba745d7b3efd97d1da6c66bde5",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "GET /repos/{param_1}/{param_2}/codespaces/machines"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /repos/{owner}/{repo}/codespaces/machines",
+        "src/codespaces.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "matched_pointers": [
+        "GET /repos/{owner}/{repo}/codespaces/machines",
+        "src/codespaces.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_11_github_grants_deprecated_py",
+      "split": "test_quarantined",
+      "provider_id": "github",
+      "api_family_id": "github_oauth_grants_v1",
+      "consumer_repo_id": "real-derived-real_11_github_grants_deprecated_py",
+      "normalized_consumer_repo_id": "real-derived-real_11_github_grants_deprecated_py",
+      "consumer_language": "python",
+      "consumer_source_sha256": "ea98202fd6602be7c761649232100b480c8b442d69ae94bc0c96a72bbd16f92b",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/oauth_grants.py",
+          "sha256": "18a7c2a2281ccd7d169e65d42afc446f5e478e627d71f46d3ae075f29f479d80",
+          "bytes": 230
+        }
+      ],
+      "old_spec_sha256": "6df1e0b3badbdfc97a2eb9838b6d8ac0072917c13933c84ec2490e4fff584b07",
+      "new_spec_sha256": "03ae5b8eaeac69f9e53d5520b28a3db9391a0f418794d096abb761025964d921",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "GET /applications/grants"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /applications/grants",
+        "src/oauth_grants.py"
+      ],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "matched_pointers": [
+        "GET /applications/grants",
+        "src/oauth_grants.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "real_12_github_cred_auth_unused_ts",
+      "split": "test_quarantined",
+      "provider_id": "github",
+      "api_family_id": "github_org_creds_v1",
+      "consumer_repo_id": "real-derived-real_12_github_cred_auth_unused_ts",
+      "normalized_consumer_repo_id": "real-derived-real_12_github_cred_auth_unused_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "4269c46cd77c369eb10240e1bf381db051ff0c624ed7a85860baeffc98c925e1",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "src/zenCheck.ts",
+          "sha256": "18ebd82dd7c664d80d87a088380a6107bf0d05ecd1a1818081f2e10e7e1f8200",
+          "bytes": 135
+        }
+      ],
+      "old_spec_sha256": "417323bcf282d4e3fcb40deb9c2740f6d42a07072715f43fecb0d1ecb317f3a6",
+      "new_spec_sha256": "1dc26c61e774a0216074e0fc628c7feb94b11056a7cf57fbd05ca24def35807d",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "authored_pattern_real_spec",
+      "target_operation_keys": [
+        "DELETE /orgs/{param_1}/credential-authorizations/{param_2}"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "DELETE /orgs/{org}/credential-authorizations/{credential_id}"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "DELETE /orgs/{org}/credential-authorizations/{credential_id}"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 1,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_badchars_github_se_579200",
+      "split": "test_quarantined",
+      "provider_id": "github",
+      "api_family_id": "github_audit_log_real_v1",
+      "consumer_repo_id": "badchars/github-security-mcp",
+      "normalized_consumer_repo_id": "badchars/github-security-mcp",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "20910e5006cf55e578b4149fd44177655fffdc92d734f293231836aa2ac9effc",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "audit-log.ts",
+          "sha256": "d38ce53aa0d82ac7879dee69894ed3f3f625a35e35f28bf52826552e2e0a18b0",
+          "bytes": 4084
+        }
+      ],
+      "old_spec_sha256": "b47d0fc4348c4fdcc856b1003ee2da748823575affed4bda5118a5e034b1fff9",
+      "new_spec_sha256": "57708fb7c60f15949c1ae587eaf5aab215a0bf1ae2766a0ba83c096d6c261874",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "audit-log.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "audit-log.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_github_audit_log_real_v1_pwideman_find_sha1_3163e2",
+      "split": "test_quarantined",
+      "provider_id": "github",
+      "api_family_id": "github_audit_log_real_v1",
+      "consumer_repo_id": "pwideman/find-sha1-hulud-activity",
+      "normalized_consumer_repo_id": "pwideman/find-sha1-hulud-activity",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "c0564bb1686cf9f4a954f9a94cf5057f1f69ac7dc83154ae8f4ff9b17d2a88d5",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "audit-log.ts",
+          "sha256": "974ef2af920c05440cc9e8267120c7df88eb8038432712385cdeaf31ed8f1973",
+          "bytes": 2198
+        }
+      ],
+      "old_spec_sha256": "b47d0fc4348c4fdcc856b1003ee2da748823575affed4bda5118a5e034b1fff9",
+      "new_spec_sha256": "57708fb7c60f15949c1ae587eaf5aab215a0bf1ae2766a0ba83c096d6c261874",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /orgs/{param_1}/audit-log"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "audit-log.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 3,
+      "citations_verified": 3,
+      "matched_pointers": [
+        "GET /orgs/{org}/audit-log",
+        "audit-log.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_moazbuilds_claude_8b8e25",
+      "split": "test_quarantined",
+      "provider_id": "discord",
+      "api_family_id": "discord_messages_real_v10",
+      "consumer_repo_id": "moazbuilds/claudeclaw",
+      "normalized_consumer_repo_id": "moazbuilds/claudeclaw",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "4753c6932e8f3c685d25138fc152c02927101cc9a09501e0a7e5c5c78b0902a6",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "send.ts",
+          "sha256": "017c826f753142b80917adcb09a814353ca1c4794ce29052bd3af2b9a7df0704",
+          "bytes": 3317
+        }
+      ],
+      "old_spec_sha256": "d385b59aa420eedb7331dbde3eea18e59c65d5277b9e637eee24f8cfc775032b",
+      "new_spec_sha256": "f0b9d78e8e82baa3df48fd355a0894625b8e3b03a88b4a6633e8429c0e49a311",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /channels/{param_1}/messages"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /channels/{channel_id}/messages",
+        "send.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "matched_pointers": [
+        "POST /channels/{channel_id}/messages",
+        "send.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_george_iam_midjou_153763",
+      "split": "test_quarantined",
+      "provider_id": "discord",
+      "api_family_id": "discord_messages_real_v10",
+      "consumer_repo_id": "george-iam/midjourney_api",
+      "normalized_consumer_repo_id": "george-iam/midjourney_api",
+      "consumer_language": "python",
+      "consumer_source_sha256": "432f6d271cc40a4bfeca8c71f7f6208e91235c7c8461fb7cc9c34ca8226339ee",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "receiver.py",
+          "sha256": "1118d05f191aa00d155e120d937a6a5d20f6a579a938c65be8d1319eba759c33",
+          "bytes": 886
+        }
+      ],
+      "old_spec_sha256": "d385b59aa420eedb7331dbde3eea18e59c65d5277b9e637eee24f8cfc775032b",
+      "new_spec_sha256": "f0b9d78e8e82baa3df48fd355a0894625b8e3b03a88b4a6633e8429c0e49a311",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /channels/{param_1}/messages"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /channels/{channel_id}/messages",
+        "receiver.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "matched_pointers": [
+        "GET /channels/{channel_id}/messages",
+        "receiver.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m032_discord_messages_real_v10_wanikua_danghuang_beb775",
+      "split": "test_quarantined",
+      "provider_id": "discord",
+      "api_family_id": "discord_messages_real_v10",
+      "consumer_repo_id": "wanikua/danghuangshang",
+      "normalized_consumer_repo_id": "wanikua/danghuangshang",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "413baa879431c644529f61cf077b109788becb6db433fc8086f37a907f22809f",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "index.js",
+          "sha256": "9433115d458790736ffb99b83b839fb13b44309f129f13f120e30baf9c8c9e4f",
+          "bytes": 4730
+        }
+      ],
+      "old_spec_sha256": "d385b59aa420eedb7331dbde3eea18e59c65d5277b9e637eee24f8cfc775032b",
+      "new_spec_sha256": "f0b9d78e8e82baa3df48fd355a0894625b8e3b03a88b4a6633e8429c0e49a311",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /channels/{param_1}/messages"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /channels/{channel_id}/messages",
+        "index.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 10,
+      "citations_verified": 10,
+      "matched_pointers": [
+        "GET /channels/{channel_id}/messages",
+        "index.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "v14_case_10_quarantined_nullable_and_req_body_ts",
+      "split": "test_quarantined",
+      "provider_id": "traceguard_v1_4_fixtures",
+      "api_family_id": "v14_test_subscriptions_v1",
+      "consumer_repo_id": "fixture-consumer-v14_case_10_quarantined_nullable_and_req_body_ts",
+      "normalized_consumer_repo_id": "fixture-consumer-v14_case_10_quarantined_nullable_and_req_body_ts",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "c8238c6850333ec452cbb3f8c4faf9aac7d7415b57a734fb7d3b937b984b773e",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "subs.ts",
+          "sha256": "62f96d2166645145ea198568759eaed01da1bdae91d2f451fb8539a8a351c153",
+          "bytes": 296
+        }
+      ],
+      "old_spec_sha256": "21d5cb364472be5c1df1a4f0ed2ba6607aaeb42a78b8f1e8582d58931b099f1d",
+      "new_spec_sha256": "17f9be2457c8927aa43ac7163222469ce58f2081ed6cdeeb9afae4248d27d3bb",
+      "label_provenance": "human_reviewed_execution_unverified",
+      "is_synthetic": true,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "synthetic_authored",
+      "target_operation_keys": [
+        "POST /v1/subscriptions"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /v1/subscriptions",
+        "subs.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 4,
+      "citations_verified": 4,
+      "matched_pointers": [
+        "POST /v1/subscriptions",
+        "subs.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_mig_github_austenstone_action_ts",
+      "split": "test_quarantined",
+      "provider_id": "github",
+      "api_family_id": "github_issues_v3",
+      "consumer_repo_id": "austenstone/action-typescript",
+      "normalized_consumer_repo_id": "austenstone/action-typescript",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "c2810fa2232a06decaf3402ba0ebefc8c2cc91b78c6d1db7d974775a6cb13517",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "index.ts",
+          "sha256": "bed638d62ed3b73e2540ce2f31822b72b826541001355ff257461ea51f5ab03f",
+          "bytes": 424
+        }
+      ],
+      "old_spec_sha256": "be1562cbe4da8cc99cbf4ca05c4e75c22d6103c4c6220a0621ae340255c8ffa2",
+      "new_spec_sha256": "be1562cbe4da8cc99cbf4ca05c4e75c22d6103c4c6220a0621ae340255c8ffa2",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "GET /issues"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": true,
+      "required_evidence_pointers": [],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "matched_pointers_count": 0,
+      "required_pointers_count": 0,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_mig_github_ziku_refactor_ts",
+      "split": "test_quarantined",
+      "provider_id": "github",
+      "api_family_id": "github_repos_v3",
+      "consumer_repo_id": "tktcorporation/ziku",
+      "normalized_consumer_repo_id": "tktcorporation/ziku",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "b12192b128278a171e480bd6fe7b0e531f799ecacbee2c31d1247b69247d63c0",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "github.ts",
+          "sha256": "e66f3fc0d00403fdf4a839a4c126ce6ee917823f99d5e85157d45cdd68cb576a",
+          "bytes": 9799
+        }
+      ],
+      "old_spec_sha256": "be1562cbe4da8cc99cbf4ca05c4e75c22d6103c4c6220a0621ae340255c8ffa2",
+      "new_spec_sha256": "be1562cbe4da8cc99cbf4ca05c4e75c22d6103c4c6220a0621ae340255c8ffa2",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "GET /repos/{param_1}/{param_2}/contents/{param_3}"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": true,
+      "required_evidence_pointers": [],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "matched_pointers_count": 0,
+      "required_pointers_count": 0,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_mig_github_woocommerce_automations_js",
+      "split": "test_quarantined",
+      "provider_id": "github",
+      "api_family_id": "github_repos_v3",
+      "consumer_repo_id": "woocommerce/automations",
+      "normalized_consumer_repo_id": "woocommerce/automations",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "cc3496c774abd17948d40d37241929e65ac40dc1e743254e0ac0de92d89dd4b1",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "branch-create-handler.js",
+          "sha256": "23b97e802e61fed7ef682a209ddb4c2162131610dbba22765df7414ce1a973b9",
+          "bytes": 2508
+        }
+      ],
+      "old_spec_sha256": "be1562cbe4da8cc99cbf4ca05c4e75c22d6103c4c6220a0621ae340255c8ffa2",
+      "new_spec_sha256": "be1562cbe4da8cc99cbf4ca05c4e75c22d6103c4c6220a0621ae340255c8ffa2",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "POST /repos/{param_1}/{param_2}/pulls"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": true,
+      "required_evidence_pointers": [],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "matched_pointers_count": 0,
+      "required_pointers_count": 0,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_iss_slack_export_channels_py",
+      "split": "test_quarantined",
+      "provider_id": "slack",
+      "api_family_id": "slack_web_channels_v2",
+      "consumer_repo_id": "zach-snell/slack-export",
+      "normalized_consumer_repo_id": "zach-snell/slack-export",
+      "consumer_language": "python",
+      "consumer_source_sha256": "ce05b05f13ba14aa93c08020ead61784a9e5b63f3b3163c45d18e147d1911bd8",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "slack_export.py",
+          "sha256": "0243dcd1ca1f286183d55038e022b1dde6832779dbddd3f5bb65d7fe323a55f7",
+          "bytes": 12545
+        }
+      ],
+      "old_spec_sha256": "1d3f098a801ecd5c27449c42c535fd96dce4886ad95e869b842934224f81af84",
+      "new_spec_sha256": "e48261dcc499bb4a40908096c8423b78c7af083eade2a935e443ea01429e7bac",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "GET /channels.list"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /channels.list",
+        "slack_export.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 12,
+      "citations_verified": 12,
+      "matched_pointers": [
+        "GET /channels.list",
+        "slack_export.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_iss_slack_cli_channels_py",
+      "split": "test_quarantined",
+      "provider_id": "slack",
+      "api_family_id": "slack_web_channels_v2",
+      "consumer_repo_id": "regisb/slack-cli",
+      "normalized_consumer_repo_id": "regisb/slack-cli",
+      "consumer_language": "python",
+      "consumer_source_sha256": "a7b49838e884f63359616398cd1bffeafae61fa07a13ee30fb876de30dfa7f74",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "messaging.py",
+          "sha256": "45de60a2760c955d8c67a560ea23463fa23486ba5df273598094d64c2bfeb22d",
+          "bytes": 6187
+        }
+      ],
+      "old_spec_sha256": "1d3f098a801ecd5c27449c42c535fd96dce4886ad95e869b842934224f81af84",
+      "new_spec_sha256": "e48261dcc499bb4a40908096c8423b78c7af083eade2a935e443ea01429e7bac",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "GET /channels.list"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /channels.list",
+        "messaging.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 8,
+      "citations_verified": 8,
+      "matched_pointers": [
+        "GET /channels.list",
+        "messaging.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_iss_superset_slack_files_py",
+      "split": "test_quarantined",
+      "provider_id": "slack",
+      "api_family_id": "slack_web_files_v2",
+      "consumer_repo_id": "apache/superset",
+      "normalized_consumer_repo_id": "apache/superset",
+      "consumer_language": "python",
+      "consumer_source_sha256": "adf6774ecd194c6bd6657a8446a43ced0e568c568c21f9ffcf8c6deee0c10164",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "slack_util.py",
+          "sha256": "8cd762f347cc78c06a7576d92e0761ea53e3e9b200dad15dcfc293571f812918",
+          "bytes": 2199
+        }
+      ],
+      "old_spec_sha256": "1d3f098a801ecd5c27449c42c535fd96dce4886ad95e869b842934224f81af84",
+      "new_spec_sha256": "e48261dcc499bb4a40908096c8423b78c7af083eade2a935e443ea01429e7bac",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "POST /files.upload"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 7,
+      "citations_verified": 7,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "matched_pointers_count": 0,
+      "required_pointers_count": 0,
+      "json_valid": true
+    },
+    {
+      "record_id": "m035_iss_zaproxy_github_perm_ts",
+      "split": "test_quarantined",
+      "provider_id": "github",
+      "api_family_id": "github_issues_v3",
+      "consumer_repo_id": "zaproxy/action-full-scan",
+      "normalized_consumer_repo_id": "zaproxy/action-full-scan",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "7eaa7029f7a5ed8be371fd4f0cc943e09ef86472403a4311df8ef32306371011",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "README.md",
+          "sha256": "f115e199458091f734339091160dd1fea6d0d38063baf63a02a2efbe81cdd2e6",
+          "bytes": 4751
+        }
+      ],
+      "old_spec_sha256": "be1562cbe4da8cc99cbf4ca05c4e75c22d6103c4c6220a0621ae340255c8ffa2",
+      "new_spec_sha256": "be1562cbe4da8cc99cbf4ca05c4e75c22d6103c4c6220a0621ae340255c8ffa2",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "uncertain_and_unverified",
+      "target_operation_keys": [
+        "POST /repos/{param_1}/{param_2}/issues"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [],
+      "predicted_breaking": false,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 2,
+      "citations_verified": 2,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "matched_pointers_count": 0,
+      "required_pointers_count": 0,
+      "json_valid": true
+    },
+    {
+      "record_id": "m036_mig_slack_bobbit_py",
+      "split": "test_quarantined",
+      "provider_id": "slack",
+      "api_family_id": "slack_web_channels_v2",
+      "consumer_repo_id": "pbui/bobbit",
+      "normalized_consumer_repo_id": "pbui/bobbit",
+      "consumer_language": "python",
+      "consumer_source_sha256": "ee2fdd2a43df4436364e8cb87f1b854808617c226610883bf3012dee7d227284",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "slack.py",
+          "sha256": "cf6c0d7ccb3092e5b4261b89b309fd08e75ccc20d94c8c598d8b52dc20022c2b",
+          "bytes": 4182
+        }
+      ],
+      "old_spec_sha256": "e9f21b0f484b095c1326de02a4e67197278e5ad825b7d577422b25e46748562e",
+      "new_spec_sha256": "0fedf5f3693a470a2f1e9789c45273548a0031bdb665ecc80a46ba05f100f2bf",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /channels.list"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /channels.list",
+        "slack.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": false,
+      "citations_total": 9,
+      "citations_verified": 9,
+      "matched_pointers": [
+        "GET /channels.list",
+        "slack.py"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m036_mig_slack_machine_py",
+      "split": "test_quarantined",
+      "provider_id": "slack",
+      "api_family_id": "slack_web_channels_v2",
+      "consumer_repo_id": "dondebonair/slack-machine",
+      "normalized_consumer_repo_id": "dondebonair/slack-machine",
+      "consumer_language": "python",
+      "consumer_source_sha256": "b7a0c1dd4fcb6463e0ff2b41a36191db2365ed1d248f205fb8d8736804ba8677",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "slack.py",
+          "sha256": "1990acb3fe76da2e4b966c5f95a4d50ffe05d703f17e89f379cf3a4a2e4d06ec",
+          "bytes": 3540
+        }
+      ],
+      "old_spec_sha256": "ce18eef5ff1ee5ea51dd73af28c96d929e96d382475ff6c297fe5cd062ca60a0",
+      "new_spec_sha256": "007fbf28075ac01bcbd7875589ceb7f19b2683f769b138f75ac124c50c8b2a60",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /im.open"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /im.open",
+        "slack.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 7,
+      "citations_verified": 7,
+      "matched_pointers": [
+        "POST /im.open"
+      ],
+      "missing_pointers": [
+        "slack.py"
+      ],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m036_mig_slack_botkit_ts",
+      "split": "test_quarantined",
+      "provider_id": "slack",
+      "api_family_id": "slack_web_channels_v2",
+      "consumer_repo_id": "howdyai/botkit",
+      "normalized_consumer_repo_id": "howdyai/botkit",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "a1d7053763c1240c747418709f3db766fa9ac979b14fb2a6ef236de985b8fc49",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "botworker.ts",
+          "sha256": "1b0a08504f6ac399ffc11bc589a7844475d94a92d8ddab50013ee44371623db0",
+          "bytes": 14346
+        }
+      ],
+      "old_spec_sha256": "ce18eef5ff1ee5ea51dd73af28c96d929e96d382475ff6c297fe5cd062ca60a0",
+      "new_spec_sha256": "007fbf28075ac01bcbd7875589ceb7f19b2683f769b138f75ac124c50c8b2a60",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /im.open"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "POST /im.open",
+        "botworker.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 7,
+      "citations_verified": 7,
+      "matched_pointers": [
+        "POST /im.open"
+      ],
+      "missing_pointers": [
+        "botworker.ts"
+      ],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m036_mig_slack_greetingslack_py",
+      "split": "test_quarantined",
+      "provider_id": "slack",
+      "api_family_id": "slack_web_channels_v2",
+      "consumer_repo_id": "kapalko/greetingslack",
+      "normalized_consumer_repo_id": "kapalko/greetingslack",
+      "consumer_language": "python",
+      "consumer_source_sha256": "5787c02a5689be51d831605e89c40fe1069cef420fe1813f6babec4435a74f3b",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "bot.py",
+          "sha256": "9c3bcc48c24beb08ee9d954888b0c5d353129421a668af0b236c492a0145647a",
+          "bytes": 3903
+        }
+      ],
+      "old_spec_sha256": "ce18eef5ff1ee5ea51dd73af28c96d929e96d382475ff6c297fe5cd062ca60a0",
+      "new_spec_sha256": "007fbf28075ac01bcbd7875589ceb7f19b2683f769b138f75ac124c50c8b2a60",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "POST /im.open"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "POST /im.open",
+        "bot.py"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": false,
+      "citations_total": 8,
+      "citations_verified": 8,
+      "matched_pointers": [
+        "POST /im.open"
+      ],
+      "missing_pointers": [
+        "bot.py"
+      ],
+      "matched_pointers_count": 1,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m036_mig_slack_irslackd_js",
+      "split": "test_quarantined",
+      "provider_id": "slack",
+      "api_family_id": "slack_web_channels_v2",
+      "consumer_repo_id": "adsr/irslackd",
+      "normalized_consumer_repo_id": "adsr/irslackd",
+      "consumer_language": "javascript",
+      "consumer_source_sha256": "137a2368c7ea326240413f74e2be8e2eac59a34ed8430b44f341c0ed529ed8e7",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "irslackd.js",
+          "sha256": "eae76dfc511dd9516c00ee8a20ee78f2e7bf5b5011a1a6d15e6ac166b4d2d04c",
+          "bytes": 37185
+        }
+      ],
+      "old_spec_sha256": "c26998618bba810b97948a099a8e21160e7771a95e9b6f6a294a2baa65361d54",
+      "new_spec_sha256": "a9d37bda7df8702d1cd816bb845a9938ed7e4e82fa6a6aaf0f96f10dfa3fc610",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /channels.history"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "POSSIBLE_REFERENCE",
+      "expected_abstain": true,
+      "required_evidence_pointers": [
+        "GET /channels.history",
+        "irslackd.js"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 23,
+      "citations_verified": 23,
+      "matched_pointers": [
+        "GET /channels.history",
+        "irslackd.js"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m036_mig_cloudflare_cfmobile_ts",
+      "split": "test_quarantined",
+      "provider_id": "cloudflare",
+      "api_family_id": "cloudflare_zones_firewall_v1",
+      "consumer_repo_id": "imtaqin/cfmobile",
+      "normalized_consumer_repo_id": "imtaqin/cfmobile",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "9d02493afbae5904511069792836bee3f95232fd77b2a9584ee52c9bd25cf1f8",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "cloudflare.ts",
+          "sha256": "1b3a08143de69b4f2d7468c8c1dd7bc848086c5a503e45e96959d99a0f95cd2e",
+          "bytes": 160991
+        }
+      ],
+      "old_spec_sha256": "cd602bcf6a6fa8a2b11c8ec11f128d1046b456a0f7629803588c2cbbd8f1b0b1",
+      "new_spec_sha256": "16ff7df1b635c8a85f62ab4cd58414a6b419392c622b3ffc78d89f18d0895b69",
+      "label_provenance": "real_source_migration_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_observed_migration",
+      "target_operation_keys": [
+        "GET /zones/{param_1}/firewall/rules"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /zones/{zone_identifier}/firewall/rules",
+        "cloudflare.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": true,
+      "citations_total": 27,
+      "citations_verified": 27,
+      "matched_pointers": [
+        "GET /zones/{zone_identifier}/firewall/rules",
+        "cloudflare.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    },
+    {
+      "record_id": "m036_static_cloudflare_serverkit_py",
+      "split": "test_quarantined",
+      "provider_id": "cloudflare",
+      "api_family_id": "cloudflare_zones_firewall_v1",
+      "consumer_repo_id": "jhd3197/serverkit",
+      "normalized_consumer_repo_id": "jhd3197/serverkit",
+      "consumer_language": "python",
+      "consumer_source_sha256": "d60155ee0a5b446b1959c0857e9c44b693ebbd6d2c752752240d83606057618b",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "cloudflare_service.py",
+          "sha256": "6d8117158d0a23f1414335ad98f994b23c0e4cde81b618f553d6e951d14e7dd4",
+          "bytes": 21176
+        }
+      ],
+      "old_spec_sha256": "cd602bcf6a6fa8a2b11c8ec11f128d1046b456a0f7629803588c2cbbd8f1b0b1",
+      "new_spec_sha256": "16ff7df1b635c8a85f62ab4cd58414a6b419392c622b3ffc78d89f18d0895b69",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /zones/{param_1}/firewall/rules"
+      ],
+      "expected_breaking": false,
+      "expected_consumer_impact": "NO_REFERENCE_FOUND",
+      "expected_abstain": false,
+      "required_evidence_pointers": [],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": false,
+      "predicted_operation_reference_confirmed": false,
+      "predicted_abstain": true,
+      "citations_total": 11,
+      "citations_verified": 11,
+      "matched_pointers": [],
+      "missing_pointers": [],
+      "matched_pointers_count": 0,
+      "required_pointers_count": 0,
+      "json_valid": true
+    },
+    {
+      "record_id": "m036_iss_cfmobile_firewall_ts",
+      "split": "test_quarantined",
+      "provider_id": "cloudflare",
+      "api_family_id": "cloudflare_zones_firewall_v1",
+      "consumer_repo_id": "imtaqin/cfmobile",
+      "normalized_consumer_repo_id": "imtaqin/cfmobile",
+      "consumer_language": "typescript",
+      "consumer_source_sha256": "9d02493afbae5904511069792836bee3f95232fd77b2a9584ee52c9bd25cf1f8",
+      "consumer_workspace_files": [
+        {
+          "relative_path": "cloudflare.ts",
+          "sha256": "1b3a08143de69b4f2d7468c8c1dd7bc848086c5a503e45e96959d99a0f95cd2e",
+          "bytes": 160991
+        }
+      ],
+      "old_spec_sha256": "cd602bcf6a6fa8a2b11c8ec11f128d1046b456a0f7629803588c2cbbd8f1b0b1",
+      "new_spec_sha256": "16ff7df1b635c8a85f62ab4cd58414a6b419392c622b3ffc78d89f18d0895b69",
+      "label_provenance": "real_source_static_verified",
+      "is_synthetic": false,
+      "is_spec_only": false,
+      "has_local_spec_pair": true,
+      "has_local_consumer": true,
+      "stratum": "real_source_derived_static",
+      "target_operation_keys": [
+        "GET /zones/{param_1}/firewall/rules"
+      ],
+      "expected_breaking": true,
+      "expected_consumer_impact": "CONFIRMED_REFERENCE",
+      "expected_abstain": false,
+      "required_evidence_pointers": [
+        "GET /zones/{zone_identifier}/firewall/rules",
+        "cloudflare.ts"
+      ],
+      "predicted_breaking": true,
+      "predicted_breaking_consumer_impact": true,
+      "predicted_operation_reference_confirmed": true,
+      "predicted_abstain": true,
+      "citations_total": 27,
+      "citations_verified": 27,
+      "matched_pointers": [
+        "GET /zones/{zone_identifier}/firewall/rules",
+        "cloudflare.ts"
+      ],
+      "missing_pointers": [],
+      "matched_pointers_count": 2,
+      "required_pointers_count": 2,
+      "json_valid": true
+    }
+  ]
+}

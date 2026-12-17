@@ -2309,3 +2309,132 @@ def parse_tracebench_record_forward_compatible(raw: str | dict[str, Any]) -> Tra
         return TraceBenchRecord.model_validate(data)
     filtered = {k: v for k, v in data.items() if k in TraceBenchRecord.model_fields}
     return TraceBenchRecord.model_validate(filtered)
+
+
+class CompleteFreezeArtifact(StrictModel):
+    """Hash-backed entry in the M003.7.1 complete benchmark freeze manifest (R1)."""
+
+    relative_path: str
+    category: Literal[
+        "analyzer_and_evaluator_code",
+        "dataset_construction_and_eval_scripts",
+        "runtime_and_dependency_locks",
+        "benchmark_fixtures",
+        "raw_api_specifications",
+        "real_consumer_evidence",
+        "sdk_operation_mappings",
+        "labels_and_predictions",
+    ]
+    eol_mode: Literal["exact_bytes", "canonical_lf_text"]
+    raw_sha256: str
+    canonical_lf_sha256: str
+    byte_length: int = Field(ge=0)
+    canonical_lf_byte_length: int = Field(ge=0)
+    verified_hash_basis: Literal["raw_sha256", "canonical_lf_sha256"]
+
+
+class CategoryCoverageReport(StrictModel):
+    """Per-category completeness breakdown comparing frozen manifest against repository disk."""
+
+    category: str
+    expected_count: int = Field(ge=0)
+    discovered_count: int = Field(ge=0)
+    hashed_count: int = Field(ge=0)
+    missing_files: list[str] = Field(default_factory=list)
+    unexpected_files: list[str] = Field(default_factory=list)
+    hash_mismatches: list[str] = Field(default_factory=list)
+    coverage_ratio: float | None = None
+    complete: bool
+
+
+class ManifestCompletenessAuditReport(StrictModel):
+    """Machine-readable completeness & integrity audit for a v1.6.1 complete freeze manifest."""
+
+    audit_version: str = "v1.6.1"
+    generated_at: str
+    manifest_path: str
+    manifest_sha256: str
+    expected_file_count: int = Field(ge=0)
+    discovered_file_count: int = Field(ge=0)
+    hashed_file_count: int = Field(ge=0)
+    missing_files: list[str] = Field(default_factory=list)
+    unexpected_files: list[str] = Field(default_factory=list)
+    hash_mismatches: list[str] = Field(default_factory=list)
+    raw_hash_cross_eol_diffs: list[str] = Field(default_factory=list)
+    historical_pins_checked: int = Field(ge=0)
+    historical_pin_mismatches: list[str] = Field(default_factory=list)
+    category_coverage: dict[str, CategoryCoverageReport] = Field(default_factory=dict)
+    completeness_passed: bool
+    failure_reasons: list[str] = Field(default_factory=list)
+
+
+class CompleteFreezeManifest(StrictModel):
+    """Comprehensive v1.6.1 freeze manifest covering code, locks, fixtures, data & predictions."""
+
+    freeze_version: str = "v1.6.1"
+    parent_freeze_version: str = "v1.6"
+    parent_freeze_manifest_sha256: str = ""
+    frozen_at: str
+    analyzer_code_frozen: bool = True
+    rule_tuning_prohibited: bool = True
+    model_training_gate: str = "NO-GO / FROZEN"
+    recommended_inference_mode: str = "DeterministicOnlyProvider"
+    excluded_self_referential_paths: list[str] = Field(default_factory=list)
+    categories_declared: list[str] = Field(default_factory=list)
+    category_counts: dict[str, int] = Field(default_factory=dict)
+    total_frozen_artifacts: int = Field(ge=0)
+    artifacts: list[CompleteFreezeArtifact] = Field(default_factory=list)
+    historical_v1_0_to_v1_6_pinned: dict[str, str] = Field(default_factory=dict)
+
+
+class GitIndexReconciliationReport(StrictModel):
+    """S3 multi-way reconciliation between Git index blobs, working tree & freeze manifest."""
+
+    audit_version: str = "v1.6.1.1.1"
+    generated_at: str
+    manifest_path: str
+    manifest_version: str
+    manifest_sha256: str
+    declared_scope_note: str
+    categories_declared: list[str] = Field(default_factory=list)
+    git_index_source: str = "git ls-files --stage -z"
+    git_index_content_verified: bool = False
+    head_commit_present: bool = False
+    git_tracked_total_count: int = Field(ge=0)
+    git_tracked_in_declared_scopes_count: int = Field(ge=0)
+    git_tracked_outside_declared_scopes_count: int = Field(ge=0)
+    git_tracked_outside_top_level_counts: dict[str, int] = Field(default_factory=dict)
+    git_index_unique_stage0_in_scope_count: int = Field(default=0, ge=0)
+    git_index_blobs_hashed_count: int = Field(default=0, ge=0)
+    filesystem_in_declared_scopes_count: int = Field(ge=0)
+    working_tree_files_hashed_count: int = Field(default=0, ge=0)
+    manifest_artifacts_count: int = Field(ge=0)
+    intentionally_excluded_self_referential: list[str] = Field(default_factory=list)
+    intentionally_excluded_gitignored_count: int = Field(ge=0)
+    intentionally_excluded_gitignored_sample: list[str] = Field(default_factory=list)
+    untracked_files_in_declared_scopes: list[str] = Field(default_factory=list)
+    git_tracked_missing_from_filesystem: list[str] = Field(default_factory=list)
+    git_tracked_in_scope_missing_from_manifest: list[str] = Field(default_factory=list)
+    manifest_missing_from_git_index: list[str] = Field(default_factory=list)
+    manifest_missing_from_filesystem: list[str] = Field(default_factory=list)
+    filesystem_unexpected_vs_manifest: list[str] = Field(default_factory=list)
+    merge_conflict_paths: list[str] = Field(default_factory=list)
+    non_regular_git_index_entries: list[str] = Field(default_factory=list)
+    missing_git_objects: list[str] = Field(default_factory=list)
+    staged_not_committed_in_declared_scopes: list[str] = Field(default_factory=list)
+    staged_not_committed_outside_declared_scopes: list[str] = Field(default_factory=list)
+    unstaged_modifications_in_declared_scopes: list[str] = Field(default_factory=list)
+    git_index_vs_manifest_hash_mismatches: list[str] = Field(default_factory=list)
+    working_tree_vs_manifest_hash_mismatches: list[str] = Field(default_factory=list)
+    git_index_vs_working_tree_content_mismatches: list[str] = Field(default_factory=list)
+    git_index_vs_working_tree_raw_eol_diffs_count: int = Field(default=0, ge=0)
+    manifest_hash_mismatches: list[str] = Field(default_factory=list)
+    category_git_vs_manifest_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
+    git_index_path_inventory: dict[str, Any] = Field(default_factory=dict)
+    git_index_blob_content_verification: dict[str, Any] = Field(default_factory=dict)
+    working_tree_content_verification: dict[str, Any] = Field(default_factory=dict)
+    manifest_content_verification: dict[str, Any] = Field(default_factory=dict)
+    reconciliation_passed: bool
+    failure_reasons: list[str] = Field(default_factory=list)
+
+

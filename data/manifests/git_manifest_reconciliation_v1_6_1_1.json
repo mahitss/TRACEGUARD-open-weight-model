@@ -1,0 +1,277 @@
+{
+  "audit_version": "v1.6.1.1",
+  "generated_at": "2026-12-17T11:34:40.406199+00:00",
+  "declared_freeze_scope_categories": [
+    "analyzer_and_evaluator_code",
+    "dataset_construction_and_eval_scripts",
+    "runtime_and_dependency_locks",
+    "benchmark_fixtures",
+    "raw_api_specifications",
+    "real_consumer_evidence",
+    "sdk_operation_mappings",
+    "labels_and_predictions"
+  ],
+  "live_v1_6_1_1_reconciliation": {
+    "audit_version": "v1.6.1.1",
+    "generated_at": "2026-12-17T11:34:40.404271+00:00",
+    "manifest_path": "data/manifests/tracebench_v1_6_1_1_complete_freeze_manifest.json",
+    "manifest_version": "v1.6.1.1",
+    "manifest_sha256": "a61cc579c488d0c86a6c7df566a9ad2524398b5936c5118c9af9962e8f42f9cc",
+    "declared_scope_note": "This manifest intentionally covers the 8 declared benchmark/code/lock categories (739 tracked files) and explicitly excludes docs, unit/integration tests, and repo root docs (163 tracked files outside declared scopes) as well as gitignored local caches/DBs.",
+    "categories_declared": [
+      "analyzer_and_evaluator_code",
+      "dataset_construction_and_eval_scripts",
+      "runtime_and_dependency_locks",
+      "benchmark_fixtures",
+      "raw_api_specifications",
+      "real_consumer_evidence",
+      "sdk_operation_mappings",
+      "labels_and_predictions"
+    ],
+    "git_index_source": "git ls-files -z",
+    "git_tracked_total_count": 905,
+    "git_tracked_in_declared_scopes_count": 739,
+    "git_tracked_outside_declared_scopes_count": 163,
+    "git_tracked_outside_top_level_counts": {
+      "<repo_root>": 19,
+      "docs": 123,
+      "tests/integration": 1,
+      "tests/unit": 20
+    },
+    "filesystem_in_declared_scopes_count": 739,
+    "manifest_artifacts_count": 739,
+    "intentionally_excluded_self_referential": [
+      "data/manifests/git_manifest_reconciliation_v1_6_1_1.json",
+      "data/manifests/manifest_completeness_audit_v1_6_1_1.json",
+      "data/manifests/tracebench_v1_6_1_1_complete_freeze_manifest.json"
+    ],
+    "intentionally_excluded_gitignored_count": 343,
+    "intentionally_excluded_gitignored_sample": [
+      "apps/__pycache__/__init__.cpython-314.pyc",
+      "apps/api/__pycache__/__init__.cpython-314.pyc",
+      "apps/api/__pycache__/main.cpython-314.pyc",
+      "apps/api/__pycache__/storage.cpython-314.pyc",
+      "bin/oasdiff.exe",
+      "bin/oasdiff_1.42.0_windows_amd64.tar.gz",
+      "bin/oasdiff_manifest.json",
+      "data/artifacts/traceguard.db",
+      "data/raw/m003_2_cache/Axorax_tkforge__5f264c3e0908__c105edad788d2c36ba7f.bin",
+      "data/raw/m003_2_cache/B3nnyL_figgo__f78cbc5d09f3__85c7a7dc90abf22e594a.bin",
+      "data/raw/m003_2_cache/Community-Access_quill__b373f5d95526__d9a099f940f013ee9f7c.bin",
+      "data/raw/m003_2_cache/DusanCar-sudo_aura-code__1e6dd05b6859__aa4d11f246c4d6ca626c.bin",
+      "data/raw/m003_2_cache/ExpressPayments_expresspayments-node__95606c767406__e1e48af7f33068eb43ea.bin",
+      "data/raw/m003_2_cache/FerroxLabs_wayland-core__9150ff1fc93f__e7573ad416a7ce48e990.bin",
+      "data/raw/m003_2_cache/GSXRcoder159_parity__c3cd4053984b__45f719440eeee1e1fee4.bin",
+      "data/raw/m003_2_cache/George-iam_Midjourney_api__997527f453af__299c9f277cc4b04376c4.bin",
+      "data/raw/m003_2_cache/HomeMadePy_messages__10c5c02aa5b1__e34fdd92da0866a7c2e9.bin",
+      "data/raw/m003_2_cache/JimothyJohn_specodex__6ac30b079dbb__3581fe82ae25ccf35a45.bin",
+      "data/raw/m003_2_cache/Justin0504_Aegis__48820ab806ee__63ebe83d08829c206591.bin",
+      "data/raw/m003_2_cache/Justin0504_Aegis__9414e4a80e97__dab244b40a1fbdf666cc.bin",
+      "data/raw/m003_2_cache/KOSASIH_pi-nexus-autonomous-banking-network__b31d1d34d6c6__109033bf9bf70484c736.bin",
+      "data/raw/m003_2_cache/Meliwat_spectr__9ae35d1f5b82__d1819d1912222e74b15a.bin",
+      "data/raw/m003_2_cache/Oolab-labs_patchwork-os__13272f5429ec__9ea62dd9002ba6e94bf1.bin",
+      "data/raw/m003_2_cache/Princeton-HCI_fairfare-public__235d9283ec53__8eea55fa6c2506ee5ec6.bin",
+      "data/raw/m003_2_cache/RaYYeR220_rehearsal__59342959bfa1__211f2c964730e665ec84.bin",
+      "data/raw/m003_2_cache/ResearAI_DeepScientist__41dda2c388dc__e2502a6d606c888ebf22.bin",
+      "data/raw/m003_2_cache/ShieldnestORG_team-dashboard__08fc7f24dd05__d6935ac38e063552daa0.bin",
+      "data/raw/m003_2_cache/ShieldnestORG_team-dashboard__7211b0db48df__d99c63b8db974901bdfe.bin",
+      "data/raw/m003_2_cache/SimplerDevelopment_SimplerDevelopment__f5b8a458a8b2__0812280cea4f4fbd5f18.bin",
+      "data/raw/m003_2_cache/Solo-Web-Works_TODO-Sync__752723016670__7cec2295fa58e0db4ba9.bin"
+    ],
+    "untracked_files_in_declared_scopes": [],
+    "git_tracked_missing_from_filesystem": [],
+    "git_tracked_in_scope_missing_from_manifest": [],
+    "manifest_missing_from_git_index": [],
+    "manifest_missing_from_filesystem": [],
+    "filesystem_unexpected_vs_manifest": [],
+    "manifest_hash_mismatches": [],
+    "category_git_vs_manifest_counts": {
+      "analyzer_and_evaluator_code": {
+        "git_tracked": 64,
+        "filesystem": 64,
+        "manifest": 64
+      },
+      "dataset_construction_and_eval_scripts": {
+        "git_tracked": 18,
+        "filesystem": 18,
+        "manifest": 18
+      },
+      "runtime_and_dependency_locks": {
+        "git_tracked": 4,
+        "filesystem": 4,
+        "manifest": 4
+      },
+      "benchmark_fixtures": {
+        "git_tracked": 137,
+        "filesystem": 137,
+        "manifest": 137
+      },
+      "raw_api_specifications": {
+        "git_tracked": 190,
+        "filesystem": 190,
+        "manifest": 190
+      },
+      "real_consumer_evidence": {
+        "git_tracked": 191,
+        "filesystem": 191,
+        "manifest": 191
+      },
+      "sdk_operation_mappings": {
+        "git_tracked": 25,
+        "filesystem": 25,
+        "manifest": 25
+      },
+      "labels_and_predictions": {
+        "git_tracked": 110,
+        "filesystem": 110,
+        "manifest": 110
+      }
+    },
+    "reconciliation_passed": true,
+    "failure_reasons": []
+  },
+  "preserved_v1_6_1_733_snapshot_reconciliation": {
+    "audit_version": "v1.6.1.1",
+    "generated_at": "2026-12-17T11:34:36.954049+00:00",
+    "manifest_path": "data/manifests/tracebench_v1_6_1_complete_freeze_manifest.json",
+    "manifest_version": "v1.6.1",
+    "manifest_sha256": "2c5c0e47e930282342ae34442537b4ac868965d951e2d0b30275b171d5e0507c",
+    "declared_scope_note": "This manifest intentionally covers the 8 declared benchmark/code/lock categories (740 tracked files) and explicitly excludes docs, unit/integration tests, and repo root docs (163 tracked files outside declared scopes) as well as gitignored local caches/DBs.",
+    "categories_declared": [
+      "analyzer_and_evaluator_code",
+      "dataset_construction_and_eval_scripts",
+      "runtime_and_dependency_locks",
+      "benchmark_fixtures",
+      "raw_api_specifications",
+      "real_consumer_evidence",
+      "sdk_operation_mappings",
+      "labels_and_predictions"
+    ],
+    "git_index_source": "git ls-files -z",
+    "git_tracked_total_count": 905,
+    "git_tracked_in_declared_scopes_count": 740,
+    "git_tracked_outside_declared_scopes_count": 163,
+    "git_tracked_outside_top_level_counts": {
+      "<repo_root>": 19,
+      "docs": 123,
+      "tests/integration": 1,
+      "tests/unit": 20
+    },
+    "filesystem_in_declared_scopes_count": 740,
+    "manifest_artifacts_count": 733,
+    "intentionally_excluded_self_referential": [
+      "data/manifests/manifest_completeness_audit_v1_6_1.json",
+      "data/manifests/tracebench_v1_6_1_complete_freeze_manifest.json"
+    ],
+    "intentionally_excluded_gitignored_count": 343,
+    "intentionally_excluded_gitignored_sample": [
+      "apps/__pycache__/__init__.cpython-314.pyc",
+      "apps/api/__pycache__/__init__.cpython-314.pyc",
+      "apps/api/__pycache__/main.cpython-314.pyc",
+      "apps/api/__pycache__/storage.cpython-314.pyc",
+      "bin/oasdiff.exe",
+      "bin/oasdiff_1.42.0_windows_amd64.tar.gz",
+      "bin/oasdiff_manifest.json",
+      "data/artifacts/traceguard.db",
+      "data/raw/m003_2_cache/Axorax_tkforge__5f264c3e0908__c105edad788d2c36ba7f.bin",
+      "data/raw/m003_2_cache/B3nnyL_figgo__f78cbc5d09f3__85c7a7dc90abf22e594a.bin",
+      "data/raw/m003_2_cache/Community-Access_quill__b373f5d95526__d9a099f940f013ee9f7c.bin",
+      "data/raw/m003_2_cache/DusanCar-sudo_aura-code__1e6dd05b6859__aa4d11f246c4d6ca626c.bin",
+      "data/raw/m003_2_cache/ExpressPayments_expresspayments-node__95606c767406__e1e48af7f33068eb43ea.bin",
+      "data/raw/m003_2_cache/FerroxLabs_wayland-core__9150ff1fc93f__e7573ad416a7ce48e990.bin",
+      "data/raw/m003_2_cache/GSXRcoder159_parity__c3cd4053984b__45f719440eeee1e1fee4.bin",
+      "data/raw/m003_2_cache/George-iam_Midjourney_api__997527f453af__299c9f277cc4b04376c4.bin",
+      "data/raw/m003_2_cache/HomeMadePy_messages__10c5c02aa5b1__e34fdd92da0866a7c2e9.bin",
+      "data/raw/m003_2_cache/JimothyJohn_specodex__6ac30b079dbb__3581fe82ae25ccf35a45.bin",
+      "data/raw/m003_2_cache/Justin0504_Aegis__48820ab806ee__63ebe83d08829c206591.bin",
+      "data/raw/m003_2_cache/Justin0504_Aegis__9414e4a80e97__dab244b40a1fbdf666cc.bin",
+      "data/raw/m003_2_cache/KOSASIH_pi-nexus-autonomous-banking-network__b31d1d34d6c6__109033bf9bf70484c736.bin",
+      "data/raw/m003_2_cache/Meliwat_spectr__9ae35d1f5b82__d1819d1912222e74b15a.bin",
+      "data/raw/m003_2_cache/Oolab-labs_patchwork-os__13272f5429ec__9ea62dd9002ba6e94bf1.bin",
+      "data/raw/m003_2_cache/Princeton-HCI_fairfare-public__235d9283ec53__8eea55fa6c2506ee5ec6.bin",
+      "data/raw/m003_2_cache/RaYYeR220_rehearsal__59342959bfa1__211f2c964730e665ec84.bin",
+      "data/raw/m003_2_cache/ResearAI_DeepScientist__41dda2c388dc__e2502a6d606c888ebf22.bin",
+      "data/raw/m003_2_cache/ShieldnestORG_team-dashboard__08fc7f24dd05__d6935ac38e063552daa0.bin",
+      "data/raw/m003_2_cache/ShieldnestORG_team-dashboard__7211b0db48df__d99c63b8db974901bdfe.bin",
+      "data/raw/m003_2_cache/SimplerDevelopment_SimplerDevelopment__f5b8a458a8b2__0812280cea4f4fbd5f18.bin",
+      "data/raw/m003_2_cache/Solo-Web-Works_TODO-Sync__752723016670__7cec2295fa58e0db4ba9.bin"
+    ],
+    "untracked_files_in_declared_scopes": [],
+    "git_tracked_missing_from_filesystem": [],
+    "git_tracked_in_scope_missing_from_manifest": [
+      "data/manifests/cluster_uncertainty_v1_6_1_1.json",
+      "data/manifests/git_manifest_reconciliation_v1_6_1_1.json",
+      "data/manifests/independent_eval_v1_6_1_1.json",
+      "data/manifests/m003_7_1_1_remediation_summary.json",
+      "data/manifests/manifest_completeness_audit_v1_6_1_1.json",
+      "data/manifests/tracebench_v1_6_1_1_complete_freeze_manifest.json",
+      "scripts/run_m003_7_1_1_hardening.py"
+    ],
+    "manifest_missing_from_git_index": [],
+    "manifest_missing_from_filesystem": [],
+    "filesystem_unexpected_vs_manifest": [
+      "data/manifests/cluster_uncertainty_v1_6_1_1.json",
+      "data/manifests/git_manifest_reconciliation_v1_6_1_1.json",
+      "data/manifests/independent_eval_v1_6_1_1.json",
+      "data/manifests/m003_7_1_1_remediation_summary.json",
+      "data/manifests/manifest_completeness_audit_v1_6_1_1.json",
+      "data/manifests/tracebench_v1_6_1_1_complete_freeze_manifest.json",
+      "scripts/run_m003_7_1_1_hardening.py"
+    ],
+    "manifest_hash_mismatches": [
+      "packages/dataset/freeze.py",
+      "packages/dataset/independent_eval.py",
+      "packages/dataset/remediation_v1_6_1.py",
+      "packages/domain/models.py"
+    ],
+    "category_git_vs_manifest_counts": {
+      "analyzer_and_evaluator_code": {
+        "git_tracked": 64,
+        "filesystem": 64,
+        "manifest": 64
+      },
+      "dataset_construction_and_eval_scripts": {
+        "git_tracked": 18,
+        "filesystem": 18,
+        "manifest": 17
+      },
+      "runtime_and_dependency_locks": {
+        "git_tracked": 4,
+        "filesystem": 4,
+        "manifest": 4
+      },
+      "benchmark_fixtures": {
+        "git_tracked": 137,
+        "filesystem": 137,
+        "manifest": 137
+      },
+      "raw_api_specifications": {
+        "git_tracked": 190,
+        "filesystem": 190,
+        "manifest": 190
+      },
+      "real_consumer_evidence": {
+        "git_tracked": 191,
+        "filesystem": 191,
+        "manifest": 191
+      },
+      "sdk_operation_mappings": {
+        "git_tracked": 25,
+        "filesystem": 25,
+        "manifest": 25
+      },
+      "labels_and_predictions": {
+        "git_tracked": 111,
+        "filesystem": 111,
+        "manifest": 105
+      }
+    },
+    "reconciliation_passed": false,
+    "failure_reasons": [
+      "git_tracked_in_scope_missing_from_manifest=7",
+      "filesystem_unexpected_vs_manifest=7",
+      "manifest_hash_mismatches=4",
+      "category_count_mismatches=2"
+    ]
+  }
+}

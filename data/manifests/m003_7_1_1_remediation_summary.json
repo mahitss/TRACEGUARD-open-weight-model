@@ -1,0 +1,159 @@
+{
+  "remediation_version": "v1.6.1.1",
+  "parent_remediation_version": "v1.6.1",
+  "generated_at": "2026-12-17T11:34:36.955904+00:00",
+  "model_training_gate": "NO-GO / FROZEN",
+  "m003_8_status": "BLOCKED",
+  "recommended_inference_mode": "DeterministicOnlyProvider",
+  "budget_spent_inr": 0,
+  "preserved_v1_6_1_manifest_sha256": "2c5c0e47e930282342ae34442537b4ac868965d951e2d0b30275b171d5e0507c",
+  "preserved_v1_6_1_file_digests": {
+    "data/manifests/predictions_v1_6_1_frozen_baseline.json": "70fe2bbf57516d9277bf0f9de393da6ef6b0ccb624c6194c1954306ac02dccc2",
+    "data/manifests/eval_report_v1_6_1_remediated.json": "4cc28c75fa9ead2b01b9aff4a12f1987ee033595da59e5417d73abc30a712fb6",
+    "data/manifests/eval_report_v1_6_1_test_quarantined.json": "717e54634feeee9135778946d8d3c1643eb00541250a9a089b34ca3ba82befcd",
+    "data/manifests/cluster_aware_eval_v1_6_1.json": "057ebfb940fbc9cbc9f03c0d46c7ffdb79e6679ed8cd424594e67751012a552f",
+    "data/manifests/serverkit_adjudication_v1_6_1.json": "ab3af35ec7b3fd332fe51676081350f932fbe27f451e9680d50562880646f549",
+    "data/manifests/independent_eval_v1_6_1.json": "9678f8575c92773600c7e02db8451c13062fbafe4fba8b3b1dd8341da6fcc269",
+    "data/manifests/m003_7_1_remediation_summary.json": "45642120a38f5596120c4bad682d7dc7ba7bafbe14e1f36a7a8423648b1ec793",
+    "data/manifests/tracebench_v1_6_1_complete_freeze_manifest.json": "2c5c0e47e930282342ae34442537b4ac868965d951e2d0b30275b171d5e0507c",
+    "data/manifests/manifest_completeness_audit_v1_6_1.json": "bd25a86353e69c026393b225c149b446c14042029d015f22d57229280fafd540"
+  },
+  "historical_v1_0_to_v1_6_files_verified": 68,
+  "s1_cluster_uncertainty": {
+    "method": "nonparametric_cluster_percentile_bootstrap",
+    "n_resamples": 2000,
+    "seed": 20261217,
+    "all_spec_pair_breaking_recall": {
+      "metric_name": "breaking_only_consumer_impact_recall",
+      "resampling_unit": "spec_pair",
+      "descriptive": {
+        "cluster_count": 45,
+        "total_eligible_items": 57,
+        "total_hits": 47,
+        "cluster_score_sum": 37.1667,
+        "fractional_clusters_count": 2,
+        "equal_weighted_cluster_mean": 0.8259,
+        "cluster_pooled_ratio": 0.8246,
+        "min_cluster_score": 0.0,
+        "max_cluster_score": 1.0,
+        "cluster_score_sd": 0.3692
+      },
+      "inferential_cluster_bootstrap": {
+        "method": "nonparametric_cluster_percentile_bootstrap",
+        "bootstrap_applicable": true,
+        "n_resamples": 2000,
+        "seed": 20261217,
+        "confidence_level": 0.95,
+        "ci_low": 0.7148,
+        "ci_high": 0.9259,
+        "pooled_ratio_ci_low": 0.7119,
+        "pooled_ratio_ci_high": 0.9245,
+        "degenerate_zero_variance": false,
+        "inconclusive": false,
+        "status": "CLUSTER_PERCENTILE_BOOTSTRAP_95",
+        "limitations": [
+          "Nonparametric cluster percentile bootstrap resamples independent 'spec_pair' clusters intact to preserve within-cluster correlation; replaces the invalid rounded-sum Wilson binomial interval.",
+          "Not claimed as a guaranteed conservative bound; empirical percentile bootstrap does not guarantee exact nominal 95% coverage in small samples or at ceiling boundaries."
+        ]
+      }
+    },
+    "test_spec_pair_breaking_recall": {
+      "metric_name": "breaking_only_consumer_impact_recall",
+      "resampling_unit": "spec_pair",
+      "descriptive": {
+        "cluster_count": 13,
+        "total_eligible_items": 19,
+        "total_hits": 16,
+        "cluster_score_sum": 11.5,
+        "fractional_clusters_count": 1,
+        "equal_weighted_cluster_mean": 0.8846,
+        "cluster_pooled_ratio": 0.8421,
+        "min_cluster_score": 0.0,
+        "max_cluster_score": 1.0,
+        "cluster_score_sd": 0.2996
+      },
+      "inferential_cluster_bootstrap": {
+        "method": "nonparametric_cluster_percentile_bootstrap",
+        "bootstrap_applicable": true,
+        "n_resamples": 2000,
+        "seed": 20261217,
+        "confidence_level": 0.95,
+        "ci_low": 0.6923,
+        "ci_high": 1.0,
+        "pooled_ratio_ci_low": 0.6111,
+        "pooled_ratio_ci_high": 1.0,
+        "degenerate_zero_variance": false,
+        "inconclusive": true,
+        "status": "INCONCLUSIVE_SMALL_CLUSTER_COUNT_LT_30",
+        "limitations": [
+          "Nonparametric cluster percentile bootstrap resamples independent 'spec_pair' clusters intact to preserve within-cluster correlation; replaces the invalid rounded-sum Wilson binomial interval.",
+          "Not claimed as a guaranteed conservative bound; empirical percentile bootstrap does not guarantee exact nominal 95% coverage in small samples or at ceiling boundaries.",
+          "Small cluster sample (C=13 < 30) makes bootstrap coverage unreliable; treat as inconclusive."
+        ]
+      }
+    },
+    "test_source_breaking_recall": {
+      "metric_name": "breaking_only_consumer_impact_recall",
+      "resampling_unit": "consumer_source_sha256",
+      "descriptive": {
+        "cluster_count": 18,
+        "total_eligible_items": 19,
+        "total_hits": 16,
+        "cluster_score_sum": 15.0,
+        "fractional_clusters_count": 0,
+        "equal_weighted_cluster_mean": 0.8333,
+        "cluster_pooled_ratio": 0.8421,
+        "min_cluster_score": 0.0,
+        "max_cluster_score": 1.0,
+        "cluster_score_sd": 0.3835
+      },
+      "inferential_cluster_bootstrap": {
+        "method": "nonparametric_cluster_percentile_bootstrap",
+        "bootstrap_applicable": true,
+        "n_resamples": 2000,
+        "seed": 20261217,
+        "confidence_level": 0.95,
+        "ci_low": 0.6667,
+        "ci_high": 1.0,
+        "pooled_ratio_ci_low": 0.6667,
+        "pooled_ratio_ci_high": 1.0,
+        "degenerate_zero_variance": false,
+        "inconclusive": true,
+        "status": "INCONCLUSIVE_SMALL_CLUSTER_COUNT_LT_30",
+        "limitations": [
+          "Nonparametric cluster percentile bootstrap resamples independent 'consumer_source_sha256' clusters intact to preserve within-cluster correlation; replaces the invalid rounded-sum Wilson binomial interval.",
+          "Not claimed as a guaranteed conservative bound; empirical percentile bootstrap does not guarantee exact nominal 95% coverage in small samples or at ceiling boundaries.",
+          "Small cluster sample (C=18 < 30) makes bootstrap coverage unreliable; treat as inconclusive."
+        ]
+      }
+    }
+  },
+  "s2_strict_validation": {
+    "strict_schema_validated": true,
+    "coercion_prohibited": true,
+    "labels_validated": 98,
+    "predictions_validated": 98,
+    "allowed_splits": [
+      "dev_train",
+      "dev_val",
+      "test_quarantined"
+    ],
+    "allowed_consumer_impacts": [
+      "ANALYSIS_UNSUPPORTED",
+      "CONFIRMED_REFERENCE",
+      "NO_REFERENCE_FOUND",
+      "POSSIBLE_REFERENCE"
+    ]
+  },
+  "s2_reference_parity_verified": true,
+  "s3_preserved_v1_6_1_snapshot_status": {
+    "preserved_manifest_artifacts_count": 733,
+    "non_code_v1_6_1_hash_mismatches": [],
+    "hardened_code_modules_updated": [
+      "packages/dataset/freeze.py",
+      "packages/dataset/independent_eval.py",
+      "packages/dataset/remediation_v1_6_1.py",
+      "packages/domain/models.py"
+    ]
+  }
+}

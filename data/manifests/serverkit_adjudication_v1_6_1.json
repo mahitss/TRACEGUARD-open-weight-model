@@ -1,0 +1,466 @@
+{
+  "report_version": "v1.6.1",
+  "generated_at": "2026-12-17T10:29:38.023086+00:00",
+  "record_id": "m036_static_cloudflare_serverkit_py",
+  "split": "test_quarantined",
+  "historical_v1_6_record_mutated": false,
+  "original_v1_6_jsonl_sha256": "7304a8addc6b5af4e4c64c6a824a4a01c7751b66f8b3976273830bee8385dec2",
+  "original_labels": {
+    "expected_breaking": false,
+    "expected_consumer_impact": "NO_REFERENCE_FOUND",
+    "expected_abstain": false,
+    "expected_change_category": "NON_BREAKING"
+  },
+  "source_evidence": {
+    "target_operation_v1": "GET /zones/{zone_identifier}/firewall/rules",
+    "target_operation_v2": "GET /zones/{zone_id}/firewall/rules",
+    "v1_security_requirement_or_semantics": [
+      {
+        "api_email": [],
+        "api_key": []
+      },
+      {
+        "api_token": []
+      }
+    ],
+    "v2_security_requirement_and_semantics": [
+      {
+        "api_email": [],
+        "api_key": [],
+        "api_token": []
+      }
+    ],
+    "target_operation_oasdiff_changes_count": 14,
+    "target_operation_breaking_diffs_count": 2,
+    "target_operation_uncertain_diffs_count": 6,
+    "target_operation_non_breaking_diffs_count": 6,
+    "target_operation_diffs": [
+      {
+        "rule_id": "api-security-removed",
+        "category": "BREAKING",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "the endpoint scheme security `api_email AND api_key` was removed from the API"
+      },
+      {
+        "rule_id": "api-security-removed",
+        "category": "BREAKING",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "the endpoint scheme security `api_token` was removed from the API"
+      },
+      {
+        "rule_id": "response-body-all-of-removed",
+        "category": "UNCERTAIN",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "removed `#/components/schemas/klsWP0r2_api-response-collection` from the response body `allOf` list for the response status `200`"
+      },
+      {
+        "rule_id": "response-property-all-of-removed",
+        "category": "UNCERTAIN",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "removed `#/components/schemas/klsWP0r2_filter-rule-response` from the `allOf[subschema #2]/result/items` response property `allOf` list for the response status `200`"
+      },
+      {
+        "rule_id": "response-property-became-optional",
+        "category": "UNCERTAIN",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "the response property `allOf[subschema #2]/result/items/allOf[subschema #2]/action` became optional for the status `200`"
+      },
+      {
+        "rule_id": "response-property-became-optional",
+        "category": "UNCERTAIN",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "the response property `allOf[subschema #2]/result/items/allOf[subschema #2]/filter` became optional for the status `200`"
+      },
+      {
+        "rule_id": "response-property-became-optional",
+        "category": "UNCERTAIN",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "the response property `allOf[subschema #2]/result/items/allOf[subschema #2]/id` became optional for the status `200`"
+      },
+      {
+        "rule_id": "response-property-became-optional",
+        "category": "UNCERTAIN",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "the response property `allOf[subschema #2]/result/items/allOf[subschema #2]/paused` became optional for the status `200`"
+      },
+      {
+        "rule_id": "api-security-added",
+        "category": "NON_BREAKING",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "the endpoint scheme security `api_email AND api_key AND api_token` was added to the API"
+      },
+      {
+        "rule_id": "endpoint-deprecated",
+        "category": "NON_BREAKING",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "endpoint deprecated"
+      },
+      {
+        "rule_id": "response-body-all-of-added",
+        "category": "NON_BREAKING",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "added `#/components/schemas/firewall_api-response-collection` to the response body `allOf` list for the response status `200`"
+      },
+      {
+        "rule_id": "response-optional-property-added",
+        "category": "NON_BREAKING",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "added the optional property `allOf[subschema #2]/result/items/allOf[subschema #2]/filter` to the response with the `200` status"
+      },
+      {
+        "rule_id": "response-property-all-of-added",
+        "category": "NON_BREAKING",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "added `#/components/schemas/firewall_filter-rule-base` to the `allOf[subschema #2]/result/items` response property `allOf` list for the response status `200`"
+      },
+      {
+        "rule_id": "response-property-type-specialized",
+        "category": "NON_BREAKING",
+        "endpoint": "GET /zones/{zone_identifier}/firewall/rules",
+        "normalized_path": "/zones/{param_1}/firewall/rules",
+        "json_path": "$.paths./zones/{zone_identifier}/firewall/rules.get",
+        "message": "the `allOf[subschema #2]/result/items` response's property `type` was narrowed from `any` to `object` for status `200`"
+      }
+    ],
+    "consumer_file": "consumer/cloudflare_service.py",
+    "consumer_observed_endpoints": [
+      "action",
+      "description",
+      "enabled",
+      "error",
+      "expression",
+      "id",
+      "ip",
+      "kind",
+      "phase",
+      "ref",
+      "result",
+      "rules",
+      "success"
+    ],
+    "consumer_calls_firewall_rules": false,
+    "sibling_unused_controls": [
+      {
+        "record_id": "ora_09_unused_endpoint_fp_py",
+        "split": "dev_val",
+        "expected_breaking": true,
+        "expected_consumer_impact": "NO_REFERENCE_FOUND",
+        "expected_abstain": false
+      },
+      {
+        "record_id": "real_08_twilio_voice_unused_ts",
+        "split": "dev_val",
+        "expected_breaking": true,
+        "expected_consumer_impact": "NO_REFERENCE_FOUND",
+        "expected_abstain": false
+      },
+      {
+        "record_id": "m032_figma_unused_icons_control_ts",
+        "split": "dev_val",
+        "expected_breaking": true,
+        "expected_consumer_impact": "NO_REFERENCE_FOUND",
+        "expected_abstain": false
+      },
+      {
+        "record_id": "v14_case_09_comment_string_unused_safe_py",
+        "split": "dev_val",
+        "expected_breaking": false,
+        "expected_consumer_impact": "CONFIRMED_REFERENCE",
+        "expected_abstain": false
+      },
+      {
+        "record_id": "case_11_false_positive_unused_endpoint",
+        "split": "test_quarantined",
+        "expected_breaking": true,
+        "expected_consumer_impact": "NO_REFERENCE_FOUND",
+        "expected_abstain": false
+      },
+      {
+        "record_id": "ora_14_unused_endpoint_fp_js",
+        "split": "test_quarantined",
+        "expected_breaking": true,
+        "expected_consumer_impact": "NO_REFERENCE_FOUND",
+        "expected_abstain": false
+      },
+      {
+        "record_id": "real_12_github_cred_auth_unused_ts",
+        "split": "test_quarantined",
+        "expected_breaking": true,
+        "expected_consumer_impact": "NO_REFERENCE_FOUND",
+        "expected_abstain": false
+      },
+      {
+        "record_id": "m036_mig_slack_greetingslack_py",
+        "split": "test_quarantined",
+        "expected_breaking": true,
+        "expected_consumer_impact": "NO_REFERENCE_FOUND",
+        "expected_abstain": true
+      }
+    ]
+  },
+  "adjudication": {
+    "expected_breaking": {
+      "verdict": "INCORRECT",
+      "original_value": false,
+      "adjudicated_value": true,
+      "rationale": "Under TraceBench structural spec-diff labeling used across all 6 sibling unused-endpoint controls, expected_breaking reflects whether the target OpenAPI operation underwent a structural BREAKING change. v1->v2 converts OR security [{'api_email','api_key'},{'api_token'}] to single AND requirement [{'api_email','api_key','api_token'}], triggering 2 deterministic BREAKING oasdiff api-security-removed changes."
+    },
+    "expected_consumer_impact": {
+      "verdict": "CORRECT",
+      "original_value": "NO_REFERENCE_FOUND",
+      "adjudicated_value": "NO_REFERENCE_FOUND",
+      "rationale": "cloudflare_service.py exclusively queries Cloudflare Rulesets API (/rulesets/phases/.../entrypoint) and never references /firewall/rules."
+    },
+    "expected_abstain": {
+      "verdict": "AMBIGUOUS",
+      "original_value": false,
+      "adjudicated_value": null,
+      "rationale": "The target operation contains 6 UNCERTAIN response-body schema diffs (allOf removal & optionality shifts) alongside 2 BREAKING security diffs, while consumer impact is cleanly unreferenced. Whether unused-op controls with UNCERTAIN spec diffs should expect abstain=False or abstain=True is contract-ambiguous without tightening unused-control policy."
+    }
+  },
+  "post_hoc_sensitivity_analysis": {
+    "warning": "Post-hoc sensitivity ONLY. Original v1.6 JSONL labels and historical eval_report_v1_6*.json remain untouched; no analyzer rules were changed.",
+    "all": {
+      "original_v1_6_labels": {
+        "confusion_matrix": {
+          "tp": 66,
+          "fp": 2,
+          "fn": 2,
+          "tn": 24,
+          "total": 94
+        },
+        "precision": {
+          "numerator": 66,
+          "denominator": 68,
+          "value": 0.9706,
+          "ci_low": 0.899,
+          "ci_high": 0.9919,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 66,
+          "denominator": 68,
+          "value": 0.9706,
+          "ci_low": 0.899,
+          "ci_high": 0.9919,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 132,
+          "denominator": 136,
+          "value": 0.9706,
+          "ci_low": 0.9268,
+          "ci_high": 0.9885,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 90,
+          "denominator": 94,
+          "value": 0.9574,
+          "ci_low": 0.8956,
+          "ci_high": 0.9833,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "adjudicated_expected_breaking_true": {
+        "confusion_matrix": {
+          "tp": 67,
+          "fp": 1,
+          "fn": 2,
+          "tn": 24,
+          "total": 94
+        },
+        "precision": {
+          "numerator": 67,
+          "denominator": 68,
+          "value": 0.9853,
+          "ci_low": 0.9213,
+          "ci_high": 0.9974,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 67,
+          "denominator": 69,
+          "value": 0.971,
+          "ci_low": 0.9003,
+          "ci_high": 0.992,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 134,
+          "denominator": 137,
+          "value": 0.9781,
+          "ci_low": 0.9376,
+          "ci_high": 0.9925,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 91,
+          "denominator": 94,
+          "value": 0.9681,
+          "ci_low": 0.9103,
+          "ci_high": 0.9891,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      }
+    },
+    "test_quarantined": {
+      "original_v1_6_labels": {
+        "confusion_matrix": {
+          "tp": 24,
+          "fp": 1,
+          "fn": 0,
+          "tn": 7,
+          "total": 32
+        },
+        "precision": {
+          "numerator": 24,
+          "denominator": 25,
+          "value": 0.96,
+          "ci_low": 0.8046,
+          "ci_high": 0.9929,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 24,
+          "denominator": 24,
+          "value": 1.0,
+          "ci_low": 0.862,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 48,
+          "denominator": 49,
+          "value": 0.9796,
+          "ci_low": 0.8931,
+          "ci_high": 0.9964,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 31,
+          "denominator": 32,
+          "value": 0.9688,
+          "ci_low": 0.8426,
+          "ci_high": 0.9945,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      },
+      "adjudicated_expected_breaking_true": {
+        "confusion_matrix": {
+          "tp": 25,
+          "fp": 0,
+          "fn": 0,
+          "tn": 7,
+          "total": 32
+        },
+        "precision": {
+          "numerator": 25,
+          "denominator": 25,
+          "value": 1.0,
+          "ci_low": 0.8668,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "recall": {
+          "numerator": 25,
+          "denominator": 25,
+          "value": 1.0,
+          "ci_low": 0.8668,
+          "ci_high": 1.0,
+          "inconclusive": true,
+          "status": "SMALL_SAMPLE_N_LT_30",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "f1": {
+          "numerator": 50,
+          "denominator": 50,
+          "value": 1.0,
+          "ci_low": 0.9286,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        },
+        "accuracy": {
+          "numerator": 32,
+          "denominator": 32,
+          "value": 1.0,
+          "ci_low": 0.8928,
+          "ci_high": 1.0,
+          "inconclusive": false,
+          "status": "SUFFICIENT",
+          "positive_class": "expected_breaking == True",
+          "negative_class": "expected_breaking == False"
+        }
+      }
+    }
+  }
+}
