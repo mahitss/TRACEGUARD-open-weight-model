@@ -8,6 +8,9 @@ Workstream B requirement:
 
 from __future__ import annotations
 
+import shutil
+import subprocess
+from collections import Counter
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -21,6 +24,7 @@ from packages.domain.models import (
     CategoryCoverageReport,
     CompleteFreezeArtifact,
     CompleteFreezeManifest,
+    GitIndexReconciliationReport,
     HeldOutFreezeArtifact,
     HeldOutFreezeManifest,
     ManifestCompletenessAuditReport,
@@ -80,6 +84,22 @@ HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES: tuple[str, ...] = tuple(
     dict.fromkeys([*ALL_HISTORICAL_IMMUTABLE_FILES, *V1_6_IMMUTABLE_FILES])
 )
 
+V1_6_1_IMMUTABLE_FILES: tuple[str, ...] = (
+    "data/manifests/predictions_v1_6_1_frozen_baseline.json",
+    "data/manifests/eval_report_v1_6_1_remediated.json",
+    "data/manifests/eval_report_v1_6_1_test_quarantined.json",
+    "data/manifests/cluster_aware_eval_v1_6_1.json",
+    "data/manifests/serverkit_adjudication_v1_6_1.json",
+    "data/manifests/independent_eval_v1_6_1.json",
+    "data/manifests/m003_7_1_remediation_summary.json",
+    "data/manifests/tracebench_v1_6_1_complete_freeze_manifest.json",
+    "data/manifests/manifest_completeness_audit_v1_6_1.json",
+)
+
+ALL_PRESERVED_PRE_M003_7_1_1_FILES: tuple[str, ...] = tuple(
+    dict.fromkeys([*HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES, *V1_6_1_IMMUTABLE_FILES])
+)
+
 COMPLETE_FREEZE_CATEGORIES: tuple[FreezeCategoryLiteral, ...] = (
     "analyzer_and_evaluator_code",
     "dataset_construction_and_eval_scripts",
@@ -102,6 +122,14 @@ SELF_REFERENTIAL_V1_6_1_CERTIFICATES: frozenset[str] = frozenset(
     {
         "data/manifests/tracebench_v1_6_1_complete_freeze_manifest.json",
         "data/manifests/manifest_completeness_audit_v1_6_1.json",
+    }
+)
+
+SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES: frozenset[str] = frozenset(
+    {
+        "data/manifests/tracebench_v1_6_1_1_complete_freeze_manifest.json",
+        "data/manifests/manifest_completeness_audit_v1_6_1_1.json",
+        "data/manifests/git_manifest_reconciliation_v1_6_1_1.json",
     }
 )
 
@@ -299,10 +327,16 @@ def assert_non_historical_write_target(
     output_path: Path,
     *,
     repo_root: Path = Path("."),
+    allow_v1_6_1_overwrite: bool = False,
 ) -> Path:
-    """Block attempts to overwrite immutable historical v1.0-v1.6 files or raw benchmark inputs."""
+    """Block attempts to overwrite immutable historical v1.0-v1.6.1 or raw benchmark files."""
     rel = _normalize_rel_path(output_path, repo_root)
-    if rel in HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES or any(
+    protected = (
+        HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES
+        if allow_v1_6_1_overwrite
+        else ALL_PRESERVED_PRE_M003_7_1_1_FILES
+    )
+    if rel in protected or any(
         rel.startswith(prefix) for prefix in _IMMUTABLE_PREFIXES
     ):
         raise SecurityViolationError(
@@ -433,13 +467,20 @@ def build_complete_freeze_manifest_v1_6_1(
         "data/manifests/tracebench_v1_6_1_complete_freeze_manifest.json"
     ),
     include_historical_pins: bool = True,
+    freeze_version: str = "v1.6.1",
+    parent_freeze_version: str = "v1.6",
+    excluded_paths: frozenset[str] = SELF_REFERENTIAL_V1_6_1_CERTIFICATES,
+    pinned_paths: tuple[str, ...] = HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
 ) -> CompleteFreezeManifest:
-    """Build complete R1 freeze manifest spanning analyzer code, scripts, locks & data."""
+    """Build complete freeze manifest spanning analyzer code, scripts, locks & data."""
     parent_sha = ""
     if parent_freeze_path is not None and parent_freeze_path.exists():
         parent_sha = sha256_hex(parent_freeze_path.read_bytes())
 
-    scope_map = discover_complete_freeze_scope_files(repo_root=repo_root)
+    scope_map = discover_complete_freeze_scope_files(
+        repo_root=repo_root,
+        excluded_paths=excluded_paths,
+    )
     artifacts: list[CompleteFreezeArtifact] = []
     cat_counts: dict[str, int] = {cat: 0 for cat in COMPLETE_FREEZE_CATEGORIES}
     for rel, cat in scope_map.items():
@@ -449,15 +490,15 @@ def build_complete_freeze_manifest_v1_6_1(
     hist_pins: dict[str, str] = {}
     if include_historical_pins:
         hist_pins = compute_all_historical_digests(
-            repo_root=repo_root, paths=HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES
+            repo_root=repo_root, paths=pinned_paths
         )
 
     manifest = CompleteFreezeManifest(
-        freeze_version="v1.6.1",
-        parent_freeze_version="v1.6",
+        freeze_version=freeze_version,
+        parent_freeze_version=parent_freeze_version,
         parent_freeze_manifest_sha256=parent_sha,
         frozen_at=datetime.now(UTC).isoformat(),
-        excluded_self_referential_paths=sorted(SELF_REFERENTIAL_V1_6_1_CERTIFICATES),
+        excluded_self_referential_paths=sorted(excluded_paths),
         categories_declared=list(COMPLETE_FREEZE_CATEGORIES),
         category_counts=cat_counts,
         total_frozen_artifacts=len(artifacts),
@@ -465,7 +506,12 @@ def build_complete_freeze_manifest_v1_6_1(
         historical_v1_0_to_v1_6_pinned=hist_pins,
     )
     if output_path is not None:
-        assert_non_historical_write_target(output_path, repo_root=repo_root)
+        can_bootstrap_new_v161 = freeze_version == "v1.6.1" and not output_path.exists()
+        assert_non_historical_write_target(
+            output_path,
+            repo_root=repo_root,
+            allow_v1_6_1_overwrite=can_bootstrap_new_v161,
+        )
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(
             manifest.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n"
@@ -479,8 +525,9 @@ def audit_complete_freeze_manifest(
     repo_root: Path = Path("."),
     output_path: Path | None = None,
     fail_on_incomplete: bool = False,
+    excluded_paths: frozenset[str] | None = None,
 ) -> ManifestCompletenessAuditReport:
-    """Audit R1 manifest completeness across expected, discovered & hashed artifacts."""
+    """Audit manifest completeness across expected, discovered & hashed artifacts."""
     if isinstance(manifest_or_path, Path):
         if not manifest_or_path.exists():
             raise SecurityViolationError(
@@ -502,10 +549,22 @@ def audit_complete_freeze_manifest(
             code="COMPLETE_FREEZE_UNLOCKED",
         )
 
+    effective_excluded = (
+        excluded_paths
+        if excluded_paths is not None
+        else (
+            frozenset(manifest.excluded_self_referential_paths)
+            if manifest.excluded_self_referential_paths
+            else SELF_REFERENTIAL_V1_6_1_CERTIFICATES
+        )
+    )
     expected_by_path: dict[str, CompleteFreezeArtifact] = {
         a.relative_path: a for a in manifest.artifacts
     }
-    discovered_by_path = discover_complete_freeze_scope_files(repo_root=repo_root)
+    discovered_by_path = discover_complete_freeze_scope_files(
+        repo_root=repo_root,
+        excluded_paths=effective_excluded,
+    )
 
     missing_files = sorted(expected_by_path.keys() - discovered_by_path.keys())
     unexpected_files = sorted(discovered_by_path.keys() - expected_by_path.keys())
@@ -609,4 +668,257 @@ def audit_complete_freeze_manifest(
             },
         )
     return report
+
+
+def _classify_rel_path_in_declared_scope(
+    rel: str,
+    *,
+    excluded_paths: frozenset[str],
+) -> FreezeCategoryLiteral | None:
+    """Return declared freeze category for a repository-relative POSIX path, or None."""
+    if rel in excluded_paths:
+        return None
+    p = Path(rel)
+    if _is_ignored_file(p):
+        return None
+    parts = p.parts
+    if not parts:
+        return None
+    if rel in RUNTIME_LOCK_FILES:
+        return "runtime_and_dependency_locks"
+    top = parts[0]
+    if top in ("packages", "apps"):
+        return "analyzer_and_evaluator_code"
+    if top == "scripts":
+        return "dataset_construction_and_eval_scripts"
+    if top == "tests" and len(parts) >= 2 and parts[1] == "fixtures":
+        if "_sdk_sources" not in parts and _is_raw_spec_file(p):
+            return "raw_api_specifications"
+        return "benchmark_fixtures"
+    if top == "data" and len(parts) >= 2:
+        sub = parts[1]
+        if sub == "oracles":
+            return "benchmark_fixtures"
+        if sub == "tracebench":
+            if len(parts) == 3 and p.suffix == ".jsonl":
+                return "labels_and_predictions"
+            if len(parts) >= 4 and ("_sdk_sources" in parts[2] or "_sdk_sources" in parts):
+                return "sdk_operation_mappings"
+            if len(parts) >= 4:
+                if _is_raw_spec_file(p):
+                    return "raw_api_specifications"
+                return "real_consumer_evidence"
+        if sub == "manifests":
+            if p.name.startswith("sdk_") and p.suffix == ".json":
+                return "sdk_operation_mappings"
+            return "labels_and_predictions"
+    return None
+
+
+def _run_git_path_list(repo_root: Path, args: list[str]) -> list[str]:
+    git_exe = shutil.which("git")
+    if not git_exe:
+        raise SecurityViolationError(
+            "Git executable not found in PATH for S3 index reconciliation",
+            code="GIT_INDEX_INSPECTION_FAILED",
+        )
+    proc = subprocess.run(  # noqa: S603
+        [git_exe, *args],
+        cwd=str(repo_root),
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        stderr = proc.stderr.decode("utf-8", errors="replace").strip()
+        raise SecurityViolationError(
+            f"Git index inspection command failed: git {' '.join(args)}",
+            code="GIT_INDEX_INSPECTION_FAILED",
+            details={"returncode": proc.returncode, "stderr": stderr},
+        )
+    entries = [chunk.decode("utf-8") for chunk in proc.stdout.split(b"\x00") if chunk]
+    return sorted(entries)
+
+
+def reconcile_git_index_and_freeze_manifest(
+    manifest_or_path: CompleteFreezeManifest | Path,
+    *,
+    repo_root: Path = Path("."),
+    git_tracked_paths: Iterable[str] | None = None,
+    gitignored_paths: Iterable[str] | None = None,
+    excluded_paths: frozenset[str] | None = None,
+    output_path: Path | None = None,
+    fail_on_disagreement: bool = False,
+) -> GitIndexReconciliationReport:
+    """S3 three-way reconciliation between Git index, filesystem traversal & freeze manifest."""
+    if isinstance(manifest_or_path, Path):
+        if not manifest_or_path.exists():
+            raise SecurityViolationError(
+                f"Complete freeze manifest missing at '{manifest_or_path}'.",
+                code="COMPLETE_FREEZE_MANIFEST_MISSING",
+            )
+        raw_bytes = manifest_or_path.read_bytes()
+        manifest_sha = sha256_hex(raw_bytes)
+        manifest_rel = _normalize_rel_path(manifest_or_path, repo_root)
+        manifest = CompleteFreezeManifest.model_validate_json(raw_bytes.decode("utf-8"))
+    else:
+        manifest = manifest_or_path
+        manifest_sha = sha256_hex(manifest.model_dump_json(indent=2).encode("utf-8"))
+        manifest_rel = "<in-memory>"
+
+    eff_excluded = (
+        excluded_paths
+        if excluded_paths is not None
+        else (
+            frozenset(manifest.excluded_self_referential_paths)
+            if manifest.excluded_self_referential_paths
+            else SELF_REFERENTIAL_V1_6_1_CERTIFICATES
+        )
+    )
+
+    if git_tracked_paths is not None:
+        tracked_list = sorted(set(git_tracked_paths))
+        git_src = "caller_supplied_git_index"
+    else:
+        tracked_list = _run_git_path_list(repo_root, ["ls-files", "-z"])
+        git_src = "git ls-files -z"
+
+    if gitignored_paths is not None:
+        raw_ignored = sorted(set(gitignored_paths))
+    elif (repo_root / ".git").exists():
+        raw_ignored = _run_git_path_list(
+            repo_root, ["ls-files", "--others", "--ignored", "--exclude-standard", "-z"]
+        )
+    else:
+        raw_ignored = []
+
+    tool_env_prefixes = (".venv/", "venv/", ".mypy_cache/", ".pytest_cache/", ".ruff_cache/")
+    ignored_list = [
+        p for p in raw_ignored if not p.startswith(tool_env_prefixes)
+    ]
+
+    git_in_scope: dict[str, FreezeCategoryLiteral] = {}
+    git_outside: list[str] = []
+    for rel in tracked_list:
+        cat = _classify_rel_path_in_declared_scope(rel, excluded_paths=eff_excluded)
+        if cat is not None:
+            git_in_scope[rel] = cat
+        elif rel not in eff_excluded:
+            git_outside.append(rel)
+
+    outside_top_counts: Counter[str] = Counter()
+    for rel in git_outside:
+        p = Path(rel)
+        if len(p.parts) >= 2 and p.parts[0] == "tests":
+            outside_top_counts[f"tests/{p.parts[1]}"] += 1
+        elif len(p.parts) >= 2:
+            outside_top_counts[p.parts[0]] += 1
+        else:
+            outside_top_counts["<repo_root>"] += 1
+
+    fs_in_scope = discover_complete_freeze_scope_files(
+        repo_root=repo_root,
+        excluded_paths=eff_excluded,
+    )
+    tracked_set = set(tracked_list)
+    fs_set = set(fs_in_scope.keys())
+    git_scope_set = set(git_in_scope.keys())
+    manifest_map = {a.relative_path: a for a in manifest.artifacts}
+    manifest_set = set(manifest_map.keys())
+
+    untracked_in_scope = sorted(fs_set - tracked_set)
+    git_missing_fs = sorted(git_scope_set - fs_set)
+    git_missing_manifest = sorted(git_scope_set - manifest_set)
+    manifest_missing_git = sorted(manifest_set - tracked_set)
+    manifest_missing_fs = sorted(manifest_set - fs_set)
+    fs_unexpected_manifest = sorted(fs_set - manifest_set)
+
+    hash_mismatches: list[str] = []
+    for rel in sorted(manifest_set & fs_set):
+        exp = manifest_map[rel]
+        actual = _hash_artifact(repo_root / rel, rel=rel, category=fs_in_scope[rel])
+        exp_h = exp.raw_sha256 if exp.eol_mode == "exact_bytes" else exp.canonical_lf_sha256
+        act_h = actual.raw_sha256 if exp.eol_mode == "exact_bytes" else actual.canonical_lf_sha256
+        if exp_h != act_h:
+            hash_mismatches.append(rel)
+
+    cat_cmp: dict[str, dict[str, int]] = {}
+    cat_mismatches: list[str] = []
+    for cat in COMPLETE_FREEZE_CATEGORIES:
+        g_n = sum(1 for c in git_in_scope.values() if c == cat)
+        f_n = sum(1 for c in fs_in_scope.values() if c == cat)
+        m_n = sum(1 for a in manifest_map.values() if a.category == cat)
+        cat_cmp[cat] = {"git_tracked": g_n, "filesystem": f_n, "manifest": m_n}
+        if not (g_n == f_n == m_n):
+            cat_mismatches.append(f"{cat}:git={g_n},fs={f_n},man={m_n}")
+
+    reasons: list[str] = []
+    if untracked_in_scope:
+        reasons.append(f"untracked_in_declared_scopes={len(untracked_in_scope)}")
+    if git_missing_fs:
+        reasons.append(f"git_tracked_missing_from_filesystem={len(git_missing_fs)}")
+    if git_missing_manifest:
+        reasons.append(f"git_tracked_in_scope_missing_from_manifest={len(git_missing_manifest)}")
+    if manifest_missing_git:
+        reasons.append(f"manifest_missing_from_git_index={len(manifest_missing_git)}")
+    if manifest_missing_fs:
+        reasons.append(f"manifest_missing_from_filesystem={len(manifest_missing_fs)}")
+    if fs_unexpected_manifest:
+        reasons.append(f"filesystem_unexpected_vs_manifest={len(fs_unexpected_manifest)}")
+    if hash_mismatches:
+        reasons.append(f"manifest_hash_mismatches={len(hash_mismatches)}")
+    if cat_mismatches:
+        reasons.append(f"category_count_mismatches={len(cat_mismatches)}")
+
+    report = GitIndexReconciliationReport(
+        generated_at=datetime.now(UTC).isoformat(),
+        manifest_path=manifest_rel,
+        manifest_version=manifest.freeze_version,
+        manifest_sha256=manifest_sha,
+        declared_scope_note=(
+            "This manifest intentionally covers the 8 declared benchmark/code/lock categories "
+            f"({len(git_in_scope)} tracked files) and explicitly excludes docs, unit/integration "
+            f"tests, and repo root docs ({len(git_outside)} tracked files outside declared scopes) "
+            "as well as gitignored local caches/DBs."
+        ),
+        categories_declared=list(COMPLETE_FREEZE_CATEGORIES),
+        git_index_source=git_src,
+        git_tracked_total_count=len(tracked_list),
+        git_tracked_in_declared_scopes_count=len(git_in_scope),
+        git_tracked_outside_declared_scopes_count=len(git_outside),
+        git_tracked_outside_top_level_counts=dict(sorted(outside_top_counts.items())),
+        filesystem_in_declared_scopes_count=len(fs_in_scope),
+        manifest_artifacts_count=len(manifest_map),
+        intentionally_excluded_self_referential=sorted(eff_excluded),
+        intentionally_excluded_gitignored_count=len(ignored_list),
+        intentionally_excluded_gitignored_sample=ignored_list[:30],
+        untracked_files_in_declared_scopes=untracked_in_scope,
+        git_tracked_missing_from_filesystem=git_missing_fs,
+        git_tracked_in_scope_missing_from_manifest=git_missing_manifest,
+        manifest_missing_from_git_index=manifest_missing_git,
+        manifest_missing_from_filesystem=manifest_missing_fs,
+        filesystem_unexpected_vs_manifest=fs_unexpected_manifest,
+        manifest_hash_mismatches=hash_mismatches,
+        category_git_vs_manifest_counts=cat_cmp,
+        reconciliation_passed=len(reasons) == 0,
+        failure_reasons=reasons,
+    )
+    if output_path is not None:
+        assert_non_historical_write_target(output_path, repo_root=repo_root)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(
+            report.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+    if fail_on_disagreement and not report.reconciliation_passed:
+        raise LeakageDetectedError(
+            "Git-index vs filesystem vs freeze-manifest reconciliation failed",
+            details={
+                "failure_reasons": reasons,
+                "untracked_files_in_declared_scopes": untracked_in_scope[:20],
+                "git_tracked_in_scope_missing_from_manifest": git_missing_manifest[:20],
+                "manifest_missing_from_git_index": manifest_missing_git[:20],
+                "manifest_hash_mismatches": hash_mismatches[:20],
+            },
+        )
+    return report
+
 

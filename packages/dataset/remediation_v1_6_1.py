@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import random
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -29,17 +31,19 @@ from packages.dataset.eval_v1_6 import (
 from packages.dataset.freeze import (
     ALL_HISTORICAL_IMMUTABLE_FILES,
     COMPLETE_FREEZE_CATEGORIES,
+    HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
+    SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES,
+    V1_6_1_IMMUTABLE_FILES,
     V1_6_IMMUTABLE_FILES,
     assert_non_historical_write_target,
     audit_complete_freeze_manifest,
     build_complete_freeze_manifest_v1_6_1,
     discover_complete_freeze_scope_files,
+    reconcile_git_index_and_freeze_manifest,
     verify_heldout_freeze,
 )
 from packages.dataset.github_client import sha256_hex
 from packages.dataset.independent_eval import (
-    build_metric_entry,
-    compute_wilson_ci,
     evaluate_prediction_subset,
     run_independent_evaluator,
 )
@@ -510,12 +514,216 @@ def build_remediated_metric_reports_v1_6_1(
     return {"all": rep_all, "test_quarantined": rep_test}
 
 
+def _percentile_quantile(sorted_vals: list[float], q: float) -> float:
+    """Compute Type-7 linear-interpolated empirical quantile from sorted values."""
+    if not sorted_vals:
+        raise ValueError("Cannot compute quantile on empty sequence")
+    if len(sorted_vals) == 1:
+        return sorted_vals[0]
+    pos = q * (len(sorted_vals) - 1)
+    lo = math.floor(pos)
+    hi = math.ceil(pos)
+    if lo == hi:
+        return sorted_vals[lo]
+    frac = pos - lo
+    return sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac
+
+
+def compute_cluster_bootstrap_uncertainty(
+    cluster_observations: list[tuple[float, int, int]],
+    *,
+    resampling_unit: str,
+    metric_name: str,
+    n_resamples: int = 2000,
+    seed: int = 20261217,
+    min_clusters_for_inference: int = 30,
+    confidence_level: float = 0.95,
+) -> dict[str, Any]:
+    """Compute S1 descriptive cluster stats & cluster-level nonparametric bootstrap uncertainty.
+
+    Each tuple in cluster_observations is (cluster_score, hits_in_cluster, denom_in_cluster)
+    ordered deterministically by cluster key. Resampling operates strictly at the cluster unit
+    to preserve within-cluster dependence without rounding fractional cluster scores.
+    """
+    c_count = len(cluster_observations)
+    rates = [obs[0] for obs in cluster_observations]
+    hits = [obs[1] for obs in cluster_observations]
+    denoms = [obs[2] for obs in cluster_observations]
+    fractional_count = sum(1 for r in rates if 0.0 < r < 1.0)
+    tot_hits = sum(hits)
+    tot_denoms = sum(denoms)
+
+    if c_count == 0:
+        return {
+            "metric_name": metric_name,
+            "resampling_unit": resampling_unit,
+            "descriptive": {
+                "cluster_count": 0,
+                "total_eligible_items": 0,
+                "total_hits": 0,
+                "cluster_score_sum": 0.0,
+                "fractional_clusters_count": 0,
+                "equal_weighted_cluster_mean": None,
+                "cluster_pooled_ratio": None,
+                "min_cluster_score": None,
+                "max_cluster_score": None,
+                "cluster_score_sd": None,
+            },
+            "inferential_cluster_bootstrap": {
+                "method": "nonparametric_cluster_percentile_bootstrap",
+                "bootstrap_applicable": False,
+                "n_resamples": n_resamples,
+                "seed": seed,
+                "confidence_level": confidence_level,
+                "ci_low": None,
+                "ci_high": None,
+                "pooled_ratio_ci_low": None,
+                "pooled_ratio_ci_high": None,
+                "degenerate_zero_variance": False,
+                "inconclusive": True,
+                "status": "UNDEFINED_ZERO_CLUSTERS",
+                "limitations": ["Zero eligible clusters present; uncertainty is undefined."],
+            },
+        }
+
+    mean_score = round(sum(rates) / c_count, 4)
+    pooled_ratio = round(tot_hits / tot_denoms, 4) if tot_denoms > 0 else None
+    sd_val: float | None = None
+    if c_count >= 2:
+        raw_mean = sum(rates) / c_count
+        var = sum((r - raw_mean) ** 2 for r in rates) / (c_count - 1)
+        sd_val = round(math.sqrt(var), 4)
+
+    descriptive = {
+        "cluster_count": c_count,
+        "total_eligible_items": tot_denoms,
+        "total_hits": tot_hits,
+        "cluster_score_sum": round(sum(rates), 4),
+        "fractional_clusters_count": fractional_count,
+        "equal_weighted_cluster_mean": mean_score,
+        "cluster_pooled_ratio": pooled_ratio,
+        "min_cluster_score": round(min(rates), 4),
+        "max_cluster_score": round(max(rates), 4),
+        "cluster_score_sd": sd_val,
+    }
+
+    if c_count < 2:
+        return {
+            "metric_name": metric_name,
+            "resampling_unit": resampling_unit,
+            "descriptive": descriptive,
+            "inferential_cluster_bootstrap": {
+                "method": "nonparametric_cluster_percentile_bootstrap",
+                "bootstrap_applicable": False,
+                "n_resamples": n_resamples,
+                "seed": seed,
+                "confidence_level": confidence_level,
+                "ci_low": None,
+                "ci_high": None,
+                "pooled_ratio_ci_low": None,
+                "pooled_ratio_ci_high": None,
+                "degenerate_zero_variance": False,
+                "inconclusive": True,
+                "status": "INCONCLUSIVE_SINGLE_CLUSTER_C_EQ_1",
+                "limitations": [
+                    "Only C=1 cluster exists; resampling a single cluster provides zero "
+                    "between-cluster variance and cannot support confidence interval inference."
+                ],
+            },
+        }
+
+    if n_resamples < 100:
+        raise ValueError(f"n_resamples must be >= 100 for percentile CI, got {n_resamples}")
+
+    # Statistical PRNG solely for reproducible cluster bootstrap resampling
+    rng = random.Random(seed)  # noqa: S311
+    mean_draws: list[float] = []
+    ratio_draws: list[float] = []
+    for _ in range(n_resamples):
+        r_sum = 0.0
+        h_sum = 0
+        d_sum = 0
+        for _ in range(c_count):
+            j = rng.randrange(c_count)
+            r_sum += rates[j]
+            h_sum += hits[j]
+            d_sum += denoms[j]
+        mean_draws.append(r_sum / c_count)
+        if d_sum > 0:
+            ratio_draws.append(h_sum / d_sum)
+
+    mean_draws.sort()
+    ratio_draws.sort()
+    alpha_low = (1.0 - confidence_level) / 2.0
+    alpha_high = 1.0 - alpha_low
+    ci_low = round(_percentile_quantile(mean_draws, alpha_low), 4)
+    ci_high = round(_percentile_quantile(mean_draws, alpha_high), 4)
+    pooled_ci_low = (
+        round(_percentile_quantile(ratio_draws, alpha_low), 4) if ratio_draws else None
+    )
+    pooled_ci_high = (
+        round(_percentile_quantile(ratio_draws, alpha_high), 4) if ratio_draws else None
+    )
+
+    zero_var = (ci_low == ci_high) and (
+        pooled_ci_low is None or pooled_ci_low == pooled_ci_high
+    )
+    limitations: list[str] = [
+        f"Nonparametric cluster percentile bootstrap resamples independent '{resampling_unit}' "
+        "clusters intact to preserve within-cluster correlation; replaces the invalid rounded-sum "
+        "Wilson binomial interval.",
+        "Not claimed as a guaranteed conservative bound; empirical percentile bootstrap does not "
+        "guarantee exact nominal 95% coverage in small samples or at ceiling boundaries.",
+    ]
+    if c_count < min_clusters_for_inference:
+        status = "INCONCLUSIVE_SMALL_CLUSTER_COUNT_LT_30"
+        inconclusive = True
+        limitations.append(
+            f"Small cluster sample (C={c_count} < {min_clusters_for_inference}) makes bootstrap "
+            "coverage unreliable; treat as inconclusive."
+        )
+    elif zero_var:
+        status = "DEGENERATE_ZERO_BETWEEN_CLUSTER_VARIANCE"
+        inconclusive = True
+        limitations.append(
+            "Observed clusters exhibit zero empirical variance (all clusters achieved identical "
+            "scores); zero bootstrap width reflects a boundary ceiling artifact, not proof of zero "
+            "tail risk."
+        )
+    else:
+        status = "CLUSTER_PERCENTILE_BOOTSTRAP_95"
+        inconclusive = False
+
+    return {
+        "metric_name": metric_name,
+        "resampling_unit": resampling_unit,
+        "descriptive": descriptive,
+        "inferential_cluster_bootstrap": {
+            "method": "nonparametric_cluster_percentile_bootstrap",
+            "bootstrap_applicable": True,
+            "n_resamples": n_resamples,
+            "seed": seed,
+            "confidence_level": confidence_level,
+            "ci_low": ci_low,
+            "ci_high": ci_high,
+            "pooled_ratio_ci_low": pooled_ci_low,
+            "pooled_ratio_ci_high": pooled_ci_high,
+            "degenerate_zero_variance": zero_var,
+            "inconclusive": inconclusive,
+            "status": status,
+            "limitations": limitations,
+        },
+    }
+
+
 def audit_cluster_contamination(
     rows: list[dict[str, Any]],
     *,
     scope_name: str,
+    bootstrap_resamples: int = 2000,
+    bootstrap_seed: int = 20261217,
 ) -> dict[str, Any]:
-    """Audit R3 correlated clusters & cross-split contamination without deleting records."""
+    """Audit R3/S1 correlated clusters & cross-split contamination without deleting records."""
     source_clusters: dict[str, list[dict[str, Any]]] = defaultdict(list)
     repo_clusters: dict[str, list[dict[str, Any]]] = defaultdict(list)
     spec_clusters: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -544,6 +752,10 @@ def audit_cluster_contamination(
 
         cross_split: list[dict[str, Any]] = []
         multi_record: list[dict[str, Any]] = []
+        struct_cluster_obs: list[tuple[float, int, int]] = []
+        brk_imp_cluster_obs: list[tuple[float, int, int]] = []
+        ev_prec_cluster_obs: list[tuple[float, int, int]] = []
+
         for ckey in sorted(cmap.keys()):
             members = cmap[ckey]
             splits = sorted({str(m.get("split")) for m in members})
@@ -559,11 +771,6 @@ def audit_cluster_contamination(
             if len(members) > 1:
                 multi_record.append(item)
 
-        # Cluster-weighted metrics over breaking-only impact & structural breaking & citations
-        struct_cluster_acc_vals: list[float] = []
-        brk_imp_cluster_rec_vals: list[float] = []
-        ev_prec_cluster_vals: list[float] = []
-        for members in cmap.values():
             eval_members = [m for m in members if m.get("has_local_spec_pair", True)]
             if eval_members:
                 correct = sum(
@@ -571,7 +778,7 @@ def audit_cluster_contamination(
                     for m in eval_members
                     if bool(m["predicted_breaking"]) == bool(m["expected_breaking"])
                 )
-                struct_cluster_acc_vals.append(correct / len(eval_members))
+                struct_cluster_obs.append((correct / len(eval_members), correct, len(eval_members)))
 
             pos_cons = [
                 m
@@ -582,34 +789,23 @@ def audit_cluster_contamination(
             ]
             if pos_cons:
                 hits = sum(1 for m in pos_cons if m.get("predicted_breaking_consumer_impact"))
-                brk_imp_cluster_rec_vals.append(hits / len(pos_cons))
+                brk_imp_cluster_obs.append((hits / len(pos_cons), hits, len(pos_cons)))
 
             tot_cit = sum(int(m.get("citations_total", 0)) for m in eval_members)
             ver_cit = sum(int(m.get("citations_verified", 0)) for m in eval_members)
             if tot_cit > 0:
-                ev_prec_cluster_vals.append(ver_cit / tot_cit)
+                ev_prec_cluster_obs.append((ver_cit / tot_cit, ver_cit, tot_cit))
 
-        def _cluster_rate_summary(vals: list[float]) -> dict[str, Any]:
-            if not vals:
-                return build_metric_entry(
-                    0,
-                    0,
-                    positive_definition=f"{label} cluster unit",
-                    negative_definition="none",
-                )
-            mean_val = round(sum(vals) / len(vals), 4)
-            # Conservative cluster Wilson CI treats full-correct integer sum / len(vals)
-            # when binomial, or exact fraction on N_clusters effective trials
-            approx_num = round(sum(vals))
-            ci_l, ci_h = compute_wilson_ci(approx_num, len(vals))
-            return {
-                "cluster_numerator_sum": round(sum(vals), 4),
-                "cluster_denominator": len(vals),
-                "cluster_mean_value": mean_val,
-                "conservative_cluster_wilson_ci_low": ci_l,
-                "conservative_cluster_wilson_ci_high": ci_h,
-                "inconclusive": len(vals) < 30,
-            }
+        def _cluster_rate_summary(
+            obs: list[tuple[float, int, int]], *, metric_name: str
+        ) -> dict[str, Any]:
+            return compute_cluster_bootstrap_uncertainty(
+                obs,
+                resampling_unit=label,
+                metric_name=metric_name,
+                n_resamples=bootstrap_resamples,
+                seed=bootstrap_seed,
+            )
 
         return {
             "dimension": label,
@@ -620,11 +816,15 @@ def audit_cluster_contamination(
             "multi_record_clusters": multi_record,
             "cross_split_contamination_count": len(cross_split),
             "cross_split_contaminated_clusters": cross_split,
-            "cluster_weighted_structural_accuracy": _cluster_rate_summary(struct_cluster_acc_vals),
-            "cluster_weighted_breaking_consumer_impact_recall": _cluster_rate_summary(
-                brk_imp_cluster_rec_vals
+            "cluster_weighted_structural_accuracy": _cluster_rate_summary(
+                struct_cluster_obs, metric_name="structural_accuracy"
             ),
-            "cluster_weighted_evidence_precision": _cluster_rate_summary(ev_prec_cluster_vals),
+            "cluster_weighted_breaking_consumer_impact_recall": _cluster_rate_summary(
+                brk_imp_cluster_obs, metric_name="breaking_only_consumer_impact_recall"
+            ),
+            "cluster_weighted_evidence_precision": _cluster_rate_summary(
+                ev_prec_cluster_obs, metric_name="evidence_citation_precision"
+            ),
         }
 
     # Explicit CFMobile forensic inspection on test_quarantined/all
@@ -1094,3 +1294,261 @@ def run_m003_7_1_remediation(
         "complete_freeze_manifest": complete_manifest.model_dump(mode="json"),
         "manifest_completeness_audit": completeness_audit.model_dump(mode="json"),
     }
+
+
+def build_cluster_uncertainty_v1_6_1_1(
+    predictions_payload: dict[str, Any],
+    *,
+    historical_cluster_eval_path: Path = Path("data/manifests/cluster_aware_eval_v1_6_1.json"),
+    output_path: Path | None = Path("data/manifests/cluster_uncertainty_v1_6_1_1.json"),
+    bootstrap_resamples: int = 2000,
+    bootstrap_seed: int = 20261217,
+    repo_root: Path = Path("."),
+) -> dict[str, Any]:
+    """Generate S1 cluster-bootstrap uncertainty report without modifying v1.6.1 JSONs."""
+    rows: list[dict[str, Any]] = list(predictions_payload.get("records") or [])
+    test_rows = [r for r in rows if r.get("split") == "test_quarantined"]
+
+    all_audit = audit_cluster_contamination(
+        rows,
+        scope_name="all",
+        bootstrap_resamples=bootstrap_resamples,
+        bootstrap_seed=bootstrap_seed,
+    )
+    test_audit = audit_cluster_contamination(
+        test_rows,
+        scope_name="test_quarantined",
+        bootstrap_resamples=bootstrap_resamples,
+        bootstrap_seed=bootstrap_seed,
+    )
+
+    wilson_comparison: list[dict[str, Any]] = []
+    if historical_cluster_eval_path.exists():
+        old_rep = json.loads(historical_cluster_eval_path.read_text(encoding="utf-8"))
+        for old_key, new_key in (
+            ("all_records", "all_records"),
+            ("test_quarantined", "test_quarantined"),
+        ):
+            old_dims = (old_rep.get(old_key) or {}).get("clustering_dimensions") or {}
+            new_dims = (all_audit if new_key == "all_records" else test_audit)[
+                "clustering_dimensions"
+            ]
+            for dim_name in ("consumer_source_sha256", "consumer_repo_id", "spec_pair"):
+                od = old_dims.get(dim_name) or {}
+                nd = new_dims.get(dim_name) or {}
+                for mkey in (
+                    "cluster_weighted_structural_accuracy",
+                    "cluster_weighted_breaking_consumer_impact_recall",
+                    "cluster_weighted_evidence_precision",
+                ):
+                    om = od.get(mkey) or {}
+                    nm = nd.get(mkey) or {}
+                    desc = nm.get("descriptive") or {}
+                    inf = nm.get("inferential_cluster_bootstrap") or {}
+                    wilson_comparison.append(
+                        {
+                            "scope": new_key,
+                            "dimension": dim_name,
+                            "metric": mkey,
+                            "legacy_v1_6_1_rounded_wilson": {
+                                "cluster_numerator_sum": om.get("cluster_numerator_sum"),
+                                "cluster_denominator": om.get("cluster_denominator"),
+                                "ci_low": om.get("conservative_cluster_wilson_ci_low"),
+                                "ci_high": om.get("conservative_cluster_wilson_ci_high"),
+                            },
+                            "v1_6_1_1_cluster_bootstrap": {
+                                "fractional_clusters_count": desc.get("fractional_clusters_count"),
+                                "equal_weighted_cluster_mean": desc.get(
+                                    "equal_weighted_cluster_mean"
+                                ),
+                                "cluster_pooled_ratio": desc.get("cluster_pooled_ratio"),
+                                "ci_low": inf.get("ci_low"),
+                                "ci_high": inf.get("ci_high"),
+                                "status": inf.get("status"),
+                                "inconclusive": inf.get("inconclusive"),
+                            },
+                        }
+                    )
+
+    payload: dict[str, Any] = {
+        "report_version": "v1.6.1.1",
+        "generated_at": datetime.now(UTC).isoformat(),
+        "historical_v1_6_1_preserved": True,
+        "resampling_methodology": {
+            "method": "nonparametric_cluster_percentile_bootstrap",
+            "n_resamples": bootstrap_resamples,
+            "seed": bootstrap_seed,
+            "resampling_guarantees": (
+                "Resamples independent cluster units intact (never individual records) to "
+                "preserve within-cluster dependence; removes invalid rounding of fractional "
+                "cluster scores into binomial Wilson counts."
+            ),
+            "interval_limitations": (
+                "Empirical percentile bootstrap is not labeled as a guaranteed conservative "
+                "bound; C < 30 clusters and zero-variance ceiling boundaries are explicitly marked "
+                "inconclusive."
+            ),
+        },
+        "all_records": all_audit,
+        "test_quarantined": test_audit,
+        "legacy_v1_6_1_wilson_vs_bootstrap_comparison": wilson_comparison,
+    }
+    if output_path is not None:
+        _write_json_safe(output_path, payload, repo_root=repo_root)
+    return payload
+
+
+def run_m003_7_1_1_hardening(
+    *,
+    repo_root: Path = Path("."),
+    bootstrap_resamples: int = 2000,
+    bootstrap_seed: int = 20261217,
+) -> dict[str, Any]:
+    """Execute M003.7.1.1 statistical, schema & Git-index hardening cleanly into v1.6.1.1."""
+    manifests = repo_root / "data" / "manifests"
+    dev_jsonl = repo_root / "data" / "tracebench" / "tracebench_dev_v1_6.jsonl"
+    test_jsonl = repo_root / "data" / "tracebench" / "tracebench_test_quarantined_v1_6.jsonl"
+    v16_freeze = manifests / "tracebench_v1_6_freeze_manifest.json"
+    v161_freeze = manifests / "tracebench_v1_6_1_complete_freeze_manifest.json"
+    pred_path = manifests / "predictions_v1_6_1_frozen_baseline.json"
+
+    # Verify v1.6 held-out + v1.0-v1.5.2 pins and v1.6.1 preserved manifests
+    verify_heldout_freeze(
+        v16_freeze,
+        dev_jsonl_path=dev_jsonl,
+        test_jsonl_path=test_jsonl,
+        repo_root=repo_root,
+    )
+    preserved_digests = {
+        rel: sha256_hex((repo_root / rel).read_bytes()) for rel in V1_6_1_IMMUTABLE_FILES
+    }
+    predictions = json.loads(pred_path.read_text(encoding="utf-8"))
+
+    # S1: Cluster bootstrap uncertainty report (separately versioned v1.6.1.1)
+    s1_cluster = build_cluster_uncertainty_v1_6_1_1(
+        predictions,
+        historical_cluster_eval_path=manifests / "cluster_aware_eval_v1_6_1.json",
+        output_path=manifests / "cluster_uncertainty_v1_6_1_1.json",
+        bootstrap_resamples=bootstrap_resamples,
+        bootstrap_seed=bootstrap_seed,
+        repo_root=repo_root,
+    )
+
+    # S2: Hardened independent evaluator with strict zero-coercion input validation
+    s2_indep = run_independent_evaluator(
+        dev_jsonl_path=dev_jsonl,
+        test_jsonl_path=test_jsonl,
+        predictions_path=pred_path,
+        reference_reports={
+            "all": manifests / "eval_report_v1_6.json",
+            "dev_train": manifests / "eval_report_v1_6_dev_train.json",
+            "dev_val": manifests / "eval_report_v1_6_dev_val.json",
+            "test_quarantined": manifests / "eval_report_v1_6_test_quarantined.json",
+        },
+        output_path=manifests / "independent_eval_v1_6_1_1.json",
+        repo_root=repo_root,
+        report_version="v1.6.1.1",
+    )
+
+    # Inspect preserved v1.6.1 733-file snapshot vs current repository before sealing v1.6.1.1
+    v161_reconcile = reconcile_git_index_and_freeze_manifest(
+        v161_freeze,
+        repo_root=repo_root,
+        fail_on_disagreement=False,
+    )
+    non_code_v161_deltas = [
+        p
+        for p in v161_reconcile.manifest_hash_mismatches
+        if not p.startswith("packages/")
+    ]
+    if non_code_v161_deltas:
+        raise RuntimeError(
+            f"Preserved non-code artifacts in v1.6.1 changed unexpectedly: {non_code_v161_deltas}"
+        )
+
+    # Write M003.7.1.1 summary before sealing v1.6.1.1 complete freeze manifest
+    summary_path = manifests / "m003_7_1_1_remediation_summary.json"
+    summary_payload: dict[str, Any] = {
+        "remediation_version": "v1.6.1.1",
+        "parent_remediation_version": "v1.6.1",
+        "generated_at": datetime.now(UTC).isoformat(),
+        "model_training_gate": "NO-GO / FROZEN",
+        "m003_8_status": "BLOCKED",
+        "recommended_inference_mode": "DeterministicOnlyProvider",
+        "budget_spent_inr": 0,
+        "preserved_v1_6_1_manifest_sha256": sha256_hex(v161_freeze.read_bytes()),
+        "preserved_v1_6_1_file_digests": preserved_digests,
+        "historical_v1_0_to_v1_6_files_verified": len(HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES),
+        "s1_cluster_uncertainty": {
+            "method": "nonparametric_cluster_percentile_bootstrap",
+            "n_resamples": bootstrap_resamples,
+            "seed": bootstrap_seed,
+            "all_spec_pair_breaking_recall": s1_cluster["all_records"]["clustering_dimensions"][
+                "spec_pair"
+            ]["cluster_weighted_breaking_consumer_impact_recall"],
+            "test_spec_pair_breaking_recall": s1_cluster["test_quarantined"][
+                "clustering_dimensions"
+            ]["spec_pair"]["cluster_weighted_breaking_consumer_impact_recall"],
+            "test_source_breaking_recall": s1_cluster["test_quarantined"][
+                "clustering_dimensions"
+            ]["consumer_source_sha256"]["cluster_weighted_breaking_consumer_impact_recall"],
+        },
+        "s2_strict_validation": s2_indep["input_schema_validation"],
+        "s2_reference_parity_verified": s2_indep["all_reference_parity_verified"],
+        "s3_preserved_v1_6_1_snapshot_status": {
+            "preserved_manifest_artifacts_count": v161_reconcile.manifest_artifacts_count,
+            "non_code_v1_6_1_hash_mismatches": non_code_v161_deltas,
+            "hardened_code_modules_updated": sorted(v161_reconcile.manifest_hash_mismatches),
+        },
+    }
+    _write_json_safe(summary_path, summary_payload, repo_root=repo_root)
+
+    # Seal live v1.6.1.1 complete freeze manifest & completeness certificate cleanly
+    v1611_freeze_path = manifests / "tracebench_v1_6_1_1_complete_freeze_manifest.json"
+    v1611_audit_path = manifests / "manifest_completeness_audit_v1_6_1_1.json"
+    v1611_reconcile_path = manifests / "git_manifest_reconciliation_v1_6_1_1.json"
+
+    v1611_manifest = build_complete_freeze_manifest_v1_6_1(
+        repo_root=repo_root,
+        parent_freeze_path=v161_freeze,
+        output_path=v1611_freeze_path,
+        include_historical_pins=True,
+        freeze_version="v1.6.1.1",
+        parent_freeze_version="v1.6.1",
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES,
+        pinned_paths=HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
+    )
+    v1611_completeness = audit_complete_freeze_manifest(
+        v1611_freeze_path,
+        repo_root=repo_root,
+        output_path=v1611_audit_path,
+        fail_on_incomplete=True,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES,
+    )
+
+    # Allow test/dev before git add by using explicit tracked-plus-pending list? Wait: in clean
+    # workflow scripts run before OR after git add. Always test against live git index cleanly!
+    live_reconcile = reconcile_git_index_and_freeze_manifest(
+        v1611_freeze_path,
+        repo_root=repo_root,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES,
+        fail_on_disagreement=False,
+    )
+    reconciliation_bundle = {
+        "audit_version": "v1.6.1.1",
+        "generated_at": datetime.now(UTC).isoformat(),
+        "declared_freeze_scope_categories": list(COMPLETE_FREEZE_CATEGORIES),
+        "live_v1_6_1_1_reconciliation": live_reconcile.model_dump(mode="json"),
+        "preserved_v1_6_1_733_snapshot_reconciliation": v161_reconcile.model_dump(mode="json"),
+    }
+    _write_json_safe(v1611_reconcile_path, reconciliation_bundle, repo_root=repo_root)
+
+    return {
+        "s1_cluster_uncertainty": s1_cluster,
+        "s2_independent_eval": s2_indep,
+        "summary": summary_payload,
+        "v1611_manifest": v1611_manifest.model_dump(mode="json"),
+        "v1611_completeness": v1611_completeness.model_dump(mode="json"),
+        "reconciliation_bundle": reconciliation_bundle,
+    }
+

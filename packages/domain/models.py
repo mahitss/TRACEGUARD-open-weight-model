@@ -2386,3 +2386,36 @@ class CompleteFreezeManifest(StrictModel):
     artifacts: list[CompleteFreezeArtifact] = Field(default_factory=list)
     historical_v1_0_to_v1_6_pinned: dict[str, str] = Field(default_factory=dict)
 
+
+class GitIndexReconciliationReport(StrictModel):
+    """S3 three-way reconciliation between Git index, filesystem traversal & freeze manifest."""
+
+    audit_version: str = "v1.6.1.1"
+    generated_at: str
+    manifest_path: str
+    manifest_version: str
+    manifest_sha256: str
+    declared_scope_note: str
+    categories_declared: list[str] = Field(default_factory=list)
+    git_index_source: str = "git ls-files -z"
+    git_tracked_total_count: int = Field(ge=0)
+    git_tracked_in_declared_scopes_count: int = Field(ge=0)
+    git_tracked_outside_declared_scopes_count: int = Field(ge=0)
+    git_tracked_outside_top_level_counts: dict[str, int] = Field(default_factory=dict)
+    filesystem_in_declared_scopes_count: int = Field(ge=0)
+    manifest_artifacts_count: int = Field(ge=0)
+    intentionally_excluded_self_referential: list[str] = Field(default_factory=list)
+    intentionally_excluded_gitignored_count: int = Field(ge=0)
+    intentionally_excluded_gitignored_sample: list[str] = Field(default_factory=list)
+    untracked_files_in_declared_scopes: list[str] = Field(default_factory=list)
+    git_tracked_missing_from_filesystem: list[str] = Field(default_factory=list)
+    git_tracked_in_scope_missing_from_manifest: list[str] = Field(default_factory=list)
+    manifest_missing_from_git_index: list[str] = Field(default_factory=list)
+    manifest_missing_from_filesystem: list[str] = Field(default_factory=list)
+    filesystem_unexpected_vs_manifest: list[str] = Field(default_factory=list)
+    manifest_hash_mismatches: list[str] = Field(default_factory=list)
+    category_git_vs_manifest_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
+    reconciliation_passed: bool
+    failure_reasons: list[str] = Field(default_factory=list)
+
+
