@@ -718,6 +718,45 @@ def compare_with_reference_eval_report(
     }
 
 
+def validate_and_verify_predictions(
+    *,
+    dev_jsonl_path: Path,
+    test_jsonl_path: Path,
+    predictions_path: Path,
+    allow_empty_vs_nonempty_value_error: bool = False,
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any], list[dict[str, Any]]]:
+    """Single strict validation boundary for frozen labels and prediction artifacts.
+
+    Executes sequentially:
+    1. Load and strictly validate frozen JSONL label rows.
+    2. Parse and validate prediction JSON top-level structure and every row schema.
+    3. Verify label identity, completeness, and un-coerced ground-truth parity.
+    """
+    labels_by_id = load_frozen_labels_jsonl([dev_jsonl_path, test_jsonl_path])
+    if not predictions_path.exists():
+        raise FileNotFoundError(f"Predictions artifact missing: '{predictions_path}'")
+    try:
+        raw_payload = json.loads(predictions_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SecurityViolationError(
+            f"Predictions artifact '{predictions_path}' is not valid JSON: {exc}",
+            code="INVALID_PREDICTION_SCHEMA",
+            details={"path": predictions_path.as_posix()},
+        ) from exc
+
+    prediction_rows = validate_predictions_artifact(raw_payload)
+    if (
+        allow_empty_vs_nonempty_value_error
+        and len(prediction_rows) == 0
+        and len(labels_by_id) > 0
+    ):
+        raise ValueError(
+            f"Prediction count ({len(prediction_rows)}) != label count ({len(labels_by_id)})"
+        )
+    verify_predictions_against_labels(labels_by_id, prediction_rows)
+    return (labels_by_id, raw_payload, prediction_rows)
+
+
 def run_independent_evaluator(
     *,
     dev_jsonl_path: Path = Path("data/tracebench/tracebench_dev_v1_6.jsonl"),
@@ -727,17 +766,19 @@ def run_independent_evaluator(
     output_path: Path | None = Path("data/manifests/independent_eval_v1_6_1.json"),
     repo_root: Path = Path("."),
     report_version: str = "v1.6.1",
+    prevalidated_data: tuple[dict[str, dict[str, Any]], list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     """Run standalone R5/S2 independent evaluation and reference cross-verification."""
-    labels_by_id = load_frozen_labels_jsonl([dev_jsonl_path, test_jsonl_path])
-    pred_payload = json.loads(predictions_path.read_text(encoding="utf-8"))
-    prediction_rows = validate_predictions_artifact(pred_payload)
-
-    if len(prediction_rows) == 0 and len(labels_by_id) > 0:
-        raise ValueError(
-            f"Prediction count ({len(prediction_rows)}) != label count ({len(labels_by_id)})"
+    if prevalidated_data is not None:
+        labels_by_id, prediction_rows = prevalidated_data
+        verify_predictions_against_labels(labels_by_id, prediction_rows)
+    else:
+        labels_by_id, _, prediction_rows = validate_and_verify_predictions(
+            dev_jsonl_path=dev_jsonl_path,
+            test_jsonl_path=test_jsonl_path,
+            predictions_path=predictions_path,
+            allow_empty_vs_nonempty_value_error=True,
         )
-    verify_predictions_against_labels(labels_by_id, prediction_rows)
 
     split_buckets: dict[str, list[dict[str, Any]]] = {
         "all": prediction_rows,

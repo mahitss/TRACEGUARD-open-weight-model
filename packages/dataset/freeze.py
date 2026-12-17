@@ -100,6 +100,19 @@ ALL_PRESERVED_PRE_M003_7_1_1_FILES: tuple[str, ...] = tuple(
     dict.fromkeys([*HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES, *V1_6_1_IMMUTABLE_FILES])
 )
 
+V1_6_1_1_IMMUTABLE_FILES: tuple[str, ...] = (
+    "data/manifests/cluster_uncertainty_v1_6_1_1.json",
+    "data/manifests/independent_eval_v1_6_1_1.json",
+    "data/manifests/git_manifest_reconciliation_v1_6_1_1.json",
+    "data/manifests/m003_7_1_1_remediation_summary.json",
+    "data/manifests/tracebench_v1_6_1_1_complete_freeze_manifest.json",
+    "data/manifests/manifest_completeness_audit_v1_6_1_1.json",
+)
+
+ALL_PRESERVED_PRE_M003_7_1_1_1_FILES: tuple[str, ...] = tuple(
+    dict.fromkeys([*ALL_PRESERVED_PRE_M003_7_1_1_FILES, *V1_6_1_1_IMMUTABLE_FILES])
+)
+
 COMPLETE_FREEZE_CATEGORIES: tuple[FreezeCategoryLiteral, ...] = (
     "analyzer_and_evaluator_code",
     "dataset_construction_and_eval_scripts",
@@ -130,6 +143,14 @@ SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES: frozenset[str] = frozenset(
         "data/manifests/tracebench_v1_6_1_1_complete_freeze_manifest.json",
         "data/manifests/manifest_completeness_audit_v1_6_1_1.json",
         "data/manifests/git_manifest_reconciliation_v1_6_1_1.json",
+    }
+)
+
+SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES: frozenset[str] = frozenset(
+    {
+        "data/manifests/tracebench_v1_6_1_1_1_complete_freeze_manifest.json",
+        "data/manifests/manifest_completeness_audit_v1_6_1_1_1.json",
+        "data/manifests/git_manifest_reconciliation_v1_6_1_1_1.json",
     }
 )
 
@@ -329,12 +350,12 @@ def assert_non_historical_write_target(
     repo_root: Path = Path("."),
     allow_v1_6_1_overwrite: bool = False,
 ) -> Path:
-    """Block attempts to overwrite immutable historical v1.0-v1.6.1 or raw benchmark files."""
+    """Block attempts to overwrite immutable historical v1.0-v1.6.1.1 or raw benchmark files."""
     rel = _normalize_rel_path(output_path, repo_root)
     protected = (
         HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES
         if allow_v1_6_1_overwrite
-        else ALL_PRESERVED_PRE_M003_7_1_1_FILES
+        else ALL_PRESERVED_PRE_M003_7_1_1_1_FILES
     )
     if rel in protected or any(
         rel.startswith(prefix) for prefix in _IMMUTABLE_PREFIXES
@@ -715,19 +736,26 @@ def _classify_rel_path_in_declared_scope(
     return None
 
 
-def _run_git_path_list(repo_root: Path, args: list[str]) -> list[str]:
+def _run_git_command(
+    repo_root: Path, args: list[str], *, stdin_bytes: bytes | None = None
+) -> subprocess.CompletedProcess[bytes]:
     git_exe = shutil.which("git")
     if not git_exe:
         raise SecurityViolationError(
             "Git executable not found in PATH for S3 index reconciliation",
             code="GIT_INDEX_INSPECTION_FAILED",
         )
-    proc = subprocess.run(  # noqa: S603
+    return subprocess.run(  # noqa: S603
         [git_exe, *args],
         cwd=str(repo_root),
+        input=stdin_bytes,
         capture_output=True,
         check=False,
     )
+
+
+def _run_git_path_list(repo_root: Path, args: list[str]) -> list[str]:
+    proc = _run_git_command(repo_root, args)
     if proc.returncode != 0:
         stderr = proc.stderr.decode("utf-8", errors="replace").strip()
         raise SecurityViolationError(
@@ -739,6 +767,118 @@ def _run_git_path_list(repo_root: Path, args: list[str]) -> list[str]:
     return sorted(entries)
 
 
+def _run_git_stage_entries(
+    repo_root: Path,
+) -> tuple[dict[str, tuple[str, str]], list[str]]:
+    """Return unique stage-0 (mode, oid) mapping by path and sorted conflicted paths."""
+    proc = _run_git_command(repo_root, ["ls-files", "--stage", "-z"])
+    if proc.returncode != 0:
+        stderr = proc.stderr.decode("utf-8", errors="replace").strip()
+        raise SecurityViolationError(
+            "Git index stage inspection failed: git ls-files --stage -z",
+            code="GIT_INDEX_INSPECTION_FAILED",
+            details={"returncode": proc.returncode, "stderr": stderr},
+        )
+
+    grouped: dict[str, list[tuple[str, str, str]]] = {}
+    for chunk in proc.stdout.split(b"\x00"):
+        if not chunk:
+            continue
+        if b"\t" not in chunk:
+            raise SecurityViolationError(
+                "Malformed entry returned by git ls-files --stage -z",
+                code="GIT_INDEX_INSPECTION_FAILED",
+            )
+        meta_b, path_b = chunk.split(b"\t", 1)
+        meta_parts = meta_b.decode("utf-8").split()
+        if len(meta_parts) != 3:
+            raise SecurityViolationError(
+                f"Unexpected git stage metadata: {meta_b!r}",
+                code="GIT_INDEX_INSPECTION_FAILED",
+            )
+        mode, oid, stage = meta_parts
+        rel = path_b.decode("utf-8")
+        grouped.setdefault(rel, []).append((mode, oid, stage))
+
+    stage0_map: dict[str, tuple[str, str]] = {}
+    conflict_paths: list[str] = []
+    for rel in sorted(grouped.keys()):
+        items = grouped[rel]
+        if len(items) == 1 and items[0][2] == "0":
+            stage0_map[rel] = (items[0][0], items[0][1])
+        else:
+            conflict_paths.append(rel)
+    return (stage0_map, conflict_paths)
+
+
+def _read_git_blobs(
+    repo_root: Path, object_ids: Iterable[str]
+) -> tuple[dict[str, bytes], set[str], dict[str, str]]:
+    """Read raw Git index blob contents via git cat-file --batch."""
+    unique_oids = sorted(set(object_ids))
+    if not unique_oids:
+        return ({}, set(), {})
+    stdin_payload = ("\n".join(unique_oids) + "\n").encode("utf-8")
+    proc = _run_git_command(repo_root, ["cat-file", "--batch"], stdin_bytes=stdin_payload)
+    if proc.returncode != 0:
+        stderr = proc.stderr.decode("utf-8", errors="replace").strip()
+        raise SecurityViolationError(
+            "Failed reading Git index blobs via git cat-file --batch",
+            code="GIT_INDEX_INSPECTION_FAILED",
+            details={"returncode": proc.returncode, "stderr": stderr},
+        )
+
+    out = proc.stdout
+    pos = 0
+    blobs: dict[str, bytes] = {}
+    missing_oids: set[str] = set()
+    non_blob_types: dict[str, str] = {}
+
+    while pos < len(out):
+        nl = out.find(b"\n", pos)
+        if nl == -1:
+            raise SecurityViolationError(
+                "Truncated header from git cat-file --batch",
+                code="GIT_INDEX_INSPECTION_FAILED",
+            )
+        header = out[pos:nl].decode("utf-8", errors="replace")
+        pos = nl + 1
+        parts = header.split()
+        if len(parts) >= 2 and parts[1] == "missing":
+            missing_oids.add(parts[0])
+            continue
+        if len(parts) < 3:
+            raise SecurityViolationError(
+                f"Malformed git cat-file --batch header: {header!r}",
+                code="GIT_INDEX_INSPECTION_FAILED",
+            )
+        oid, obj_type, size_str = parts[0], parts[1], parts[2]
+        size = int(size_str)
+        data = out[pos : pos + size]
+        if len(data) != size:
+            raise SecurityViolationError(
+                f"Truncated blob body from git cat-file --batch for object {oid}",
+                code="GIT_INDEX_INSPECTION_FAILED",
+            )
+        pos += size
+        if pos < len(out) and out[pos : pos + 1] == b"\n":
+            pos += 1
+        if obj_type != "blob":
+            non_blob_types[oid] = obj_type
+            continue
+        blobs[oid] = data
+
+    return (blobs, missing_oids, non_blob_types)
+
+
+def _hash_bytes_with_mode(
+    raw: bytes, *, eol_mode: Literal["exact_bytes", "canonical_lf_text"]
+) -> str:
+    if eol_mode == "exact_bytes":
+        return sha256_hex(raw)
+    return sha256_hex(raw.replace(b"\r\n", b"\n"))
+
+
 def reconcile_git_index_and_freeze_manifest(
     manifest_or_path: CompleteFreezeManifest | Path,
     *,
@@ -748,8 +888,9 @@ def reconcile_git_index_and_freeze_manifest(
     excluded_paths: frozenset[str] | None = None,
     output_path: Path | None = None,
     fail_on_disagreement: bool = False,
+    audit_version: str = "v1.6.1.1.1",
 ) -> GitIndexReconciliationReport:
-    """S3 three-way reconciliation between Git index, filesystem traversal & freeze manifest."""
+    """S3 reconciliation verifying Git-index blobs, working tree contents & freeze manifest."""
     if isinstance(manifest_or_path, Path):
         if not manifest_or_path.exists():
             raise SecurityViolationError(
@@ -775,12 +916,29 @@ def reconcile_git_index_and_freeze_manifest(
         )
     )
 
+    stage0_map: dict[str, tuple[str, str]] = {}
+    merge_conflict_paths: list[str] = []
+    head_commit_present = False
+    staged_vs_head_paths: list[str] = []
+
     if git_tracked_paths is not None:
         tracked_list = sorted(set(git_tracked_paths))
-        git_src = "caller_supplied_git_index"
+        git_src = "caller_supplied_paths_only_content_unverified"
+        git_index_content_verified = False
     else:
-        tracked_list = _run_git_path_list(repo_root, ["ls-files", "-z"])
-        git_src = "git ls-files -z"
+        stage0_map, merge_conflict_paths = _run_git_stage_entries(repo_root)
+        tracked_list = sorted(set(stage0_map.keys()) | set(merge_conflict_paths))
+        git_src = "git ls-files --stage -z + git cat-file --batch"
+        git_index_content_verified = True
+
+        head_proc = _run_git_command(repo_root, ["rev-parse", "--verify", "HEAD"])
+        head_commit_present = head_proc.returncode == 0
+        if head_commit_present:
+            staged_vs_head_paths = _run_git_path_list(
+                repo_root, ["diff-index", "--cached", "--name-only", "-z", "HEAD"]
+            )
+        else:
+            staged_vs_head_paths = list(tracked_list)
 
     if gitignored_paths is not None:
         raw_ignored = sorted(set(gitignored_paths))
@@ -792,9 +950,7 @@ def reconcile_git_index_and_freeze_manifest(
         raw_ignored = []
 
     tool_env_prefixes = (".venv/", "venv/", ".mypy_cache/", ".pytest_cache/", ".ruff_cache/")
-    ignored_list = [
-        p for p in raw_ignored if not p.startswith(tool_env_prefixes)
-    ]
+    ignored_list = [p for p in raw_ignored if not p.startswith(tool_env_prefixes)]
 
     git_in_scope: dict[str, FreezeCategoryLiteral] = {}
     git_outside: list[str] = []
@@ -804,6 +960,16 @@ def reconcile_git_index_and_freeze_manifest(
             git_in_scope[rel] = cat
         elif rel not in eff_excluded:
             git_outside.append(rel)
+
+    staged_in_scope: list[str] = []
+    staged_outside: list[str] = []
+    for rel in staged_vs_head_paths:
+        if _classify_rel_path_in_declared_scope(rel, excluded_paths=eff_excluded) is not None:
+            staged_in_scope.append(rel)
+        elif rel not in eff_excluded:
+            staged_outside.append(rel)
+    staged_in_scope.sort()
+    staged_outside.sort()
 
     outside_top_counts: Counter[str] = Counter()
     for rel in git_outside:
@@ -832,14 +998,76 @@ def reconcile_git_index_and_freeze_manifest(
     manifest_missing_fs = sorted(manifest_set - fs_set)
     fs_unexpected_manifest = sorted(fs_set - manifest_set)
 
-    hash_mismatches: list[str] = []
+    # Read actual Git-index blobs for unique stage-0 in-scope tracked paths
+    non_regular_entries: list[str] = []
+    missing_git_objects: list[str] = []
+    stage0_in_scope_oids: dict[str, str] = {}
+    blobs_by_oid: dict[str, bytes] = {}
+
+    if git_index_content_verified:
+        for rel in sorted(git_scope_set):
+            if rel in stage0_map:
+                mode, oid = stage0_map[rel]
+                if mode not in ("100644", "100755"):
+                    non_regular_entries.append(f"{rel}:{mode}")
+                else:
+                    stage0_in_scope_oids[rel] = oid
+        blobs_by_oid, missing_oids, non_blob_types = _read_git_blobs(
+            repo_root, stage0_in_scope_oids.values()
+        )
+        for rel, oid in sorted(stage0_in_scope_oids.items()):
+            if oid in missing_oids:
+                missing_git_objects.append(rel)
+            elif oid in non_blob_types:
+                non_regular_entries.append(f"{rel}:{non_blob_types[oid]}")
+
+    idx_vs_man_mismatches: list[str] = []
+    wt_vs_man_mismatches: list[str] = []
+    idx_vs_wt_mismatches: list[str] = []
+    wt_bytes_cache: dict[str, bytes] = {}
+    raw_eol_diffs_vs_index_count = 0
+
+    for rel in sorted(fs_set & (manifest_set | git_scope_set)):
+        wt_bytes_cache[rel] = (repo_root / rel).read_bytes()
+
     for rel in sorted(manifest_set & fs_set):
         exp = manifest_map[rel]
-        actual = _hash_artifact(repo_root / rel, rel=rel, category=fs_in_scope[rel])
+        wt_h = _hash_bytes_with_mode(wt_bytes_cache[rel], eol_mode=exp.eol_mode)
         exp_h = exp.raw_sha256 if exp.eol_mode == "exact_bytes" else exp.canonical_lf_sha256
-        act_h = actual.raw_sha256 if exp.eol_mode == "exact_bytes" else actual.canonical_lf_sha256
-        if exp_h != act_h:
-            hash_mismatches.append(rel)
+        if exp_h != wt_h:
+            wt_vs_man_mismatches.append(rel)
+
+    if git_index_content_verified:
+        for rel, oid in sorted(stage0_in_scope_oids.items()):
+            if oid not in blobs_by_oid:
+                continue
+            blob_bytes = blobs_by_oid[oid]
+            default_mode: Literal["exact_bytes", "canonical_lf_text"] = (
+                "exact_bytes" if rel.startswith("data/") else "canonical_lf_text"
+            )
+            eff_mode = manifest_map[rel].eol_mode if rel in manifest_map else default_mode
+            blob_h = _hash_bytes_with_mode(blob_bytes, eol_mode=eff_mode)
+
+            if rel in manifest_map:
+                exp = manifest_map[rel]
+                exp_h = exp.raw_sha256 if exp.eol_mode == "exact_bytes" else exp.canonical_lf_sha256
+                if blob_h != exp_h:
+                    idx_vs_man_mismatches.append(rel)
+
+            if rel in wt_bytes_cache:
+                wt_raw = wt_bytes_cache[rel]
+                wt_h = _hash_bytes_with_mode(wt_raw, eol_mode=eff_mode)
+                if blob_h != wt_h:
+                    idx_vs_wt_mismatches.append(rel)
+                elif blob_bytes != wt_raw:
+                    raw_eol_diffs_vs_index_count += 1
+
+    unstaged_mods = sorted(set(idx_vs_wt_mismatches) | set(git_missing_fs))
+    combined_hash_mismatches = sorted(
+        set(idx_vs_man_mismatches) | set(wt_vs_man_mismatches)
+    )
+    non_regular_entries.sort()
+    missing_git_objects.sort()
 
     cat_cmp: dict[str, dict[str, int]] = {}
     cat_mismatches: list[str] = []
@@ -864,12 +1092,34 @@ def reconcile_git_index_and_freeze_manifest(
         reasons.append(f"manifest_missing_from_filesystem={len(manifest_missing_fs)}")
     if fs_unexpected_manifest:
         reasons.append(f"filesystem_unexpected_vs_manifest={len(fs_unexpected_manifest)}")
-    if hash_mismatches:
-        reasons.append(f"manifest_hash_mismatches={len(hash_mismatches)}")
+    if merge_conflict_paths:
+        reasons.append(f"merge_conflict_index_stages={len(merge_conflict_paths)}")
+    if non_regular_entries:
+        reasons.append(f"non_regular_git_index_entries={len(non_regular_entries)}")
+    if missing_git_objects:
+        reasons.append(f"missing_git_index_objects={len(missing_git_objects)}")
+    if idx_vs_man_mismatches:
+        reasons.append(f"git_index_vs_manifest_hash_mismatches={len(idx_vs_man_mismatches)}")
+    if wt_vs_man_mismatches:
+        reasons.append(f"working_tree_vs_manifest_hash_mismatches={len(wt_vs_man_mismatches)}")
+    if idx_vs_wt_mismatches:
+        reasons.append(f"git_index_vs_working_tree_content_mismatches={len(idx_vs_wt_mismatches)}")
+    if staged_in_scope:
+        reasons.append(f"staged_not_committed_in_declared_scopes={len(staged_in_scope)}")
     if cat_mismatches:
         reasons.append(f"category_count_mismatches={len(cat_mismatches)}")
 
+    blobs_hashed_count = (
+        len([oid for oid in stage0_in_scope_oids.values() if oid in blobs_by_oid])
+        if git_index_content_verified
+        else 0
+    )
+    wt_hashed_count = len(manifest_set & fs_set) + len(
+        (set(stage0_in_scope_oids.keys()) & fs_set) - manifest_set
+    )
+
     report = GitIndexReconciliationReport(
+        audit_version=audit_version,
         generated_at=datetime.now(UTC).isoformat(),
         manifest_path=manifest_rel,
         manifest_version=manifest.freeze_version,
@@ -882,11 +1132,16 @@ def reconcile_git_index_and_freeze_manifest(
         ),
         categories_declared=list(COMPLETE_FREEZE_CATEGORIES),
         git_index_source=git_src,
+        git_index_content_verified=git_index_content_verified,
+        head_commit_present=head_commit_present,
         git_tracked_total_count=len(tracked_list),
         git_tracked_in_declared_scopes_count=len(git_in_scope),
         git_tracked_outside_declared_scopes_count=len(git_outside),
         git_tracked_outside_top_level_counts=dict(sorted(outside_top_counts.items())),
+        git_index_unique_stage0_in_scope_count=len(stage0_in_scope_oids),
+        git_index_blobs_hashed_count=blobs_hashed_count,
         filesystem_in_declared_scopes_count=len(fs_in_scope),
+        working_tree_files_hashed_count=wt_hashed_count,
         manifest_artifacts_count=len(manifest_map),
         intentionally_excluded_self_referential=sorted(eff_excluded),
         intentionally_excluded_gitignored_count=len(ignored_list),
@@ -897,8 +1152,54 @@ def reconcile_git_index_and_freeze_manifest(
         manifest_missing_from_git_index=manifest_missing_git,
         manifest_missing_from_filesystem=manifest_missing_fs,
         filesystem_unexpected_vs_manifest=fs_unexpected_manifest,
-        manifest_hash_mismatches=hash_mismatches,
+        merge_conflict_paths=merge_conflict_paths,
+        non_regular_git_index_entries=non_regular_entries,
+        missing_git_objects=missing_git_objects,
+        staged_not_committed_in_declared_scopes=staged_in_scope,
+        staged_not_committed_outside_declared_scopes=staged_outside,
+        unstaged_modifications_in_declared_scopes=unstaged_mods,
+        git_index_vs_manifest_hash_mismatches=idx_vs_man_mismatches,
+        working_tree_vs_manifest_hash_mismatches=wt_vs_man_mismatches,
+        git_index_vs_working_tree_content_mismatches=idx_vs_wt_mismatches,
+        git_index_vs_working_tree_raw_eol_diffs_count=raw_eol_diffs_vs_index_count,
+        manifest_hash_mismatches=combined_hash_mismatches,
         category_git_vs_manifest_counts=cat_cmp,
+        git_index_path_inventory={
+            "source": git_src,
+            "tracked_total_count": len(tracked_list),
+            "in_declared_scopes_count": len(git_in_scope),
+            "outside_declared_scopes_count": len(git_outside),
+            "outside_top_level_counts": dict(sorted(outside_top_counts.items())),
+            "unique_stage0_in_scope_count": len(stage0_in_scope_oids),
+            "merge_conflict_count": len(merge_conflict_paths),
+            "non_regular_entries_count": len(non_regular_entries),
+        },
+        git_index_blob_content_verification={
+            "content_verified": git_index_content_verified,
+            "head_commit_present": head_commit_present,
+            "blobs_hashed_count": blobs_hashed_count,
+            "vs_manifest_hash_mismatches": idx_vs_man_mismatches,
+            "vs_working_tree_content_mismatches": idx_vs_wt_mismatches,
+            "staged_not_committed_in_declared_scopes": staged_in_scope,
+            "staged_not_committed_outside_declared_scopes": staged_outside,
+            "merge_conflict_paths": merge_conflict_paths,
+            "non_regular_entries": non_regular_entries,
+            "missing_git_objects": missing_git_objects,
+        },
+        working_tree_content_verification={
+            "files_hashed_count": wt_hashed_count,
+            "vs_manifest_hash_mismatches": wt_vs_man_mismatches,
+            "unstaged_modifications_in_declared_scopes": unstaged_mods,
+            "raw_byte_eol_diffs_vs_index_count": raw_eol_diffs_vs_index_count,
+        },
+        manifest_content_verification={
+            "manifest_artifacts_count": len(manifest_map),
+            "missing_from_git_index": manifest_missing_git,
+            "missing_from_filesystem": manifest_missing_fs,
+            "in_scope_git_missing_from_manifest": git_missing_manifest,
+            "filesystem_unexpected_vs_manifest": fs_unexpected_manifest,
+            "combined_hash_mismatches": combined_hash_mismatches,
+        },
         reconciliation_passed=len(reasons) == 0,
         failure_reasons=reasons,
     )
@@ -910,13 +1211,18 @@ def reconcile_git_index_and_freeze_manifest(
         )
     if fail_on_disagreement and not report.reconciliation_passed:
         raise LeakageDetectedError(
-            "Git-index vs filesystem vs freeze-manifest reconciliation failed",
+            "Git-index blob vs working-tree vs freeze-manifest reconciliation failed",
             details={
                 "failure_reasons": reasons,
                 "untracked_files_in_declared_scopes": untracked_in_scope[:20],
                 "git_tracked_in_scope_missing_from_manifest": git_missing_manifest[:20],
                 "manifest_missing_from_git_index": manifest_missing_git[:20],
-                "manifest_hash_mismatches": hash_mismatches[:20],
+                "merge_conflict_paths": merge_conflict_paths[:20],
+                "git_index_vs_manifest_hash_mismatches": idx_vs_man_mismatches[:20],
+                "working_tree_vs_manifest_hash_mismatches": wt_vs_man_mismatches[:20],
+                "git_index_vs_working_tree_content_mismatches": idx_vs_wt_mismatches[:20],
+                "staged_not_committed_in_declared_scopes": staged_in_scope[:20],
+                "manifest_hash_mismatches": combined_hash_mismatches[:20],
             },
         )
     return report

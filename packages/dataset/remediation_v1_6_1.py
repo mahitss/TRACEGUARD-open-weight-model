@@ -12,6 +12,7 @@ import json
 import math
 import random
 from collections import defaultdict
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -30,9 +31,11 @@ from packages.dataset.eval_v1_6 import (
 )
 from packages.dataset.freeze import (
     ALL_HISTORICAL_IMMUTABLE_FILES,
+    ALL_PRESERVED_PRE_M003_7_1_1_1_FILES,
     COMPLETE_FREEZE_CATEGORIES,
     HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
-    SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES,
+    SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES,
+    V1_6_1_1_IMMUTABLE_FILES,
     V1_6_1_IMMUTABLE_FILES,
     V1_6_IMMUTABLE_FILES,
     assert_non_historical_write_target,
@@ -46,6 +49,10 @@ from packages.dataset.github_client import sha256_hex
 from packages.dataset.independent_eval import (
     evaluate_prediction_subset,
     run_independent_evaluator,
+    validate_and_verify_predictions,
+    validate_prediction_row,
+    validate_predictions_artifact,
+    verify_predictions_against_labels,
 )
 from packages.dataset.leakage import normalize_consumer_repo_id
 from packages.dataset.pipeline_v1_5 import DEFAULT_V1_5_REAL_EVIDENCE_ROOT
@@ -57,6 +64,7 @@ from packages.dataset.pipeline_v1_6 import (
 )
 from packages.diff_engine.engine import diff_specs
 from packages.domain.config import TraceGuardSettings, get_settings
+from packages.domain.errors import LeakageDetectedError, SecurityViolationError
 from packages.domain.models import (
     ChangeCategory,
     ReferenceStatus,
@@ -421,15 +429,13 @@ def build_remediated_metric_reports_v1_6_1(
     output_test_path: Path | None = Path("data/manifests/eval_report_v1_6_1_test_quarantined.json"),
     repo_root: Path = Path("."),
 ) -> dict[str, dict[str, Any]]:
-    """Produce R2 separate metric-contract reports from frozen v1.6.1 baseline predictions."""
-    rows: list[dict[str, Any]] = list(predictions_payload.get("records") or [])
-    test_rows = [r for r in rows if r.get("split") == "test_quarantined"]
+    """Produce R2 separate metric-contract reports from validated baseline predictions."""
+    rows = validate_predictions_artifact(predictions_payload)
+    test_rows = [r for r in rows if r["split"] == "test_quarantined"]
 
     # Exclude v14_case_05_req_body_supplied_safe_py in secondary semantic sensitivity view
     semantic_safe_excluded = [
-        r
-        for r in rows
-        if r.get("record_id") != "v14_case_05_req_body_supplied_safe_py"
+        r for r in rows if r["record_id"] != "v14_case_05_req_body_supplied_safe_py"
     ]
     all_semantic_excl = evaluate_prediction_subset(
         semantic_safe_excluded,
@@ -437,18 +443,18 @@ def build_remediated_metric_reports_v1_6_1(
     )
 
     non_breaking_conf_ids_all = sorted(
-        str(r["record_id"])
+        r["record_id"]
         for r in rows
-        if r.get("has_local_consumer")
-        and not r.get("expected_breaking")
-        and r.get("expected_consumer_impact") == "CONFIRMED_REFERENCE"
+        if r["has_local_consumer"]
+        and not r["expected_breaking"]
+        and r["expected_consumer_impact"] == "CONFIRMED_REFERENCE"
     )
     non_breaking_conf_ids_test = sorted(
-        str(r["record_id"])
+        r["record_id"]
         for r in test_rows
-        if r.get("has_local_consumer")
-        and not r.get("expected_breaking")
-        and r.get("expected_consumer_impact") == "CONFIRMED_REFERENCE"
+        if r["has_local_consumer"]
+        and not r["expected_breaking"]
+        and r["expected_consumer_impact"] == "CONFIRMED_REFERENCE"
     )
 
     def _assemble(slice_rows: list[dict[str, Any]], split_lbl: str) -> dict[str, Any]:
@@ -529,6 +535,41 @@ def _percentile_quantile(sorted_vals: list[float], q: float) -> float:
     return sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac
 
 
+def _validate_non_bool_int(val: Any, *, field_name: str, min_value: int | None = None) -> int:
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(
+            f"{field_name} must be a strict non-bool integer, got {type(val).__name__} ({val!r})"
+        )
+    if min_value is not None and val < min_value:
+        raise ValueError(f"{field_name} must be >= {min_value}, got {val}")
+    return val
+
+
+def _validate_bootstrap_params(
+    *,
+    n_resamples: Any,
+    seed: Any,
+    min_clusters_for_inference: Any,
+    confidence_level: Any,
+) -> tuple[int, int, int, float]:
+    n_res = _validate_non_bool_int(n_resamples, field_name="n_resamples", min_value=100)
+    s_int = _validate_non_bool_int(seed, field_name="seed")
+    min_cl = _validate_non_bool_int(
+        min_clusters_for_inference, field_name="min_clusters_for_inference", min_value=1
+    )
+    if isinstance(confidence_level, bool) or not isinstance(confidence_level, (int, float)):
+        raise ValueError(
+            "confidence_level must be a finite float in (0, 1), "
+            f"got {type(confidence_level).__name__} ({confidence_level!r})"
+        )
+    conf_f = float(confidence_level)
+    if not math.isfinite(conf_f) or conf_f <= 0.0 or conf_f >= 1.0:
+        raise ValueError(
+            f"confidence_level must be finite and strictly in (0, 1), got {confidence_level!r}"
+        )
+    return (n_res, s_int, min_cl, conf_f)
+
+
 def compute_cluster_bootstrap_uncertainty(
     cluster_observations: list[tuple[float, int, int]],
     *,
@@ -545,13 +586,66 @@ def compute_cluster_bootstrap_uncertainty(
     ordered deterministically by cluster key. Resampling operates strictly at the cluster unit
     to preserve within-cluster dependence without rounding fractional cluster scores.
     """
-    c_count = len(cluster_observations)
-    rates = [obs[0] for obs in cluster_observations]
-    hits = [obs[1] for obs in cluster_observations]
-    denoms = [obs[2] for obs in cluster_observations]
+    if not isinstance(resampling_unit, str) or not resampling_unit.strip():
+        raise ValueError("resampling_unit must be a non-empty string")
+    if not isinstance(metric_name, str) or not metric_name.strip():
+        raise ValueError("metric_name must be a non-empty string")
+
+    n_res, s_int, min_cl, conf_f = _validate_bootstrap_params(
+        n_resamples=n_resamples,
+        seed=seed,
+        min_clusters_for_inference=min_clusters_for_inference,
+        confidence_level=confidence_level,
+    )
+
+    if isinstance(cluster_observations, (str, bytes, bytearray, dict)) or not isinstance(
+        cluster_observations, Iterable
+    ):
+        raise ValueError("cluster_observations must be a sequence of (score, hits, denom) tuples")
+
+    obs_list = list(cluster_observations)
+    rates: list[float] = []
+    hits: list[int] = []
+    denoms: list[int] = []
+    for idx, obs in enumerate(obs_list):
+        if not isinstance(obs, (tuple, list)) or len(obs) != 3:
+            raise ValueError(
+                f"cluster_observations[{idx}] must be a 3-tuple (score, hits, denom), got {obs!r}"
+            )
+        raw_score, raw_hit, raw_denom = obs
+        if isinstance(raw_score, bool) or not isinstance(raw_score, (int, float)):
+            raise ValueError(
+                f"cluster_observations[{idx}] score must be finite numeric in [0, 1], "
+                f"got {raw_score!r}"
+            )
+        score_f = float(raw_score)
+        if not math.isfinite(score_f) or score_f < 0.0 or score_f > 1.0:
+            raise ValueError(
+                f"cluster_observations[{idx}] score must be finite in [0, 1], got {raw_score!r}"
+            )
+        denom_i = _validate_non_bool_int(
+            raw_denom, field_name=f"cluster_observations[{idx}].denom", min_value=1
+        )
+        hit_i = _validate_non_bool_int(
+            raw_hit, field_name=f"cluster_observations[{idx}].hits", min_value=0
+        )
+        if hit_i > denom_i:
+            raise ValueError(
+                f"cluster_observations[{idx}] hit count ({hit_i}) exceeds denom ({denom_i})"
+            )
+        rates.append(score_f)
+        hits.append(hit_i)
+        denoms.append(denom_i)
+
+    c_count = len(obs_list)
     fractional_count = sum(1 for r in rates if 0.0 < r < 1.0)
     tot_hits = sum(hits)
     tot_denoms = sum(denoms)
+    heuristic_note = (
+        f"Cluster bootstrap still relies on selected '{resampling_unit}' clusters behaving as "
+        f"reasonably independent sampling units; C >= {min_cl} is a governance heuristic, not "
+        "proof of statistical validity."
+    )
 
     if c_count == 0:
         return {
@@ -572,9 +666,9 @@ def compute_cluster_bootstrap_uncertainty(
             "inferential_cluster_bootstrap": {
                 "method": "nonparametric_cluster_percentile_bootstrap",
                 "bootstrap_applicable": False,
-                "n_resamples": n_resamples,
-                "seed": seed,
-                "confidence_level": confidence_level,
+                "n_resamples": n_res,
+                "seed": s_int,
+                "confidence_level": conf_f,
                 "ci_low": None,
                 "ci_high": None,
                 "pooled_ratio_ci_low": None,
@@ -582,12 +676,15 @@ def compute_cluster_bootstrap_uncertainty(
                 "degenerate_zero_variance": False,
                 "inconclusive": True,
                 "status": "UNDEFINED_ZERO_CLUSTERS",
-                "limitations": ["Zero eligible clusters present; uncertainty is undefined."],
+                "limitations": [
+                    "Zero eligible clusters present; uncertainty is undefined.",
+                    heuristic_note,
+                ],
             },
         }
 
     mean_score = round(sum(rates) / c_count, 4)
-    pooled_ratio = round(tot_hits / tot_denoms, 4) if tot_denoms > 0 else None
+    pooled_ratio = round(tot_hits / tot_denoms, 4)
     sd_val: float | None = None
     if c_count >= 2:
         raw_mean = sum(rates) / c_count
@@ -615,9 +712,9 @@ def compute_cluster_bootstrap_uncertainty(
             "inferential_cluster_bootstrap": {
                 "method": "nonparametric_cluster_percentile_bootstrap",
                 "bootstrap_applicable": False,
-                "n_resamples": n_resamples,
-                "seed": seed,
-                "confidence_level": confidence_level,
+                "n_resamples": n_res,
+                "seed": s_int,
+                "confidence_level": conf_f,
                 "ci_low": None,
                 "ci_high": None,
                 "pooled_ratio_ci_low": None,
@@ -627,19 +724,17 @@ def compute_cluster_bootstrap_uncertainty(
                 "status": "INCONCLUSIVE_SINGLE_CLUSTER_C_EQ_1",
                 "limitations": [
                     "Only C=1 cluster exists; resampling a single cluster provides zero "
-                    "between-cluster variance and cannot support confidence interval inference."
+                    "between-cluster variance and cannot support confidence interval inference.",
+                    heuristic_note,
                 ],
             },
         }
 
-    if n_resamples < 100:
-        raise ValueError(f"n_resamples must be >= 100 for percentile CI, got {n_resamples}")
-
     # Statistical PRNG solely for reproducible cluster bootstrap resampling
-    rng = random.Random(seed)  # noqa: S311
+    rng = random.Random(s_int)  # noqa: S311
     mean_draws: list[float] = []
     ratio_draws: list[float] = []
-    for _ in range(n_resamples):
+    for _ in range(n_res):
         r_sum = 0.0
         h_sum = 0
         d_sum = 0
@@ -654,7 +749,7 @@ def compute_cluster_bootstrap_uncertainty(
 
     mean_draws.sort()
     ratio_draws.sort()
-    alpha_low = (1.0 - confidence_level) / 2.0
+    alpha_low = (1.0 - conf_f) / 2.0
     alpha_high = 1.0 - alpha_low
     ci_low = round(_percentile_quantile(mean_draws, alpha_low), 4)
     ci_high = round(_percentile_quantile(mean_draws, alpha_high), 4)
@@ -674,12 +769,13 @@ def compute_cluster_bootstrap_uncertainty(
         "Wilson binomial interval.",
         "Not claimed as a guaranteed conservative bound; empirical percentile bootstrap does not "
         "guarantee exact nominal 95% coverage in small samples or at ceiling boundaries.",
+        heuristic_note,
     ]
-    if c_count < min_clusters_for_inference:
+    if c_count < min_cl:
         status = "INCONCLUSIVE_SMALL_CLUSTER_COUNT_LT_30"
         inconclusive = True
         limitations.append(
-            f"Small cluster sample (C={c_count} < {min_clusters_for_inference}) makes bootstrap "
+            f"Small cluster sample (C={c_count} < {min_cl}) makes bootstrap "
             "coverage unreliable; treat as inconclusive."
         )
     elif zero_var:
@@ -701,9 +797,9 @@ def compute_cluster_bootstrap_uncertainty(
         "inferential_cluster_bootstrap": {
             "method": "nonparametric_cluster_percentile_bootstrap",
             "bootstrap_applicable": True,
-            "n_resamples": n_resamples,
-            "seed": seed,
-            "confidence_level": confidence_level,
+            "n_resamples": n_res,
+            "seed": s_int,
+            "confidence_level": conf_f,
             "ci_low": ci_low,
             "ci_high": ci_high,
             "pooled_ratio_ci_low": pooled_ci_low,
@@ -716,24 +812,80 @@ def compute_cluster_bootstrap_uncertainty(
     }
 
 
+def _optional_cluster_str(row: dict[str, Any], key: str) -> str:
+    if key not in row or row[key] is None:
+        return ""
+    val = row[key]
+    if not isinstance(val, str):
+        raise SecurityViolationError(
+            f"Optional cluster metadata '{key}' on record '{row['record_id']}' must be str or "
+            f"None, got {type(val).__name__}.",
+            code="INVALID_PREDICTION_SCHEMA",
+            details={"record_id": row["record_id"], "field": key},
+        )
+    return val.strip()
+
+
 def audit_cluster_contamination(
     rows: list[dict[str, Any]],
     *,
     scope_name: str,
     bootstrap_resamples: int = 2000,
     bootstrap_seed: int = 20261217,
+    confidence_level: float = 0.95,
+    min_clusters_for_inference: int = 30,
+    labels_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Audit R3/S1 correlated clusters & cross-split contamination without deleting records."""
+    """Audit R3/S1 correlated clusters after strict zero-coercion input validation."""
+    _validate_bootstrap_params(
+        n_resamples=bootstrap_resamples,
+        seed=bootstrap_seed,
+        min_clusters_for_inference=min_clusters_for_inference,
+        confidence_level=confidence_level,
+    )
+    if not isinstance(rows, list):
+        raise SecurityViolationError(
+            f"Cluster rows must be a list, got {type(rows).__name__}.",
+            code="INVALID_PREDICTION_SCHEMA",
+        )
+
+    validated_rows: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for idx, raw_row in enumerate(rows):
+        clean_row = validate_prediction_row(raw_row, index=idx)
+        rid = clean_row["record_id"]
+        if rid in seen_ids:
+            raise SecurityViolationError(
+                f"Duplicate record_id '{rid}' passed to audit_cluster_contamination",
+                code="DUPLICATE_RECORD_ID",
+                details={"record_id": rid},
+            )
+        seen_ids.add(rid)
+        ws_files = clean_row.get("consumer_workspace_files")
+        if ws_files is not None:
+            if not isinstance(ws_files, list) or not all(isinstance(f, dict) for f in ws_files):
+                raise SecurityViolationError(
+                    f"Optional field 'consumer_workspace_files' on '{rid}' must be list[dict].",
+                    code="INVALID_PREDICTION_SCHEMA",
+                    details={"record_id": rid, "field": "consumer_workspace_files"},
+                )
+        validated_rows.append(clean_row)
+
+    if labels_by_id is not None:
+        verify_predictions_against_labels(labels_by_id, validated_rows)
+
     source_clusters: dict[str, list[dict[str, Any]]] = defaultdict(list)
     repo_clusters: dict[str, list[dict[str, Any]]] = defaultdict(list)
     spec_clusters: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
-    for row in rows:
-        rid = str(row["record_id"])
-        src_sha = str(row.get("consumer_source_sha256") or "").strip()
-        repo_norm = str(row.get("normalized_consumer_repo_id") or "").strip()
-        old_s = str(row.get("old_spec_sha256") or "").strip()
-        new_s = str(row.get("new_spec_sha256") or "").strip()
+    for row in validated_rows:
+        rid = row["record_id"]
+        src_sha = _optional_cluster_str(row, "consumer_source_sha256")
+        repo_norm = _optional_cluster_str(row, "normalized_consumer_repo_id")
+        old_s = _optional_cluster_str(row, "old_spec_sha256")
+        new_s = _optional_cluster_str(row, "new_spec_sha256")
+        _ = _optional_cluster_str(row, "consumer_repo_id")
+        _ = _optional_cluster_str(row, "provider_id")
 
         src_key = src_sha if src_sha else f"unique_record:{rid}"
         repo_key = repo_norm if repo_norm else f"spec_only:{rid}"
@@ -758,41 +910,43 @@ def audit_cluster_contamination(
 
         for ckey in sorted(cmap.keys()):
             members = cmap[ckey]
-            splits = sorted({str(m.get("split")) for m in members})
+            splits = sorted({m["split"] for m in members})
             item = {
                 "cluster_key": ckey,
                 "record_count": len(members),
                 "splits": splits,
-                "record_ids": [str(m["record_id"]) for m in members],
-                "providers": sorted({str(m.get("provider_id")) for m in members}),
+                "record_ids": [m["record_id"] for m in members],
+                "providers": sorted(
+                    {_optional_cluster_str(m, "provider_id") or "unknown" for m in members}
+                ),
             }
             if len(splits) > 1:
                 cross_split.append(item)
             if len(members) > 1:
                 multi_record.append(item)
 
-            eval_members = [m for m in members if m.get("has_local_spec_pair", True)]
+            eval_members = [m for m in members if m["has_local_spec_pair"]]
             if eval_members:
                 correct = sum(
                     1
                     for m in eval_members
-                    if bool(m["predicted_breaking"]) == bool(m["expected_breaking"])
+                    if m["predicted_breaking"] is m["expected_breaking"]
                 )
                 struct_cluster_obs.append((correct / len(eval_members), correct, len(eval_members)))
 
             pos_cons = [
                 m
                 for m in eval_members
-                if m.get("has_local_consumer")
-                and m.get("expected_breaking")
-                and m.get("expected_consumer_impact") == "CONFIRMED_REFERENCE"
+                if m["has_local_consumer"]
+                and m["expected_breaking"]
+                and m["expected_consumer_impact"] == "CONFIRMED_REFERENCE"
             ]
             if pos_cons:
-                hits = sum(1 for m in pos_cons if m.get("predicted_breaking_consumer_impact"))
+                hits = sum(1 for m in pos_cons if m["predicted_breaking_consumer_impact"])
                 brk_imp_cluster_obs.append((hits / len(pos_cons), hits, len(pos_cons)))
 
-            tot_cit = sum(int(m.get("citations_total", 0)) for m in eval_members)
-            ver_cit = sum(int(m.get("citations_verified", 0)) for m in eval_members)
+            tot_cit = sum(m["citations_total"] for m in eval_members)
+            ver_cit = sum(m["citations_verified"] for m in eval_members)
             if tot_cit > 0:
                 ev_prec_cluster_obs.append((ver_cit / tot_cit, ver_cit, tot_cit))
 
@@ -805,6 +959,8 @@ def audit_cluster_contamination(
                 metric_name=metric_name,
                 n_resamples=bootstrap_resamples,
                 seed=bootstrap_seed,
+                min_clusters_for_inference=min_clusters_for_inference,
+                confidence_level=confidence_level,
             )
 
         return {
@@ -828,23 +984,27 @@ def audit_cluster_contamination(
         }
 
     # Explicit CFMobile forensic inspection on test_quarantined/all
-    cf_members = [r for r in rows if r.get("normalized_consumer_repo_id") == "imtaqin/cfmobile"]
-    cf_hashes = sorted({str(r.get("consumer_source_sha256")) for r in cf_members})
+    cf_members = [
+        r
+        for r in validated_rows
+        if _optional_cluster_str(r, "normalized_consumer_repo_id") == "imtaqin/cfmobile"
+    ]
+    cf_hashes = sorted({_optional_cluster_str(r, "consumer_source_sha256") for r in cf_members})
     cf_raw_file_hashes = sorted(
         {
-            str(f.get("sha256"))
+            str(f["sha256"])
             for r in cf_members
             for f in (r.get("consumer_workspace_files") or [])
-            if f.get("sha256")
+            if isinstance(f.get("sha256"), str) and f.get("sha256")
         }
     )
-    cf_citations = sum(int(r.get("citations_total", 0)) for r in cf_members)
-    total_citations = sum(int(r.get("citations_total", 0)) for r in rows)
+    cf_citations = sum(r["citations_total"] for r in cf_members)
+    total_citations = sum(r["citations_total"] for r in validated_rows)
 
-    rec_eval = evaluate_prediction_subset(rows, subset_name=f"{scope_name}_record_level")
+    rec_eval = evaluate_prediction_subset(validated_rows, subset_name=f"{scope_name}_record_level")
     return {
         "scope": scope_name,
-        "records_preserved_count": len(rows),
+        "records_preserved_count": len(validated_rows),
         "record_level_summary": {
             "structural_breaking": rec_eval["structural_breaking"],
             "breaking_only_consumer_impact": rec_eval["breaking_only_consumer_impact"],
@@ -852,11 +1012,14 @@ def audit_cluster_contamination(
             "evidence_macro": rec_eval["evidence_macro"],
         },
         "cfmobile_cluster_forensics": {
-            "records": [str(r["record_id"]) for r in cf_members],
+            "records": [r["record_id"] for r in cf_members],
             "identical_source_sha256": len(cf_hashes) == 1 and bool(cf_hashes[0]),
             "source_sha256_values": cf_hashes,
             "raw_file_sha256_values": cf_raw_file_hashes,
-            "same_consumer_repository": len({r.get("consumer_repo_id") for r in cf_members}) <= 1,
+            "same_consumer_repository": len(
+                {_optional_cluster_str(r, "consumer_repo_id") for r in cf_members}
+            )
+            <= 1,
             "citations_contributed": cf_citations,
             "total_slice_citations": total_citations,
             "citation_volume_share": (
@@ -878,10 +1041,13 @@ def build_cluster_aware_eval_v1_6_1(
     *,
     output_path: Path | None = Path("data/manifests/cluster_aware_eval_v1_6_1.json"),
     repo_root: Path = Path("."),
+    labels_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Produce R3 cluster-aware evaluation across all records & test_quarantined."""
-    rows: list[dict[str, Any]] = list(predictions_payload.get("records") or [])
-    test_rows = [r for r in rows if r.get("split") == "test_quarantined"]
+    """Produce R3 cluster-aware evaluation after strict prediction validation."""
+    rows = validate_predictions_artifact(predictions_payload)
+    if labels_by_id is not None:
+        verify_predictions_against_labels(labels_by_id, rows)
+    test_rows = [r for r in rows if r["split"] == "test_quarantined"]
 
     all_audit = audit_cluster_contamination(rows, scope_name="all")
     test_audit = audit_cluster_contamination(test_rows, scope_name="test_quarantined")
@@ -1303,23 +1469,34 @@ def build_cluster_uncertainty_v1_6_1_1(
     output_path: Path | None = Path("data/manifests/cluster_uncertainty_v1_6_1_1.json"),
     bootstrap_resamples: int = 2000,
     bootstrap_seed: int = 20261217,
+    confidence_level: float = 0.95,
+    min_clusters_for_inference: int = 30,
     repo_root: Path = Path("."),
+    report_version: str = "v1.6.1.1",
+    labels_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Generate S1 cluster-bootstrap uncertainty report without modifying v1.6.1 JSONs."""
-    rows: list[dict[str, Any]] = list(predictions_payload.get("records") or [])
-    test_rows = [r for r in rows if r.get("split") == "test_quarantined"]
+    """Generate S1 cluster-bootstrap uncertainty report strictly after validation."""
+    rows = validate_predictions_artifact(predictions_payload)
+    if labels_by_id is not None:
+        verify_predictions_against_labels(labels_by_id, rows)
+    test_rows = [r for r in rows if r["split"] == "test_quarantined"]
 
     all_audit = audit_cluster_contamination(
         rows,
         scope_name="all",
         bootstrap_resamples=bootstrap_resamples,
         bootstrap_seed=bootstrap_seed,
+        confidence_level=confidence_level,
+        min_clusters_for_inference=min_clusters_for_inference,
+        labels_by_id=labels_by_id,
     )
     test_audit = audit_cluster_contamination(
         test_rows,
         scope_name="test_quarantined",
         bootstrap_resamples=bootstrap_resamples,
         bootstrap_seed=bootstrap_seed,
+        confidence_level=confidence_level,
+        min_clusters_for_inference=min_clusters_for_inference,
     )
 
     wilson_comparison: list[dict[str, Any]] = []
@@ -1356,7 +1533,7 @@ def build_cluster_uncertainty_v1_6_1_1(
                                 "ci_low": om.get("conservative_cluster_wilson_ci_low"),
                                 "ci_high": om.get("conservative_cluster_wilson_ci_high"),
                             },
-                            "v1_6_1_1_cluster_bootstrap": {
+                            "cluster_bootstrap": {
                                 "fractional_clusters_count": desc.get("fractional_clusters_count"),
                                 "equal_weighted_cluster_mean": desc.get(
                                     "equal_weighted_cluster_mean"
@@ -1371,22 +1548,26 @@ def build_cluster_uncertainty_v1_6_1_1(
                     )
 
     payload: dict[str, Any] = {
-        "report_version": "v1.6.1.1",
+        "report_version": report_version,
         "generated_at": datetime.now(UTC).isoformat(),
         "historical_v1_6_1_preserved": True,
+        "historical_v1_6_1_1_preserved": report_version != "v1.6.1.1",
         "resampling_methodology": {
             "method": "nonparametric_cluster_percentile_bootstrap",
             "n_resamples": bootstrap_resamples,
             "seed": bootstrap_seed,
+            "confidence_level": confidence_level,
+            "min_clusters_heuristic": min_clusters_for_inference,
             "resampling_guarantees": (
                 "Resamples independent cluster units intact (never individual records) to "
                 "preserve within-cluster dependence; removes invalid rounding of fractional "
                 "cluster scores into binomial Wilson counts."
             ),
             "interval_limitations": (
-                "Empirical percentile bootstrap is not labeled as a guaranteed conservative "
-                "bound; C < 30 clusters and zero-variance ceiling boundaries are explicitly marked "
-                "inconclusive."
+                "Cluster bootstrap relies on selected clusters acting as reasonably independent "
+                f"sampling units; C >= {min_clusters_for_inference} is a governance heuristic, not "
+                "proof of statistical validity. Empirical percentile bootstrap is not claimed "
+                "conservative, and small-cluster or zero-variance ceilings are marked inconclusive."
             ),
         },
         "all_records": all_audit,
@@ -1398,43 +1579,131 @@ def build_cluster_uncertainty_v1_6_1_1(
     return payload
 
 
-def run_m003_7_1_1_hardening(
+def _snapshot_preserved_digests(repo_root: Path) -> dict[str, str]:
+    """Hash all existing preserved historical, v1.6.1 & v1.6.1.1 files under repo_root."""
+    out: dict[str, str] = {}
+    for rel in ALL_PRESERVED_PRE_M003_7_1_1_1_FILES:
+        fp = repo_root / rel
+        if fp.exists():
+            out[rel] = sha256_hex(fp.read_bytes())
+    return out
+
+
+def _verify_preserved_digests_unchanged(
+    repo_root: Path, baseline_digests: dict[str, str]
+) -> dict[str, str]:
+    """Verify preserved pre-M003.7.1.1.1 artifacts were not modified during pipeline execution."""
+    mismatches: list[str] = []
+    for rel, expected_sha in sorted(baseline_digests.items()):
+        fp = repo_root / rel
+        if not fp.exists() or sha256_hex(fp.read_bytes()) != expected_sha:
+            mismatches.append(rel)
+    if mismatches:
+        raise LeakageDetectedError(
+            "Preserved historical / v1.6.1 / v1.6.1.1 benchmark artifact changed during run",
+            details={"mismatches": mismatches[:25], "mismatch_count": len(mismatches)},
+        )
+    return baseline_digests
+
+
+def _run_hardening_pipeline(
     *,
     repo_root: Path = Path("."),
     bootstrap_resamples: int = 2000,
     bootstrap_seed: int = 20261217,
+    confidence_level: float = 0.95,
+    min_clusters_for_inference: int = 30,
+    output_version: str = "v1.6.1.1.1",
+    require_git_index_verification: bool = True,
+    include_historical_pins: bool = True,
 ) -> dict[str, Any]:
-    """Execute M003.7.1.1 statistical, schema & Git-index hardening cleanly into v1.6.1.1."""
+    """Execute strict-ordered M003.7.1.1.1 validation, S1, S2, S3 & immutability verification.
+
+    Execution sequence (strictly enforced; S1 never runs if Steps 1-3 fail):
+    1. Load frozen labels and predictions (plus baseline digests of preserved artifacts).
+    2. Validate prediction structure and row schemas.
+    3. Verify label identity, completeness, ground-truth parity, and v1.6 held-out freeze.
+    4. Generate S1 cluster statistics in memory.
+    5. Generate S2 independent evaluation in memory.
+    6. Perform S3 Git-index blob verification & preserved snapshot checks.
+    7. Write separately versioned outputs.
+    8. Re-verify immutable historical, v1.6.1, and v1.6.1.1 artifacts.
+    """
+    _validate_bootstrap_params(
+        n_resamples=bootstrap_resamples,
+        seed=bootstrap_seed,
+        min_clusters_for_inference=min_clusters_for_inference,
+        confidence_level=confidence_level,
+    )
+    execution_sequence: list[str] = []
     manifests = repo_root / "data" / "manifests"
     dev_jsonl = repo_root / "data" / "tracebench" / "tracebench_dev_v1_6.jsonl"
     test_jsonl = repo_root / "data" / "tracebench" / "tracebench_test_quarantined_v1_6.jsonl"
     v16_freeze = manifests / "tracebench_v1_6_freeze_manifest.json"
     v161_freeze = manifests / "tracebench_v1_6_1_complete_freeze_manifest.json"
+    v1611_freeze = manifests / "tracebench_v1_6_1_1_complete_freeze_manifest.json"
     pred_path = manifests / "predictions_v1_6_1_frozen_baseline.json"
 
-    # Verify v1.6 held-out + v1.0-v1.5.2 pins and v1.6.1 preserved manifests
+    ver_slug = output_version.replace(".", "_")
+    is_latest = output_version == "v1.6.1.1.1"
+    cluster_path = manifests / f"cluster_uncertainty_{ver_slug}.json"
+    indep_path = manifests / f"independent_eval_{ver_slug}.json"
+    summary_path = manifests / (
+        "m003_7_1_1_1_remediation_summary.json"
+        if is_latest
+        else f"m003_7_1_1_remediation_summary_{ver_slug}.json"
+    )
+    freeze_path = manifests / f"tracebench_{ver_slug}_complete_freeze_manifest.json"
+    audit_path = manifests / f"manifest_completeness_audit_{ver_slug}.json"
+    reconcile_path = manifests / f"git_manifest_reconciliation_{ver_slug}.json"
+    cert_exclusions = (
+        SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES
+        if is_latest
+        else frozenset(
+            {
+                freeze_path.relative_to(repo_root).as_posix(),
+                audit_path.relative_to(repo_root).as_posix(),
+                reconcile_path.relative_to(repo_root).as_posix(),
+            }
+        )
+    )
+
+    # Step 1 & Step 2 & Step 3: Single strict validation boundary BEFORE S1 executes
+    execution_sequence.append("1_load_frozen_labels_and_predictions")
+    pre_digests = _snapshot_preserved_digests(repo_root)
+
+    execution_sequence.append("2_validate_prediction_structure_and_row_schemas")
+    execution_sequence.append("3_verify_label_identity_completeness_and_parity")
+    labels_by_id, predictions, prediction_rows = validate_and_verify_predictions(
+        dev_jsonl_path=dev_jsonl,
+        test_jsonl_path=test_jsonl,
+        predictions_path=pred_path,
+        allow_empty_vs_nonempty_value_error=False,
+    )
     verify_heldout_freeze(
         v16_freeze,
         dev_jsonl_path=dev_jsonl,
         test_jsonl_path=test_jsonl,
         repo_root=repo_root,
     )
-    preserved_digests = {
-        rel: sha256_hex((repo_root / rel).read_bytes()) for rel in V1_6_1_IMMUTABLE_FILES
-    }
-    predictions = json.loads(pred_path.read_text(encoding="utf-8"))
 
-    # S1: Cluster bootstrap uncertainty report (separately versioned v1.6.1.1)
+    # Step 4: Generate S1 cluster statistics in memory AFTER validation passes
+    execution_sequence.append("4_generate_s1_cluster_statistics")
     s1_cluster = build_cluster_uncertainty_v1_6_1_1(
         predictions,
         historical_cluster_eval_path=manifests / "cluster_aware_eval_v1_6_1.json",
-        output_path=manifests / "cluster_uncertainty_v1_6_1_1.json",
+        output_path=None,
         bootstrap_resamples=bootstrap_resamples,
         bootstrap_seed=bootstrap_seed,
+        confidence_level=confidence_level,
+        min_clusters_for_inference=min_clusters_for_inference,
         repo_root=repo_root,
+        report_version=output_version,
+        labels_by_id=labels_by_id,
     )
 
-    # S2: Hardened independent evaluator with strict zero-coercion input validation
+    # Step 5: Generate S2 independent evaluation in memory
+    execution_sequence.append("5_generate_s2_independent_evaluation")
     s2_indep = run_independent_evaluator(
         dev_jsonl_path=dev_jsonl,
         test_jsonl_path=test_jsonl,
@@ -1445,44 +1714,94 @@ def run_m003_7_1_1_hardening(
             "dev_val": manifests / "eval_report_v1_6_dev_val.json",
             "test_quarantined": manifests / "eval_report_v1_6_test_quarantined.json",
         },
-        output_path=manifests / "independent_eval_v1_6_1_1.json",
+        output_path=None,
         repo_root=repo_root,
-        report_version="v1.6.1.1",
+        report_version=output_version,
+        prevalidated_data=(labels_by_id, prediction_rows),
     )
 
-    # Inspect preserved v1.6.1 733-file snapshot vs current repository before sealing v1.6.1.1
-    v161_reconcile = reconcile_git_index_and_freeze_manifest(
-        v161_freeze,
-        repo_root=repo_root,
-        fail_on_disagreement=False,
-    )
-    non_code_v161_deltas = [
-        p
-        for p in v161_reconcile.manifest_hash_mismatches
-        if not p.startswith("packages/")
-    ]
-    if non_code_v161_deltas:
-        raise RuntimeError(
-            f"Preserved non-code artifacts in v1.6.1 changed unexpectedly: {non_code_v161_deltas}"
+    # Step 6: S3 Git-index blob & preserved snapshot checks before writing outputs
+    execution_sequence.append("6_perform_s3_git_index_blob_reconciliation")
+    v161_reconcile = None
+    non_code_v161_deltas: list[str] = []
+    if v161_freeze.exists() and (require_git_index_verification or (repo_root / ".git").exists()):
+        v161_reconcile = reconcile_git_index_and_freeze_manifest(
+            v161_freeze,
+            repo_root=repo_root,
+            fail_on_disagreement=False,
+            audit_version=output_version,
         )
+        non_code_v161_deltas = [
+            p
+            for p in v161_reconcile.manifest_hash_mismatches
+            if not p.startswith("packages/")
+        ]
+        if non_code_v161_deltas:
+            raise LeakageDetectedError(
+                "Preserved non-code artifacts in v1.6.1 changed unexpectedly",
+                details={"mismatches": non_code_v161_deltas},
+            )
 
-    # Write M003.7.1.1 summary before sealing v1.6.1.1 complete freeze manifest
-    summary_path = manifests / "m003_7_1_1_remediation_summary.json"
+    v1611_reconcile = None
+    non_code_v1611_deltas: list[str] = []
+    if v1611_freeze.exists() and (require_git_index_verification or (repo_root / ".git").exists()):
+        v1611_reconcile = reconcile_git_index_and_freeze_manifest(
+            v1611_freeze,
+            repo_root=repo_root,
+            excluded_paths=SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES
+            | frozenset(v1611_freeze.relative_to(repo_root).as_posix() for _ in [0]),
+            fail_on_disagreement=False,
+            audit_version=output_version,
+        )
+        non_code_v1611_deltas = [
+            p
+            for p in v1611_reconcile.manifest_hash_mismatches
+            if not p.startswith(("packages/", "scripts/"))
+        ]
+        if non_code_v1611_deltas:
+            raise LeakageDetectedError(
+                "Preserved non-code artifacts in v1.6.1.1 changed unexpectedly",
+                details={"mismatches": non_code_v1611_deltas},
+            )
+
+    # Step 7: Write separately versioned outputs (cannot overwrite v1.0-v1.6.1.1)
+    execution_sequence.append("7_write_versioned_outputs")
+    _write_json_safe(cluster_path, s1_cluster, repo_root=repo_root)
+    _write_json_safe(indep_path, s2_indep, repo_root=repo_root)
+
+    preserved_v161_digests = {
+        rel: sha256_hex((repo_root / rel).read_bytes())
+        for rel in V1_6_1_IMMUTABLE_FILES
+        if (repo_root / rel).exists()
+    }
+    preserved_v1611_digests = {
+        rel: sha256_hex((repo_root / rel).read_bytes())
+        for rel in V1_6_1_1_IMMUTABLE_FILES
+        if (repo_root / rel).exists()
+    }
+
     summary_payload: dict[str, Any] = {
-        "remediation_version": "v1.6.1.1",
-        "parent_remediation_version": "v1.6.1",
+        "remediation_version": output_version,
+        "parent_remediation_version": "v1.6.1.1",
         "generated_at": datetime.now(UTC).isoformat(),
         "model_training_gate": "NO-GO / FROZEN",
         "m003_8_status": "BLOCKED",
         "recommended_inference_mode": "DeterministicOnlyProvider",
         "budget_spent_inr": 0,
-        "preserved_v1_6_1_manifest_sha256": sha256_hex(v161_freeze.read_bytes()),
-        "preserved_v1_6_1_file_digests": preserved_digests,
+        "execution_sequence": [
+            *execution_sequence,
+            "8_verify_immutable_historical_artifacts",
+        ],
+        "preserved_v1_6_1_file_digests": preserved_v161_digests,
+        "preserved_v1_6_1_1_file_digests": preserved_v1611_digests,
         "historical_v1_0_to_v1_6_files_verified": len(HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES),
+        "preserved_pre_m003_7_1_1_1_files_verified": len(pre_digests),
         "s1_cluster_uncertainty": {
             "method": "nonparametric_cluster_percentile_bootstrap",
             "n_resamples": bootstrap_resamples,
             "seed": bootstrap_seed,
+            "confidence_level": confidence_level,
+            "min_clusters_heuristic": min_clusters_for_inference,
             "all_spec_pair_breaking_recall": s1_cluster["all_records"]["clustering_dimensions"][
                 "spec_pair"
             ]["cluster_weighted_breaking_consumer_impact_recall"],
@@ -1495,60 +1814,169 @@ def run_m003_7_1_1_hardening(
         },
         "s2_strict_validation": s2_indep["input_schema_validation"],
         "s2_reference_parity_verified": s2_indep["all_reference_parity_verified"],
-        "s3_preserved_v1_6_1_snapshot_status": {
-            "preserved_manifest_artifacts_count": v161_reconcile.manifest_artifacts_count,
+        "s3_preserved_snapshots_status": {
             "non_code_v1_6_1_hash_mismatches": non_code_v161_deltas,
-            "hardened_code_modules_updated": sorted(v161_reconcile.manifest_hash_mismatches),
+            "non_code_v1_6_1_1_hash_mismatches": non_code_v1611_deltas,
+            "code_modules_updated_vs_v1_6_1_1": (
+                sorted(v1611_reconcile.manifest_hash_mismatches) if v1611_reconcile else []
+            ),
         },
     }
     _write_json_safe(summary_path, summary_payload, repo_root=repo_root)
 
-    # Seal live v1.6.1.1 complete freeze manifest & completeness certificate cleanly
-    v1611_freeze_path = manifests / "tracebench_v1_6_1_1_complete_freeze_manifest.json"
-    v1611_audit_path = manifests / "manifest_completeness_audit_v1_6_1_1.json"
-    v1611_reconcile_path = manifests / "git_manifest_reconciliation_v1_6_1_1.json"
-
-    v1611_manifest = build_complete_freeze_manifest_v1_6_1(
+    parent_for_seal = (
+        v1611_freeze
+        if v1611_freeze.exists()
+        else (v161_freeze if v161_freeze.exists() else v16_freeze)
+    )
+    parent_ver = (
+        "v1.6.1.1"
+        if v1611_freeze.exists()
+        else ("v1.6.1" if v161_freeze.exists() else "v1.6")
+    )
+    sealed_manifest = build_complete_freeze_manifest_v1_6_1(
         repo_root=repo_root,
-        parent_freeze_path=v161_freeze,
-        output_path=v1611_freeze_path,
-        include_historical_pins=True,
-        freeze_version="v1.6.1.1",
-        parent_freeze_version="v1.6.1",
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES,
+        parent_freeze_path=parent_for_seal,
+        output_path=freeze_path,
+        include_historical_pins=include_historical_pins,
+        freeze_version=output_version,
+        parent_freeze_version=parent_ver,
+        excluded_paths=cert_exclusions,
         pinned_paths=HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
     )
-    v1611_completeness = audit_complete_freeze_manifest(
-        v1611_freeze_path,
+    sealed_completeness = audit_complete_freeze_manifest(
+        freeze_path,
         repo_root=repo_root,
-        output_path=v1611_audit_path,
+        output_path=audit_path,
         fail_on_incomplete=True,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES,
+        excluded_paths=cert_exclusions,
     )
 
-    # Allow test/dev before git add by using explicit tracked-plus-pending list? Wait: in clean
-    # workflow scripts run before OR after git add. Always test against live git index cleanly!
-    live_reconcile = reconcile_git_index_and_freeze_manifest(
-        v1611_freeze_path,
-        repo_root=repo_root,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_CERTIFICATES,
-        fail_on_disagreement=False,
-    )
-    reconciliation_bundle = {
-        "audit_version": "v1.6.1.1",
+    reconciliation_bundle: dict[str, Any] = {
+        "audit_version": output_version,
         "generated_at": datetime.now(UTC).isoformat(),
         "declared_freeze_scope_categories": list(COMPLETE_FREEZE_CATEGORIES),
-        "live_v1_6_1_1_reconciliation": live_reconcile.model_dump(mode="json"),
-        "preserved_v1_6_1_733_snapshot_reconciliation": v161_reconcile.model_dump(mode="json"),
     }
-    _write_json_safe(v1611_reconcile_path, reconciliation_bundle, repo_root=repo_root)
+    if require_git_index_verification or (repo_root / ".git").exists():
+        live_reconcile = reconcile_git_index_and_freeze_manifest(
+            freeze_path,
+            repo_root=repo_root,
+            excluded_paths=cert_exclusions,
+            fail_on_disagreement=False,
+            audit_version=output_version,
+        )
+        reconciliation_bundle["live_reconciliation"] = live_reconcile.model_dump(mode="json")
+        if v1611_reconcile is not None:
+            reconciliation_bundle["preserved_v1_6_1_1_snapshot_reconciliation"] = (
+                v1611_reconcile.model_dump(mode="json")
+            )
+        if v161_reconcile is not None:
+            reconciliation_bundle["preserved_v1_6_1_733_snapshot_reconciliation"] = (
+                v161_reconcile.model_dump(mode="json")
+            )
+        _write_json_safe(reconcile_path, reconciliation_bundle, repo_root=repo_root)
+
+    # Step 8: Re-verify immutable historical, v1.6.1 & v1.6.1.1 artifacts unchanged
+    execution_sequence.append("8_verify_immutable_historical_artifacts")
+    _verify_preserved_digests_unchanged(repo_root, pre_digests)
 
     return {
+        "output_version": output_version,
+        "execution_sequence": execution_sequence,
         "s1_cluster_uncertainty": s1_cluster,
         "s2_independent_eval": s2_indep,
         "summary": summary_payload,
-        "v1611_manifest": v1611_manifest.model_dump(mode="json"),
-        "v1611_completeness": v1611_completeness.model_dump(mode="json"),
+        "complete_freeze_manifest": sealed_manifest.model_dump(mode="json"),
+        "manifest_completeness_audit": sealed_completeness.model_dump(mode="json"),
         "reconciliation_bundle": reconciliation_bundle,
+        "preserved_artifact_digests": pre_digests,
     }
+
+
+def reconcile_v1_6_1_1_1_only(*, repo_root: Path = Path(".")) -> dict[str, Any]:
+    """Re-run S3 Git-index blob reconciliation after v1.6.1.1.1 outputs are committed."""
+    manifests = repo_root / "data" / "manifests"
+    freeze_path = manifests / "tracebench_v1_6_1_1_1_complete_freeze_manifest.json"
+    v1611_freeze = manifests / "tracebench_v1_6_1_1_complete_freeze_manifest.json"
+    v161_freeze = manifests / "tracebench_v1_6_1_complete_freeze_manifest.json"
+    reconcile_path = manifests / "git_manifest_reconciliation_v1_6_1_1_1.json"
+
+    pre_digests = _snapshot_preserved_digests(repo_root)
+    live_reconcile = reconcile_git_index_and_freeze_manifest(
+        freeze_path,
+        repo_root=repo_root,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_1_CERTIFICATES,
+        fail_on_disagreement=False,
+        audit_version="v1.6.1.1.1",
+    )
+    v1611_reconcile = reconcile_git_index_and_freeze_manifest(
+        v1611_freeze,
+        repo_root=repo_root,
+        fail_on_disagreement=False,
+        audit_version="v1.6.1.1.1",
+    )
+    v161_reconcile = reconcile_git_index_and_freeze_manifest(
+        v161_freeze,
+        repo_root=repo_root,
+        fail_on_disagreement=False,
+        audit_version="v1.6.1.1.1",
+    )
+    bundle = {
+        "audit_version": "v1.6.1.1.1",
+        "generated_at": datetime.now(UTC).isoformat(),
+        "declared_freeze_scope_categories": list(COMPLETE_FREEZE_CATEGORIES),
+        "live_reconciliation": live_reconcile.model_dump(mode="json"),
+        "preserved_v1_6_1_1_snapshot_reconciliation": v1611_reconcile.model_dump(mode="json"),
+        "preserved_v1_6_1_733_snapshot_reconciliation": v161_reconcile.model_dump(mode="json"),
+    }
+    _write_json_safe(reconcile_path, bundle, repo_root=repo_root)
+    _verify_preserved_digests_unchanged(repo_root, pre_digests)
+    return bundle
+
+
+def run_m003_7_1_1_hardening(
+    *,
+    repo_root: Path = Path("."),
+    bootstrap_resamples: int = 2000,
+    bootstrap_seed: int = 20261217,
+    confidence_level: float = 0.95,
+    min_clusters_for_inference: int = 30,
+    output_version: str = "v1.6.1.1.1",
+    require_git_index_verification: bool = True,
+    include_historical_pins: bool = True,
+) -> dict[str, Any]:
+    """Execute strict-ordered M003.7.1.1/1.1.1 hardening into non-overwriting outputs."""
+    return _run_hardening_pipeline(
+        repo_root=repo_root,
+        bootstrap_resamples=bootstrap_resamples,
+        bootstrap_seed=bootstrap_seed,
+        confidence_level=confidence_level,
+        min_clusters_for_inference=min_clusters_for_inference,
+        output_version=output_version,
+        require_git_index_verification=require_git_index_verification,
+        include_historical_pins=include_historical_pins,
+    )
+
+
+def run_m003_7_1_1_1_hardening(
+    *,
+    repo_root: Path = Path("."),
+    bootstrap_resamples: int = 2000,
+    bootstrap_seed: int = 20261217,
+    confidence_level: float = 0.95,
+    min_clusters_for_inference: int = 30,
+    require_git_index_verification: bool = True,
+    include_historical_pins: bool = True,
+) -> dict[str, Any]:
+    """Execute M003.7.1.1.1 strict validation-boundary & Git-index hardening into v1.6.1.1.1."""
+    return _run_hardening_pipeline(
+        repo_root=repo_root,
+        bootstrap_resamples=bootstrap_resamples,
+        bootstrap_seed=bootstrap_seed,
+        confidence_level=confidence_level,
+        min_clusters_for_inference=min_clusters_for_inference,
+        output_version="v1.6.1.1.1",
+        require_git_index_verification=require_git_index_verification,
+        include_historical_pins=include_historical_pins,
+    )
 

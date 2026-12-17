@@ -2388,21 +2388,26 @@ class CompleteFreezeManifest(StrictModel):
 
 
 class GitIndexReconciliationReport(StrictModel):
-    """S3 three-way reconciliation between Git index, filesystem traversal & freeze manifest."""
+    """S3 multi-way reconciliation between Git index blobs, working tree & freeze manifest."""
 
-    audit_version: str = "v1.6.1.1"
+    audit_version: str = "v1.6.1.1.1"
     generated_at: str
     manifest_path: str
     manifest_version: str
     manifest_sha256: str
     declared_scope_note: str
     categories_declared: list[str] = Field(default_factory=list)
-    git_index_source: str = "git ls-files -z"
+    git_index_source: str = "git ls-files --stage -z"
+    git_index_content_verified: bool = False
+    head_commit_present: bool = False
     git_tracked_total_count: int = Field(ge=0)
     git_tracked_in_declared_scopes_count: int = Field(ge=0)
     git_tracked_outside_declared_scopes_count: int = Field(ge=0)
     git_tracked_outside_top_level_counts: dict[str, int] = Field(default_factory=dict)
+    git_index_unique_stage0_in_scope_count: int = Field(default=0, ge=0)
+    git_index_blobs_hashed_count: int = Field(default=0, ge=0)
     filesystem_in_declared_scopes_count: int = Field(ge=0)
+    working_tree_files_hashed_count: int = Field(default=0, ge=0)
     manifest_artifacts_count: int = Field(ge=0)
     intentionally_excluded_self_referential: list[str] = Field(default_factory=list)
     intentionally_excluded_gitignored_count: int = Field(ge=0)
@@ -2413,8 +2418,22 @@ class GitIndexReconciliationReport(StrictModel):
     manifest_missing_from_git_index: list[str] = Field(default_factory=list)
     manifest_missing_from_filesystem: list[str] = Field(default_factory=list)
     filesystem_unexpected_vs_manifest: list[str] = Field(default_factory=list)
+    merge_conflict_paths: list[str] = Field(default_factory=list)
+    non_regular_git_index_entries: list[str] = Field(default_factory=list)
+    missing_git_objects: list[str] = Field(default_factory=list)
+    staged_not_committed_in_declared_scopes: list[str] = Field(default_factory=list)
+    staged_not_committed_outside_declared_scopes: list[str] = Field(default_factory=list)
+    unstaged_modifications_in_declared_scopes: list[str] = Field(default_factory=list)
+    git_index_vs_manifest_hash_mismatches: list[str] = Field(default_factory=list)
+    working_tree_vs_manifest_hash_mismatches: list[str] = Field(default_factory=list)
+    git_index_vs_working_tree_content_mismatches: list[str] = Field(default_factory=list)
+    git_index_vs_working_tree_raw_eol_diffs_count: int = Field(default=0, ge=0)
     manifest_hash_mismatches: list[str] = Field(default_factory=list)
     category_git_vs_manifest_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
+    git_index_path_inventory: dict[str, Any] = Field(default_factory=dict)
+    git_index_blob_content_verification: dict[str, Any] = Field(default_factory=dict)
+    working_tree_content_verification: dict[str, Any] = Field(default_factory=dict)
+    manifest_content_verification: dict[str, Any] = Field(default_factory=dict)
     reconciliation_passed: bool
     failure_reasons: list[str] = Field(default_factory=list)
 

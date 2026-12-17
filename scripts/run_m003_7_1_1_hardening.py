@@ -26,8 +26,8 @@ def main() -> int:
         bootstrap_resamples=args.bootstrap_resamples,
         bootstrap_seed=args.bootstrap_seed,
     )
-    live_rec = out["reconciliation_bundle"]["live_v1_6_1_1_reconciliation"]
-    comp = out["v1611_completeness"]
+    live_rec = out["reconciliation_bundle"]["live_reconciliation"]
+    comp = out["manifest_completeness_audit"]
     print(
         json.dumps(
             {
