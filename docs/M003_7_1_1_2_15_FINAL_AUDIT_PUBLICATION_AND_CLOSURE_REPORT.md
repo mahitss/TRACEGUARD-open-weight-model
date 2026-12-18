@@ -20,7 +20,7 @@ Live GitHub inspection confirmed `open` PRs = `[]` prior to opening this closure
 | **[#22](https://github.com/mahitss/TRACEGUARD-open-weight-model/pull/22)** | M003.7.1.1.2.12 Publish Final Post-Merge Integration Audit (`M003.7.1.1.2.11`) | `MERGED` | `4fe330e9` → `ea283a427d01b5269924411745cf4346550e22df` | Squash commit | `2026-12-18T18:27:15Z` | `mahitsaxena008-beep` | `APPROVED` (`PRR_kwDOWKcnTM8AAAABfmwHcg`, `18:27:08Z`, `"good"`) |
 
 **Published Audit Document Verified on `origin/main` (`ea283a42`):**
-- Path: [M003_7_1_1_2_11_FINAL_POST_MERGE_INTEGRATION_AUDIT.md](file:///c:/Users/pc/OneDrive/Desktop/TRACEGUARD/docs/M003_7_1_1_2_11_FINAL_POST_MERGE_INTEGRATION_AUDIT.md)
+- Path: [M003_7_1_1_2_11_FINAL_POST_MERGE_INTEGRATION_AUDIT.md](M003_7_1_1_2_11_FINAL_POST_MERGE_INTEGRATION_AUDIT.md)
 - Diff vs `530bdeae`: `1 file changed, 77 insertions(+)`
 - Git tree entry: `100644 blob 3982e52477f85bb5aac731b3cbb0f4f7d7f041c4`
 - Committed LF blob SHA-256: `6cd9649e96dcc10c9a2b3e1e0935644fc7f670bab9d9c8d9f1ac6e0fef66aac4` (`CANON_LF_MATCH=True` against Windows working-tree CRLF checkout `01524809dedcde5d9105cd3926c2523e68ee321db22598dd692d7c5db75bc2c1`).
