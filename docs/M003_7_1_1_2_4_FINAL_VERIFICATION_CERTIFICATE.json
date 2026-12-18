@@ -1,0 +1,45 @@
+{
+  "certificate_version": "v1.6.1.1.2.4",
+  "milestone": "M003.7.1.1.2.4",
+  "generated_at_utc": "2026-12-17T19:15:30+00:00",
+  "repository": "mahitss/TRACEGUARD-open-weight-model",
+  "branch": "fix/m003-7-1-1-2-4-cross-platform-reproducibility",
+  "base_pr19_head_sha": "eea5a6d35c50eaaa512abbf453a5dde1c510282c",
+  "origin_main_sha": "c5912b987088e19b5df7f6691025c64efaf693c7",
+  "sealed_verification_commit_sha": "08976e1c4688ece96a898f0ec05248d5cc27ff7e",
+  "cross_platform_matrix": {
+    "A_linux_lf": "PASS",
+    "B_windows_autocrlf_true": "PASS",
+    "C_windows_autocrlf_false": "PASS",
+    "D_explicit_gitattributes": "PASS"
+  },
+  "verification_results": {
+    "uv_lock_check": "PASS (44 packages)",
+    "ruff_check": "PASS",
+    "mypy_strict": "PASS (86 source files)",
+    "targeted_m003_7_1_tests": "96 passed",
+    "full_pytest_suite": "291 passed, 0 failed",
+    "offline_tracebench_build": "PASS (leakage_status=PASS)",
+    "diagnostic_only_cli": "PASS (expected_files=766, certificates_published=false)",
+    "reconcile_only_cli": "PASS (git_index_blobs_hashed=766, working_tree_files_hashed=766)"
+  },
+  "historical_immutability": {
+    "preserved_95_vs_origin_main_mismatches": 0,
+    "preserved_101_vs_pr19_head_mismatches": 0
+  },
+  "sealed_v1_6_1_1_2_4_sha256": {
+    "data/manifests/cluster_uncertainty_v1_6_1_1_2_4.json": "828021834737014b67602a80a125b3f9604e499632473a616f8bb378555ee575",
+    "data/manifests/independent_eval_v1_6_1_1_2_4.json": "4f65ac9970613e46cacea17644be751f25e35382adea228074933712d86a946b",
+    "data/manifests/tracebench_v1_6_1_1_2_4_complete_freeze_manifest.json": "00bb4046b2af52468f8933e62ae867ac58b2b456b94668e33ba1bc64d2becd59",
+    "data/manifests/manifest_completeness_audit_v1_6_1_1_2_4.json": "480978e0b28bd44e7549916cab7b91577984c6e02621e515e646c37ac295c40c",
+    "data/manifests/git_manifest_reconciliation_v1_6_1_1_2_4.json": "48d54f0615d039444aa452a770f292b076b39e79db8fdb98771a8a640a4ba3dc",
+    "data/manifests/m003_7_1_1_2_4_remediation_summary.json": "35724e50e3c3c03da5515ea87c969b92ebe556dede9093dcfa80404f0abab9de"
+  },
+  "governance_posture": {
+    "pr19_status": "OPEN_AND_UNMERGED",
+    "m003_8_status": "BLOCKED",
+    "model_training_gate": "NO-GO / FROZEN",
+    "recommended_inference_mode": "DeterministicOnlyProvider",
+    "budget_spent_inr": 0
+  }
+}
