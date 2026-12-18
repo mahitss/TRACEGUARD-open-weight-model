@@ -25,10 +25,12 @@ import pytest
 from packages.dataset import remediation_v1_6_1
 from packages.dataset.freeze import (
     ALL_PRESERVED_PRE_M003_7_1_1_1_FILES,
+    ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES,
     ALL_PRESERVED_PRE_M003_7_1_1_2_FILES,
     HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
-    SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+    SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
     V1_6_1_1_1_IMMUTABLE_FILES,
+    V1_6_1_1_2_IMMUTABLE_FILES,
     V1_6_1_1_IMMUTABLE_FILES,
     V1_6_1_IMMUTABLE_FILES,
     assert_non_historical_write_target,
@@ -364,15 +366,15 @@ def _init_real_git_freeze_repo(tmp_path: Path) -> tuple[Path, Path]:
     _git(tmp_path, "config", "core.autocrlf", "false")
 
     man_path = (
-        tmp_path / "data" / "manifests" / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json"
+        tmp_path / "data" / "manifests" / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json"
     )
     build_complete_freeze_manifest_v1_6_1(
         repo_root=tmp_path,
         parent_freeze_path=None,
         output_path=man_path,
         include_historical_pins=False,
-        freeze_version="v1.6.1.1.2",
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        freeze_version="v1.6.1.1.2.1",
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
     )
     _git(tmp_path, "add", ".")
     _git(tmp_path, "commit", "-m", "initial frozen state")
@@ -391,7 +393,7 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
     clean = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=True,
     )
     assert clean.reconciliation_passed is True
@@ -410,7 +412,7 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
     rep_staged = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_staged.reconciliation_passed is False
@@ -422,7 +424,7 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
         reconcile_git_index_and_freeze_manifest(
             man_path,
             repo_root=repo,
-            excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+            excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
             fail_on_disagreement=True,
         )
 
@@ -435,7 +437,7 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
     rep_wt = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_wt.reconciliation_passed is False
@@ -455,7 +457,7 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
     rep_man = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_man.reconciliation_passed is False
@@ -469,7 +471,7 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
     rep_miss = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_miss.reconciliation_passed is False
@@ -484,7 +486,7 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
     rep_untr = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_untr.reconciliation_passed is False
@@ -513,7 +515,7 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
     rep_conf = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_conf.reconciliation_passed is False
@@ -533,7 +535,7 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
             ".github/workflows/ci.yml",
             "data/tracebench/tracebench_dev_v1_6.jsonl",
         ],
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_paths_only.reconciliation_passed is False
@@ -545,7 +547,10 @@ def test_real_git_repo_staged_vs_wt_unstaged_manifest_missing_untracked_and_conf
 
 def test_pipeline_valid_end_to_end_order_in_temp_git_repo(tmp_path: Path) -> None:
     """Section 1C: Two-phase sealed Git repo executes 11 chronological steps cleanly."""
-    repo, _ = _init_real_git_freeze_repo(tmp_path)
+    repo, man_p = _init_real_git_freeze_repo(tmp_path)
+    # Remove the initial dummy manifest before replacing labels/predictions and running prepare
+    # (S1 forbids prepare from silently overwriting a conflicting pre-existing freeze manifest).
+    man_p.unlink()
     records = _base_valid_pair()
     dev_p = repo / "data" / "tracebench" / "tracebench_dev_v1_6.jsonl"
     test_p = repo / "data" / "tracebench" / "tracebench_test_quarantined_v1_6.jsonl"
@@ -595,19 +600,21 @@ def test_pipeline_valid_end_to_end_order_in_temp_git_repo(tmp_path: Path) -> Non
         "10_verify_immutable_historical_artifacts",
         "11_publish_verified_summary_and_certificates",
     ]
-    assert (repo / "data" / "manifests" / "cluster_uncertainty_v1_6_1_1_2.json").exists()
-    assert (repo / "data" / "manifests" / "independent_eval_v1_6_1_1_2.json").exists()
-    assert (repo / "data" / "manifests" / "m003_7_1_1_2_remediation_summary.json").exists()
+    assert (repo / "data" / "manifests" / "cluster_uncertainty_v1_6_1_1_2_1.json").exists()
+    assert (repo / "data" / "manifests" / "independent_eval_v1_6_1_1_2_1.json").exists()
+    assert (repo / "data" / "manifests" / "m003_7_1_1_2_1_remediation_summary.json").exists()
 
 
 def test_v1_6_1_1_1_live_artifacts_execution_order_and_immutability() -> None:
-    """Section 5 & 6: Verify 83+6 preserved artifacts & live v1.6.1.1.2 completeness."""
+    """Section 5 & 6: Verify 95 preserved artifacts & live v1.6.1.1.2.1 completeness."""
     assert len(HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES) == 68
     assert len(V1_6_1_IMMUTABLE_FILES) == 9
     assert len(V1_6_1_1_IMMUTABLE_FILES) == 6
     assert len(ALL_PRESERVED_PRE_M003_7_1_1_1_FILES) == 83
     assert len(V1_6_1_1_1_IMMUTABLE_FILES) == 6
     assert len(ALL_PRESERVED_PRE_M003_7_1_1_2_FILES) == 89
+    assert len(V1_6_1_1_2_IMMUTABLE_FILES) == 6
+    assert len(ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES) == 95
 
     for protected in (
         "data/manifests/eval_report_v1_6.json",
@@ -649,17 +656,17 @@ def test_v1_6_1_1_1_live_artifacts_execution_order_and_immutability() -> None:
         assert sha256_hex(Path(rel).read_bytes()) == exp_sha
 
     comp = audit_complete_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
         repo_root=Path("."),
         fail_on_incomplete=True,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
     )
     assert comp.completeness_passed is True
 
     live_rec = reconcile_git_index_and_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
         repo_root=Path("."),
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=True,
     )
     assert live_rec.verification_status == "PASS"

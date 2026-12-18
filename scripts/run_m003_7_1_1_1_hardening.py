@@ -12,7 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from packages.dataset.remediation_v1_6_1 import (  # noqa: E402
-    reconcile_v1_6_1_1_2_only,
+    reconcile_v1_6_1_1_2_1_only,
     run_m003_7_1_1_1_hardening,
 )
 from packages.domain.errors import TraceGuardError  # noqa: E402
@@ -40,7 +40,7 @@ def main() -> int:
 
     try:
         if args.reconcile_only:
-            bundle = reconcile_v1_6_1_1_2_only(
+            bundle = reconcile_v1_6_1_1_2_1_only(
                 repo_root=repo_root, fail_on_disagreement=True
             )
             live_rec = bundle["live_reconciliation"]

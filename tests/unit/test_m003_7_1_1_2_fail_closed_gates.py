@@ -32,10 +32,12 @@ from typing import Any
 import pytest
 from packages.dataset.freeze import (
     ALL_PRESERVED_PRE_M003_7_1_1_1_FILES,
+    ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES,
     ALL_PRESERVED_PRE_M003_7_1_1_2_FILES,
     HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES,
-    SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+    SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
     V1_6_1_1_1_IMMUTABLE_FILES,
+    V1_6_1_1_2_IMMUTABLE_FILES,
     V1_6_1_1_IMMUTABLE_FILES,
     V1_6_1_IMMUTABLE_FILES,
     assert_non_historical_write_target,
@@ -47,8 +49,9 @@ from packages.dataset.freeze import (
 )
 from packages.dataset.github_client import sha256_hex
 from packages.dataset.remediation_v1_6_1 import (
-    prepare_v1_6_1_1_2_freeze_inputs,
+    prepare_v1_6_1_1_2_1_freeze_inputs,
     reconcile_v1_6_1_1_1_only,
+    reconcile_v1_6_1_1_2_1_only,
     reconcile_v1_6_1_1_2_only,
     run_m003_7_1_1_1_hardening,
     run_m003_7_1_1_2_hardening,
@@ -177,10 +180,10 @@ def _init_sandbox_pipeline_repo(
     _git(repo, "commit", "-m", "base sandbox inputs")
 
     if prepare_and_commit:
-        prep = prepare_v1_6_1_1_2_freeze_inputs(repo_root=repo, include_historical_pins=False)
+        prep = prepare_v1_6_1_1_2_1_freeze_inputs(repo_root=repo, include_historical_pins=False)
         assert prep["verification_status"] == "NOT_VERIFIED"
         _git(repo, "add", ".")
-        _git(repo, "commit", "-m", "seal v1.6.1.1.2 freeze inputs")
+        _git(repo, "commit", "-m", "seal v1.6.1.1.2.1 freeze inputs")
 
     return repo
 
@@ -202,7 +205,9 @@ def _run_cli(script_rel: str, repo: Path, *extra_args: str) -> subprocess.Comple
 def test_path_only_reconciliation_never_passes_and_fails_closed(tmp_path: Path) -> None:
     """S1 scenarios 1 & 2: Caller-supplied git_tracked_paths => NOT_VERIFIED + raises."""
     repo = _init_sandbox_pipeline_repo(tmp_path, prepare_and_commit=True)
-    man_path = repo / "data" / "manifests" / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json"
+    man_path = (
+        repo / "data" / "manifests" / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json"
+    )
     tracked = sorted(
         p.strip() for p in _git(repo, "ls-files").splitlines() if p.strip()
     )
@@ -211,7 +216,7 @@ def test_path_only_reconciliation_never_passes_and_fails_closed(tmp_path: Path) 
         man_path,
         repo_root=repo,
         git_tracked_paths=tracked,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep.verification_status == "NOT_VERIFIED"
@@ -227,7 +232,7 @@ def test_path_only_reconciliation_never_passes_and_fails_closed(tmp_path: Path) 
             man_path,
             repo_root=repo,
             git_tracked_paths=tracked,
-            excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+            excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
             fail_on_disagreement=True,
         )
     assert exc_info.value.details["verification_status"] == "NOT_VERIFIED"
@@ -245,32 +250,37 @@ def test_pipeline_entrypoints_fail_closed_with_atomic_rollback(tmp_path: Path) -
         with pytest.raises(LeakageDetectedError):
             runner(repo_root=unprepared, include_historical_pins=False)
         for rel in (
-            "data/manifests/cluster_uncertainty_v1_6_1_1_2.json",
-            "data/manifests/independent_eval_v1_6_1_1_2.json",
-            "data/manifests/tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
-            "data/manifests/manifest_completeness_audit_v1_6_1_1_2.json",
-            "data/manifests/git_manifest_reconciliation_v1_6_1_1_2.json",
-            "data/manifests/m003_7_1_1_2_remediation_summary.json",
+            "data/manifests/cluster_uncertainty_v1_6_1_1_2_1.json",
+            "data/manifests/independent_eval_v1_6_1_1_2_1.json",
+            "data/manifests/tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
+            "data/manifests/manifest_completeness_audit_v1_6_1_1_2_1.json",
+            "data/manifests/git_manifest_reconciliation_v1_6_1_1_2_1.json",
+            "data/manifests/m003_7_1_1_2_1_remediation_summary.json",
         ):
             assert not (unprepared / rel).exists(), f"Partial artifact left behind: {rel}"
 
-    # Tampered repo fails closed in both full pipeline and reconcile_v1_6_1_1_2_only
+    # Tampered repo fails closed in both full pipeline and reconcile_v1_6_1_1_2_1_only
     tampered = _init_sandbox_pipeline_repo(tmp_path / "tampered", prepare_and_commit=True)
     (tampered / "packages" / "core" / "mod.py").write_text(
         "VALUE = 999\n", encoding="utf-8", newline="\n"
     )
     with pytest.raises(LeakageDetectedError):
         run_m003_7_1_1_2_hardening(repo_root=tampered, include_historical_pins=False)
-    assert not (tampered / "data" / "manifests" / "m003_7_1_1_2_remediation_summary.json").exists()
     assert not (
-        tampered / "data" / "manifests" / "git_manifest_reconciliation_v1_6_1_1_2.json"
+        tampered / "data" / "manifests" / "m003_7_1_1_2_1_remediation_summary.json"
+    ).exists()
+    assert not (
+        tampered / "data" / "manifests" / "git_manifest_reconciliation_v1_6_1_1_2_1.json"
     ).exists()
 
     with pytest.raises(LeakageDetectedError):
-        reconcile_v1_6_1_1_2_only(repo_root=tampered)
+        reconcile_v1_6_1_1_2_1_only(repo_root=tampered)
     assert not (
-        tampered / "data" / "manifests" / "git_manifest_reconciliation_v1_6_1_1_2.json"
+        tampered / "data" / "manifests" / "git_manifest_reconciliation_v1_6_1_1_2_1.json"
     ).exists()
+
+    with pytest.raises((LeakageDetectedError, SecurityViolationError)):
+        reconcile_v1_6_1_1_2_only(repo_root=tampered)
 
     with pytest.raises((LeakageDetectedError, SecurityViolationError)):
         reconcile_v1_6_1_1_1_only(repo_root=tampered)
@@ -287,7 +297,7 @@ def test_all_three_cli_scripts_enforce_fail_closed_exit_codes(tmp_path: Path) ->
         fail_proc = _run_cli(script_path, unprepared)
         assert fail_proc.returncode == 1
         assert not (
-            unprepared / "data" / "manifests" / "m003_7_1_1_2_remediation_summary.json"
+            unprepared / "data" / "manifests" / "m003_7_1_1_2_1_remediation_summary.json"
         ).exists()
 
     sealed = _init_sandbox_pipeline_repo(tmp_path / "cli_sealed", prepare_and_commit=True)
@@ -298,7 +308,7 @@ def test_all_three_cli_scripts_enforce_fail_closed_exit_codes(tmp_path: Path) ->
     )
     assert skip_proc.returncode == 1
     assert not (
-        sealed / "data" / "manifests" / "m003_7_1_1_2_remediation_summary.json"
+        sealed / "data" / "manifests" / "m003_7_1_1_2_1_remediation_summary.json"
     ).exists()
 
     rec_skip = _run_cli(
@@ -337,7 +347,9 @@ def test_all_three_cli_scripts_enforce_fail_closed_exit_codes(tmp_path: Path) ->
 def test_corrupt_git_object_and_conflict_and_tampering_modes(tmp_path: Path) -> None:
     """S1/S3 scenarios 5-10: Missing loose blob, conflict stages, staged/unstaged, manifest."""
     repo = _init_sandbox_pipeline_repo(tmp_path, prepare_and_commit=True)
-    man_path = repo / "data" / "manifests" / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json"
+    man_path = (
+        repo / "data" / "manifests" / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json"
+    )
     mod_file = repo / "packages" / "core" / "mod.py"
     orig_text = mod_file.read_text(encoding="utf-8")
 
@@ -347,7 +359,7 @@ def test_corrupt_git_object_and_conflict_and_tampering_modes(tmp_path: Path) -> 
     rep_staged = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_staged.verification_status == "FAIL"
@@ -360,7 +372,7 @@ def test_corrupt_git_object_and_conflict_and_tampering_modes(tmp_path: Path) -> 
     rep_stale_manifest = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_stale_manifest.verification_status == "FAIL"
@@ -377,7 +389,7 @@ def test_corrupt_git_object_and_conflict_and_tampering_modes(tmp_path: Path) -> 
     rep_unstaged = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_unstaged.verification_status == "FAIL"
@@ -391,7 +403,7 @@ def test_corrupt_git_object_and_conflict_and_tampering_modes(tmp_path: Path) -> 
     rep_untr = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_untr.verification_status == "FAIL"
@@ -402,7 +414,7 @@ def test_corrupt_git_object_and_conflict_and_tampering_modes(tmp_path: Path) -> 
     rep_missing_wt = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_missing_wt.verification_status == "FAIL"
@@ -419,7 +431,7 @@ def test_corrupt_git_object_and_conflict_and_tampering_modes(tmp_path: Path) -> 
         rep_missing_obj = reconcile_git_index_and_freeze_manifest(
             man_path,
             repo_root=repo,
-            excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+            excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
             fail_on_disagreement=False,
         )
         assert rep_missing_obj.verification_status == "FAIL"
@@ -452,7 +464,7 @@ def test_corrupt_git_object_and_conflict_and_tampering_modes(tmp_path: Path) -> 
     rep_conflict = reconcile_git_index_and_freeze_manifest(
         man_path,
         repo_root=repo,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=False,
     )
     assert rep_conflict.verification_status == "FAIL"
@@ -470,17 +482,31 @@ def test_real_git_two_phase_pass_and_disabled_verification_stays_not_verified(
     """S2/S3 scenarios 11 & 12: Clean sealed repo passes 11 steps; skip stays NOT_VERIFIED."""
     repo = _init_sandbox_pipeline_repo(tmp_path / "clean", prepare_and_commit=True)
 
-    # Disabled verification never reports PASS and does not publish summary/cert
-    no_git = run_m003_7_1_1_2_hardening(
+    # Disabled verification fails closed in normal mode AND stays NOT_VERIFIED in diagnostic
+    with pytest.raises(LeakageDetectedError) as exc_nogit:
+        run_m003_7_1_1_2_hardening(
+            repo_root=repo,
+            require_git_index_verification=False,
+            include_historical_pins=False,
+        )
+    assert exc_nogit.value.details["verification_status"] == "NOT_VERIFIED"
+    assert not (
+        repo / "data" / "manifests" / "m003_7_1_1_2_1_remediation_summary.json"
+    ).exists()
+
+    no_git_diag = run_m003_7_1_1_2_hardening(
         repo_root=repo,
         require_git_index_verification=False,
-        fail_on_reconciliation_failure=False,
+        diagnostic_only=True,
         include_historical_pins=False,
     )
-    assert no_git["verification_status"] == "NOT_VERIFIED"
-    assert no_git["git_index_verification_status"] == "NOT_VERIFIED"
-    assert no_git["reconciliation_passed"] is False
-    assert not (repo / "data" / "manifests" / "m003_7_1_1_2_remediation_summary.json").exists()
+    assert no_git_diag["verification_status"] == "NOT_VERIFIED"
+    assert no_git_diag["git_index_verification_status"] == "NOT_VERIFIED"
+    assert no_git_diag["reconciliation_passed"] is False
+    assert no_git_diag["certificates_published"] is False
+    assert not (
+        repo / "data" / "manifests" / "m003_7_1_1_2_1_remediation_summary.json"
+    ).exists()
 
     # Full fail-closed gate passes cleanly on committed inputs
     passed = run_m003_7_1_1_2_hardening(repo_root=repo, include_historical_pins=False)
@@ -494,24 +520,26 @@ def test_real_git_two_phase_pass_and_disabled_verification_stays_not_verified(
     assert live_rec["working_tree_content_verified"] is True
     assert live_rec["manifest_content_verified"] is True
 
-    # Commit certificates + re-run reconcile_v1_6_1_1_2_only: staged lists must be empty
+    # Commit certificates + re-run reconcile_v1_6_1_1_2_1_only: staged lists must be empty
     _git(repo, "add", ".")
     _git(repo, "commit", "-m", "commit certificates")
-    rec2 = reconcile_v1_6_1_1_2_only(repo_root=repo)
+    rec2 = reconcile_v1_6_1_1_2_1_only(repo_root=repo)
     assert rec2["verification_status"] == "PASS"
     assert rec2["reconciliation_passed"] is True
     assert rec2["live_reconciliation"]["staged_not_committed_in_declared_scopes"] == []
     assert rec2["live_reconciliation"]["staged_not_committed_outside_declared_scopes"] == []
 
-    # 89-file immutability guard check
+    # 95-file immutability guard check
     assert len(HISTORICAL_V1_0_TO_V1_6_IMMUTABLE_FILES) == 68
     assert len(V1_6_1_IMMUTABLE_FILES) == 9
     assert len(V1_6_1_1_IMMUTABLE_FILES) == 6
     assert len(ALL_PRESERVED_PRE_M003_7_1_1_1_FILES) == 83
     assert len(V1_6_1_1_1_IMMUTABLE_FILES) == 6
     assert len(ALL_PRESERVED_PRE_M003_7_1_1_2_FILES) == 89
+    assert len(V1_6_1_1_2_IMMUTABLE_FILES) == 6
+    assert len(ALL_PRESERVED_PRE_M003_7_1_1_2_1_FILES) == 95
 
-    for protected in V1_6_1_1_1_IMMUTABLE_FILES:
+    for protected in (*V1_6_1_1_1_IMMUTABLE_FILES, *V1_6_1_1_2_IMMUTABLE_FILES):
         with pytest.raises(SecurityViolationError) as exc_ov:
             atomic_write_text(REPO_ROOT / protected, "{}", repo_root=REPO_ROOT)
         assert exc_ov.value.code == "HISTORICAL_ARTIFACT_OVERWRITE_FORBIDDEN"
@@ -520,11 +548,17 @@ def test_real_git_two_phase_pass_and_disabled_verification_stays_not_verified(
 
 
 def test_v1_6_1_1_2_live_artifacts_gates_and_89_preserved_digests() -> None:
-    """Live verification of M003.7.1.1.2 sealed artifacts, completeness & Git blobs."""
+    """Live verification of preserved v1.6.1.1.2 & live v1.6.1.1.2.1 certificates."""
     manifests = Path("data/manifests")
-    summary = json.loads((manifests / "m003_7_1_1_2_remediation_summary.json").read_text("utf-8"))
-    assert summary["remediation_version"] == "v1.6.1.1.2"
-    assert summary["parent_remediation_version"] == "v1.6.1.1.1"
+    summary_112 = json.loads(
+        (manifests / "m003_7_1_1_2_remediation_summary.json").read_text("utf-8")
+    )
+    assert summary_112["remediation_version"] == "v1.6.1.1.2"
+    assert summary_112["preserved_pre_m003_7_1_1_2_files_verified"] == 89
+
+    summary = json.loads((manifests / "m003_7_1_1_2_1_remediation_summary.json").read_text("utf-8"))
+    assert summary["remediation_version"] == "v1.6.1.1.2.1"
+    assert summary["parent_remediation_version"] == "v1.6.1.1.2"
     assert summary["verification_status"] == "PASS"
     assert summary["git_index_verification_status"] == "PASS"
     assert summary["git_index_reconciliation_passed"] is True
@@ -532,7 +566,7 @@ def test_v1_6_1_1_2_live_artifacts_gates_and_89_preserved_digests() -> None:
     assert summary["m003_8_status"] == "BLOCKED"
     assert summary["recommended_inference_mode"] == "DeterministicOnlyProvider"
     assert summary["budget_spent_inr"] == 0
-    assert summary["preserved_pre_m003_7_1_1_2_files_verified"] == 89
+    assert summary["preserved_pre_m003_7_1_1_2_1_files_verified"] == 95
 
     for rel, exp_sha in summary["preserved_v1_6_1_file_digests"].items():
         assert sha256_hex(Path(rel).read_bytes()) == exp_sha
@@ -540,19 +574,21 @@ def test_v1_6_1_1_2_live_artifacts_gates_and_89_preserved_digests() -> None:
         assert sha256_hex(Path(rel).read_bytes()) == exp_sha
     for rel, exp_sha in summary["preserved_v1_6_1_1_1_file_digests"].items():
         assert sha256_hex(Path(rel).read_bytes()) == exp_sha
+    for rel, exp_sha in summary["preserved_v1_6_1_1_2_file_digests"].items():
+        assert sha256_hex(Path(rel).read_bytes()) == exp_sha
 
     comp = audit_complete_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
         repo_root=Path("."),
         fail_on_incomplete=True,
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
     )
     assert comp.completeness_passed is True
 
     live_rec = reconcile_git_index_and_freeze_manifest(
-        manifests / "tracebench_v1_6_1_1_2_complete_freeze_manifest.json",
+        manifests / "tracebench_v1_6_1_1_2_1_complete_freeze_manifest.json",
         repo_root=Path("."),
-        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_CERTIFICATES,
+        excluded_paths=SELF_REFERENTIAL_V1_6_1_1_2_1_CERTIFICATES,
         fail_on_disagreement=True,
     )
     assert live_rec.verification_status == "PASS"

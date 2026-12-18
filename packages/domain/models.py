@@ -2390,7 +2390,7 @@ class CompleteFreezeManifest(StrictModel):
 class GitIndexReconciliationReport(StrictModel):
     """S3 multi-way reconciliation between Git index blobs, working tree & freeze manifest."""
 
-    audit_version: str = "v1.6.1.1.2"
+    audit_version: str = "v1.6.1.1.2.1"
     generated_at: str
     manifest_path: str
     manifest_version: str
