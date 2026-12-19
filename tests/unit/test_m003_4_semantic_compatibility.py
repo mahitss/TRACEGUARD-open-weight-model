@@ -1010,9 +1010,31 @@ def test_h10_legacy_api_and_sqlite_backward_compatibility(tmp_path: Path) -> Non
     assert reloaded.findings[0].semantic_confidence is None
 
     # Also test API POST /v1/analyze -> GET /v1/runs/{run_id} round-trip on new v1.4 report
-    app = create_app(TraceGuardSettings(sqlite_db_path=db_path))
+    from datetime import timedelta
+
+    from packages.domain.config import ApiKeyRecord, generate_api_key, hash_api_key
+
+    raw_key = generate_api_key("test")
+    now_ts = datetime.now(UTC)
+    key_rec = ApiKeyRecord(
+        key_id="k-m0034",
+        tenant_id="tenant-m0034",
+        environment="test",
+        sha256_digest=hash_api_key(raw_key),
+        created_at=now_ts - timedelta(hours=1),
+        expires_at=now_ts + timedelta(days=1),
+    )
+    auth_hdrs = {"Authorization": f"Bearer {raw_key}"}
+    app = create_app(
+        TraceGuardSettings(
+            _env_file=None,  # type: ignore[call-arg]
+            env="test",
+            sqlite_db_path=db_path,
+            api_keys=(key_rec,),
+        )
+    )
     client = TestClient(app)
-    r_old = client.get("/v1/runs/run-legacy001")
+    r_old = client.get("/v1/runs/run-legacy001", headers=auth_hdrs)
     assert r_old.status_code == 200
     assert r_old.json()["schema_version"] == "1.0"
 
@@ -1031,6 +1053,7 @@ def test_h10_legacy_api_and_sqlite_backward_compatibility(tmp_path: Path) -> Non
 
     r_new = client.post(
         "/v1/analyze",
+        headers=auth_hdrs,
         data={"consumer_repo_id": "rates-test"},
         files={
             "old_spec": ("v1.json", v1, "application/json"),
@@ -1043,4 +1066,4 @@ def test_h10_legacy_api_and_sqlite_backward_compatibility(tmp_path: Path) -> Non
     assert body["schema_version"] == "1.4"
     assert body["semantic_summary"]["consumer_breaking_findings"] == 1
     assert body["evidence_graph"] is not None
-    assert client.get(f"/v1/runs/{body['run_id']}").status_code == 200
+    assert client.get(f"/v1/runs/{body['run_id']}", headers=auth_hdrs).status_code == 200

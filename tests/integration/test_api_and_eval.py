@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import zipfile
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -12,10 +13,40 @@ from apps.api.main import create_app
 from fastapi.testclient import TestClient
 from packages.dataset.eval_harness import evaluate_deterministic_pipeline
 from packages.dataset.pipeline import build_tracebench_corpus
-from packages.domain.config import TraceGuardSettings
+from packages.domain.config import (
+    ApiKeyRecord,
+    TraceGuardSettings,
+    generate_api_key,
+    hash_api_key,
+)
 from packages.domain.models import TraceBenchRecord
 
 pytestmark = pytest.mark.integration
+
+
+def _auth_client(
+    tmp_path: Path,
+    db_name: str,
+    **settings_kwargs: object,
+) -> tuple[TestClient, dict[str, str]]:
+    raw_key = generate_api_key("test")
+    now = datetime.now(UTC)
+    rec = ApiKeyRecord(
+        key_id="k-int-test",
+        tenant_id="tenant-int-test",
+        environment="test",
+        sha256_digest=hash_api_key(raw_key),
+        created_at=now - timedelta(hours=1),
+        expires_at=now + timedelta(days=1),
+    )
+    cfg = TraceGuardSettings(
+        _env_file=None,  # type: ignore[call-arg]
+        env="test",
+        sqlite_db_path=tmp_path / db_name,
+        api_keys=(rec,),
+        **settings_kwargs,  # type: ignore[arg-type]
+    )
+    return TestClient(create_app(cfg)), {"Authorization": f"Bearer {raw_key}"}
 
 
 def _make_zip_bytes(files: dict[str, str]) -> bytes:
@@ -48,11 +79,9 @@ def _padded_zip_bytes(target_bytes: int) -> bytes:
 
 
 def test_api_health_analyze_run_lookup_and_citation_validation(tmp_path: Path) -> None:
-    cfg = TraceGuardSettings(
-        sqlite_db_path=tmp_path / "test.db",
-        inference_mode="deterministic_only",
+    client, auth_headers = _auth_client(
+        tmp_path, "test.db", inference_mode="deterministic_only"
     )
-    client = TestClient(create_app(cfg))
 
     health_resp = client.get("/health")
     assert health_resp.status_code == 200
@@ -68,6 +97,7 @@ def test_api_health_analyze_run_lookup_and_citation_validation(tmp_path: Path) -
 
     resp = client.post(
         "/v1/analyze",
+        headers=auth_headers,
         data={"consumer_repo_id": "payments-svc"},
         files={
             "old_spec": ("v1.json", (case_dir / "v1.json").read_bytes(), "application/json"),
@@ -88,22 +118,22 @@ def test_api_health_analyze_run_lookup_and_citation_validation(tmp_path: Path) -
         for cit in f["consumer_citations"]
     )
 
-    get_resp = client.get(f"/v1/runs/{run_id}")
+    get_resp = client.get(f"/v1/runs/{run_id}", headers=auth_headers)
     assert get_resp.status_code == 200
     assert get_resp.json()["run_id"] == run_id
 
-    missing_resp = client.get("/v1/runs/nonexistent")
+    missing_resp = client.get("/v1/runs/nonexistent", headers=auth_headers)
     assert missing_resp.status_code == 404
 
 
 def test_api_rejects_malicious_inputs_cleanly(tmp_path: Path) -> None:
-    cfg = TraceGuardSettings(sqlite_db_path=tmp_path / "sec.db", max_spec_bytes=4096)
-    client = TestClient(create_app(cfg))
+    client, auth_headers = _auth_client(tmp_path, "sec.db", max_spec_bytes=4096)
 
     yaml_bomb = b"openapi: '3.0.3'\ninfo: {title: X, version: '1'}\nx: &a ['1']\ny: *a\npaths: {}\n"
     valid_spec = b'{"openapi":"3.0.3","info":{"title":"X","version":"1"},"paths":{}}'
     r_bomb = client.post(
         "/v1/analyze",
+        headers=auth_headers,
         files={
             "old_spec": ("old.yaml", yaml_bomb, "application/yaml"),
             "new_spec": ("new.json", valid_spec, "application/json"),
@@ -114,6 +144,7 @@ def test_api_rejects_malicious_inputs_cleanly(tmp_path: Path) -> None:
 
     r_big = client.post(
         "/v1/analyze",
+        headers=auth_headers,
         files={
             "old_spec": ("big.json", b"{" + b" " * 5000 + b"}", "application/json"),
             "new_spec": ("new.json", valid_spec, "application/json"),
@@ -123,12 +154,9 @@ def test_api_rejects_malicious_inputs_cleanly(tmp_path: Path) -> None:
 
 
 def test_h001_bounded_upload_limits_and_spoofed_headers(tmp_path: Path) -> None:
-    cfg = TraceGuardSettings(
-        sqlite_db_path=tmp_path / "h001.db",
-        max_spec_bytes=2048,
-        max_archive_bytes=2048,
+    client, auth_headers = _auth_client(
+        tmp_path, "h001.db", max_spec_bytes=2048, max_archive_bytes=2048
     )
-    client = TestClient(create_app(cfg))
     valid_small = b'{"openapi":"3.0.3","info":{"title":"X","version":"1"},"paths":{}}'
 
     # Exact limit succeeds for old_spec, new_spec, and consumer_zip
@@ -136,6 +164,7 @@ def test_h001_bounded_upload_limits_and_spoofed_headers(tmp_path: Path) -> None:
     exact_zip = _padded_zip_bytes(2048)
     resp_ok = client.post(
         "/v1/analyze",
+        headers=auth_headers,
         files={
             "old_spec": ("old.json", exact_spec, "application/json"),
             "new_spec": ("new.json", exact_spec, "application/json"),
@@ -148,6 +177,7 @@ def test_h001_bounded_upload_limits_and_spoofed_headers(tmp_path: Path) -> None:
     over_spec = _padded_spec_bytes(2049)
     r_old_over = client.post(
         "/v1/analyze",
+        headers=auth_headers,
         files={
             "old_spec": ("old.json", over_spec, "application/json"),
             "new_spec": ("new.json", valid_small, "application/json"),
@@ -157,6 +187,7 @@ def test_h001_bounded_upload_limits_and_spoofed_headers(tmp_path: Path) -> None:
 
     r_new_over = client.post(
         "/v1/analyze",
+        headers=auth_headers,
         files={
             "old_spec": ("old.json", valid_small, "application/json"),
             "new_spec": ("new.json", over_spec, "application/json"),
@@ -167,6 +198,7 @@ def test_h001_bounded_upload_limits_and_spoofed_headers(tmp_path: Path) -> None:
     over_zip = _padded_zip_bytes(2049)
     r_zip_over = client.post(
         "/v1/analyze",
+        headers=auth_headers,
         files={
             "old_spec": ("old.json", valid_small, "application/json"),
             "new_spec": ("new.json", valid_small, "application/json"),
@@ -178,6 +210,7 @@ def test_h001_bounded_upload_limits_and_spoofed_headers(tmp_path: Path) -> None:
     # Spoofed/incorrect part Content-Length cannot bypass or false-trigger limits
     r_spoof_small_hdr = client.post(
         "/v1/analyze",
+        headers=auth_headers,
         files={
             "old_spec": (
                 "old.json",
@@ -192,6 +225,7 @@ def test_h001_bounded_upload_limits_and_spoofed_headers(tmp_path: Path) -> None:
 
     r_spoof_large_hdr = client.post(
         "/v1/analyze",
+        headers=auth_headers,
         files={
             "old_spec": (
                 "old.json",
@@ -206,8 +240,7 @@ def test_h001_bounded_upload_limits_and_spoofed_headers(tmp_path: Path) -> None:
 
 
 def test_h002_api_rejects_fabricated_spec_citations(tmp_path: Path) -> None:
-    cfg = TraceGuardSettings(sqlite_db_path=tmp_path / "h002.db")
-    client = TestClient(create_app(cfg))
+    client, auth_headers = _auth_client(tmp_path, "h002.db")
 
     fake_finding = {
         "finding_id": "fnd-fake-1",
@@ -241,6 +274,7 @@ def test_h002_api_rejects_fabricated_spec_citations(tmp_path: Path) -> None:
 
     r_non_strict = client.post(
         "/v1/evidence/validate",
+        headers=auth_headers,
         json={"findings": [fake_finding], "consumer_files": {}, "strict": False},
     )
     assert r_non_strict.status_code == 200
@@ -250,6 +284,7 @@ def test_h002_api_rejects_fabricated_spec_citations(tmp_path: Path) -> None:
 
     r_strict = client.post(
         "/v1/evidence/validate",
+        headers=auth_headers,
         json={"findings": [fake_finding], "consumer_files": {}, "strict": True},
     )
     assert r_strict.status_code == 422
@@ -297,10 +332,10 @@ def test_h02_api_never_imports_or_executes_uploaded_code(
     zip_bytes = _make_zip_bytes({"src/pwn.py": payload_py, "src/pwn.js": payload_js})
     valid_spec = b'{"openapi":"3.0.3","info":{"title":"X","version":"1"},"paths":{}}'
 
-    cfg = TraceGuardSettings(sqlite_db_path=tmp_path / "h02.db")
-    client = TestClient(create_app(cfg))
+    client, auth_headers = _auth_client(tmp_path, "h02.db")
     resp = client.post(
         "/v1/analyze",
+        headers=auth_headers,
         data={"consumer_repo_id": "untrusted-upload"},
         files={
             "old_spec": ("old.json", valid_spec, "application/json"),

@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
 from packages.consumer_analyzer.analyzer import analyze_consumer_workspace
 from packages.contracts.parser import parse_openapi_bytes
@@ -34,6 +34,13 @@ from packages.security.archive import safe_extract_zip
 from packages.security.limits import read_bounded_async_upload
 from pydantic import BaseModel, Field
 
+from apps.api.auth import (
+    AuthenticationError,
+    AuthPrincipal,
+    CredentialStore,
+    InMemorySettingsCredentialStore,
+    require_auth_principal,
+)
 from apps.api.storage import RunRepository
 
 logger = get_logger(__name__)
@@ -49,10 +56,26 @@ class CitationValidationRequest(BaseModel):
     strict: bool = False
 
 
-def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
-    """Build configured FastAPI application instance."""
+def create_app(
+    settings: TraceGuardSettings | None = None,
+    *,
+    credential_store: CredentialStore | None = None,
+) -> FastAPI:
+    """Build configured FastAPI application instance.
+
+    Route policy (WP-2A):
+    - Public: ``GET /health`` (operational health check; sanitization deferred
+      to WP-2C / Phase 5).
+    - Protected (requires verified ``AuthPrincipal``): all ``/v1/*`` routes.
+      Tenant-scoped DB isolation is deferred to WP-2B.
+    """
     cfg = settings or get_settings()
     configure_logging(cfg.log_level)
+    store: CredentialStore = (
+        credential_store
+        if credential_store is not None
+        else InMemorySettingsCredentialStore(settings=cfg)
+    )
 
     app = FastAPI(
         title="TRACEGUARD API",
@@ -62,7 +85,19 @@ def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
             "consumer grounding, and evidence validation."
         ),
     )
+    app.state.settings = cfg
+    app.state.credential_store = store
     repo = RunRepository(cfg.sqlite_db_path)
+
+    @app.exception_handler(AuthenticationError)
+    async def authentication_error_handler(
+        _request: Request, exc: AuthenticationError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"error": {"code": exc.code, "message": exc.message}},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
     @app.exception_handler(TraceGuardError)
     async def traceguard_error_handler(_request: Request, exc: TraceGuardError) -> JSONResponse:
@@ -99,6 +134,7 @@ def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
     async def analyze_specs(
         old_spec: Annotated[UploadFile, File(...)],
         new_spec: Annotated[UploadFile, File(...)],
+        _principal: Annotated[AuthPrincipal, Depends(require_auth_principal)],
         consumer_repo_id: Annotated[str, Form()] = "uploaded_consumer",
         consumer_zip: Annotated[UploadFile | None, File()] = None,
     ) -> AnalysisReport:
@@ -263,14 +299,20 @@ def create_app(settings: TraceGuardSettings | None = None) -> FastAPI:
         return report
 
     @app.get("/v1/runs/{run_id}", response_model=AnalysisReport)
-    def get_run(run_id: str) -> AnalysisReport:
+    def get_run(
+        run_id: str,
+        _principal: Annotated[AuthPrincipal, Depends(require_auth_principal)],
+    ) -> AnalysisReport:
         report = repo.get_report(run_id)
         if report is None:
             raise NotFoundError(f"Analysis run '{run_id}' not found")
         return report
 
     @app.post("/v1/evidence/validate", response_model=list[Finding])
-    def validate_evidence(payload: CitationValidationRequest) -> list[Finding]:
+    def validate_evidence(
+        payload: CitationValidationRequest,
+        _principal: Annotated[AuthPrincipal, Depends(require_auth_principal)],
+    ) -> list[Finding]:
         return validate_report_citations(
             payload.findings,
             payload.consumer_files,
