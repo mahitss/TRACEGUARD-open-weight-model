@@ -883,9 +883,10 @@ def test_h10_api_contracts_operation_fields_and_server_base_path(tmp_path: Path)
         findings=[],
     )
     repo = RunRepository(tmp_path / "legacy_compat.db")
-    repo.save_report(legacy_report)
-    loaded = repo.get_report("legacy-run-1")
+    repo.save_report(legacy_report, tenant_id="tenant-m0033-compat")
+    loaded = repo.get_report("legacy-run-1", tenant_id="tenant-m0033-compat")
     assert loaded is not None and loaded.operation_summary == {}
+    repo.dispose()
 
 
 def test_v1_3_reproducibility_matches_committed_manifests(tmp_path: Path) -> None:

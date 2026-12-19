@@ -1148,12 +1148,13 @@ def test_forward_compatibility_and_sqlite_roundtrip(tmp_path: Path) -> None:
         unsupported_files=[],
         warnings=[],
     )
-    repo.save_report(rpt)
+    repo.save_report(rpt, tenant_id="tenant-m0035-compat")
     raw_rpt = json.loads(rpt.model_dump_json())
     raw_rpt["future_m004_field"] = "compatible"
     compat_loaded = parse_report_forward_compatible(raw_rpt)
     assert compat_loaded.run_id == "run-v15-compat"
-    assert repo.get_report("run-v15-compat") is not None
+    assert repo.get_report("run-v15-compat", tenant_id="tenant-m0035-compat") is not None
+    repo.dispose()
 
 
 def test_historical_v1_0_to_v1_4_artifacts_intact_and_v1_5_reproducible(tmp_path: Path) -> None:

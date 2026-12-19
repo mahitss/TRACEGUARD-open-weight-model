@@ -41,7 +41,7 @@ from apps.api.auth import (
     InMemorySettingsCredentialStore,
     require_auth_principal,
 )
-from apps.api.storage import RunRepository
+from apps.api.storage import RunRepository, validate_run_id
 
 logger = get_logger(__name__)
 
@@ -67,7 +67,7 @@ def create_app(
     - Public: ``GET /health`` (operational health check; sanitization deferred
       to WP-2C / Phase 5).
     - Protected (requires verified ``AuthPrincipal``): all ``/v1/*`` routes.
-      Tenant-scoped DB isolation is deferred to WP-2B.
+      Persistence is tenant-scoped via ``principal.tenant_id`` (WP-2B).
     """
     cfg = settings or get_settings()
     configure_logging(cfg.log_level)
@@ -87,7 +87,8 @@ def create_app(
     )
     app.state.settings = cfg
     app.state.credential_store = store
-    repo = RunRepository(cfg.sqlite_db_path)
+    repo = RunRepository(cfg.sqlite_db_path, busy_timeout_ms=cfg.sqlite_busy_timeout_ms)
+    app.state.run_repository = repo
 
     @app.exception_handler(AuthenticationError)
     async def authentication_error_handler(
@@ -134,7 +135,7 @@ def create_app(
     async def analyze_specs(
         old_spec: Annotated[UploadFile, File(...)],
         new_spec: Annotated[UploadFile, File(...)],
-        _principal: Annotated[AuthPrincipal, Depends(require_auth_principal)],
+        principal: Annotated[AuthPrincipal, Depends(require_auth_principal)],
         consumer_repo_id: Annotated[str, Form()] = "uploaded_consumer",
         consumer_zip: Annotated[UploadFile | None, File()] = None,
     ) -> AnalysisReport:
@@ -294,18 +295,26 @@ def create_app(
             },
             evidence_graph=ev_graph,
         )
-        repo.save_report(report)
-        logger.info("Completed deterministic analysis run", extra={"run_id": run_id})
+        repo.save_report(report, tenant_id=principal.tenant_id)
+        logger.info(
+            "Completed deterministic analysis run",
+            extra={
+                "run_id": run_id,
+                "tenant_id": principal.tenant_id,
+                "key_id": principal.key_id,
+            },
+        )
         return report
 
     @app.get("/v1/runs/{run_id}", response_model=AnalysisReport)
     def get_run(
         run_id: str,
-        _principal: Annotated[AuthPrincipal, Depends(require_auth_principal)],
+        principal: Annotated[AuthPrincipal, Depends(require_auth_principal)],
     ) -> AnalysisReport:
-        report = repo.get_report(run_id)
+        clean_run_id = validate_run_id(run_id)
+        report = repo.get_report(clean_run_id, tenant_id=principal.tenant_id)
         if report is None:
-            raise NotFoundError(f"Analysis run '{run_id}' not found")
+            raise NotFoundError("Analysis run not found")
         return report
 
     @app.post("/v1/evidence/validate", response_model=list[Finding])

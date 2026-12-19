@@ -1003,11 +1003,12 @@ def test_h10_legacy_api_and_sqlite_backward_compatibility(tmp_path: Path) -> Non
     assert validated_legacy.schema_version == "1.0"
     assert validated_legacy.semantic_summary == {}
     assert validated_legacy.evidence_graph is None
-    repo.save_report(validated_legacy)
+    repo.save_report(validated_legacy, tenant_id="tenant-m0034")
 
-    reloaded = repo.get_report("run-legacy001")
+    reloaded = repo.get_report("run-legacy001", tenant_id="tenant-m0034")
     assert reloaded is not None and reloaded.run_id == "run-legacy001"
     assert reloaded.findings[0].semantic_confidence is None
+    repo.dispose()
 
     # Also test API POST /v1/analyze -> GET /v1/runs/{run_id} round-trip on new v1.4 report
     from datetime import timedelta
