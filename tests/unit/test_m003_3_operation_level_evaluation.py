@@ -815,16 +815,16 @@ def test_h10_api_contracts_operation_fields_and_server_base_path(tmp_path: Path)
         inference_mode="deterministic_only",
         api_keys=(key_rec,),
     )
-    client = TestClient(create_app(cfg))
-    resp = client.post(
-        "/v1/analyze",
-        headers={"Authorization": f"Bearer {raw_key}"},
-        files={
-            "old_spec": ("v1.json", json.dumps(spec_v1).encode(), "application/json"),
-            "new_spec": ("v2.json", json.dumps(spec_v2).encode(), "application/json"),
-            "consumer_zip": ("repo.zip", zbuf.getvalue(), "application/zip"),
-        },
-    )
+    with TestClient(create_app(cfg)) as client:
+        resp = client.post(
+            "/v1/analyze",
+            headers={"Authorization": f"Bearer {raw_key}"},
+            files={
+                "old_spec": ("v1.json", json.dumps(spec_v1).encode(), "application/json"),
+                "new_spec": ("v2.json", json.dumps(spec_v2).encode(), "application/json"),
+                "consumer_zip": ("repo.zip", zbuf.getvalue(), "application/zip"),
+            },
+        )
     assert resp.status_code == 200
     body = resp.json()
     assert body["operation_summary"]["confirmed_breaking_operations"] == 0

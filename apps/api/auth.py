@@ -38,6 +38,7 @@ from typing import Literal, Protocol
 
 from fastapi import Request
 from packages.domain.config import (
+    LEGACY_UNASSIGNED_TENANT_ID,
     ApiKeyEnvironment,
     ApiKeyRecord,
     CredentialAuthenticationError,
@@ -103,6 +104,8 @@ class AuthPrincipal:
     def __post_init__(self) -> None:
         _validate_principal_identifier(self.key_id, field_name="key_id")
         _validate_principal_identifier(self.tenant_id, field_name="tenant_id")
+        if self.tenant_id == LEGACY_UNASSIGNED_TENANT_ID:
+            raise ValueError("reserved tenant identifier is forbidden")
         if self.environment not in _VALID_ENVIRONMENTS:
             raise ValueError("invalid environment")
         if self.auth_method not in _VALID_AUTH_METHODS:
@@ -279,6 +282,8 @@ class InMemorySettingsCredentialStore:
 
     def _validate_records(self, records: Sequence[ApiKeyRecord]) -> tuple[ApiKeyRecord, ...]:
         validated = _validate_unique_records(records)
+        if any(rec.tenant_id == LEGACY_UNASSIGNED_TENANT_ID for rec in validated):
+            raise CredentialConfigurationError("reserved tenant identifier is forbidden")
         if self._required_environment == "live" and any(
             rec.environment != "live" for rec in validated
         ):
@@ -459,6 +464,12 @@ def authenticate_request(
 
 def require_auth_principal(request: Request) -> AuthPrincipal:
     """FastAPI dependency returning the verified AuthPrincipal for protected routes."""
+    if not getattr(request.app.state, "started", True):
+        raise TraceGuardError(
+            "service unavailable",
+            code="SERVICE_UNAVAILABLE",
+            status_code=503,
+        )
     cfg: TraceGuardSettings | None = getattr(request.app.state, "settings", None)
     store: CredentialStore | None = getattr(request.app.state, "credential_store", None)
     if cfg is None or store is None:

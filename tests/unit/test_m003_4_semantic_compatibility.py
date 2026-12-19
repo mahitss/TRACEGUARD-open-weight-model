@@ -1034,37 +1034,37 @@ def test_h10_legacy_api_and_sqlite_backward_compatibility(tmp_path: Path) -> Non
             api_keys=(key_rec,),
         )
     )
-    client = TestClient(app)
-    r_old = client.get("/v1/runs/run-legacy001", headers=auth_hdrs)
-    assert r_old.status_code == 200
-    assert r_old.json()["schema_version"] == "1.0"
+    with TestClient(app) as client:
+        r_old = client.get("/v1/runs/run-legacy001", headers=auth_hdrs)
+        assert r_old.status_code == 200
+        assert r_old.json()["schema_version"] == "1.0"
 
-    c13_dir = Path("tests/fixtures/tracebench_cases/case_13_false_negative_optional_prop_py")
-    v1 = (c13_dir / "v1.json").read_bytes()
-    v2 = (c13_dir / "v2.json").read_bytes()
-    zbuf = io.BytesIO()
-    with zipfile.ZipFile(zbuf, "w") as zf:
-        zf.writestr(
-            "rates_client.py",
-            (
-                'import requests\ndata = requests.get("/v1/rates").json()\n'
-                'print(data["carrier_code"])\n'
-            ),
+        c13_dir = Path("tests/fixtures/tracebench_cases/case_13_false_negative_optional_prop_py")
+        v1 = (c13_dir / "v1.json").read_bytes()
+        v2 = (c13_dir / "v2.json").read_bytes()
+        zbuf = io.BytesIO()
+        with zipfile.ZipFile(zbuf, "w") as zf:
+            zf.writestr(
+                "rates_client.py",
+                (
+                    'import requests\ndata = requests.get("/v1/rates").json()\n'
+                    'print(data["carrier_code"])\n'
+                ),
+            )
+
+        r_new = client.post(
+            "/v1/analyze",
+            headers=auth_hdrs,
+            data={"consumer_repo_id": "rates-test"},
+            files={
+                "old_spec": ("v1.json", v1, "application/json"),
+                "new_spec": ("v2.json", v2, "application/json"),
+                "consumer_zip": ("consumer.zip", zbuf.getvalue(), "application/zip"),
+            },
         )
-
-    r_new = client.post(
-        "/v1/analyze",
-        headers=auth_hdrs,
-        data={"consumer_repo_id": "rates-test"},
-        files={
-            "old_spec": ("v1.json", v1, "application/json"),
-            "new_spec": ("v2.json", v2, "application/json"),
-            "consumer_zip": ("consumer.zip", zbuf.getvalue(), "application/zip"),
-        },
-    )
-    assert r_new.status_code == 200
-    body = r_new.json()
-    assert body["schema_version"] == "1.4"
-    assert body["semantic_summary"]["consumer_breaking_findings"] == 1
-    assert body["evidence_graph"] is not None
-    assert client.get(f"/v1/runs/{body['run_id']}", headers=auth_hdrs).status_code == 200
+        assert r_new.status_code == 200
+        body = r_new.json()
+        assert body["schema_version"] == "1.4"
+        assert body["semantic_summary"]["consumer_breaking_findings"] == 1
+        assert body["evidence_graph"] is not None
+        assert client.get(f"/v1/runs/{body['run_id']}", headers=auth_hdrs).status_code == 200

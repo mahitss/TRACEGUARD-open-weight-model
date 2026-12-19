@@ -5,6 +5,8 @@ from __future__ import annotations
 import io
 import json
 import zipfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -24,11 +26,12 @@ from packages.domain.models import TraceBenchRecord
 pytestmark = pytest.mark.integration
 
 
+@contextmanager
 def _auth_client(
     tmp_path: Path,
     db_name: str,
     **settings_kwargs: object,
-) -> tuple[TestClient, dict[str, str]]:
+) -> Iterator[tuple[TestClient, dict[str, str]]]:
     raw_key = generate_api_key("test")
     now = datetime.now(UTC)
     rec = ApiKeyRecord(
@@ -46,7 +49,8 @@ def _auth_client(
         api_keys=(rec,),
         **settings_kwargs,  # type: ignore[arg-type]
     )
-    return TestClient(create_app(cfg)), {"Authorization": f"Bearer {raw_key}"}
+    with TestClient(create_app(cfg)) as client:
+        yield client, {"Authorization": f"Bearer {raw_key}"}
 
 
 def _make_zip_bytes(files: dict[str, str]) -> bytes:
@@ -79,215 +83,216 @@ def _padded_zip_bytes(target_bytes: int) -> bytes:
 
 
 def test_api_health_analyze_run_lookup_and_citation_validation(tmp_path: Path) -> None:
-    client, auth_headers = _auth_client(
-        tmp_path, "test.db", inference_mode="deterministic_only"
-    )
+    with _auth_client(tmp_path, "test.db", inference_mode="deterministic_only") as (
+        client,
+        auth_headers,
+    ):
+        health_resp = client.get("/health")
+        assert health_resp.status_code == 200
+        health_data = health_resp.json()
+        assert health_data["oasdiff_ready"] is True
+        assert "1.42.0" in health_data["oasdiff_version"]
+        assert health_data["oasdiff_status"] == "ok"
+        assert health_data["inference_mode"] == "deterministic_only"
 
-    health_resp = client.get("/health")
-    assert health_resp.status_code == 200
-    health_data = health_resp.json()
-    assert health_data["oasdiff_ready"] is True
-    assert "1.42.0" in health_data["oasdiff_version"]
-    assert health_data["inference_mode"] == "deterministic_only"
+        case_dir = Path("tests/fixtures/tracebench_cases/case_01_removed_endpoint_py")
+        zip_bytes = _make_zip_bytes(
+            {"src/payments.py": (case_dir / "consumer/src/payments.py").read_text(encoding="utf-8")}
+        )
 
-    case_dir = Path("tests/fixtures/tracebench_cases/case_01_removed_endpoint_py")
-    zip_bytes = _make_zip_bytes(
-        {"src/payments.py": (case_dir / "consumer/src/payments.py").read_text(encoding="utf-8")}
-    )
+        resp = client.post(
+            "/v1/analyze",
+            headers=auth_headers,
+            data={"consumer_repo_id": "payments-svc"},
+            files={
+                "old_spec": ("v1.json", (case_dir / "v1.json").read_bytes(), "application/json"),
+                "new_spec": ("v2.json", (case_dir / "v2.json").read_bytes(), "application/json"),
+                "consumer_zip": ("consumer.zip", zip_bytes, "application/zip"),
+            },
+        )
+        assert resp.status_code == 200
+        report = resp.json()
+        run_id = report["run_id"]
+        assert any(
+            f["change_category"] == "BREAKING" and f["confidence_status"] == "CONFIRMED_REFERENCE"
+            for f in report["findings"]
+        )
+        assert all(
+            cit["verified"] is True
+            for f in report["findings"]
+            for cit in f["consumer_citations"]
+        )
 
-    resp = client.post(
-        "/v1/analyze",
-        headers=auth_headers,
-        data={"consumer_repo_id": "payments-svc"},
-        files={
-            "old_spec": ("v1.json", (case_dir / "v1.json").read_bytes(), "application/json"),
-            "new_spec": ("v2.json", (case_dir / "v2.json").read_bytes(), "application/json"),
-            "consumer_zip": ("consumer.zip", zip_bytes, "application/zip"),
-        },
-    )
-    assert resp.status_code == 200
-    report = resp.json()
-    run_id = report["run_id"]
-    assert any(
-        f["change_category"] == "BREAKING" and f["confidence_status"] == "CONFIRMED_REFERENCE"
-        for f in report["findings"]
-    )
-    assert all(
-        cit["verified"] is True
-        for f in report["findings"]
-        for cit in f["consumer_citations"]
-    )
+        get_resp = client.get(f"/v1/runs/{run_id}", headers=auth_headers)
+        assert get_resp.status_code == 200
+        assert get_resp.json()["run_id"] == run_id
 
-    get_resp = client.get(f"/v1/runs/{run_id}", headers=auth_headers)
-    assert get_resp.status_code == 200
-    assert get_resp.json()["run_id"] == run_id
-
-    missing_resp = client.get("/v1/runs/nonexistent", headers=auth_headers)
-    assert missing_resp.status_code == 404
+        missing_resp = client.get("/v1/runs/nonexistent", headers=auth_headers)
+        assert missing_resp.status_code == 404
 
 
 def test_api_rejects_malicious_inputs_cleanly(tmp_path: Path) -> None:
-    client, auth_headers = _auth_client(tmp_path, "sec.db", max_spec_bytes=4096)
+    with _auth_client(tmp_path, "sec.db", max_spec_bytes=4096) as (client, auth_headers):
+        yaml_bomb = (
+            b"openapi: '3.0.3'\ninfo: {title: X, version: '1'}\nx: &a ['1']\ny: *a\npaths: {}\n"
+        )
+        valid_spec = b'{"openapi":"3.0.3","info":{"title":"X","version":"1"},"paths":{}}'
+        r_bomb = client.post(
+            "/v1/analyze",
+            headers=auth_headers,
+            files={
+                "old_spec": ("old.yaml", yaml_bomb, "application/yaml"),
+                "new_spec": ("new.json", valid_spec, "application/json"),
+            },
+        )
+        assert r_bomb.status_code == 400
+        assert r_bomb.json()["error"]["code"] == "YAML_ALIAS_FORBIDDEN"
 
-    yaml_bomb = b"openapi: '3.0.3'\ninfo: {title: X, version: '1'}\nx: &a ['1']\ny: *a\npaths: {}\n"
-    valid_spec = b'{"openapi":"3.0.3","info":{"title":"X","version":"1"},"paths":{}}'
-    r_bomb = client.post(
-        "/v1/analyze",
-        headers=auth_headers,
-        files={
-            "old_spec": ("old.yaml", yaml_bomb, "application/yaml"),
-            "new_spec": ("new.json", valid_spec, "application/json"),
-        },
-    )
-    assert r_bomb.status_code == 400
-    assert r_bomb.json()["error"]["code"] == "YAML_ALIAS_FORBIDDEN"
-
-    r_big = client.post(
-        "/v1/analyze",
-        headers=auth_headers,
-        files={
-            "old_spec": ("big.json", b"{" + b" " * 5000 + b"}", "application/json"),
-            "new_spec": ("new.json", valid_spec, "application/json"),
-        },
-    )
-    assert r_big.status_code == 413
+        r_big = client.post(
+            "/v1/analyze",
+            headers=auth_headers,
+            files={
+                "old_spec": ("big.json", b"{" + b" " * 5000 + b"}", "application/json"),
+                "new_spec": ("new.json", valid_spec, "application/json"),
+            },
+        )
+        assert r_big.status_code == 413
 
 
 def test_h001_bounded_upload_limits_and_spoofed_headers(tmp_path: Path) -> None:
-    client, auth_headers = _auth_client(
+    with _auth_client(
         tmp_path, "h001.db", max_spec_bytes=2048, max_archive_bytes=2048
-    )
-    valid_small = b'{"openapi":"3.0.3","info":{"title":"X","version":"1"},"paths":{}}'
+    ) as (client, auth_headers):
+        valid_small = b'{"openapi":"3.0.3","info":{"title":"X","version":"1"},"paths":{}}'
 
-    # Exact limit succeeds for old_spec, new_spec, and consumer_zip
-    exact_spec = _padded_spec_bytes(2048)
-    exact_zip = _padded_zip_bytes(2048)
-    resp_ok = client.post(
-        "/v1/analyze",
-        headers=auth_headers,
-        files={
-            "old_spec": ("old.json", exact_spec, "application/json"),
-            "new_spec": ("new.json", exact_spec, "application/json"),
-            "consumer_zip": ("repo.zip", exact_zip, "application/zip"),
-        },
-    )
-    assert resp_ok.status_code == 200
+        # Exact limit succeeds for old_spec, new_spec, and consumer_zip
+        exact_spec = _padded_spec_bytes(2048)
+        exact_zip = _padded_zip_bytes(2048)
+        resp_ok = client.post(
+            "/v1/analyze",
+            headers=auth_headers,
+            files={
+                "old_spec": ("old.json", exact_spec, "application/json"),
+                "new_spec": ("new.json", exact_spec, "application/json"),
+                "consumer_zip": ("repo.zip", exact_zip, "application/zip"),
+            },
+        )
+        assert resp_ok.status_code == 200
 
-    # Limit + 1 byte rejected cleanly for each uploaded field
-    over_spec = _padded_spec_bytes(2049)
-    r_old_over = client.post(
-        "/v1/analyze",
-        headers=auth_headers,
-        files={
-            "old_spec": ("old.json", over_spec, "application/json"),
-            "new_spec": ("new.json", valid_small, "application/json"),
-        },
-    )
-    assert r_old_over.status_code == 413
+        # Limit + 1 byte rejected cleanly for each uploaded field
+        over_spec = _padded_spec_bytes(2049)
+        r_old_over = client.post(
+            "/v1/analyze",
+            headers=auth_headers,
+            files={
+                "old_spec": ("old.json", over_spec, "application/json"),
+                "new_spec": ("new.json", valid_small, "application/json"),
+            },
+        )
+        assert r_old_over.status_code == 413
 
-    r_new_over = client.post(
-        "/v1/analyze",
-        headers=auth_headers,
-        files={
-            "old_spec": ("old.json", valid_small, "application/json"),
-            "new_spec": ("new.json", over_spec, "application/json"),
-        },
-    )
-    assert r_new_over.status_code == 413
+        r_new_over = client.post(
+            "/v1/analyze",
+            headers=auth_headers,
+            files={
+                "old_spec": ("old.json", valid_small, "application/json"),
+                "new_spec": ("new.json", over_spec, "application/json"),
+            },
+        )
+        assert r_new_over.status_code == 413
 
-    over_zip = _padded_zip_bytes(2049)
-    r_zip_over = client.post(
-        "/v1/analyze",
-        headers=auth_headers,
-        files={
-            "old_spec": ("old.json", valid_small, "application/json"),
-            "new_spec": ("new.json", valid_small, "application/json"),
-            "consumer_zip": ("repo.zip", over_zip, "application/zip"),
-        },
-    )
-    assert r_zip_over.status_code == 413
+        over_zip = _padded_zip_bytes(2049)
+        r_zip_over = client.post(
+            "/v1/analyze",
+            headers=auth_headers,
+            files={
+                "old_spec": ("old.json", valid_small, "application/json"),
+                "new_spec": ("new.json", valid_small, "application/json"),
+                "consumer_zip": ("repo.zip", over_zip, "application/zip"),
+            },
+        )
+        assert r_zip_over.status_code == 413
 
-    # Spoofed/incorrect part Content-Length cannot bypass or false-trigger limits
-    r_spoof_small_hdr = client.post(
-        "/v1/analyze",
-        headers=auth_headers,
-        files={
-            "old_spec": (
-                "old.json",
-                over_spec,
-                "application/json",
-                {"Content-Length": "10"},
-            ),
-            "new_spec": ("new.json", valid_small, "application/json"),
-        },
-    )
-    assert r_spoof_small_hdr.status_code == 413
+        # Spoofed/incorrect part Content-Length cannot bypass or false-trigger limits
+        r_spoof_small_hdr = client.post(
+            "/v1/analyze",
+            headers=auth_headers,
+            files={
+                "old_spec": (
+                    "old.json",
+                    over_spec,
+                    "application/json",
+                    {"Content-Length": "10"},
+                ),
+                "new_spec": ("new.json", valid_small, "application/json"),
+            },
+        )
+        assert r_spoof_small_hdr.status_code == 413
 
-    r_spoof_large_hdr = client.post(
-        "/v1/analyze",
-        headers=auth_headers,
-        files={
-            "old_spec": (
-                "old.json",
-                valid_small,
-                "application/json",
-                {"Content-Length": "99999999"},
-            ),
-            "new_spec": ("new.json", valid_small, "application/json"),
-        },
-    )
-    assert r_spoof_large_hdr.status_code == 200
+        r_spoof_large_hdr = client.post(
+            "/v1/analyze",
+            headers=auth_headers,
+            files={
+                "old_spec": (
+                    "old.json",
+                    valid_small,
+                    "application/json",
+                    {"Content-Length": "99999999"},
+                ),
+                "new_spec": ("new.json", valid_small, "application/json"),
+            },
+        )
+        assert r_spoof_large_hdr.status_code == 200
 
 
 def test_h002_api_rejects_fabricated_spec_citations(tmp_path: Path) -> None:
-    client, auth_headers = _auth_client(tmp_path, "h002.db")
+    with _auth_client(tmp_path, "h002.db") as (client, auth_headers):
+        fake_finding = {
+            "finding_id": "fnd-fake-1",
+            "source_document_hash": "a:b",
+            "old_spec_ref": "old:$.paths./v1/orders.get",
+            "new_spec_ref": "new:$.paths./v1/orders.get",
+            "affected_endpoint": "GET /v1/orders",
+            "change_category": "BREAKING",
+            "evidence_location": "old:$.paths./v1/orders.get",
+            "consumer_repo_id": "demo",
+            "consumer_citations": [],
+            "spec_citations": [
+                {
+                    "citation_id": "cit-fake-spec",
+                    "source_type": "spec_old",
+                    "file_path": "old.json",
+                    "json_path": "$.paths./v1/orders.get",
+                    "start_line": 1,
+                    "end_line": 1,
+                    "excerpt": '"description":"hallucinated"',
+                    "content_sha256": "deadbeef" * 8,
+                    "verified": True,
+                    "verification_error": "",
+                }
+            ],
+            "analysis_method": "oasdiff+tree_sitter",
+            "confidence_status": "NO_REFERENCE_FOUND",
+            "summary": "removed",
+            "uncertain_reasons": [],
+        }
 
-    fake_finding = {
-        "finding_id": "fnd-fake-1",
-        "source_document_hash": "a:b",
-        "old_spec_ref": "old:$.paths./v1/orders.get",
-        "new_spec_ref": "new:$.paths./v1/orders.get",
-        "affected_endpoint": "GET /v1/orders",
-        "change_category": "BREAKING",
-        "evidence_location": "old:$.paths./v1/orders.get",
-        "consumer_repo_id": "demo",
-        "consumer_citations": [],
-        "spec_citations": [
-            {
-                "citation_id": "cit-fake-spec",
-                "source_type": "spec_old",
-                "file_path": "old.json",
-                "json_path": "$.paths./v1/orders.get",
-                "start_line": 1,
-                "end_line": 1,
-                "excerpt": '"description":"hallucinated"',
-                "content_sha256": "deadbeef" * 8,
-                "verified": True,
-                "verification_error": "",
-            }
-        ],
-        "analysis_method": "oasdiff+tree_sitter",
-        "confidence_status": "NO_REFERENCE_FOUND",
-        "summary": "removed",
-        "uncertain_reasons": [],
-    }
+        r_non_strict = client.post(
+            "/v1/evidence/validate",
+            headers=auth_headers,
+            json={"findings": [fake_finding], "consumer_files": {}, "strict": False},
+        )
+        assert r_non_strict.status_code == 200
+        body = r_non_strict.json()
+        assert body[0]["spec_citations"] == []
+        assert any("unavailable" in msg.lower() for msg in body[0]["uncertain_reasons"])
 
-    r_non_strict = client.post(
-        "/v1/evidence/validate",
-        headers=auth_headers,
-        json={"findings": [fake_finding], "consumer_files": {}, "strict": False},
-    )
-    assert r_non_strict.status_code == 200
-    body = r_non_strict.json()
-    assert body[0]["spec_citations"] == []
-    assert any("unavailable" in msg.lower() for msg in body[0]["uncertain_reasons"])
-
-    r_strict = client.post(
-        "/v1/evidence/validate",
-        headers=auth_headers,
-        json={"findings": [fake_finding], "consumer_files": {}, "strict": True},
-    )
-    assert r_strict.status_code == 422
+        r_strict = client.post(
+            "/v1/evidence/validate",
+            headers=auth_headers,
+            json={"findings": [fake_finding], "consumer_files": {}, "strict": True},
+        )
+        assert r_strict.status_code == 422
 
 
 def test_h02_api_never_imports_or_executes_uploaded_code(
@@ -332,19 +337,19 @@ def test_h02_api_never_imports_or_executes_uploaded_code(
     zip_bytes = _make_zip_bytes({"src/pwn.py": payload_py, "src/pwn.js": payload_js})
     valid_spec = b'{"openapi":"3.0.3","info":{"title":"X","version":"1"},"paths":{}}'
 
-    client, auth_headers = _auth_client(tmp_path, "h02.db")
-    resp = client.post(
-        "/v1/analyze",
-        headers=auth_headers,
-        data={"consumer_repo_id": "untrusted-upload"},
-        files={
-            "old_spec": ("old.json", valid_spec, "application/json"),
-            "new_spec": ("new.json", valid_spec, "application/json"),
-            "consumer_zip": ("evil.zip", zip_bytes, "application/zip"),
-        },
-    )
-    assert resp.status_code == 200
-    assert not sentinel.exists()
+    with _auth_client(tmp_path, "h02.db") as (client, auth_headers):
+        resp = client.post(
+            "/v1/analyze",
+            headers=auth_headers,
+            data={"consumer_repo_id": "untrusted-upload"},
+            files={
+                "old_spec": ("old.json", valid_spec, "application/json"),
+                "new_spec": ("new.json", valid_spec, "application/json"),
+                "consumer_zip": ("evil.zip", zip_bytes, "application/zip"),
+            },
+        )
+        assert resp.status_code == 200
+        assert not sentinel.exists()
 
 
 def test_reproducible_baseline_evaluation_harness(tmp_path: Path) -> None:

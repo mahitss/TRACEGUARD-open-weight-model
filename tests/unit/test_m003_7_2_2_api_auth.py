@@ -381,67 +381,66 @@ def test_api_public_health_and_protected_routes_fail_closed(tmp_path: Path) -> N
         _make_record(dev_key, key_id="k-dev", tenant_id="tenant-ok", environment="dev"),
     )
     cfg = _test_settings(tmp_path, *records)
-    client = TestClient(create_app(cfg))
+    with TestClient(create_app(cfg)) as client:
+        # Public /health succeeds without credentials
+        assert client.get("/health").status_code == 200
 
-    # Public /health succeeds without credentials
-    assert client.get("/health").status_code == 200
+        # Protected routes reject unauthenticated requests identically
+        for method, url, kwargs in (
+            ("GET", "/v1/runs/does-not-exist", {}),
+            ("POST", "/v1/evidence/validate", {"json": _valid_evidence_payload()}),
+            ("POST", "/v1/analyze", {}),
+        ):
+            resp = client.request(method, url, **kwargs)
+            assert resp.status_code == 401
+            assert resp.headers.get("www-authenticate") == "Bearer"
+            assert resp.json() == {
+                "error": {"code": "AUTHENTICATION_REQUIRED", "message": "authentication required"}
+            }
 
-    # Protected routes reject unauthenticated requests identically
-    for method, url, kwargs in (
-        ("GET", "/v1/runs/does-not-exist", {}),
-        ("POST", "/v1/evidence/validate", {"json": _valid_evidence_payload()}),
-        ("POST", "/v1/analyze", {}),
-    ):
-        resp = client.request(method, url, **kwargs)
-        assert resp.status_code == 401
-        assert resp.headers.get("www-authenticate") == "Bearer"
-        assert resp.json() == {
-            "error": {"code": "AUTHENTICATION_REQUIRED", "message": "authentication required"}
-        }
+        # All invalid/expired/revoked/wrong-env/conflicting cases produce identical opaque 401
+        bad_header_cases = [
+            {"Authorization": f"Bearer {unknown_key}"},
+            {"Authorization": f"Bearer {expired_key}"},
+            {"Authorization": f"Bearer {revoked_key}"},
+            {"Authorization": f"Bearer {dev_key}"},
+            {"Authorization": "Bearer not-a-valid-key"},
+            {"Authorization": f"Bearer {valid_key}", "X-API-Key": valid_key},
+        ]
+        baseline_body: dict[str, Any] | None = None
+        for hdrs in bad_header_cases:
+            resp = client.post(
+                "/v1/evidence/validate",
+                json=_valid_evidence_payload(),
+                headers=hdrs,
+            )
+            assert resp.status_code == 401
+            assert resp.headers.get("www-authenticate") == "Bearer"
+            body = resp.json()
+            if baseline_body is None:
+                baseline_body = body
+            else:
+                assert body == baseline_body
+            for secret in (valid_key, unknown_key, expired_key, revoked_key, dev_key):
+                assert secret not in resp.text
 
-    # All invalid/expired/revoked/wrong-env/conflicting cases produce identical opaque 401
-    bad_header_cases = [
-        {"Authorization": f"Bearer {unknown_key}"},
-        {"Authorization": f"Bearer {expired_key}"},
-        {"Authorization": f"Bearer {revoked_key}"},
-        {"Authorization": f"Bearer {dev_key}"},
-        {"Authorization": "Bearer not-a-valid-key"},
-        {"Authorization": f"Bearer {valid_key}", "X-API-Key": valid_key},
-    ]
-    baseline_body: dict[str, Any] | None = None
-    for hdrs in bad_header_cases:
-        resp = client.post(
-            "/v1/evidence/validate",
-            json=_valid_evidence_payload(),
-            headers=hdrs,
+        # Valid Bearer and X-API-Key succeed
+        assert (
+            client.post(
+                "/v1/evidence/validate",
+                json=_valid_evidence_payload(),
+                headers={"Authorization": f"Bearer {valid_key}"},
+            ).status_code
+            == 200
         )
-        assert resp.status_code == 401
-        assert resp.headers.get("www-authenticate") == "Bearer"
-        body = resp.json()
-        if baseline_body is None:
-            baseline_body = body
-        else:
-            assert body == baseline_body
-        for secret in (valid_key, unknown_key, expired_key, revoked_key, dev_key):
-            assert secret not in resp.text
-
-    # Valid Bearer and X-API-Key succeed
-    assert (
-        client.post(
-            "/v1/evidence/validate",
-            json=_valid_evidence_payload(),
-            headers={"Authorization": f"Bearer {valid_key}"},
-        ).status_code
-        == 200
-    )
-    assert (
-        client.post(
-            "/v1/evidence/validate",
-            json=_valid_evidence_payload(),
-            headers={"X-API-Key": valid_key},
-        ).status_code
-        == 200
-    )
+        assert (
+            client.post(
+                "/v1/evidence/validate",
+                json=_valid_evidence_payload(),
+                headers={"X-API-Key": valid_key},
+            ).status_code
+            == 200
+        )
 
 
 def test_authenticate_request_ignores_client_tenant_header(tmp_path: Path) -> None:
@@ -472,30 +471,30 @@ def test_dev_bypass_requires_dual_opt_in_and_logs_zero_secrets(
         dev_auth_bypass=True,
         sqlite_db_path=tmp_path / "bypass.db",
     )
-    client = TestClient(create_app(cfg))
-    with caplog.at_level(logging.WARNING):
-        resp = client.post(
-            "/v1/evidence/validate",
-            json=_valid_evidence_payload(),
-            headers={"X-Tenant-ID": "evil-tenant"},
+    with TestClient(create_app(cfg)) as client:
+        with caplog.at_level(logging.WARNING):
+            resp = client.post(
+                "/v1/evidence/validate",
+                json=_valid_evidence_payload(),
+                headers={"X-Tenant-ID": "evil-tenant"},
+            )
+        assert resp.status_code == 200
+
+        # Verify principal uses reserved synthetic dev-local tenant, not client header
+        store = InMemorySettingsCredentialStore(settings=cfg)
+        p = authenticate_request(
+            _make_request([("x-tenant-id", "evil-tenant")]),
+            settings=cfg,
+            store=store,
         )
-    assert resp.status_code == 200
+        assert p.tenant_id == DEV_BYPASS_TENANT_ID
+        assert p.key_id == DEV_BYPASS_KEY_ID
+        assert p.is_dev_bypass is True
 
-    # Verify principal uses reserved synthetic dev-local tenant, not client header
-    store = InMemorySettingsCredentialStore(settings=cfg)
-    p = authenticate_request(
-        _make_request([("x-tenant-id", "evil-tenant")]),
-        settings=cfg,
-        store=store,
-    )
-    assert p.tenant_id == DEV_BYPASS_TENANT_ID
-    assert p.key_id == DEV_BYPASS_KEY_ID
-    assert p.is_dev_bypass is True
-
-    # Mutating env to production dynamically disables bypass immediately
-    object.__setattr__(cfg, "env", "production")
-    resp_prod = client.post("/v1/evidence/validate", json=_valid_evidence_payload())
-    assert resp_prod.status_code == 401
+        # Mutating env to production dynamically disables bypass immediately
+        object.__setattr__(cfg, "env", "production")
+        resp_prod = client.post("/v1/evidence/validate", json=_valid_evidence_payload())
+        assert resp_prod.status_code == 401
 
 
 def test_store_errors_map_to_opaque_500_and_logs_never_leak_secrets(
@@ -516,17 +515,17 @@ def test_store_errors_map_to_opaque_500_and_logs_never_leak_secrets(
         def reload(self) -> None:
             return None
 
-    client = TestClient(create_app(cfg, credential_store=BrokenStore()))
-    with caplog.at_level(logging.DEBUG):
-        resp = client.post(
-            "/v1/evidence/validate",
-            json=_valid_evidence_payload(),
-            headers={"Authorization": f"Bearer {raw_key}"},
-        )
-    assert resp.status_code == 500
-    assert raw_key not in resp.text
-    assert rec.sha256_digest not in resp.text
-    assert "boom" not in resp.text
+    with TestClient(create_app(cfg, credential_store=BrokenStore())) as client:
+        with caplog.at_level(logging.DEBUG):
+            resp = client.post(
+                "/v1/evidence/validate",
+                json=_valid_evidence_payload(),
+                headers={"Authorization": f"Bearer {raw_key}"},
+            )
+        assert resp.status_code == 500
+        assert raw_key not in resp.text
+        assert rec.sha256_digest not in resp.text
+        assert "boom" not in resp.text
 
     formatter = JsonLogFormatter()
     for log_rec in caplog.records:
@@ -538,28 +537,34 @@ def test_store_errors_map_to_opaque_500_and_logs_never_leak_secrets(
 def test_dependency_override_isolated_and_cleared(tmp_path: Path) -> None:
     cfg = _test_settings(tmp_path)
     app = create_app(cfg)
-    client = TestClient(app)
-
-    assert client.post("/v1/evidence/validate", json=_valid_evidence_payload()).status_code == 401
-
-    def _fake_principal() -> AuthPrincipal:
-        return AuthPrincipal(
-            key_id="k-override",
-            tenant_id="tenant-override",
-            environment="test",
-            auth_method="bearer",
-            expires_at=_now() + timedelta(hours=1),
-        )
-
-    app.dependency_overrides[require_auth_principal] = _fake_principal
-    try:
+    with TestClient(app) as client:
         assert (
-            client.post("/v1/evidence/validate", json=_valid_evidence_payload()).status_code == 200
+            client.post("/v1/evidence/validate", json=_valid_evidence_payload()).status_code
+            == 401
         )
-    finally:
-        app.dependency_overrides.clear()
 
-    assert client.post("/v1/evidence/validate", json=_valid_evidence_payload()).status_code == 401
+        def _fake_principal() -> AuthPrincipal:
+            return AuthPrincipal(
+                key_id="k-override",
+                tenant_id="tenant-override",
+                environment="test",
+                auth_method="bearer",
+                expires_at=_now() + timedelta(hours=1),
+            )
+
+        app.dependency_overrides[require_auth_principal] = _fake_principal
+        try:
+            assert (
+                client.post("/v1/evidence/validate", json=_valid_evidence_payload()).status_code
+                == 200
+            )
+        finally:
+            app.dependency_overrides.clear()
+
+        assert (
+            client.post("/v1/evidence/validate", json=_valid_evidence_payload()).status_code
+            == 401
+        )
 
 
 def test_concurrent_requests_during_credential_rotation(tmp_path: Path) -> None:

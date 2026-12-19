@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
+import re
+import subprocess
 import tempfile
+import threading
+import time
 import uuid
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -13,8 +20,18 @@ from packages.consumer_analyzer.analyzer import analyze_consumer_workspace
 from packages.contracts.parser import parse_openapi_bytes
 from packages.diff_engine.engine import diff_specs
 from packages.diff_engine.oasdiff_runner import OasdiffRunner
-from packages.domain.config import TraceGuardSettings, get_settings
-from packages.domain.errors import NotFoundError, TraceGuardError
+from packages.domain.config import (
+    LEGACY_UNASSIGNED_TENANT_ID,
+    CredentialConfigurationError,
+    TraceGuardSettings,
+    get_settings,
+)
+from packages.domain.errors import (
+    BinaryIntegrityError,
+    NotFoundError,
+    SubprocessExecutionError,
+    TraceGuardError,
+)
 from packages.domain.logging import configure_logging, get_logger
 from packages.domain.models import (
     AnalysisReport,
@@ -45,6 +62,144 @@ from apps.api.storage import RunRepository, validate_run_id
 
 logger = get_logger(__name__)
 
+DEFAULT_HEALTH_PROBE_TTL_SECONDS = 30.0
+_VERSION_TOKEN_RE = re.compile(r"\b\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9._-]+)?\b")
+
+
+@dataclass(frozen=True, slots=True)
+class OasdiffProbeResult:
+    """Sanitized, cacheable result of probing the pinned oasdiff binary."""
+
+    ready: bool
+    version: str
+    status: str
+    checked_at: float
+
+
+def _sanitize_version(raw_output: str, expected_version: str) -> str:
+    if not isinstance(raw_output, str):
+        return ""
+    match = _VERSION_TOKEN_RE.search(raw_output)
+    if match is not None:
+        return match.group(0)[:32]
+    if expected_version and expected_version in raw_output:
+        return expected_version[:32]
+    return ""
+
+
+class OasdiffHealthProbe:
+    """Thread-safe TTL-cached health probe that never exposes paths or stderr."""
+
+    def __init__(
+        self,
+        settings: TraceGuardSettings,
+        *,
+        cache_ttl_seconds: float = DEFAULT_HEALTH_PROBE_TTL_SECONDS,
+        runner_fn: Callable[[], tuple[Any, Any, str]] | None = None,
+    ) -> None:
+        self._settings = settings
+        self._cache_ttl_seconds = max(0.0, float(cache_ttl_seconds))
+        self._runner_fn = runner_fn
+        self._lock = threading.Lock()
+        self._cached: OasdiffProbeResult | None = None
+
+    def check(self, *, force: bool = False) -> OasdiffProbeResult:
+        """Return cached probe result or execute a bounded sanitized probe."""
+        now = time.monotonic()
+        with self._lock:
+            if (
+                not force
+                and self._cached is not None
+                and (now - self._cached.checked_at) < self._cache_ttl_seconds
+            ):
+                return self._cached
+
+            result = self._execute_probe(now)
+            self._cached = result
+            return result
+
+    def _execute_probe(self, checked_at: float) -> OasdiffProbeResult:
+        try:
+            if self._runner_fn is not None:
+                _, _, raw_ver = self._runner_fn()
+            else:
+                _, _, raw_ver = OasdiffRunner(self._settings).resolve_and_verify_binary()
+            safe_ver = _sanitize_version(raw_ver, self._settings.oasdiff_version)
+            if not safe_ver:
+                logger.warning(
+                    "Health probe returned unexpected version format",
+                    extra={"event": "health_probe_failed", "probe_status": "error"},
+                )
+                return OasdiffProbeResult(
+                    ready=False,
+                    version="",
+                    status="error",
+                    checked_at=checked_at,
+                )
+            return OasdiffProbeResult(
+                ready=True,
+                version=safe_ver,
+                status="ok",
+                checked_at=checked_at,
+            )
+        except subprocess.TimeoutExpired:
+            status = "timeout"
+            error_type = "TimeoutExpired"
+        except SubprocessExecutionError as exc:
+            status = "timeout" if "timed out" in exc.message.lower() else "error"
+            error_type = type(exc).__name__
+        except BinaryIntegrityError as exc:
+            status = "missing" if "not found" in exc.message.lower() else "integrity_error"
+            error_type = type(exc).__name__
+        except Exception as exc:
+            status = "error"
+            error_type = type(exc).__name__
+
+        logger.warning(
+            "Health probe failed",
+            extra={
+                "event": "health_probe_failed",
+                "probe_status": status,
+                "error_type": error_type,
+            },
+        )
+        return OasdiffProbeResult(
+            ready=False,
+            version="",
+            status=status,
+            checked_at=checked_at,
+        )
+
+    def clear(self) -> None:
+        """Clear cached probe state on shutdown."""
+        with self._lock:
+            self._cached = None
+
+
+def _require_app_started(request: Request) -> None:
+    if not getattr(request.app.state, "started", False):
+        raise TraceGuardError(
+            "service unavailable",
+            code="SERVICE_UNAVAILABLE",
+            status_code=503,
+        )
+
+
+def _get_active_settings(request: Request) -> TraceGuardSettings:
+    _require_app_started(request)
+    cfg: TraceGuardSettings | None = getattr(request.app.state, "settings", None)
+    if cfg is None:
+        raise TraceGuardError("service unavailable", code="SERVICE_UNAVAILABLE", status_code=503)
+    return cfg
+
+
+def _get_active_repository(request: Request) -> RunRepository:
+    _require_app_started(request)
+    repo: RunRepository | None = getattr(request.app.state, "run_repository", None)
+    if repo is None:
+        raise TraceGuardError("service unavailable", code="SERVICE_UNAVAILABLE", status_code=503)
+    return repo
+
 
 class CitationValidationRequest(BaseModel):
     """Payload for validating citations against consumer and spec evidence sources."""
@@ -60,22 +215,129 @@ def create_app(
     settings: TraceGuardSettings | None = None,
     *,
     credential_store: CredentialStore | None = None,
+    run_repository: RunRepository | None = None,
+    oasdiff_probe: OasdiffHealthProbe | None = None,
+    health_probe_ttl_seconds: float = DEFAULT_HEALTH_PROBE_TTL_SECONDS,
+    oasdiff_probe_fn: Callable[[], tuple[Any, Any, str]] | None = None,
 ) -> FastAPI:
-    """Build configured FastAPI application instance.
+    """Build configured FastAPI application instance with managed lifespan.
 
-    Route policy (WP-2A):
-    - Public: ``GET /health`` (operational health check; sanitization deferred
-      to WP-2C / Phase 5).
+    Side-effect guarantee (WP-2C):
+    - Calling ``create_app()`` does not open databases, reconfigure logging, or
+      execute subprocesses. Startup validation, repository initialization, and
+      the initial sanitized ``oasdiff`` health probe run strictly inside the
+      FastAPI ``lifespan`` handler.
+    - Only resources created by this app instance are disposed on shutdown or
+      startup rollback. Caller-injected resources remain caller-owned.
+    - Public: ``GET /health`` (cached, sanitized status).
     - Protected (requires verified ``AuthPrincipal``): all ``/v1/*`` routes.
       Persistence is tenant-scoped via ``principal.tenant_id`` (WP-2B).
     """
-    cfg = settings or get_settings()
-    configure_logging(cfg.log_level)
-    store: CredentialStore = (
-        credential_store
-        if credential_store is not None
-        else InMemorySettingsCredentialStore(settings=cfg)
-    )
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        application.state.started = False
+        owned_repo: RunRepository | None = None
+        active_probe: OasdiffHealthProbe | None = None
+        owns_repo = run_repository is None
+        owns_probe = oasdiff_probe is None
+        shut_down = False
+
+        try:
+            # 1. Resolve effective settings & configure logging
+            cfg = settings if settings is not None else get_settings()
+            configure_logging(cfg.log_level)
+
+            # 2-4. Validate startup policy, production credentials, and tenant IDs
+            cfg.validate_for_api_startup()
+
+            # 5. Initialize or validate credential store
+            store: CredentialStore = (
+                credential_store
+                if credential_store is not None
+                else InMemorySettingsCredentialStore(settings=cfg)
+            )
+            store_records = store.get_records()
+            if any(rec.tenant_id == LEGACY_UNASSIGNED_TENANT_ID for rec in store_records):
+                raise CredentialConfigurationError("reserved tenant identifier is forbidden")
+
+            # 6. Initialize repository (owned unless caller-injected)
+            if owns_repo:
+                owned_repo = RunRepository(
+                    cfg.sqlite_db_path,
+                    busy_timeout_ms=cfg.sqlite_busy_timeout_ms,
+                )
+                active_repo = owned_repo
+            else:
+                assert run_repository is not None
+                active_repo = run_repository
+
+            # 7. Initialize cached sanitized health probe and run startup check
+            if owns_probe:
+                active_probe = OasdiffHealthProbe(
+                    cfg,
+                    cache_ttl_seconds=health_probe_ttl_seconds,
+                    runner_fn=oasdiff_probe_fn,
+                )
+            else:
+                active_probe = oasdiff_probe
+            if active_probe is not None:
+                active_probe.check(force=True)
+
+            # 8. Publish initialized resources to app.state
+            application.state.settings = cfg
+            application.state.credential_store = store
+            application.state.run_repository = active_repo
+            application.state.oasdiff_probe = active_probe
+            application.state.started = True
+        except Exception:
+            application.state.started = False
+            if owns_repo and owned_repo is not None:
+                try:
+                    owned_repo.dispose()
+                except Exception as cleanup_exc:
+                    logger.warning(
+                        "Failed to dispose repository during startup rollback",
+                        extra={
+                            "event": "startup_cleanup_error",
+                            "error_type": type(cleanup_exc).__name__,
+                        },
+                    )
+                finally:
+                    owned_repo = None
+            if owns_probe and active_probe is not None:
+                active_probe.clear()
+            application.state.settings = None
+            application.state.credential_store = None
+            application.state.run_repository = None
+            application.state.oasdiff_probe = None
+            raise
+
+        try:
+            yield
+        finally:
+            if not shut_down:
+                shut_down = True
+                application.state.started = False
+                if owns_repo and owned_repo is not None:
+                    try:
+                        owned_repo.dispose()
+                    except Exception as cleanup_exc:
+                        logger.warning(
+                            "Failed to dispose repository during shutdown",
+                            extra={
+                                "event": "shutdown_cleanup_error",
+                                "error_type": type(cleanup_exc).__name__,
+                            },
+                        )
+                    finally:
+                        owned_repo = None
+                if owns_probe and active_probe is not None:
+                    active_probe.clear()
+                application.state.settings = None
+                application.state.credential_store = None
+                application.state.run_repository = None
+                application.state.oasdiff_probe = None
 
     app = FastAPI(
         title="TRACEGUARD API",
@@ -84,11 +346,13 @@ def create_app(
             "Deterministic OpenAPI evolution analysis, Tree-sitter AST "
             "consumer grounding, and evidence validation."
         ),
+        lifespan=lifespan,
     )
-    app.state.settings = cfg
-    app.state.credential_store = store
-    repo = RunRepository(cfg.sqlite_db_path, busy_timeout_ms=cfg.sqlite_busy_timeout_ms)
-    app.state.run_repository = repo
+    app.state.started = False
+    app.state.settings = None
+    app.state.credential_store = None
+    app.state.run_repository = None
+    app.state.oasdiff_probe = None
 
     @app.exception_handler(AuthenticationError)
     async def authentication_error_handler(
@@ -112,33 +376,48 @@ def create_app(
         )
 
     @app.get("/health")
-    def health() -> dict[str, Any]:
+    def health(request: Request) -> JSONResponse:
+        if not getattr(request.app.state, "started", False):
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "status": "unavailable",
+                    "oasdiff_ready": False,
+                    "oasdiff_version": "",
+                    "oasdiff_status": "unavailable",
+                    "inference_mode": "unknown",
+                    "inference_available": False,
+                },
+            )
+        cfg: TraceGuardSettings = request.app.state.settings
+        probe: OasdiffHealthProbe = request.app.state.oasdiff_probe
+        probe_res = probe.check()
         provider = create_inference_provider(cfg)
         inf_health = provider.check_health()
-        oasdiff_ok = False
-        oasdiff_ver = ""
-        try:
-            _, _, oasdiff_ver = OasdiffRunner(cfg).resolve_and_verify_binary()
-            oasdiff_ok = True
-        except TraceGuardError as exc:
-            oasdiff_ver = exc.message
 
-        return {
-            "status": "ok" if oasdiff_ok else "degraded",
-            "oasdiff_ready": oasdiff_ok,
-            "oasdiff_version": oasdiff_ver,
-            "inference_mode": inf_health.mode,
-            "inference_available": inf_health.available,
-        }
+        return JSONResponse(
+            status_code=200,
+            content={
+                "status": "ok" if probe_res.ready else "degraded",
+                "oasdiff_ready": probe_res.ready,
+                "oasdiff_version": probe_res.version,
+                "oasdiff_status": probe_res.status,
+                "inference_mode": inf_health.mode,
+                "inference_available": inf_health.available,
+            },
+        )
 
     @app.post("/v1/analyze", response_model=AnalysisReport)
     async def analyze_specs(
+        request: Request,
         old_spec: Annotated[UploadFile, File(...)],
         new_spec: Annotated[UploadFile, File(...)],
         principal: Annotated[AuthPrincipal, Depends(require_auth_principal)],
         consumer_repo_id: Annotated[str, Form()] = "uploaded_consumer",
         consumer_zip: Annotated[UploadFile | None, File()] = None,
     ) -> AnalysisReport:
+        cfg = _get_active_settings(request)
+        repo = _get_active_repository(request)
         try:
             old_bytes = await read_bounded_async_upload(
                 old_spec,
@@ -308,9 +587,11 @@ def create_app(
 
     @app.get("/v1/runs/{run_id}", response_model=AnalysisReport)
     def get_run(
+        request: Request,
         run_id: str,
         principal: Annotated[AuthPrincipal, Depends(require_auth_principal)],
     ) -> AnalysisReport:
+        repo = _get_active_repository(request)
         clean_run_id = validate_run_id(run_id)
         report = repo.get_report(clean_run_id, tenant_id=principal.tenant_id)
         if report is None:
@@ -319,9 +600,11 @@ def create_app(
 
     @app.post("/v1/evidence/validate", response_model=list[Finding])
     def validate_evidence(
+        request: Request,
         payload: CitationValidationRequest,
         _principal: Annotated[AuthPrincipal, Depends(require_auth_principal)],
     ) -> list[Finding]:
+        _require_app_started(request)
         return validate_report_citations(
             payload.findings,
             payload.consumer_files,
@@ -333,4 +616,14 @@ def create_app(
     return app
 
 
-app = create_app()
+_lazy_app: FastAPI | None = None
+
+
+def __getattr__(name: str) -> Any:
+    """Lazily construct module-level ``app`` to avoid import-time side effects."""
+    global _lazy_app
+    if name == "app":
+        if _lazy_app is None:
+            _lazy_app = create_app()
+        return _lazy_app
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

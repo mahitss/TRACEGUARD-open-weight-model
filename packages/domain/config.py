@@ -13,7 +13,15 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ApiKeyEnvironment = Literal["live", "dev", "test"]
@@ -26,6 +34,7 @@ MIN_API_KEY_TOKEN_CHARS = 22  # 16 random bytes unpadded base64url
 MAX_API_KEY_TOKEN_CHARS = 128
 MAX_API_KEY_TOTAL_LENGTH = 136  # len("tg_live_") + MAX_API_KEY_TOKEN_CHARS
 MAX_API_KEY_FILE_BYTES = 1_048_576  # 1 MiB bound for API-key registry files
+LEGACY_UNASSIGNED_TENANT_ID = "legacy-unassigned"
 
 _VALID_KEY_ENVIRONMENTS = frozenset({"live", "dev", "test"})
 _API_KEY_RE = re.compile(r"^tg_(live|dev|test)_([A-Za-z0-9_-]{22,128})$")
@@ -153,9 +162,11 @@ class ApiKeyRecord(BaseModel):
 
     @field_validator("key_id", "tenant_id")
     @classmethod
-    def _validate_identifier(cls, value: str) -> str:
+    def _validate_identifier(cls, value: str, info: ValidationInfo) -> str:
         if not value.isascii() or _IDENTIFIER_RE.fullmatch(value) is None:
             raise CredentialConfigurationError("invalid credential identifier format")
+        if info.field_name == "tenant_id" and value == LEGACY_UNASSIGNED_TENANT_ID:
+            raise CredentialConfigurationError("reserved tenant identifier is forbidden")
         return value
 
     @field_validator("sha256_digest", mode="before")
@@ -445,9 +456,26 @@ class TraceGuardSettings(BaseSettings):
         return "dev"
 
     def validate_for_api_startup(self, *, now: datetime | None = None) -> None:
-        """Fail closed for API startup when production has no usable live credential."""
+        """Fail closed for API startup when config or credentials violate security invariants."""
         check_time = datetime.now(UTC) if now is None else _normalize_utc(now, field_name="now")
+        if any(
+            record.tenant_id == LEGACY_UNASSIGNED_TENANT_ID
+            for record in self._resolved_api_keys
+        ):
+            raise CredentialConfigurationError("reserved tenant identifier is forbidden")
         if self.env == "production":
+            if self.dev_auth_bypass:
+                raise CredentialConfigurationError("dev_auth_bypass is forbidden in production")
+            if self.auth_mode != "api_key":
+                raise CredentialConfigurationError("auth_mode must be 'api_key' in production")
+            if any(record.environment != "live" for record in self._resolved_api_keys):
+                raise CredentialConfigurationError(
+                    "development and test api keys are forbidden in production"
+                )
+            if any(origin.strip() == "*" for origin in self.allowed_cors_origins):
+                raise CredentialConfigurationError(
+                    "wildcard CORS origin is forbidden in production"
+                )
             usable = [
                 record
                 for record in self._resolved_api_keys
@@ -458,6 +486,15 @@ class TraceGuardSettings(BaseSettings):
             if not usable:
                 raise CredentialConfigurationError(
                     "production API startup requires at least one active live api key"
+                )
+        else:
+            if self.auth_mode == "disabled_dev_only" and not self.dev_auth_bypass:
+                raise CredentialConfigurationError(
+                    "disabled_dev_only auth_mode requires explicit dev_auth_bypass=True"
+                )
+            if self.dev_auth_bypass and self.auth_mode != "disabled_dev_only":
+                raise CredentialConfigurationError(
+                    "dev_auth_bypass=True requires auth_mode='disabled_dev_only'"
                 )
 
     def __repr__(self) -> str:

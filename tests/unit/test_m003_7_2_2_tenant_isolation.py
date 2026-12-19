@@ -675,8 +675,7 @@ def test_api_cross_tenant_idor_spoofing_and_legacy_quarantine(tmp_path: Path) ->
         api_keys=(rec_a, rec_b),
     )
     app = create_app(cfg)
-    client = TestClient(app)
-    try:
+    with TestClient(app) as client:
         hdr_a = {"Authorization": f"Bearer {key_a}"}
         hdr_b = {"Authorization": f"Bearer {key_b}"}
 
@@ -735,8 +734,6 @@ def test_api_cross_tenant_idor_spoofing_and_legacy_quarantine(tmp_path: Path) ->
             assert json.loads(row[1])["run_id"] == run_id
         finally:
             conn.close()
-    finally:
-        app.state.run_repository.dispose()
 
 
 def test_api_run_id_collision_and_reserved_legacy_principal_fail_closed(
@@ -765,21 +762,23 @@ def test_api_run_id_collision_and_reserved_legacy_principal_fail_closed(
     key_legacy = generate_api_key("test")
     rec_a = _make_api_key_record(key_a, key_id="k-col-a", tenant_id="tenant-a")
     rec_b = _make_api_key_record(key_b, key_id="k-col-b", tenant_id="tenant-b")
-    rec_legacy = _make_api_key_record(
-        key_legacy, key_id="k-col-leg", tenant_id=LEGACY_UNASSIGNED_TENANT_ID
-    )
+    # WP-2C: reserved 'legacy-unassigned' is now rejected at ApiKeyRecord construction
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match="reserved tenant identifier"):
+        _make_api_key_record(
+            key_legacy, key_id="k-col-leg", tenant_id=LEGACY_UNASSIGNED_TENANT_ID
+        )
     cfg = TraceGuardSettings(
         _env_file=None,  # type: ignore[call-arg]
         env="test",
         sqlite_db_path=db_path,
-        api_keys=(rec_a, rec_b, rec_legacy),
+        api_keys=(rec_a, rec_b),
     )
     app = create_app(cfg)
-    client = TestClient(app)
-    try:
+    with TestClient(app) as client:
         hdr_a = {"Authorization": f"Bearer {key_a}"}
         hdr_b = {"Authorization": f"Bearer {key_b}"}
-        hdr_leg = {"X-API-Key": key_legacy}
 
         class _FixedUuid:
             hex = "deadbeef1234567890abcdef"
@@ -840,19 +839,6 @@ def test_api_run_id_collision_and_reserved_legacy_principal_fail_closed(
         assert client.get(f"/v1/runs/{run_b}", headers=hdr_b).status_code == 200
         assert client.get(f"/v1/runs/{run_b}", headers=hdr_a).status_code == 404
 
-        # Misconfigured credential carrying reserved 'legacy-unassigned' fails closed
-        leg_get = client.get("/v1/runs/legacy-reserved-run", headers=hdr_leg)
-        assert leg_get.status_code == 400
-        assert "do-not-expose" not in leg_get.text
-
-        leg_post = client.post(
-            "/v1/analyze",
-            headers=hdr_leg,
-            files={
-                "old_spec": ("v1.json", _VALID_SPEC, "application/json"),
-                "new_spec": ("v2.json", _VALID_SPEC, "application/json"),
-            },
-        )
-        assert leg_post.status_code == 400
-    finally:
-        app.state.run_repository.dispose()
+        # Quarantined legacy record remains inaccessible to normal tenants
+        assert client.get("/v1/runs/legacy-reserved-run", headers=hdr_a).status_code == 404
+        assert client.get("/v1/runs/legacy-reserved-run", headers=hdr_b).status_code == 404
