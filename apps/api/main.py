@@ -48,8 +48,8 @@ from packages.evidence.validator import (
 )
 from packages.inference.providers import create_inference_provider
 from packages.security.archive import safe_extract_zip
-from packages.security.limits import read_bounded_async_upload
-from pydantic import BaseModel, Field
+from packages.security.limits import read_bounded_async_upload, validate_consumer_repo_id
+from pydantic import BaseModel, Field, model_validator
 
 from apps.api.auth import (
     AuthenticationError,
@@ -63,7 +63,155 @@ from apps.api.storage import RunRepository, validate_run_id
 logger = get_logger(__name__)
 
 DEFAULT_HEALTH_PROBE_TTL_SECONDS = 30.0
+MAX_CITATION_FINDINGS = 500
+MAX_CITATION_CONSUMER_FILES = 200
+MAX_CITATION_FILE_KEY_CHARS = 512
+MAX_CITATION_FILE_CONTENT_BYTES = 2_097_152  # 2 MiB per consumer file
+MAX_CITATION_TOTAL_CONTENT_BYTES = 10_485_760  # 10 MiB total consumer files
+MAX_CITATION_SPEC_TEXT_BYTES = 10_485_760  # 10 MiB raw spec text per side
+MAX_CITATION_SPEC_ID_CHARS = 256
 _VERSION_TOKEN_RE = re.compile(r"\b\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9._-]+)?\b")
+
+
+class _RequestBodyTooLarge(Exception):
+    """Internal control-flow signal raised when streamed body exceeds limit."""
+
+
+class RequestBodySizeLimitMiddleware:
+    """Pure ASGI middleware enforcing ``max_request_body_bytes`` without buffering.
+
+    Handles:
+    - Fast-path rejection of declared ``Content-Length`` exceeding the limit.
+    - Rejection of malformed/negative/duplicate ``Content-Length`` headers.
+    - Incremental byte counting on ``http.request`` chunks so spoofed
+      ``Content-Length`` headers and chunked transfer encodings cannot bypass
+      the limit.
+    """
+
+    def __init__(self, app: Any, *, default_settings: TraceGuardSettings | None = None) -> None:
+        self._app = app
+        self._default_settings = default_settings
+
+    def _effective_max_bytes(self, scope: dict[str, Any]) -> int:
+        asgi_app = scope.get("app")
+        state = getattr(asgi_app, "state", None)
+        cfg: TraceGuardSettings | None = getattr(state, "settings", None)
+        if cfg is None:
+            cfg = self._default_settings
+        if cfg is not None:
+            return int(cfg.max_request_body_bytes)
+        return 62_914_560
+
+    @staticmethod
+    async def _send_json_error(
+        send: Callable[[dict[str, Any]], Any],
+        *,
+        status_code: int,
+        code: str,
+        message: str,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        import json as _json
+
+        payload = _json.dumps(
+            {"error": {"code": code, "message": message, "details": details or {}}}
+        ).encode("utf-8")
+        await send(
+            {
+                "type": "http.response.start",
+                "status": status_code,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(payload)).encode("ascii")),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": payload})
+
+    async def __call__(
+        self,
+        scope: dict[str, Any],
+        receive: Callable[[], Any],
+        send: Callable[[dict[str, Any]], Any],
+    ) -> None:
+        if scope.get("type") != "http":
+            await self._app(scope, receive, send)
+            return
+
+        max_bytes = self._effective_max_bytes(scope)
+        raw_headers = scope.get("headers") or []
+        cl_values = [val for key, val in raw_headers if key.lower() == b"content-length"]
+
+        if len(cl_values) > 1:
+            await self._send_json_error(
+                send,
+                status_code=400,
+                code="INVALID_CONTENT_LENGTH",
+                message="duplicate content-length header",
+            )
+            return
+
+        if len(cl_values) == 1:
+            try:
+                declared = int(cl_values[0].decode("ascii").strip())
+            except (UnicodeDecodeError, ValueError):
+                await self._send_json_error(
+                    send,
+                    status_code=400,
+                    code="INVALID_CONTENT_LENGTH",
+                    message="invalid content-length header",
+                )
+                return
+            if declared < 0:
+                await self._send_json_error(
+                    send,
+                    status_code=400,
+                    code="INVALID_CONTENT_LENGTH",
+                    message="invalid content-length header",
+                )
+                return
+            if declared > max_bytes:
+                await self._send_json_error(
+                    send,
+                    status_code=413,
+                    code="RESOURCE_LIMIT_EXCEEDED",
+                    message="request body exceeds maximum allowed size",
+                    details={"max_bytes": max_bytes},
+                )
+                return
+
+        bytes_seen = 0
+        response_started = False
+
+        async def _bounded_receive() -> dict[str, Any]:
+            nonlocal bytes_seen
+            message: dict[str, Any] = await receive()
+            if message.get("type") == "http.request":
+                chunk = message.get("body", b"")
+                bytes_seen += len(chunk)
+                if bytes_seen > max_bytes:
+                    raise _RequestBodyTooLarge()
+            return message
+
+        async def _tracking_send(message: dict[str, Any]) -> None:
+            nonlocal response_started
+            if message.get("type") == "http.response.start":
+                response_started = True
+            await send(message)
+
+        try:
+            await self._app(scope, _bounded_receive, _tracking_send)
+        except _RequestBodyTooLarge:
+            if not response_started:
+                await self._send_json_error(
+                    send,
+                    status_code=413,
+                    code="RESOURCE_LIMIT_EXCEEDED",
+                    message="request body exceeds maximum allowed size",
+                    details={"max_bytes": max_bytes},
+                )
+            else:
+                raise
 
 
 @dataclass(frozen=True, slots=True)
@@ -202,13 +350,45 @@ def _get_active_repository(request: Request) -> RunRepository:
 
 
 class CitationValidationRequest(BaseModel):
-    """Payload for validating citations against consumer and spec evidence sources."""
+    """Bounded payload for validating citations against consumer and spec evidence sources."""
 
-    findings: list[Finding]
+    findings: list[Finding] = Field(max_length=MAX_CITATION_FINDINGS)
     consumer_files: dict[str, str] = Field(default_factory=dict)
     old_spec: SpecEvidenceSource | None = None
     new_spec: SpecEvidenceSource | None = None
     strict: bool = False
+
+    @model_validator(mode="after")
+    def _validate_bounds(self) -> CitationValidationRequest:
+        if len(self.consumer_files) > MAX_CITATION_CONSUMER_FILES:
+            raise ValueError(
+                f"consumer_files exceeds maximum entry count ({MAX_CITATION_CONSUMER_FILES})"
+            )
+        total_bytes = 0
+        for file_key, content in self.consumer_files.items():
+            if not file_key or len(file_key) > MAX_CITATION_FILE_KEY_CHARS or "\x00" in file_key:
+                raise ValueError("invalid consumer_files key")
+            size = len(content.encode("utf-8"))
+            if size > MAX_CITATION_FILE_CONTENT_BYTES:
+                raise ValueError(
+                    f"consumer file exceeds maximum size ({MAX_CITATION_FILE_CONTENT_BYTES} bytes)"
+                )
+            total_bytes += size
+            if total_bytes > MAX_CITATION_TOTAL_CONTENT_BYTES:
+                raise ValueError(
+                    f"consumer_files total size exceeds limit ({MAX_CITATION_TOTAL_CONTENT_BYTES})"
+                )
+        for spec_src in (self.old_spec, self.new_spec):
+            if spec_src is not None:
+                if len(spec_src.spec_id) > MAX_CITATION_SPEC_ID_CHARS:
+                    raise ValueError(
+                        f"spec_id exceeds maximum length ({MAX_CITATION_SPEC_ID_CHARS})"
+                    )
+                if len(spec_src.raw_text.encode("utf-8")) > MAX_CITATION_SPEC_TEXT_BYTES:
+                    raise ValueError(
+                        f"spec raw_text exceeds maximum size ({MAX_CITATION_SPEC_TEXT_BYTES} bytes)"
+                    )
+        return self
 
 
 def create_app(
@@ -348,6 +528,7 @@ def create_app(
         ),
         lifespan=lifespan,
     )
+    app.add_middleware(RequestBodySizeLimitMiddleware, default_settings=settings)
     app.state.started = False
     app.state.settings = None
     app.state.credential_store = None
@@ -418,6 +599,8 @@ def create_app(
     ) -> AnalysisReport:
         cfg = _get_active_settings(request)
         repo = _get_active_repository(request)
+        clean_consumer_repo_id = validate_consumer_repo_id(consumer_repo_id)
+        consumer_repo_id = clean_consumer_repo_id
         try:
             old_bytes = await read_bounded_async_upload(
                 old_spec,
