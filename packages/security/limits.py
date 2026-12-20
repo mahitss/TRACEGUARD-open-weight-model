@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Protocol
 from urllib.parse import urlparse
 
@@ -36,6 +37,32 @@ class _NoAliasSafeLoader(yaml.SafeLoader):
 
 def _ignore_aliases(_self: Any, _data: Any) -> bool:
     return True
+
+
+_CONSUMER_REPO_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$")
+MAX_CONSUMER_REPO_ID_LENGTH = 128
+
+
+def validate_consumer_repo_id(consumer_repo_id: str) -> str:
+    """Validate consumer repository identifier against bounded safe charset.
+
+    Allows existing formats such as ``payments-svc``, ``uploaded_consumer``,
+    and ``org/app`` while rejecting empty/whitespace, non-ASCII, control chars,
+    oversized values, and path-traversal segments (``..``).
+    """
+    if (
+        not isinstance(consumer_repo_id, str)
+        or not consumer_repo_id
+        or len(consumer_repo_id) > MAX_CONSUMER_REPO_ID_LENGTH
+        or not consumer_repo_id.isascii()
+        or _CONSUMER_REPO_ID_RE.fullmatch(consumer_repo_id) is None
+        or ".." in consumer_repo_id.split("/")
+    ):
+        raise SecurityViolationError(
+            "invalid consumer_repo_id",
+            code="INVALID_CONSUMER_REPO_ID",
+        )
+    return consumer_repo_id
 
 
 def validate_spec_bytes(raw_bytes: bytes, *, max_bytes: int) -> str:

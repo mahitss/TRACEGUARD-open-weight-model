@@ -1003,44 +1003,68 @@ def test_h10_legacy_api_and_sqlite_backward_compatibility(tmp_path: Path) -> Non
     assert validated_legacy.schema_version == "1.0"
     assert validated_legacy.semantic_summary == {}
     assert validated_legacy.evidence_graph is None
-    repo.save_report(validated_legacy)
+    repo.save_report(validated_legacy, tenant_id="tenant-m0034")
 
-    reloaded = repo.get_report("run-legacy001")
+    reloaded = repo.get_report("run-legacy001", tenant_id="tenant-m0034")
     assert reloaded is not None and reloaded.run_id == "run-legacy001"
     assert reloaded.findings[0].semantic_confidence is None
+    repo.dispose()
 
     # Also test API POST /v1/analyze -> GET /v1/runs/{run_id} round-trip on new v1.4 report
-    app = create_app(TraceGuardSettings(sqlite_db_path=db_path))
-    client = TestClient(app)
-    r_old = client.get("/v1/runs/run-legacy001")
-    assert r_old.status_code == 200
-    assert r_old.json()["schema_version"] == "1.0"
+    from datetime import timedelta
 
-    c13_dir = Path("tests/fixtures/tracebench_cases/case_13_false_negative_optional_prop_py")
-    v1 = (c13_dir / "v1.json").read_bytes()
-    v2 = (c13_dir / "v2.json").read_bytes()
-    zbuf = io.BytesIO()
-    with zipfile.ZipFile(zbuf, "w") as zf:
-        zf.writestr(
-            "rates_client.py",
-            (
-                'import requests\ndata = requests.get("/v1/rates").json()\n'
-                'print(data["carrier_code"])\n'
-            ),
-        )
+    from packages.domain.config import ApiKeyRecord, generate_api_key, hash_api_key
 
-    r_new = client.post(
-        "/v1/analyze",
-        data={"consumer_repo_id": "rates-test"},
-        files={
-            "old_spec": ("v1.json", v1, "application/json"),
-            "new_spec": ("v2.json", v2, "application/json"),
-            "consumer_zip": ("consumer.zip", zbuf.getvalue(), "application/zip"),
-        },
+    raw_key = generate_api_key("test")
+    now_ts = datetime.now(UTC)
+    key_rec = ApiKeyRecord(
+        key_id="k-m0034",
+        tenant_id="tenant-m0034",
+        environment="test",
+        sha256_digest=hash_api_key(raw_key),
+        created_at=now_ts - timedelta(hours=1),
+        expires_at=now_ts + timedelta(days=1),
     )
-    assert r_new.status_code == 200
-    body = r_new.json()
-    assert body["schema_version"] == "1.4"
-    assert body["semantic_summary"]["consumer_breaking_findings"] == 1
-    assert body["evidence_graph"] is not None
-    assert client.get(f"/v1/runs/{body['run_id']}").status_code == 200
+    auth_hdrs = {"Authorization": f"Bearer {raw_key}"}
+    app = create_app(
+        TraceGuardSettings(
+            _env_file=None,  # type: ignore[call-arg]
+            env="test",
+            sqlite_db_path=db_path,
+            api_keys=(key_rec,),
+        )
+    )
+    with TestClient(app) as client:
+        r_old = client.get("/v1/runs/run-legacy001", headers=auth_hdrs)
+        assert r_old.status_code == 200
+        assert r_old.json()["schema_version"] == "1.0"
+
+        c13_dir = Path("tests/fixtures/tracebench_cases/case_13_false_negative_optional_prop_py")
+        v1 = (c13_dir / "v1.json").read_bytes()
+        v2 = (c13_dir / "v2.json").read_bytes()
+        zbuf = io.BytesIO()
+        with zipfile.ZipFile(zbuf, "w") as zf:
+            zf.writestr(
+                "rates_client.py",
+                (
+                    'import requests\ndata = requests.get("/v1/rates").json()\n'
+                    'print(data["carrier_code"])\n'
+                ),
+            )
+
+        r_new = client.post(
+            "/v1/analyze",
+            headers=auth_hdrs,
+            data={"consumer_repo_id": "rates-test"},
+            files={
+                "old_spec": ("v1.json", v1, "application/json"),
+                "new_spec": ("v2.json", v2, "application/json"),
+                "consumer_zip": ("consumer.zip", zbuf.getvalue(), "application/zip"),
+            },
+        )
+        assert r_new.status_code == 200
+        body = r_new.json()
+        assert body["schema_version"] == "1.4"
+        assert body["semantic_summary"]["consumer_breaking_findings"] == 1
+        assert body["evidence_graph"] is not None
+        assert client.get(f"/v1/runs/{body['run_id']}", headers=auth_hdrs).status_code == 200

@@ -794,18 +794,37 @@ def test_h10_api_contracts_operation_fields_and_server_base_path(tmp_path: Path)
             '}\n',
         )
 
+    from datetime import UTC, datetime, timedelta
+
+    from packages.domain.config import ApiKeyRecord, generate_api_key, hash_api_key
+
+    raw_key = generate_api_key("test")
+    now_ts = datetime.now(UTC)
+    key_rec = ApiKeyRecord(
+        key_id="k-m0033",
+        tenant_id="tenant-m0033",
+        environment="test",
+        sha256_digest=hash_api_key(raw_key),
+        created_at=now_ts - timedelta(hours=1),
+        expires_at=now_ts + timedelta(days=1),
+    )
     cfg = TraceGuardSettings(
-        sqlite_db_path=tmp_path / "h10.db", inference_mode="deterministic_only"
+        _env_file=None,  # type: ignore[call-arg]
+        env="test",
+        sqlite_db_path=tmp_path / "h10.db",
+        inference_mode="deterministic_only",
+        api_keys=(key_rec,),
     )
-    client = TestClient(create_app(cfg))
-    resp = client.post(
-        "/v1/analyze",
-        files={
-            "old_spec": ("v1.json", json.dumps(spec_v1).encode(), "application/json"),
-            "new_spec": ("v2.json", json.dumps(spec_v2).encode(), "application/json"),
-            "consumer_zip": ("repo.zip", zbuf.getvalue(), "application/zip"),
-        },
-    )
+    with TestClient(create_app(cfg)) as client:
+        resp = client.post(
+            "/v1/analyze",
+            headers={"Authorization": f"Bearer {raw_key}"},
+            files={
+                "old_spec": ("v1.json", json.dumps(spec_v1).encode(), "application/json"),
+                "new_spec": ("v2.json", json.dumps(spec_v2).encode(), "application/json"),
+                "consumer_zip": ("repo.zip", zbuf.getvalue(), "application/zip"),
+            },
+        )
     assert resp.status_code == 200
     body = resp.json()
     assert body["operation_summary"]["confirmed_breaking_operations"] == 0
@@ -864,9 +883,10 @@ def test_h10_api_contracts_operation_fields_and_server_base_path(tmp_path: Path)
         findings=[],
     )
     repo = RunRepository(tmp_path / "legacy_compat.db")
-    repo.save_report(legacy_report)
-    loaded = repo.get_report("legacy-run-1")
+    repo.save_report(legacy_report, tenant_id="tenant-m0033-compat")
+    loaded = repo.get_report("legacy-run-1", tenant_id="tenant-m0033-compat")
     assert loaded is not None and loaded.operation_summary == {}
+    repo.dispose()
 
 
 def test_v1_3_reproducibility_matches_committed_manifests(tmp_path: Path) -> None:
